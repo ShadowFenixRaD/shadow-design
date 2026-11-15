@@ -25,12 +25,12 @@
   &__bubble {
     position: absolute;
     z-index: z('tooltip');
-    padding: 4px 10px;
+    padding: 4px 8px;
     font-family: $font-sans;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 500;
     color: $zinc-200;
-    background-color: #0e0e14;
+    background-color: var(--sd-surface-secondary, #0e0e14);
     border: $border-hairline;
     border-radius: var(--sd-radius-sm, $radius-sm);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);

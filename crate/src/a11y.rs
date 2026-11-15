@@ -69,18 +69,6 @@ pub fn AriaHeading(
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_control_size_modifiers() {
-        assert_eq!(ControlSize::Sm.class_modifier(), "--sm");
-        assert_eq!(ControlSize::Md.class_modifier(), "--md");
-        assert_eq!(ControlSize::Lg.class_modifier(), "--lg");
-    }
-}
-
 /// Manages body scroll locking with reference counting to support multiple simultaneous overlays.
 pub fn use_body_scroll_lock(is_open: Signal<bool>) {
     let mut was_locked = use_signal(|| false);
@@ -127,4 +115,16 @@ pub fn use_body_scroll_lock(is_open: Signal<bool>) {
             );
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_control_size_modifiers() {
+        assert_eq!(ControlSize::Sm.class_modifier(), "--sm");
+        assert_eq!(ControlSize::Md.class_modifier(), "--md");
+        assert_eq!(ControlSize::Lg.class_modifier(), "--lg");
+    }
 }

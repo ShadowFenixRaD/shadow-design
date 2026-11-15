@@ -61,17 +61,11 @@ pub fn Dropdown(
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("dropdown").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("dropdown", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("dropdown", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("dropdown", glow);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow == Some(true) {
         "sd-dropdown-menu--glow".to_string()
@@ -187,17 +181,7 @@ pub fn DropdownItem(
     let danger_class = if danger { "sd-dropdown-item--danger" } else { "" };
     let disabled_class = if disabled { "sd-dropdown-item--disabled" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("dropdown-item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("dropdown-item", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("dropdown-item", &class);
 
     rsx! {
         button {

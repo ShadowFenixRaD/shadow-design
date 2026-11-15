@@ -135,16 +135,16 @@ pub fn RichTextControl(
     let icon_kind = command.icon();
 
     let active_cls = if active {
-        "bg-purple-600/30 text-purple-200 border-purple-500/40"
+        "sd-rte__control--active"
     } else {
-        "border-transparent hover:bg-white/[0.06]"
+        ""
     };
-    let disabled_cls = if disabled { "opacity-40 cursor-not-allowed" } else { "" };
+    let disabled_cls = if disabled { "opacity-45 cursor-not-allowed" } else { "" };
 
     rsx! {
         button {
             r#type: "button",
-            class: "sd-rte__control p-1.5 rounded-md text-zinc-300 hover:text-white transition-colors cursor-pointer border {active_cls} {disabled_cls}",
+            class: "sd-rte__control {active_cls} {disabled_cls}",
             title: "{lbl}",
             disabled: disabled,
             onclick: move |_| {
@@ -161,7 +161,7 @@ pub fn RichTextControl(
 #[component]
 pub fn RichTextControlsGroup(children: Element) -> Element {
     rsx! {
-        div { class: "sd-rte__group flex items-center gap-0.5 px-1 py-0.5 rounded-lg bg-white/[0.02] border border-white/[0.06]",
+        div { class: "sd-rte__group",
             {children}
         }
     }
@@ -177,7 +177,7 @@ pub fn RichTextToolbar(
 
     rsx! {
         div {
-            class: "sd-rte__toolbar flex flex-wrap items-center gap-1.5 p-2 bg-zinc-950/80 border-b border-white/[0.08] backdrop-blur-md {sticky_cls}",
+            class: "sd-rte__toolbar {sticky_cls}",
             {children}
         }
     }
@@ -195,10 +195,42 @@ pub fn RichTextEditor(
     #[props(default)] class: String,
 ) -> Element {
     let mut current_mode = use_signal(|| mode.unwrap_or(RichTextMode::Wysiwyg));
+    let mut last_internal_md = use_signal(|| None::<String>);
+    let mut last_mode = use_signal(|| *current_mode.peek());
     let h_style = min_height.unwrap_or_else(|| "240px".to_string());
     let editor_id = crate::a11y::use_unique_id("rte", None);
 
-    let rendered_html = markdown_to_html(&value());
+    // Sync WYSIWYG DOM only on initial mount, mode switch, or external value change
+    // (never overwrite innerHTML during active typing inside contenteditable).
+    let eid_effect = editor_id.clone();
+    use_effect(move || {
+        let md = value();
+        let mode_val = current_mode();
+        let mode_changed = *last_mode.peek() != mode_val;
+        if mode_changed {
+            *last_mode.write() = mode_val;
+        }
+        if matches!(mode_val, RichTextMode::Wysiwyg | RichTextMode::Split) {
+            let is_internal = !mode_changed && last_internal_md.peek().as_deref() == Some(md.as_str());
+            if is_internal {
+                *last_internal_md.write() = None;
+            } else {
+                let html = markdown_to_html(&md);
+                let el_id = eid_effect.clone();
+                spawn(async move {
+                    let escaped = html
+                        .replace('\\', "\\\\")
+                        .replace('"', "\\\"")
+                        .replace('\n', "\\n")
+                        .replace('\r', "\\r");
+                    let script = format!(
+                        "const el = document.getElementById(\"{el_id}\"); if (el && el.innerHTML !== \"{escaped}\") {{ el.innerHTML = \"{escaped}\"; }}"
+                    );
+                    let _ = document::eval(&script).await;
+                });
+            }
+        }
+    });
 
     let eid = editor_id.clone();
     let apply_cmd = EventHandler::new(move |cmd: RichTextCommand| {
@@ -246,6 +278,7 @@ pub fn RichTextEditor(
             if let Ok(res) = eval.await {
                 if let Some(h) = res.as_str() {
                     let md = html_to_markdown(h);
+                    *last_internal_md.write() = Some(md.clone());
                     value.set(md);
                 }
             }
@@ -258,14 +291,14 @@ pub fn RichTextEditor(
         "grid-cols-1"
     };
 
-    let btn_preview_cls = if current_mode() == RichTextMode::Wysiwyg { "bg-purple-600 text-white font-semibold" } else { "text-zinc-400 hover:text-zinc-200" };
-    let btn_md_cls = if current_mode() == RichTextMode::Markdown { "bg-purple-600 text-white font-semibold" } else { "text-zinc-400 hover:text-zinc-200" };
-    let btn_split_cls = if current_mode() == RichTextMode::Split { "bg-purple-600 text-white font-semibold" } else { "text-zinc-400 hover:text-zinc-200" };
+    let btn_preview_cls = if current_mode() == RichTextMode::Wysiwyg { "sd-rte__mode-btn--active" } else { "" };
+    let btn_md_cls = if current_mode() == RichTextMode::Markdown { "sd-rte__mode-btn--active" } else { "" };
+    let btn_split_cls = if current_mode() == RichTextMode::Split { "sd-rte__mode-btn--active" } else { "" };
 
     let eid_sync = editor_id.clone();
 
     rsx! {
-        div { class: "sd-rte w-full rounded-xl border border-white/[0.12] bg-zinc-950/60 overflow-hidden shadow-lg transition-all focus-within:border-purple-500/50 {class}",
+        div { class: "sd-rte {class}",
             // Toolbar master
             RichTextToolbar { sticky: sticky_toolbar,
                 // Gruppo Formattazione
@@ -297,22 +330,22 @@ pub fn RichTextEditor(
                 }
 
                 // Switcher modalità (WYSIWYG TipTap / Markdown / Split)
-                div { class: "ml-auto flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-lg border border-white/[0.06] text-xs font-mono",
+                div { class: "sd-rte__mode-switcher",
                     button {
                         r#type: "button",
-                        class: "px-2 py-1 rounded-md transition-colors {btn_preview_cls}",
+                        class: "sd-rte__mode-btn {btn_preview_cls}",
                         onclick: move |_| current_mode.set(RichTextMode::Wysiwyg),
                         "Visuale (TipTap)"
                     }
                     button {
                         r#type: "button",
-                        class: "px-2 py-1 rounded-md transition-colors {btn_md_cls}",
+                        class: "sd-rte__mode-btn {btn_md_cls}",
                         onclick: move |_| current_mode.set(RichTextMode::Markdown),
                         "Markdown"
                     }
                     button {
                         r#type: "button",
-                        class: "px-2 py-1 rounded-md transition-colors {btn_split_cls}",
+                        class: "sd-rte__mode-btn {btn_split_cls}",
                         onclick: move |_| current_mode.set(RichTextMode::Split),
                         "Split"
                     }
@@ -324,7 +357,7 @@ pub fn RichTextEditor(
                 // Vista Editor Markdown
                 if current_mode() == RichTextMode::Markdown || current_mode() == RichTextMode::Split {
                     textarea {
-                        class: "w-full p-4 bg-transparent text-zinc-100 font-mono text-sm leading-relaxed outline-none resize-y min-h-[{h_style}]",
+                        class: "sd-rte__markdown min-h-[{h_style}]",
                         placeholder: "{placeholder}",
                         value: "{value}",
                         readonly: !editable,
@@ -336,9 +369,8 @@ pub fn RichTextEditor(
                 if current_mode() == RichTextMode::Wysiwyg || current_mode() == RichTextMode::Split {
                     div {
                         id: "{eid_sync}",
-                        class: "sd-rte__editable w-full p-4 text-zinc-100 text-sm leading-relaxed outline-none min-h-[{h_style}] overflow-y-auto cursor-text",
+                        class: "sd-rte__editable min-h-[{h_style}]",
                         contenteditable: if editable { "true" } else { "false" },
-                        dangerous_inner_html: "{rendered_html}",
                         oninput: {
                             let el_id = eid_sync.clone();
                             move |_| {
@@ -354,6 +386,7 @@ pub fn RichTextEditor(
                                     if let Ok(res) = eval.await {
                                         if let Some(h) = res.as_str() {
                                             let md = html_to_markdown(h);
+                                            *last_internal_md.write() = Some(md.clone());
                                             value.set(md);
                                         }
                                     }
@@ -513,11 +546,12 @@ fn html_escape(s: &str) -> String {
 /// Converte frammenti HTML modificati nel DOM in Markdown pulito.
 #[must_use]
 pub fn html_to_markdown(html: &str) -> String {
-    let mut s = html.to_string();
+    let mut s = html.replace("\r\n", "\n");
 
-    s = s.replace("</h1>", "\n\n").replace("</h2>", "\n\n").replace("</h3>", "\n\n");
-    s = s.replace("</p>", "\n\n").replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n");
-    s = s.replace("</blockquote>", "\n\n");
+    s = s.replace("</h1>", "\n").replace("</h2>", "\n").replace("</h3>", "\n");
+    s = s.replace("</p>", "\n").replace("</div>", "\n");
+    s = s.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n");
+    s = s.replace("</blockquote>", "\n");
     s = s.replace("</li>", "\n");
     s = s.replace("</ul>", "\n").replace("</ol>", "\n");
 
@@ -591,7 +625,8 @@ pub fn html_to_markdown(html: &str) -> String {
         }
     }
 
-    clean.replace("&amp;", "&")
+    clean.replace("&nbsp;", " ")
+        .replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
@@ -624,5 +659,34 @@ mod tests {
         assert!(md.contains("# Titolo"));
         assert!(md.contains("**forte**"));
         assert!(md.contains("*inclinato*"));
+    }
+
+    #[test]
+    fn test_roundtrip_paragraphs_no_newline_bloat() {
+        let md = "Prima riga\nSeconda riga";
+        let html1 = markdown_to_html(md);
+        let md1 = html_to_markdown(&html1);
+        assert_eq!(md1, md);
+        let html2 = markdown_to_html(&md1);
+        let md2 = html_to_markdown(&html2);
+        assert_eq!(md2, md);
+    }
+
+    #[test]
+    fn test_roundtrip_blank_line_preserved_without_duplication() {
+        let md = "Paragrafo 1\n\nParagrafo 2";
+        let html1 = markdown_to_html(md);
+        let md1 = html_to_markdown(&html1);
+        assert_eq!(md1, md);
+        let html2 = markdown_to_html(&md1);
+        let md2 = html_to_markdown(&html2);
+        assert_eq!(md2, md);
+    }
+
+    #[test]
+    fn test_html_to_markdown_div_br_and_nbsp() {
+        let html = "<div>Prima&nbsp;riga</div><div>Seconda<br>Terza</div>";
+        let md = html_to_markdown(html);
+        assert_eq!(md, "Prima riga\nSeconda\nTerza");
     }
 }

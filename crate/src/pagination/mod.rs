@@ -65,17 +65,9 @@ pub fn Pagination(props: PaginationProps) -> Element {
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("pagination").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("pagination", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("pagination", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let size_class = match props.size {
         ControlSize::Sm => "sd-pagination--sm",

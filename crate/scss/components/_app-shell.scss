@@ -13,7 +13,7 @@
     height: 100%;
     min-height: 0;
     box-sizing: border-box;
-    background: #000000;
+    background: var(--sd-surface-void, #000000);
     overflow: hidden;
     z-index: 10;
 
@@ -69,7 +69,7 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      background: #040405;
+      background: var(--sd-surface-void, #040405);
       z-index: 25;
       overflow: hidden;
       transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
@@ -106,7 +106,7 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      background: #040405;
+      background: var(--sd-surface-void, #040405);
       z-index: 25;
       overflow: hidden;
       transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;

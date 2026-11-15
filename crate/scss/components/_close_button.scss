@@ -49,18 +49,18 @@
     // Variants
     &--subtle {
       background: transparent;
-      color: #a1a1aa;
+      color: var(--sd-text-secondary, #a1a1aa);
 
       &:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.08);
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
       }
     }
 
     &--filled {
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.12);
-      color: #e4e4e7;
+      color: var(--sd-text-primary, #e4e4e7);
       @include specular-top(0.06);
 
       &:hover:not(:disabled) {
@@ -72,10 +72,10 @@
 
     &--transparent {
       background: transparent;
-      color: #71717a;
+      color: var(--sd-text-muted, #71717a);
 
       &:hover:not(:disabled) {
-        color: #f4f4f5;
+        color: var(--sd-text-primary, #f4f4f5);
       }
     }
   }

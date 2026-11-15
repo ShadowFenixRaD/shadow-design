@@ -168,12 +168,8 @@ pub fn HoverCardDropdown(
         String::new()
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("hover_card").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("hover_card", "");
 
     rsx! {
         div {

@@ -174,17 +174,7 @@ pub fn List(
     let size_class = size.scss_class();
     let orient_class = orientation.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("list").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("list", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("list", &class);
 
     let combined_class = format!(
         "sd-list {marker_class} {spacing_class} {size_class} {orient_class} {padding_class} {center_class} {base_override} {class_modifiers} {class}"
@@ -235,17 +225,7 @@ pub fn ListItem(
         ""
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("list_item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("list_item", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("list_item", &class);
 
     if let Some(ic) = effective_icon {
         rsx! {

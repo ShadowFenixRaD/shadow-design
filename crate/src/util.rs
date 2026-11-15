@@ -1,5 +1,114 @@
 //! Utility helpers for shadow-design.
 
+#[cfg(feature = "theme")]
+use dioxus::prelude::ReadableExt;
+
+/// Resolves only `(base_override, class_modifiers)` for components without size/glow/variant overrides.
+#[allow(unused_variables)]
+pub(crate) fn resolve_component_base_and_modifiers(
+    component: &str,
+    class: &str,
+) -> (String, String) {
+    #[cfg(feature = "theme")]
+    {
+        let theme = crate::theme::use_theme();
+        let theme_val = theme.read();
+        (
+            theme_val
+                .resolve_component_base(component)
+                .unwrap_or("")
+                .to_string(),
+            theme_val.resolve_class_modifiers(component, class),
+        )
+    }
+    #[cfg(not(feature = "theme"))]
+    {
+        (String::new(), String::new())
+    }
+}
+
+/// Resolved theme classes for a component, abstracting away `#[cfg(feature = "theme")]` boilerplate.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ResolvedComponentTheme {
+    pub base_override: String,
+    pub variant_class: String,
+    pub class_modifiers: String,
+    pub radius_class: String,
+    pub glow_class: String,
+}
+
+/// Resolves component base override, class modifiers, radius scale, and elevation/glow
+/// in a single call, with transparent fallback when the `theme` feature is disabled.
+#[allow(unused_variables)]
+pub(crate) fn resolve_component_theme(
+    component: &str,
+    size: crate::a11y::ControlSize,
+    glow: Option<bool>,
+    class: &str,
+    default_glow_class: &str,
+) -> ResolvedComponentTheme {
+    resolve_component_theme_with_variant(
+        component,
+        size,
+        glow,
+        class,
+        default_glow_class,
+        None,
+    )
+}
+
+/// Resolves component theme classes including an optional `(variant_name, fallback_scss_class)`.
+#[allow(unused_variables)]
+pub(crate) fn resolve_component_theme_with_variant(
+    component: &str,
+    size: crate::a11y::ControlSize,
+    glow: Option<bool>,
+    class: &str,
+    default_glow_class: &str,
+    variant: Option<(&str, &str)>,
+) -> ResolvedComponentTheme {
+    #[cfg(feature = "theme")]
+    {
+        let theme = crate::theme::use_theme();
+        let theme_val = theme.read();
+        let radius_class = match size {
+            crate::a11y::ControlSize::Sm => theme_val.radius_scale.sm(),
+            crate::a11y::ControlSize::Md => theme_val.radius_scale.md(),
+            crate::a11y::ControlSize::Lg => theme_val.radius_scale.lg(),
+        };
+        let variant_class = match variant {
+            Some((name, fallback)) => theme_val.resolve_variant_class(component, name, fallback),
+            None => String::new(),
+        };
+        ResolvedComponentTheme {
+            base_override: theme_val
+                .resolve_component_base(component)
+                .unwrap_or("")
+                .to_string(),
+            variant_class,
+            class_modifiers: theme_val.resolve_class_modifiers(component, class),
+            radius_class: radius_class.to_string(),
+            glow_class: theme_val.resolve_elevation_class(component, glow),
+        }
+    }
+    #[cfg(not(feature = "theme"))]
+    {
+        let glow_class = if glow.unwrap_or(false) {
+            default_glow_class.to_string()
+        } else {
+            String::new()
+        };
+        let variant_class = variant.map(|(_, fb)| fb.to_string()).unwrap_or_default();
+        ResolvedComponentTheme {
+            base_override: String::new(),
+            variant_class,
+            class_modifiers: String::new(),
+            radius_class: String::new(),
+            glow_class,
+        }
+    }
+}
+
 /// Combines multiple class name fragments, splitting on whitespace,
 /// removing empty entries, and deduplicating tokens while preserving order.
 #[allow(dead_code)]

@@ -9,21 +9,21 @@
   .sd-table-container {
     width: 100%;
     overflow-x: auto;
-    border-radius: 8px;
-    background: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--sd-radius-md, 8px);
+    background: var(--sd-surface-primary, $color-surface-1);
+    border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
     box-sizing: border-box;
 
     // Scrollbar sottile ultra-dark
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    scrollbar-color: var(--sd-border-default, rgba(255, 255, 255, 0.15)) transparent;
   }
 
   .sd-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
-    color: $zinc-200;
+    color: var(--sd-text-primary, $zinc-200);
     box-sizing: border-box;
 
     // --- Allineamenti celle globali ---
@@ -60,36 +60,36 @@
     // --- Righe Alternate (Striped) ---
     &--striped {
       tbody tr:nth-child(even) {
-        background: rgba(255, 255, 255, 0.02);
+        background: var(--sd-surface-hover, rgba(255, 255, 255, 0.02));
       }
     }
 
     // --- Hover interattivo ---
     &--hoverable {
       tbody tr:hover {
-        background: rgba(168, 85, 247, 0.06);
+        background: var(--sd-accent-soft, rgba(168, 85, 247, 0.06));
       }
     }
 
     // --- Bordi tra celle ---
     &--bordered {
       th, td {
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.06));
       }
     }
   }
 
   // --- Intestazione TableHeader ---
   .sd-table-header {
-    background: $color-surface-2;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--sd-surface-secondary, $color-surface-2);
+    border-bottom: 1px solid var(--sd-border-default, rgba(255, 255, 255, 0.1));
 
     th {
       font-size: 0.75rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: $zinc-400;
+      color: var(--sd-text-secondary, $zinc-400);
       white-space: nowrap;
     }
   }
@@ -97,7 +97,7 @@
   // --- Corpo TableBody ---
   .sd-table-body {
     tr {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.05));
       transition: background 0.15s ease-in-out;
 
       &:last-child {
@@ -108,10 +108,10 @@
 
   // --- Piè di pagina TableFooter ---
   .sd-table-footer {
-    background: $color-surface-2;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--sd-surface-secondary, $color-surface-2);
+    border-top: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
     font-weight: 600;
-    color: $zinc-300;
+    color: var(--sd-text-secondary, $zinc-300);
   }
 
   // --- Singola Riga TableRow ---
@@ -121,8 +121,8 @@
     }
 
     &--selected {
-      background: rgba(168, 85, 247, 0.15) !important;
-      color: #ffffff;
+      background: var(--sd-accent-soft, rgba(168, 85, 247, 0.15)) !important;
+      color: var(--sd-text-primary, #ffffff);
     }
   }
 
@@ -161,7 +161,7 @@
 
     &--sort-asc,
     &--sort-desc {
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
 
       .sd-table-cell__sort-icon {
         color: $violet-accent;
@@ -193,9 +193,9 @@
   .sd-data-table-wrapper {
     position: relative;
     width: 100%;
-    border-radius: 8px;
-    background: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--sd-radius-md, 8px);
+    background: var(--sd-surface-primary, $color-surface-1);
+    border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
     overflow: hidden;
 
     .sd-table-container {
@@ -222,7 +222,7 @@
       height: 28px;
       border: 3px solid rgba(168, 85, 247, 0.2);
       border-top-color: $violet-accent;
-      border-radius: 9999px;
+      border-radius: 10000px;
       animation: sd-spin 0.8s linear infinite;
     }
 

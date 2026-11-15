@@ -108,9 +108,9 @@
     width: 16px;
     height: 24px;
     border-radius: 4px;
-    background-color: #18181b;
+    background-color: var(--sd-surface-tertiary, #18181b);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
     pointer-events: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   }

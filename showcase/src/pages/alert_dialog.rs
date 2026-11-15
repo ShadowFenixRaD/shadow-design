@@ -57,7 +57,7 @@ pub fn AlertDialogPage() -> Element {
     let code_snippet = r#"let mut opened = use_signal(|| false);
 
 Button {
-    variant: ButtonVariant::Danger,
+    variant: ButtonVariant::Destructive,
     onclick: move |_| opened.set(true),
     "Elimina Repository"
 }
@@ -91,7 +91,7 @@ AlertDialog {
 
                         div { class: "flex items-center gap-4 flex-wrap justify-center",
                             Button {
-                                variant: ButtonVariant::Danger,
+                                variant: ButtonVariant::Destructive,
                                 left_icon: rsx! { Icon { kind: IconKind::Trash2, size: 15 } },
                                 onclick: move |_| is_danger_open.set(true),
                                 "Azione Distruttiva (Danger)"

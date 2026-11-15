@@ -191,7 +191,7 @@ Collapsible { open: is_open,
                                 span { class: "text-sm font-semibold text-white", "Primitiva Standalone: Collapsible" }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: ButtonVariant::Outline,
+                                    variant: ButtonVariant::Secondary,
                                     onclick: move |_| collapsible_open.toggle(),
                                     if collapsible_open() { "Collassa Pannello" } else { "Espandi Pannello" }
                                 }

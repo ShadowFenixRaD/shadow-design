@@ -35,19 +35,9 @@ pub fn AccordionItem(
     };
     provide_context(item_ctx);
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("accordion-item")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("accordion-item", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("accordion-item", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let expanded_class = if is_expanded {
         "sd-accordion__item--expanded"

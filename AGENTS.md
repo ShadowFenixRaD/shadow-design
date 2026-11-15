@@ -210,6 +210,23 @@ Tutti i componenti in `crate/src/` sono scritti per funzionare in due modalità 
 
 ## 5. Regole e Convenzioni per lo Sviluppo
 
+### AI Coding Agent Instructions
+Follow these core principles strictly on every task, before and during code generation:
+1. **Clarify Before Coding**
+   - **List your assumptions first**: Before writing or modifying any code, explicitly state any assumptions you are making about the requirements, architecture, or edge cases.
+   - **Stop and ask**: If anything in the prompt or codebase is ambiguous or unclear, stop immediately and ask clarifying questions. Do not guess user intent and run with it.
+2. **Write the Minimum Viable Code**
+   - **No bloat or unsolicited features**: Write the absolute minimum amount of code required to fulfill the exact request. Do not add unrequested abstractions, extra features, or speculative "future-proofing."
+   - **Keep it concise**: Always favor simple, direct solutions. If a 200-line implementation can be cleanly written in 50 lines without sacrificing readability, rewrite it to be concise.
+3. **Surgical Edits Only**
+   - **Respect existing code**: Touch only the specific lines and files strictly necessary to complete the task.
+   - **Do not delete unfamiliar code**: Never remove, refactor, or alter existing code simply because you do not understand its purpose. If existing code seems redundant or broken, ask before removing it.
+4. **Test-Driven Bug Fixing**
+   - **Reproduce first**: When asked to fix a bug, do not immediately alter the application logic.
+   - **Red-Green workflow**:
+     - First, write an automated test that reliably reproduces the bug (confirming it fails).
+     - Second, write the minimal fix required to make that test pass without breaking existing tests.
+
 ### Dioxus 0.7 API Standards
 - **No API obsolete**: `cx`, `Scope`, `use_state` non esistono più in Dioxus 0.7.
 - **Stato reattivo**:

@@ -92,19 +92,9 @@ pub fn ScrollArea(props: ScrollAreaProps) -> Element {
         "sd-scroll-area--no-scroll-y"
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("scroll_area")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("scroll_area", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("scroll_area", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let mut inline_styles = Vec::new();
     if let Some(ref h) = props.height {

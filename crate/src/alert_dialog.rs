@@ -73,12 +73,8 @@ pub fn AlertDialog(
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("alert_dialog").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("alert_dialog", "");
 
     rsx! {
         div {
@@ -107,7 +103,7 @@ pub fn AlertDialog(
                         "{cancel_label}"
                     }
                     Button {
-                        variant: if is_destructive { ButtonVariant::Danger } else { ButtonVariant::Primary },
+                        variant: if is_destructive { ButtonVariant::Destructive } else { ButtonVariant::Primary },
                         size: ButtonSize::Sm,
                         onclick: handle_confirm,
                         "{confirm_label}"

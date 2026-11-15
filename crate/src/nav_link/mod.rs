@@ -64,17 +64,9 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("nav_link").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("nav_link", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("nav_link", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let active_class = if props.active { "sd-nav-link--active" } else { "" };
     let disabled_class = if props.disabled { "sd-nav-link--disabled" } else { "" };

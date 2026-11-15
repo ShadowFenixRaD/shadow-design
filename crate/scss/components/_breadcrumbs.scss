@@ -70,7 +70,7 @@
 
         &:hover {
           background: rgba(255, 255, 255, 0.12);
-          color: #ffffff;
+          color: var(--sd-text-primary, #ffffff);
           border-color: rgba(255, 255, 255, 0.2);
         }
 
@@ -115,7 +115,7 @@
       cursor: pointer;
 
       &:hover {
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
         text-decoration: underline;
         text-underline-offset: 3px;
       }
@@ -128,7 +128,7 @@
     }
 
     &--current {
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
       font-weight: 600;
       pointer-events: none;
     }

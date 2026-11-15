@@ -96,7 +96,7 @@ pub fn LoadingOverlayPage() -> Element {
                                             "Invia Task"
                                         }
                                         Button {
-                                            variant: ButtonVariant::Outline,
+                                            variant: ButtonVariant::Secondary,
                                             size: ButtonSize::Sm,
                                             "Annulla"
                                         }

@@ -9,7 +9,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 12px;
-  background-color: #000000;
+  background-color: var(--sd-surface-void, #000000);
   user-select: none;
 
   &-viewport {
@@ -44,7 +44,7 @@
     background-color: rgba(9, 9, 11, 0.75);
     border: 1px solid rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(4px);
-    color: #f4f4f5;
+    color: var(--sd-text-primary, #f4f4f5);
     display: flex;
     align-items: center;
     justify-content: center;

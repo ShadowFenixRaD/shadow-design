@@ -141,7 +141,7 @@ pub fn ButtonsPage() -> Element {
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Variante Cromatica:" }
                                 div { class: "flex flex-wrap gap-1.5",
-                                    for v in [ButtonVariant::Primary, ButtonVariant::Secondary, ButtonVariant::Outline, ButtonVariant::Ghost, ButtonVariant::Success, ButtonVariant::Danger] {
+                                    for v in [ButtonVariant::Primary, ButtonVariant::Secondary, ButtonVariant::Ghost, ButtonVariant::Destructive] {
                                         button {
                                             key: "{v:?}",
                                             r#type: "button",
@@ -160,7 +160,7 @@ pub fn ButtonsPage() -> Element {
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Dimensione (Size):" }
                                 div { class: "flex flex-wrap gap-1.5",
-                                    for s in [ButtonSize::Xs, ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg, ButtonSize::Xl] {
+                                    for s in [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg] {
                                         button {
                                             key: "{s:?}",
                                             r#type: "button",
@@ -221,19 +221,15 @@ pub fn ButtonsPage() -> Element {
                 subtitle: "Tutte le scale dimensionali con feedback tattile".to_string(),
                 div { class: "space-y-6",
                     div { class: "flex flex-wrap items-center gap-3",
-                        Button { size: ButtonSize::Xs, variant: ButtonVariant::Primary, "Extra Small" }
-                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Small" }
-                        Button { size: ButtonSize::Md, variant: ButtonVariant::Primary, "Medium" }
-                        Button { size: ButtonSize::Lg, variant: ButtonVariant::Primary, "Large" }
-                        Button { size: ButtonSize::Xl, variant: ButtonVariant::Primary, "Extra Large" }
+                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Small (32px)" }
+                        Button { size: ButtonSize::Md, variant: ButtonVariant::Primary, "Medium (40px)" }
+                        Button { size: ButtonSize::Lg, variant: ButtonVariant::Primary, "Large (48px)" }
                     }
                     div { class: "flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.06]",
                         Button { variant: ButtonVariant::Primary, "Primary" }
                         Button { variant: ButtonVariant::Secondary, "Secondary" }
-                        Button { variant: ButtonVariant::Outline, "Outline" }
                         Button { variant: ButtonVariant::Ghost, "Ghost" }
-                        Button { variant: ButtonVariant::Success, "Success" }
-                        Button { variant: ButtonVariant::Danger, "Danger" }
+                        Button { variant: ButtonVariant::Destructive, "Destructive" }
                     }
                 }
             }

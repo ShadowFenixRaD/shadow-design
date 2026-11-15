@@ -35,17 +35,11 @@ pub fn Skeleton(
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("skeleton").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("skeleton", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("skeleton", &class);
     #[cfg(feature = "theme")]
     let radius = if shape == SkeletonShape::Circle { "" } else { theme_val.radius_scale.sm() };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

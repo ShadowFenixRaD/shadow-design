@@ -79,17 +79,9 @@ pub fn StepperStep(props: StepperStepProps) -> Element {
     let is_active = current_state == StepState::Active;
     let is_clickable = !props.disabled && ((is_completed && allow_click) || is_active);
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("stepper_step").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("stepper_step", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("stepper_step", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let orientation_class = orientation.as_class();
     let state_class = current_state.as_class();

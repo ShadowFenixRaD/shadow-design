@@ -128,14 +128,12 @@ pub fn Alert(
     let title_variant_class = variant.title_class();
     let icon_color_class = variant.icon_color_class();
 
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("alert", &class);
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
     #[cfg(feature = "theme")]
     let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("alert").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("alert", &class);
     #[cfg(feature = "theme")]
     let variant_class = theme_val.resolve_variant_class("alert", variant.name(), variant.scss_class());
     #[cfg(feature = "theme")]
@@ -145,10 +143,6 @@ pub fn Alert(
         String::new()
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let variant_class = variant.scss_class().to_string();
     #[cfg(not(feature = "theme"))]

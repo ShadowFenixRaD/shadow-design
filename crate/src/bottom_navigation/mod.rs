@@ -68,17 +68,9 @@ pub struct BottomNavigationProps {
 /// e gestione safe area integrata.
 #[component]
 pub fn BottomNavigation(props: BottomNavigationProps) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("bottom_navigation").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("bottom_navigation", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("bottom_navigation", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let pos = props.position.unwrap_or_default();
     let pos_class = pos.as_class();

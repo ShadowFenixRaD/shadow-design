@@ -80,7 +80,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 9999px;
+      border-radius: 10000px;
       background: $color-surface-2;
       border: 2px solid $zinc-700;
       color: $zinc-300;
@@ -97,7 +97,7 @@
     &__dot {
       width: 8px;
       height: 8px;
-      border-radius: 9999px;
+      border-radius: 10000px;
       background: $zinc-500;
     }
 
@@ -140,7 +140,7 @@
       .sd-timeline-item__bullet {
         border-color: $violet-accent;
         background: $violet-primary;
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
         box-shadow: 0 0 12px $violet-glow;
 
         .sd-timeline-item__dot {
@@ -173,7 +173,7 @@
       }
 
       .sd-timeline-item__title {
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
       }
     }
 

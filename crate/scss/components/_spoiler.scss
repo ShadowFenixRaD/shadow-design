@@ -28,7 +28,7 @@
   &__actions {
     display: flex;
     align-items: center;
-    margin-top: 6px;
+    margin-top: 8px;
     position: relative;
     z-index: 2;
   }
@@ -36,8 +36,8 @@
   &__btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    color: #c084fc;
+    gap: 8px;
+    color: var(--sd-accent-strong, #c084fc);
     font-size: 0.8125rem;
     font-weight: 500;
     transition: color 0.15s ease, background-color 0.15s ease;

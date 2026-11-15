@@ -132,14 +132,12 @@ pub fn Card(
         rsx! {}
     };
 
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("card", &class);
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
     #[cfg(feature = "theme")]
     let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("card").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("card", &class);
     #[cfg(feature = "theme")]
     let glow_class = match glow {
         Some(true) => format!("sd-card--glow-{}", theme_val.primary_color.css_prefix()),
@@ -156,10 +154,6 @@ pub fn Card(
         }
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius_class = "";
     #[cfg(not(feature = "theme"))]

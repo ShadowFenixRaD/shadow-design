@@ -69,10 +69,8 @@ pub fn Slider(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("slider").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("slider", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("slider", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("slider", glow);
     #[cfg(feature = "theme")]
@@ -85,10 +83,6 @@ pub fn Slider(
         _ => "sd-slider__bar--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
     #[cfg(not(feature = "theme"))]
@@ -221,10 +215,8 @@ pub fn RangeSlider(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("slider").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("slider", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("slider", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("slider", glow);
     #[cfg(feature = "theme")]
@@ -237,10 +229,6 @@ pub fn RangeSlider(
         _ => "sd-slider__bar--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
     #[cfg(not(feature = "theme"))]

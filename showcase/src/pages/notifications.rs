@@ -51,7 +51,7 @@ let mut notify = use_notification();
 
 // Lancia notifiche reattive:
 Button {
-    variant: ButtonVariant::Success,
+    variant: ButtonVariant::Primary,
     onclick: move |_| {
         notify.success("Operazione completata con successo!");
     },
@@ -90,7 +90,7 @@ Button {
                             div { class: "flex flex-wrap items-center gap-3",
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: ButtonVariant::Success,
+                                    variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::CheckCircle, size: 14 } },
                                     onclick: move |_| {
                                         notify.success("Operazione registrata ed eseguita correttamente.");
@@ -108,7 +108,7 @@ Button {
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: ButtonVariant::Outline,
+                                    variant: ButtonVariant::Secondary,
                                     left_icon: rsx! { Icon { kind: IconKind::AlertTriangle, size: 14 } },
                                     onclick: move |_| {
                                         notify.warning("Attenzione: connessione debole verso il nodo.");
@@ -117,7 +117,7 @@ Button {
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: ButtonVariant::Danger,
+                                    variant: ButtonVariant::Destructive,
                                     left_icon: rsx! { Icon { kind: IconKind::XCircle, size: 14 } },
                                     onclick: move |_| {
                                         notify.danger("Errore 500: impossibile completare la richiesta.");

@@ -2,6 +2,7 @@
 // Shadow Design — Library Master SCSS Entrypoint
 // ==============================================================================
 @use 'layers' as *;
+@use 'tokens' as *;
 @use 'variables' as *;
 @use 'fonts' as *;
 @use 'zindex' as *;
@@ -154,5 +155,24 @@
   .glow-crimson { box-shadow: 0 0 25px $crimson-glow; }
   .glow-cyan { box-shadow: 0 0 25px $cyan-glow; }
   .glow-emerald { box-shadow: 0 0 25px $emerald-glow; }
+
+  // Global Accessible Focus Ring for Interactive Controls
+  :is(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [tabindex]):focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring, #{$violet-highlight});
+    outline-offset: var(--sd-focus-ring-offset, 2px);
+  }
+
+  // Prose & Tabular Nums Utilities
+  .sd-prose {
+    max-width: var(--sd-measure-prose, 65ch);
+    line-height: 1.5;
+  }
+
+  .sd-tabular-nums,
+  table td[data-numeric="true"],
+  table th[data-numeric="true"] {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }
 

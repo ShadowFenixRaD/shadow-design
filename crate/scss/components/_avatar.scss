@@ -24,7 +24,7 @@
     border-radius: $radius-full;
     border: $border-hairline;
     background-color: $color-surface-1;
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     font-family: $font-sans;
     font-weight: 600;
     user-select: none;
@@ -38,7 +38,7 @@
     &--xs {
       width: 24px;
       height: 24px;
-      font-size: 10px;
+      font-size: 0.75rem;
 
       .sd-avatar__status {
         width: 7px;
@@ -52,7 +52,7 @@
     &--sm {
       width: 32px;
       height: 32px;
-      font-size: 12px;
+      font-size: 0.75rem;
 
       .sd-avatar__status {
         width: 9px;
@@ -66,7 +66,7 @@
     &--md {
       width: 40px;
       height: 40px;
-      font-size: 14px;
+      font-size: 0.875rem;
 
       .sd-avatar__status {
         width: 11px;
@@ -80,7 +80,7 @@
     &--lg {
       width: 48px;
       height: 48px;
-      font-size: 16px;
+      font-size: 1rem;
 
       .sd-avatar__status {
         width: 13px;
@@ -94,7 +94,7 @@
     &--xl {
       width: 64px;
       height: 64px;
-      font-size: 20px;
+      font-size: 1.25rem;
 
       .sd-avatar__status {
         width: 16px;
@@ -160,7 +160,7 @@
       border-color: $color-void;
 
       + .sd-avatar {
-        margin-left: -10px;
+        margin-left: -8px;
         box-shadow: -2px 0 6px rgba(0, 0, 0, 0.6);
       }
 

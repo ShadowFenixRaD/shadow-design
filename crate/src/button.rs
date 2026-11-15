@@ -6,10 +6,8 @@ pub enum ButtonVariant {
     #[default]
     Primary,
     Secondary,
-    Outline,
     Ghost,
-    Danger,
-    Success,
+    Destructive,
 }
 
 impl ButtonVariant {
@@ -18,10 +16,8 @@ impl ButtonVariant {
         match self {
             ButtonVariant::Primary => "sd-btn--primary",
             ButtonVariant::Secondary => "sd-btn--secondary",
-            ButtonVariant::Outline => "sd-btn--outline",
             ButtonVariant::Ghost => "sd-btn--ghost",
-            ButtonVariant::Danger => "sd-btn--danger",
-            ButtonVariant::Success => "sd-btn--success",
+            ButtonVariant::Destructive => "sd-btn--destructive",
         }
     }
 
@@ -30,44 +26,36 @@ impl ButtonVariant {
         match self {
             ButtonVariant::Primary => "primary",
             ButtonVariant::Secondary => "secondary",
-            ButtonVariant::Outline => "outline",
             ButtonVariant::Ghost => "ghost",
-            ButtonVariant::Danger => "danger",
-            ButtonVariant::Success => "success",
+            ButtonVariant::Destructive => "destructive",
         }
     }
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ButtonSize {
-    Xs,
     Sm,
     #[default]
     Md,
     Lg,
-    Xl,
 }
 
 impl ButtonSize {
     #[must_use]
     pub fn scss_class(&self) -> &'static str {
         match self {
-            ButtonSize::Xs => "sd-btn--xs",
             ButtonSize::Sm => "sd-btn--sm",
             ButtonSize::Md => "sd-btn--md",
             ButtonSize::Lg => "sd-btn--lg",
-            ButtonSize::Xl => "sd-btn--xl",
         }
     }
 
     #[must_use]
     pub fn name(&self) -> &'static str {
         match self {
-            ButtonSize::Xs => "xs",
             ButtonSize::Sm => "sm",
             ButtonSize::Md => "md",
             ButtonSize::Lg => "lg",
-            ButtonSize::Xl => "xl",
         }
     }
 }
@@ -94,65 +82,44 @@ pub fn Button(
     let full_class = if full_width { "sd-btn--full" } else { "" };
     let loading_class = if loading { "sd-btn--loading" } else { "" };
 
-    // DS-03: By default (glow is None), only filled emphasis variants glow
+    // By default (glow is None), only filled emphasis variants glow
     let should_glow_by_default = matches!(
         variant,
-        ButtonVariant::Primary | ButtonVariant::Danger | ButtonVariant::Success
+        ButtonVariant::Primary | ButtonVariant::Destructive
     );
-    #[cfg(feature = "theme")]
     let effective_glow = match glow {
         Some(g) => Some(g),
-        None => {
-            if should_glow_by_default {
-                None
-            } else {
-                Some(false)
-            }
-        }
+        None if !should_glow_by_default => Some(false),
+        None => None,
+    };
+
+    let ctrl_size = match size {
+        ButtonSize::Sm => crate::a11y::ControlSize::Sm,
+        ButtonSize::Md => crate::a11y::ControlSize::Md,
+        ButtonSize::Lg => crate::a11y::ControlSize::Lg,
     };
 
     #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-
-    // RS-05: Use theme_val.button_variant_classes(variant) as fallback
-    #[cfg(feature = "theme")]
-    let fallback_variant = theme_val.button_variant_classes(variant).to_string();
-
-    #[cfg(feature = "theme")]
-    let variant_class =
-        theme_val.resolve_variant_class("button", variant.name(), &fallback_variant);
-
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("button").unwrap_or("");
-
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("button", &class);
-
-    #[cfg(feature = "theme")]
-    let radius_class = match size {
-        ButtonSize::Xs | ButtonSize::Sm => theme_val.radius_scale.sm(),
-        ButtonSize::Md => theme_val.radius_scale.md(),
-        ButtonSize::Lg | ButtonSize::Xl => theme_val.radius_scale.lg(),
-    };
-
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("button", effective_glow);
-
+    let fallback_variant = crate::theme::use_theme().read().button_variant_classes(variant).to_string();
     #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let variant_class = variant.scss_class().to_string();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) || (glow.is_none() && should_glow_by_default) {
+    let fallback_variant = variant.scss_class().to_string();
+
+    let resolved = crate::util::resolve_component_theme_with_variant(
+        "button",
+        ctrl_size,
+        effective_glow,
+        &class,
+        "sd-btn--glow",
+        Some((variant.name(), &fallback_variant)),
+    );
+    let base_override = resolved.base_override;
+    let variant_class = resolved.variant_class;
+    let class_modifiers = resolved.class_modifiers;
+    let radius_class = resolved.radius_class;
+    let glow_class = if cfg!(not(feature = "theme")) && glow.is_none() && should_glow_by_default {
         "sd-btn--glow".to_string()
     } else {
-        String::new()
+        resolved.glow_class
     };
 
     let locale = crate::locale::use_locale();
@@ -176,20 +143,25 @@ pub fn Button(
                     }
                 }
             },
-            if loading {
-                Icon {
-                    kind: IconKind::Spinner,
-                    size: 16,
-                    class: "sd-spinner",
-                }
-                span { class: "sd-visually-hidden", "{effective_loading_label}" }
-            } else {
+            span {
+                class: if loading { "sd-btn__content sd-btn__content--hidden" } else { "sd-btn__content" },
                 if let Some(licon) = left_icon {
                     span { class: "sd-btn__icon sd-btn__icon--left", {licon} }
                 }
                 span { class: "sd-btn__text", {children} }
                 if let Some(ricon) = right_icon {
                     span { class: "sd-btn__icon sd-btn__icon--right", {ricon} }
+                }
+            }
+            if loading {
+                span {
+                    class: "sd-btn__spinner",
+                    Icon {
+                        kind: IconKind::Spinner,
+                        size: 16,
+                        class: "sd-spinner",
+                    }
+                    span { class: "sd-visually-hidden", "{effective_loading_label}" }
                 }
             }
         }

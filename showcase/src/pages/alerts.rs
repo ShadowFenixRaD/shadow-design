@@ -60,7 +60,7 @@ pub fn AlertsPage() -> Element {
                             div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] flex items-center justify-between text-xs text-zinc-400 font-mono",
                                 span { "L'alert è stato chiuso." }
                                 Button {
-                                    size: ButtonSize::Xs,
+                                    size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
                                     onclick: move |_| alert_visible.set(true),
                                     "Ripristina Alert"

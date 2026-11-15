@@ -54,19 +54,7 @@ pub fn RadioGroup(
 
     let orient_class = orientation.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("radio_group").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("radio_group", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("radio_group", &class);
 
     let is_err = error.is_some();
 
@@ -91,7 +79,12 @@ pub fn RadioGroup(
             }
 
             if let Some(err) = &error {
-                p { class: "sd-radio-group-error", "{err}" }
+                p {
+                    class: "sd-radio-group-error",
+                    role: "alert",
+                    crate::icon::Icon { kind: crate::icon::IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
+                }
             } else if let Some(help) = &help_text {
                 p { class: "sd-radio-group-help", "{help}" }
             }

@@ -766,7 +766,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             div { class: "flex items-center justify-between",
                                 span { class: "text-xs font-mono uppercase tracking-wider text-zinc-400", "Rappresentazione JSON Serializzata:" }
                                 Button {
-                                    size: ButtonSize::Xs,
+                                    size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
                                     left_icon: rsx! { Icon { kind: IconKind::Copy, size: 12 } },
                                     onclick: move |_| {
@@ -852,10 +852,10 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         div { class: "flex flex-wrap items-center gap-3",
                             Button { variant: ButtonVariant::Primary, "Primary" }
                             Button { variant: ButtonVariant::Secondary, "Secondary" }
-                            Button { variant: ButtonVariant::Outline, "Outline" }
+                            Button { variant: ButtonVariant::Secondary, "Outline" }
                             Button { variant: ButtonVariant::Ghost, "Ghost" }
-                            Button { variant: ButtonVariant::Danger, "Danger" }
-                            Button { variant: ButtonVariant::Success, "Success" }
+                            Button { variant: ButtonVariant::Destructive, "Danger" }
+                            Button { variant: ButtonVariant::Primary, "Success" }
                         }
 
                         div { class: "flex flex-wrap items-center gap-3 pt-2 border-t border-white/[0.06]",
@@ -873,7 +873,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             }
                             Button {
                                 size: ButtonSize::Lg,
-                                variant: ButtonVariant::Outline,
+                                variant: ButtonVariant::Secondary,
                                 left_icon: rsx! { Icon { kind: IconKind::Check, size: 16 } },
                                 "Taglia Lg"
                             }
@@ -893,7 +893,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         footer: rsx! {
                             div { class: "flex items-center justify-between text-xs text-zinc-400",
                                 span { "Footer Card" }
-                                Button { size: ButtonSize::Xs, variant: ButtonVariant::Ghost, "Azione" }
+                                Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Azione" }
                             }
                         },
                         p { class: "text-xs text-zinc-300 leading-relaxed",

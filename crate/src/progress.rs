@@ -58,17 +58,7 @@ pub fn ProgressBar(
     let variant_class = variant.scss_class();
     let indeterminate_class = if indeterminate { "sd-progress--indeterminate" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("progress").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("progress", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("progress", &class);
 
     let display_label = if let Some(lbl) = label {
         lbl

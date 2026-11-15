@@ -67,7 +67,7 @@ pub fn AttachmentCard(
             if let Some(dl) = on_download {
                 Button {
                     size: ButtonSize::Sm,
-                    variant: ButtonVariant::Outline,
+                    variant: ButtonVariant::Secondary,
                     left_icon: Some(rsx! { Icon { kind: IconKind::Download, size: 14 } }),
                     onclick: move |evt| dl.call(evt),
                     "Scarica"

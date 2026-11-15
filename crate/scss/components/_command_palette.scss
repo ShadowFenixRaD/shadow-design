@@ -22,7 +22,7 @@
   max-width: 620px;
   background-color: #08080b;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 35px rgba(168, 85, 247, 0.15);
   overflow: hidden;
   display: flex;
@@ -34,12 +34,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 16px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background-color: rgba(255, 255, 255, 0.02);
 
   .sd-command-palette-search-icon {
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
     flex-shrink: 0;
   }
 
@@ -48,19 +48,19 @@
     background: transparent;
     border: none;
     outline: none;
-    font-size: 15px;
-    color: #ffffff;
+    font-size: 0.875rem;
+    color: var(--sd-text-primary, #ffffff);
     font-family: inherit;
 
     &::placeholder {
-      color: #71717a;
+      color: var(--sd-text-muted, #71717a);
     }
   }
 
   .sd-command-palette-badges {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
 }
@@ -76,18 +76,18 @@
 
 .sd-command-palette-group-title {
   padding: 8px 12px 4px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #a1a1aa;
+  color: var(--sd-text-secondary, #a1a1aa);
 }
 
 .sd-command-palette-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.12s ease;
@@ -107,7 +107,7 @@
   }
 
   &-icon {
-    color: #c084fc;
+    color: var(--sd-accent-strong, #c084fc);
     flex-shrink: 0;
   }
 
@@ -120,7 +120,7 @@
   &-title {
     font-size: 13.5px;
     font-weight: 500;
-    color: #f4f4f5;
+    color: var(--sd-text-primary, #f4f4f5);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -128,7 +128,7 @@
 
   &-desc {
     font-size: 11.5px;
-    color: #71717a;
+    color: var(--sd-text-muted, #71717a);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -144,10 +144,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 40px 16px;
-  color: #71717a;
-  font-size: 13px;
+  color: var(--sd-text-muted, #71717a);
+  font-size: 0.875rem;
 }
 
 .sd-command-palette-footer {
@@ -155,16 +155,16 @@
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   background-color: rgba(0, 0, 0, 0.3);
-  font-size: 11px;
-  color: #71717a;
+  font-size: 0.75rem;
+  color: var(--sd-text-muted, #71717a);
 
   &-item {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
   }
 }
 

@@ -152,14 +152,14 @@ AppShell {
                             div { class: "flex items-center gap-2",
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if nav_collapsed() { ButtonVariant::Outline } else { ButtonVariant::Primary },
+                                    variant: if nav_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| nav_collapsed.set(!nav_collapsed()),
                                     left_icon: rsx! { Icon { kind: IconKind::Menu, size: 14 } },
                                     if nav_collapsed() { "Espandi Navbar" } else { "Comprimi Navbar" }
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if aside_collapsed() { ButtonVariant::Outline } else { ButtonVariant::Primary },
+                                    variant: if aside_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| aside_collapsed.set(!aside_collapsed()),
                                     left_icon: rsx! { Icon { kind: IconKind::Settings, size: 14 } },
                                     if aside_collapsed() { "Espandi Aside" } else { "Comprimi Aside" }
@@ -199,7 +199,7 @@ AppShell {
                                             }
                                             div { class: "flex items-center gap-2",
                                                 Button {
-                                                    size: ButtonSize::Xs,
+                                                    size: ButtonSize::Sm,
                                                     variant: ButtonVariant::Ghost,
                                                     left_icon: rsx! { Icon { kind: IconKind::Search, size: 13 } },
                                                     "Cerca"

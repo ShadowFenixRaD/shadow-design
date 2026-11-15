@@ -10,22 +10,23 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sd-space-2, 8px);
   width: 100%;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans, $font-sans);
 }
 
 .sd-select-label {
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: $zinc-300;
+  line-height: 1.2;
+  color: var(--sd-text-primary, $zinc-100);
   user-select: none;
 }
 
 .sd-select-description {
-  font-size: 11px;
-  color: $zinc-500;
-  margin-top: -2px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--sd-text-muted);
 }
 
 .sd-select-container {
@@ -42,50 +43,77 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 42px;
-  padding: 6px 14px;
-  background-color: #08080c;
-  color: $zinc-100;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  min-height: var(--sd-control-h-md, 40px);
+  padding: var(--sd-space-2, 8px) var(--sd-space-4, 16px);
+  background-color: var(--sd-surface-primary, $color-surface-1);
+  color: var(--sd-text-primary, $zinc-100);
+  border: var(--sd-border-width, 1px) solid var(--sd-border-default);
   border-radius: var(--sd-radius-md, $radius-md);
-  font-family: $font-sans;
-  font-size: 14px;
+  font-family: var(--sd-font-sans, $font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
   cursor: pointer;
   user-select: none;
   box-sizing: border-box;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
-  transition: all $duration-fast ease;
+  box-shadow: var(--sd-shadow-sm);
+  transition:
+    border-color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
+    background-color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
+    box-shadow var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+
+  &--sm {
+    min-height: var(--sd-control-h-sm, 32px);
+    padding: var(--sd-space-1, 4px) var(--sd-space-3, 12px);
+    font-size: 0.75rem;
+    border-radius: var(--sd-radius-sm, $radius-sm);
+  }
+
+  &--md {
+    min-height: var(--sd-control-h-md, 40px);
+    padding: var(--sd-space-2, 8px) var(--sd-space-4, 16px);
+    font-size: 0.875rem;
+    border-radius: var(--sd-radius-md, $radius-md);
+  }
+
+  &--lg {
+    min-height: var(--sd-control-h-lg, 48px);
+    padding: var(--sd-space-3, 12px) var(--sd-space-4, 16px);
+    font-size: 1rem;
+    border-radius: var(--sd-radius-lg, $radius-lg);
+  }
 
   &:hover:not(&--disabled) {
-    border-color: rgba(255, 255, 255, 0.45);
-    background-color: #0b0b12;
+    border-color: var(--sd-border-strong);
+    background-color: var(--sd-surface-secondary, $color-surface-2);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--sd-focus-ring, #c084fc);
-    outline-offset: 2px;
-  }
+  @include focus-ring;
 
   &--open {
-    border-color: var(--sd-focus-ring, rgba(168, 85, 247, 0.6));
-    background-color: var(--sd-surface-2, $color-surface-2);
-    box-shadow: 0 0 16px var(--sd-accent-glow, rgba(168, 85, 247, 0.35));
+    border-color: var(--sd-focus-ring);
+    background-color: var(--sd-surface-secondary, $color-surface-2);
+    box-shadow:
+      var(--sd-shadow-md),
+      0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.35));
   }
 
   &--error {
-    border-color: rgba(244, 63, 94, 0.7);
+    border-color: var(--sd-status-danger);
     &:hover {
-      border-color: #fb7185;
+      border-color: var(--sd-status-danger-text);
     }
   }
 
   &--disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
+    box-shadow: none;
   }
 
   &--glow {
-    box-shadow: 0 0 20px var(--sd-accent-glow, $violet-glow), inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      var(--sd-shadow-md),
+      0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, $violet-glow);
   }
 }
 
@@ -100,14 +128,14 @@
   white-space: nowrap;
 
   &--placeholder {
-    color: #8b8b94;
+    color: var(--sd-text-muted, #8b8b94);
   }
 }
 
 .sd-select-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-left: 8px;
   flex-shrink: 0;
 }
@@ -127,7 +155,7 @@
   transition: all $duration-fast ease;
 
   &:hover {
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     background-color: rgba(255, 255, 255, 0.1);
   }
 
@@ -162,21 +190,22 @@
   top: 100%;
   left: 0;
   right: 0;
-  margin-top: 6px;
+  margin-top: var(--sd-space-2, 8px);
   z-index: z('dropdown');
-  background-color: #0d0d14;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: $radius-md;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(255, 255, 255, 0.08);
+  background-color: var(--sd-surface-elevated, $color-surface-3);
+  border: var(--sd-border-width, 1px) solid var(--sd-border-default);
+  border-radius: var(--sd-radius-md, $radius-md);
+  box-shadow: var(--sd-shadow-lg);
   max-height: 280px;
   overflow-y: auto;
-  font-family: $font-sans;
-  padding: 6px;
+  font-family: var(--sd-font-sans, $font-sans);
+  padding: var(--sd-space-2, 8px);
   box-sizing: border-box;
-  @include specular-top(0.08);
 
   &--glow {
-    box-shadow: 0 0 30px $violet-glow, 0 16px 36px rgba(0, 0, 0, 0.8);
+    box-shadow:
+      var(--sd-shadow-lg),
+      0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, $violet-glow);
   }
 }
 
@@ -187,9 +216,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  margin-bottom: 6px;
-  background-color: #08080d;
+  padding: 8px 8px;
+  margin-bottom: 8px;
+  background-color: var(--sd-surface-primary, #08080d);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: $radius-sm;
   z-index: 2;
@@ -205,7 +234,7 @@
   background: transparent;
   border: none;
   color: $zinc-100;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-family: $font-sans;
   outline: none;
 
@@ -232,12 +261,12 @@
 
 // Group Header
 .sd-select-group-header {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: $zinc-500;
-  padding: 8px 10px 4px 10px;
+  padding: 8px 8px 4px 8px;
   user-select: none;
   font-family: $font-mono;
 }
@@ -248,9 +277,9 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-radius: var(--sd-radius-sm, $radius-sm);
-  font-size: 13px;
+  font-size: 0.875rem;
   color: $zinc-300;
   background: transparent;
   border: none;
@@ -263,7 +292,7 @@
 
   &:hover:not(&--disabled) {
     background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
   }
 
   &--active {
@@ -309,14 +338,14 @@
 }
 
 .sd-select-item-label {
-  font-size: 13px;
+  font-size: 0.875rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sd-select-item-description {
-  font-size: 11px;
+  font-size: 0.75rem;
   color: $zinc-400;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -335,7 +364,7 @@
 .sd-select-empty {
   padding: 16px 12px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: $zinc-400;
   user-select: none;
 }
@@ -344,7 +373,7 @@
 .sd-select-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   flex: 1;
   min-width: 0;
@@ -359,7 +388,7 @@
   border: 1px solid rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
   border-radius: var(--sd-radius-sm, $radius-sm);
   color: var(--sd-accent-strong, #f3e8ff);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
   user-select: none;
@@ -378,7 +407,7 @@
     transition: color $duration-fast ease;
 
     &:hover {
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
     }
   }
 }
@@ -386,17 +415,17 @@
 .sd-select-chip-counter {
   display: inline-flex;
   align-items: center;
-  padding: 2px 6px;
+  padding: 2px 8px;
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: $radius-sm;
   color: $zinc-400;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-family: $font-mono;
 }
 
 .sd-select-error {
-  font-size: 11px;
+  font-size: 0.75rem;
   color: $color-danger;
   font-weight: 500;
 }
@@ -407,7 +436,7 @@
   background: transparent;
   border: none;
   color: $zinc-100;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-family: $font-sans;
   outline: none;
   padding: 0;

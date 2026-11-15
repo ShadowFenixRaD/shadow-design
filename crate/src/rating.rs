@@ -37,10 +37,8 @@ pub fn Rating(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("rating").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("rating", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("rating", &class);
     #[cfg(feature = "theme")]
     let active_color_class = match theme_val.primary_color {
         crate::theme::PrimaryColor::Violet => "sd-rating--violet",
@@ -51,10 +49,6 @@ pub fn Rating(
         _ => "sd-rating--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let active_color_class = "sd-rating--violet";
 

@@ -97,7 +97,7 @@
     &:focus-visible {
       outline: 2px solid rgba(168, 85, 247, 0.5);
       outline-offset: -2px;
-      border-radius: 6px;
+      border-radius: 8px;
     }
 
     &__icon-container {
@@ -158,7 +158,7 @@
       color: #ffffff;
 
       .sd-bottom-nav-item__icon-container {
-        color: #c084fc;
+        color: var(--sd-accent-strong, #c084fc);
         transform: translateY(-1px);
         filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
       }
@@ -168,7 +168,7 @@
         height: 3px;
         left: 50%;
         transform: translateX(-50%);
-        border-radius: 9999px;
+        border-radius: 10000px;
         background: #a855f7;
         box-shadow: 0 0 8px rgba(168, 85, 247, 0.8), 0 0 14px rgba(168, 85, 247, 0.4);
         opacity: 1;

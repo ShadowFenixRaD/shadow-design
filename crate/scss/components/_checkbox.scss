@@ -8,7 +8,7 @@
 .sd-checkbox {
   display: inline-flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   user-select: none;
   font-family: $font-sans;
@@ -38,7 +38,13 @@
     width: 10px;
     height: 2px;
     background: currentColor;
-    border-radius: 9999px;
+    border-radius: 10000px;
+  }
+
+  input[type="checkbox"]:focus-visible + &__box,
+  .sd-visually-hidden:focus-visible + &__box {
+    outline: 2px solid var(--sd-accent-default, #a855f7);
+    outline-offset: 2px;
   }
 
   &__box {
@@ -47,8 +53,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background-color: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    background-color: var(--sd-surface-primary, $color-surface-1);
+    border: 1px solid var(--sd-border-strong, rgba(255, 255, 255, 0.34));
     transition: all $duration-fast ease;
 
     @include tactile-press(0.92);
@@ -102,7 +108,7 @@
     }
 
     &--checked-obsidian {
-      background-color: #18181b;
+      background-color: var(--sd-surface-tertiary, #18181b);
       border-color: rgba(255, 255, 255, 0.4);
       color: #ffffff;
       @include specular-top(0.2);
@@ -130,19 +136,19 @@
   }
 
   &__title {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-200;
   }
 
   &__description {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $zinc-400;
     line-height: 1.4;
   }
 
   &__error-text {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $color-danger;
     line-height: 1.4;
   }

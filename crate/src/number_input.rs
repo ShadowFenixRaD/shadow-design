@@ -52,6 +52,7 @@ pub fn NumberInput(
     #[props(default)] help_text: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] disabled: bool,
+    #[props(default)] size: crate::a11y::ControlSize,
     #[props(default)] glow: Option<bool>,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
@@ -75,43 +76,23 @@ pub fn NumberInput(
         (None, None) => None,
     };
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("number_input").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("number_input", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("number_input", glow);
-    #[cfg(feature = "theme")]
-    let error_class = if error.is_some() {
-        theme_val.input_border_class(true)
-    } else {
-        theme_val.input_border_class(false)
-    };
+    let size_class = format!("sd-number-input{}", size.class_modifier());
+    let resolved = crate::util::resolve_component_theme(
+        "number_input",
+        size,
+        glow,
+        &class,
+        "sd-number-input--glow",
+    );
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let radius_class = resolved.radius_class;
+    let glow_class = resolved.glow_class;
 
+    #[cfg(feature = "theme")]
+    let error_class = crate::theme::use_theme().read().input_border_class(error.is_some()).to_string();
     #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-number-input--glow".to_string()
-    } else {
-        String::new()
-    };
-    #[cfg(not(feature = "theme"))]
-    let error_class = if error.is_some() {
-        "sd-number-input--error"
-    } else {
-        ""
-    };
+    let error_class = if error.is_some() { "sd-number-input--error".to_string() } else { String::new() };
 
     let current_val = *value.read();
     let display_str = format_number_string(current_val, precision);
@@ -163,7 +144,7 @@ pub fn NumberInput(
             }
 
             div {
-                class: "sd-number-input-container {base_override} {error_class} {radius_class} {glow_class} {disabled_class}",
+                class: "sd-number-input-container {size_class} {base_override} {error_class} {radius_class} {glow_class} {disabled_class}",
 
                 if let Some(pref) = &prefix {
                     span { class: "sd-number-input__prefix", "{pref}" }
@@ -272,7 +253,9 @@ pub fn NumberInput(
                 p {
                     id: err_id.as_deref().unwrap_or(""),
                     class: "sd-number-input-error",
-                    "{err}"
+                    role: "alert",
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
                 }
             } else if let Some(help) = &help_text {
                 p {

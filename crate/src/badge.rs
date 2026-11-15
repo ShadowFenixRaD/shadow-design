@@ -62,16 +62,14 @@ pub fn Badge(
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("badge", &class);
     #[cfg(feature = "theme")]
     let radius = if pill {
         ""
     } else {
         theme_val.radius_scale.sm()
     };
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("badge").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("badge", &class);
     #[cfg(feature = "theme")]
     let default_badge_variant = theme_val.badge_variant_classes(variant);
     #[cfg(feature = "theme")]
@@ -95,9 +93,6 @@ pub fn Badge(
     };
 
     #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let variant_class = variant.scss_class().to_string();
     #[cfg(not(feature = "theme"))]

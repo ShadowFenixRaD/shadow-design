@@ -137,19 +137,9 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("breadcrumbs")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("breadcrumbs", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("breadcrumbs", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let render_separator = |idx: usize| -> Element {
         if let Some(ref custom_sep) = props.separator {

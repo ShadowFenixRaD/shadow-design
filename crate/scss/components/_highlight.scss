@@ -12,7 +12,7 @@
   .sd-highlight {
     --sd-highlight-color: rgba(168, 85, 247, 0.28);
     background-color: var(--sd-highlight-color);
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     font-weight: 600;
     padding: 0.125rem 0.25rem;
     border-radius: 0.25rem;

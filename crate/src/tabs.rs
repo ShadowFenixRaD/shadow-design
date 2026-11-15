@@ -53,17 +53,7 @@ pub fn TabList(
     };
     use_context_provider(|| TabListCtx { base_id: base_id.clone() });
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tabs").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tabs", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("tabs", &class);
 
     rsx! {
         div {
@@ -110,17 +100,7 @@ pub fn Tab(
     let active_class = if is_active { "sd-tab--active" } else { "" };
     let disabled_class = if disabled { "sd-tab--disabled" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tab").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tab", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("tab", &class);
 
     let handle_keydown = move |e: KeyboardEvent| {
         let navigate_tab = |dir: &'static str| {
@@ -224,8 +204,6 @@ pub fn TabPanel(
     /// Panel body contents.
     children: Element,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
 
     let is_active = *active.read() == value;
 
@@ -239,15 +217,9 @@ pub fn TabPanel(
     let tab_id = format!("{base_id}-tab-{val_sanitized}");
     let panel_id = format!("{base_id}-panel-{val_sanitized}");
 
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tab-panel").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tab-panel", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("tab-panel", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     rsx! {
         div {

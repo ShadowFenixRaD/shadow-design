@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 def compile_scss():
-    cmd = ["npx", "sass", "crate/scss/main.scss", "target/compiled_styles.css"]
-    res = subprocess.run(cmd, capture_output=True, text=True, shell=True)
+    cmd = ["npx", "--yes", "sass", "crate/scss/main.scss", "target/compiled_styles.css"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"Error compiling SCSS:\n{res.stderr}")
         sys.exit(1)

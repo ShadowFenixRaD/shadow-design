@@ -44,20 +44,20 @@
     justify-content: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 9999px;
+    border-radius: 10000px;
     margin-bottom: 1rem;
     border: 1px solid rgba(255, 255, 255, 0.08);
 
     &--destructive {
       background-color: rgba(239, 68, 68, 0.12);
-      color: #ef4444;
+      color: var(--sd-status-danger, #ef4444);
       border-color: rgba(239, 68, 68, 0.3);
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
     }
 
     &--primary {
       background-color: rgba(168, 85, 247, 0.12);
-      color: #c084fc;
+      color: var(--sd-accent-strong, #c084fc);
       border-color: rgba(168, 85, 247, 0.3);
       box-shadow: 0 0 16px rgba(168, 85, 247, 0.2);
     }
@@ -66,14 +66,14 @@
   .sd-alert-dialog-title {
     font-size: 1.125rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     margin-bottom: 0.5rem;
     line-height: 1.35;
   }
 
   .sd-alert-dialog-desc {
     font-size: 0.875rem;
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
     line-height: 1.5;
     margin-bottom: 1.5rem;
   }

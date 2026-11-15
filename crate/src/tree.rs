@@ -187,17 +187,11 @@ pub fn TreeView(
 ) -> Element {
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tree_view").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tree_view", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("tree_view", &class);
     #[cfg(feature = "theme")]
     let radius = theme_val.radius_scale.sm();
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

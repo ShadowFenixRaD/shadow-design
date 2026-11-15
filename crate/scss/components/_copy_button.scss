@@ -15,7 +15,7 @@
     border-radius: 0.5rem;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #d4d4d8;
+    color: var(--sd-text-primary, #d4d4d8);
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -25,7 +25,7 @@
     &:hover {
       background: rgba(255, 255, 255, 0.09);
       border-color: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
     }
 
     &:active {
@@ -44,12 +44,12 @@
     &--copied {
       background: rgba(16, 185, 129, 0.15);
       border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
+      color: var(--sd-status-success-text, #34d399);
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
 
       &:hover {
         background: rgba(16, 185, 129, 0.2);
-        color: #6ee7b7;
+        color: var(--sd-status-success-text, #6ee7b7);
       }
     }
   }

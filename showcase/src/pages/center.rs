@@ -88,13 +88,13 @@ pub fn CenterPage() -> Element {
                             div { class: "flex flex-wrap gap-2",
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if !inline() { ButtonVariant::Primary } else { ButtonVariant::Outline },
+                                    variant: if !inline() { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                     onclick: move |_| inline.set(false),
                                     "Block (display: flex)"
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if inline() { ButtonVariant::Primary } else { ButtonVariant::Outline },
+                                    variant: if inline() { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                     onclick: move |_| inline.set(true),
                                     "Inline (display: inline-flex)"
                                 }

@@ -135,7 +135,7 @@ pub fn CardsPage() -> Element {
     progress: Some(82.0),
     buttons: rsx! {
         Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Connetti" }
-        Button { size: ButtonSize::Sm, variant: ButtonVariant::Outline, "Dettagli" }
+        Button { size: ButtonSize::Sm, variant: ButtonVariant::Secondary, "Dettagli" }
     },
     image: Some("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80".to_string()),
     footer: rsx! {

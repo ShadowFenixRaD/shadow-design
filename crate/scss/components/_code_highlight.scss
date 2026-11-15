@@ -7,7 +7,7 @@
 .sd-code-block {
   width: 100%;
   border-radius: 12px;
-  background-color: #050508;
+  background-color: var(--sd-surface-void, #050508);
   border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
@@ -16,18 +16,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 14px;
+    padding: 8px 16px;
     background-color: rgba(255, 255, 255, 0.02);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   &-lang-badge {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-family: var(--font-mono, monospace);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
     padding: 2px 8px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.04);
@@ -41,7 +41,7 @@
   }
 
   &-body {
-    padding: 14px 0;
+    padding: 16px 0;
     overflow-x: auto;
   }
 
@@ -49,7 +49,7 @@
     margin: 0;
     padding: 0;
     font-family: var(--font-mono, monospace);
-    font-size: 13px;
+    font-size: 0.875rem;
     line-height: 1.6;
     background: transparent;
   }
@@ -73,7 +73,7 @@
     &--highlighted {
       background-color: rgba(168, 85, 247, 0.12);
       border-left: 3px solid #a855f7;
-      padding-left: 13px;
+      padding-left: 12px;
     }
 
     &-number {
@@ -81,14 +81,14 @@
       flex-shrink: 0;
       text-align: right;
       padding-right: 16px;
-      color: #52525b;
+      color: var(--sd-text-muted, #52525b);
       user-select: none;
     }
 
     &-text {
       flex: 1;
       white-space: pre;
-      color: #e4e4e7;
+      color: var(--sd-text-primary, #e4e4e7);
     }
   }
 }
@@ -96,7 +96,7 @@
 // Token color categories
 .sd-token {
   &-keyword {
-    color: #c084fc;
+    color: var(--sd-accent-strong, #c084fc);
     font-weight: 500;
   }
 
@@ -109,11 +109,11 @@
   }
 
   &-string {
-    color: #34d399;
+    color: var(--sd-status-success-text, #34d399);
   }
 
   &-comment {
-    color: #71717a;
+    color: var(--sd-text-muted, #71717a);
     font-style: italic;
   }
 
@@ -122,11 +122,11 @@
   }
 
   &-operator {
-    color: #e4e4e7;
+    color: var(--sd-text-primary, #e4e4e7);
   }
 
   &-plain {
-    color: #f4f4f5;
+    color: var(--sd-text-primary, #f4f4f5);
   }
 }
 

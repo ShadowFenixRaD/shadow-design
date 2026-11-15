@@ -167,10 +167,8 @@ pub fn PopoverDropdown(
     } else {
         ""
     };
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("popover").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("popover", "");
 
     rsx! {
         if ctx.close_on_click_outside {

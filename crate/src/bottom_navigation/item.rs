@@ -35,17 +35,9 @@ pub struct BottomNavItemProps {
 /// Singola destinazione all'interno della barra di navigazione inferiore.
 #[component]
 pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("bottom_nav_item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("bottom_nav_item", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("bottom_nav_item", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let active_class = if props.active { "sd-bottom-nav-item--active" } else { "" };
     let disabled_class = if props.disabled { "sd-bottom-nav-item--disabled" } else { "" };

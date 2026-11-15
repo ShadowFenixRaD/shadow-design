@@ -13,7 +13,7 @@
     border-radius: $radius-full;
     position: relative;
     user-select: none;
-    gap: 3px;
+    gap: 4px;
     max-width: 100%;
     box-sizing: border-box;
     @include specular-top(0.04);
@@ -22,17 +22,17 @@
       padding: 2px;
 
       .sd-segmented-control__item {
-        padding: 3px 8px;
-        font-size: 11px;
+        padding: 4px 8px;
+        font-size: 0.75rem;
       }
     }
 
     &--md {
-      padding: 3px;
+      padding: 4px;
 
       .sd-segmented-control__item {
-        padding: 5px 12px;
-        font-size: 12px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
       }
     }
 
@@ -40,8 +40,8 @@
       padding: 4px;
 
       .sd-segmented-control__item {
-        padding: 7px 14px;
-        font-size: 13px;
+        padding: 8px 16px;
+        font-size: 0.875rem;
       }
     }
 
@@ -67,7 +67,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
       border: 1px solid transparent;
       background: transparent;
@@ -82,15 +82,17 @@
       overflow: hidden;
 
       &:hover:not(&--disabled) {
-        color: $zinc-200;
-        background-color: rgba(255, 255, 255, 0.04);
+        color: var(--sd-text-primary);
+        background-color: var(--sd-surface-hover);
       }
 
       &--active {
-        color: #ffffff !important;
-        background-color: #171722 !important;
-        border-color: rgba(168, 85, 247, 0.45) !important;
-        box-shadow: 0 0 16px rgba(107, 33, 168, 0.35);
+        color: var(--sd-text-primary) !important;
+        background-color: var(--sd-surface-elevated) !important;
+        border-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.45) !important;
+        box-shadow:
+          var(--sd-shadow-sm),
+          0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(107, 33, 168, 0.35));
         font-weight: 600;
       }
 

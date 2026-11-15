@@ -98,7 +98,7 @@ pub fn KeytipPage() -> Element {
                                 key_sequence: "Ctrl+P".to_string(),
                                 visible: Some(visible()),
                                 Button {
-                                    variant: ButtonVariant::Outline,
+                                    variant: ButtonVariant::Secondary,
                                     "Cerca"
                                 }
                             }

@@ -48,7 +48,7 @@ Modal {
                 "Annulla"
             }
             Button {
-                variant: ButtonVariant::Danger,
+                variant: ButtonVariant::Destructive,
                 onclick: move |_| is_open.set(false),
                 "Elimina"
             }

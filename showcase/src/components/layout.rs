@@ -13,6 +13,7 @@ pub fn Layout() -> Element {
     let primary = theme().primary_color;
     let radius = theme().radius_scale;
     let glow = theme().glow_mode;
+    let color_scheme = theme().color_scheme;
 
     // Scorciatoia globale nativa Ctrl+K (SC-24)
     use_hotkey("Ctrl+K", move || {
@@ -168,6 +169,28 @@ pub fn Layout() -> Element {
                                 GlowMode::Subtle => "Subtle",
                                 GlowMode::Expressive => "Expressive",
                             }
+                        }
+                    }
+
+                    // Toggle Color Scheme (Dark / Light)
+                    div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
+                        button {
+                            r#type: "button",
+                            title: "Cambia schema cromatico (Dark / Light)",
+                            aria_label: "Cambia schema cromatico (Dark / Light)",
+                            class: format!("flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", seg_inactive_class),
+                            onclick: move |_| {
+                                let next = match color_scheme {
+                                    ColorScheme::Dark => ColorScheme::Light,
+                                    ColorScheme::Light => ColorScheme::Dark,
+                                };
+                                theme.write().color_scheme = next;
+                            },
+                            match color_scheme {
+                                ColorScheme::Dark => rsx! { Icon { kind: IconKind::Moon, size: 12 } },
+                                ColorScheme::Light => rsx! { Icon { kind: IconKind::Sun, size: 12 } },
+                            }
+                            span { class: "hidden xl:inline", "{color_scheme.name()}" }
                         }
                     }
 

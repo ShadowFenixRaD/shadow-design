@@ -81,12 +81,8 @@ pub fn ContextMenuContent(
         ""
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("context_menu").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("context_menu", "");
 
     rsx! {
         // Transparent backdrop to close menu on click outside

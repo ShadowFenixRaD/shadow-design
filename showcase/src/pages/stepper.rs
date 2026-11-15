@@ -146,7 +146,7 @@ pub fn StepperPage() -> Element {
                                 div { class: "flex space-x-2",
                                     Button {
                                         size: ButtonSize::Sm,
-                                        variant: ButtonVariant::Outline,
+                                        variant: ButtonVariant::Secondary,
                                         disabled: active_step() == 0,
                                         onclick: move |_| {
                                             if active_step() > 0 {

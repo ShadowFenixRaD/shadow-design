@@ -100,17 +100,7 @@ pub fn Timeline(
     let align_class = align.scss_class();
     let line_class = line_variant.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("timeline").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("timeline", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline", &class);
 
     let combined_class = format!(
         "sd-timeline {align_class} {line_class} {base_override} {class_modifiers} {class}"
@@ -153,17 +143,7 @@ pub fn TimelineItem(
     let effective_line = line_variant.unwrap_or(ctx.line_variant);
     let line_class = effective_line.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("timeline_item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("timeline_item", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline_item", &class);
 
     let combined_class = format!(
         "sd-timeline-item {state_class} {line_class} {base_override} {class_modifiers} {class}"

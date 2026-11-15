@@ -38,7 +38,7 @@
     font-family: $font-sans;
     font-weight: 500;
     line-height: 1;
-    border-radius: 9999px;
+    border-radius: 10000px;
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -58,29 +58,29 @@
     // Size variants
     &--sm {
       height: 26px;
-      padding: 0 10px;
-      font-size: 12px;
-      gap: 5px;
+      padding: 0 8px;
+      font-size: 0.75rem;
+      gap: 4px;
     }
 
     &--md {
       height: 32px;
-      padding: 0 14px;
-      font-size: 13px;
-      gap: 6px;
+      padding: 0 16px;
+      font-size: 0.875rem;
+      gap: 8px;
     }
 
     &--lg {
       height: 38px;
-      padding: 0 18px;
-      font-size: 14px;
+      padding: 0 16px;
+      font-size: 0.875rem;
       gap: 8px;
     }
 
     // Visual Style Variants
     // 1. Filled (Default)
     &--filled {
-      background-color: #0c0c12;
+      background-color: var(--sd-surface-secondary, #0c0c12);
       border-color: rgba(255, 255, 255, 0.14);
       color: $zinc-300;
 
@@ -106,7 +106,7 @@
 
       &:hover:not(:disabled) {
         border-color: rgba(255, 255, 255, 0.38);
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
         background-color: rgba(255, 255, 255, 0.03);
       }
 
@@ -126,7 +126,7 @@
 
       &:hover:not(:disabled) {
         background-color: rgba(255, 255, 255, 0.08);
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
       }
 
       &.sd-chip--checked {
@@ -145,7 +145,7 @@
 
       &:hover:not(:disabled) {
         background-color: rgba(255, 255, 255, 0.06);
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
       }
 
       &.sd-chip--checked {

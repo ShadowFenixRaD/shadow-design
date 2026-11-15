@@ -43,7 +43,7 @@
   .sd-loading-overlay-desc {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #e4e4e7;
+    color: var(--sd-text-primary, #e4e4e7);
     margin: 0;
     letter-spacing: -0.01em;
   }

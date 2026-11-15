@@ -74,7 +74,7 @@ pub fn NavbarDemoPage() -> Element {
                                 span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Componenti" }
                                 span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Documentazione" }
                                 Button {
-                                    size: ButtonSize::Xs,
+                                    size: ButtonSize::Sm,
                                     variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 13 } },
                                     "Accedi"

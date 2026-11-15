@@ -9,7 +9,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   font-family: $font-sans;
 }
@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: $zinc-300;
   user-select: none;
@@ -33,13 +33,13 @@
 
 .sd-textarea {
   width: 100%;
-  padding: 10px 14px;
-  background-color: #08080c;
+  padding: 8px 16px;
+  background-color: var(--sd-surface-primary, #08080c);
   color: $zinc-100;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: $radius-md;
   font-family: $font-sans;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   outline: none;
   box-sizing: border-box;
@@ -63,7 +63,7 @@
   &--error {
     border-color: rgba(244, 63, 94, 0.7);
     &:focus {
-      border-color: #fb7185;
+      border-color: var(--sd-status-danger-text, #fb7185);
       @include glow(rgba(244, 63, 94, 0.3), 16px);
     }
   }
@@ -100,7 +100,7 @@
   transition: all $duration-fast ease;
 
   &:hover {
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     background-color: rgba(255, 255, 255, 0.1);
   }
 
@@ -115,7 +115,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 0.75rem;
 }
 
 .sd-textarea-error {
@@ -130,12 +130,12 @@
 .sd-textarea-counter {
   margin-left: auto;
   font-family: $font-mono;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: $zinc-500;
   user-select: none;
 
   &--limit {
-    color: #fb7185;
+    color: var(--sd-status-danger-text, #fb7185);
     font-weight: 600;
   }
 }

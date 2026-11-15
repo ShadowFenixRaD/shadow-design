@@ -141,7 +141,7 @@ pub fn App() -> Element {
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: ButtonVariant::Outline,
+                                variant: ButtonVariant::Secondary,
                                 left_icon: rsx! { Icon { kind: IconKind::Settings, size: 13 } },
                                 onclick: move |_| { nav.push(crate::Route::ThemeBuilderPage {}); },
                                 "Theme Builder Studio"

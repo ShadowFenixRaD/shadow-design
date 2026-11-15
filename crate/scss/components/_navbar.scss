@@ -48,14 +48,14 @@
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: $radius-md;
     color: $zinc-200;
-    padding: 6px;
+    padding: 8px;
     cursor: pointer;
     transition: background-color $duration-fast ease, border-color $duration-fast ease;
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.08);
       border-color: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
     }
 
     &:focus-visible {

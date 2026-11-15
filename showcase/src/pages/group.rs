@@ -59,7 +59,7 @@ pub fn GroupPage() -> Element {
     wrap: true,
     grow: false,
     Button { variant: ButtonVariant::Primary, "Azione Primaria" }
-    Button { variant: ButtonVariant::Outline, "Azione Secondaria" }
+    Button { variant: ButtonVariant::Secondary, "Azione Secondaria" }
     Badge { label: "Stato Attivo".to_string(), variant: BadgeVariant::Success }
 }"#
     .to_string();
@@ -86,7 +86,7 @@ pub fn GroupPage() -> Element {
                                 grow: grow(),
                                 class: "w-full",
                                 Button { variant: ButtonVariant::Primary, size: ButtonSize::Sm, "Primario" }
-                                Button { variant: ButtonVariant::Outline, size: ButtonSize::Sm, "Secondario" }
+                                Button { variant: ButtonVariant::Secondary, size: ButtonSize::Sm, "Secondario" }
                                 Button { variant: ButtonVariant::Ghost, size: ButtonSize::Sm, "Ghost" }
                                 Badge { label: "Mesh Online".to_string(), variant: BadgeVariant::Success, dot: true }
                                 Badge { label: "Kyber-1024".to_string(), variant: BadgeVariant::Primary }

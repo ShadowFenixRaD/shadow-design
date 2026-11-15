@@ -1,6 +1,7 @@
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::locale::use_locale;
 use dioxus::prelude::*;
+use crate::icon::{Icon, IconKind};
 
 /// Componente `Textarea` multilinea con supporto ad autosize reattivo, conteggio caratteri,
 /// cancellazione rapida (clearable) e integrazione con il tema Shadow.
@@ -60,29 +61,17 @@ pub fn Textarea(
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("textarea").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("textarea", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("textarea", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-textarea--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "textarea",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-textarea--glow",
+    );
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let radius_class = resolved.radius_class;
+    let glow_class = resolved.glow_class;
 
     let text_val = value();
     let locale = use_locale();
@@ -186,7 +175,13 @@ pub fn Textarea(
                 div {
                     class: "sd-textarea-footer",
                     if let Some(ref err) = error {
-                        span { id: err_id.as_deref(), class: "sd-textarea-error", "{err}" }
+                        span {
+                            id: err_id.as_deref(),
+                            class: "sd-textarea-error",
+                            role: "alert",
+                            Icon { kind: IconKind::AlertCircle, size: 14 }
+                            span { "{err}" }
+                        }
                     } else if let Some(help) = help_text {
                         span { id: help_id.as_deref(), class: "sd-textarea-help", "{help}" }
                     } else {

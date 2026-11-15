@@ -8,13 +8,13 @@
   .sd-number-input-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
     font-family: $font-sans;
   }
 
   .sd-number-input-label {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-300;
     user-select: none;
@@ -25,15 +25,30 @@
     display: flex;
     align-items: center;
     width: 100%;
-    height: 42px;
-    background-color: #08080c;
-    color: $zinc-100;
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    height: var(--sd-control-h-md, 40px);
+    background-color: var(--sd-surface-primary, #08080c);
+    color: var(--sd-text-primary, $zinc-100);
+    border: var(--sd-border-width, 1px) solid var(--sd-border-default);
     border-radius: var(--sd-radius-md, $radius-md);
     box-sizing: border-box;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--sd-shadow-sm);
     overflow: hidden;
-    transition: all $duration-fast ease;
+    transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+
+    &.sd-number-input--sm {
+      height: var(--sd-control-h-sm, 32px);
+      border-radius: var(--sd-radius-sm, $radius-sm);
+    }
+
+    &.sd-number-input--md {
+      height: var(--sd-control-h-md, 40px);
+      border-radius: var(--sd-radius-md, $radius-md);
+    }
+
+    &.sd-number-input--lg {
+      height: var(--sd-control-h-lg, 48px);
+      border-radius: var(--sd-radius-lg, $radius-lg);
+    }
 
     &:focus-within {
       border-color: var(--sd-focus-ring, rgba(168, 85, 247, 0.6));
@@ -45,7 +60,7 @@
       border-color: rgba(244, 63, 94, 0.7);
 
       &:focus-within {
-        border-color: #fb7185;
+        border-color: var(--sd-status-danger-text, #fb7185);
         box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
       }
     }
@@ -68,8 +83,8 @@
   .sd-number-input__suffix {
     display: inline-flex;
     align-items: center;
-    padding: 0 10px;
-    font-size: 13px;
+    padding: 0 8px;
+    font-size: 0.875rem;
     font-family: $font-mono;
     color: $zinc-400;
     user-select: none;
@@ -93,12 +108,12 @@
     outline: none;
     color: $zinc-100;
     font-family: $font-mono;
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 0 12px;
     box-sizing: border-box;
 
     &::placeholder {
-      color: #8b8b94;
+      color: var(--sd-text-muted, #8b8b94);
       font-family: $font-sans;
     }
   }
@@ -133,7 +148,7 @@
 
     &:active:not(:disabled) {
       background-color: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
     }
 
     &--up {
@@ -147,14 +162,14 @@
   }
 
   .sd-number-input-error {
-    font-size: 11px;
-    color: #fb7185;
+    font-size: 0.75rem;
+    color: var(--sd-status-danger-text, #fb7185);
     margin: 0;
     font-family: $font-sans;
   }
 
   .sd-number-input-help {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $zinc-400;
     margin: 0;
     font-family: $font-sans;

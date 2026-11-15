@@ -191,6 +191,41 @@ impl RadiusScale {
     }
 }
 
+/// Schema cromatico globale (Dark / Light).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum ColorScheme {
+    #[default]
+    Dark,
+    Light,
+}
+
+impl ColorScheme {
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "Dark",
+            ColorScheme::Light => "Light",
+        }
+    }
+
+    #[must_use]
+    pub fn scheme_class(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "sd-scheme-dark",
+            ColorScheme::Light => "sd-scheme-light",
+        }
+    }
+
+    #[must_use]
+    pub fn attr_value(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "dark",
+            ColorScheme::Light => "light",
+        }
+    }
+}
+
 /// Intensità del micro-glow ottico radiale.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -307,6 +342,7 @@ struct ColorTokens {
 #[cfg_attr(feature = "serde", serde(default))]
 pub struct Theme {
     pub name: String,
+    pub color_scheme: ColorScheme,
     pub primary_color: PrimaryColor,
     pub radius_scale: RadiusScale,
     pub elevation_style: ElevationStyle,
@@ -355,10 +391,8 @@ pub struct Theme {
     // Classi dei componenti (Livello 1 fallback)
     pub button_primary: String,
     pub button_secondary: String,
-    pub button_outline: String,
     pub button_ghost: String,
-    pub button_danger: String,
-    pub button_success: String,
+    pub button_destructive: String,
 
     pub card_base: String,
     pub card_header: String,
@@ -966,6 +1000,7 @@ impl Theme {
 
         Self {
             name: "Ultraviolet Shadow".to_string(),
+            color_scheme: ColorScheme::Dark,
             primary_color: PrimaryColor::Violet,
             radius_scale: RadiusScale::Medium,
             elevation_style: ElevationStyle::NeonGlow,
@@ -1009,10 +1044,8 @@ impl Theme {
 
             button_primary: "sd-btn--primary".to_string(),
             button_secondary: "sd-btn--secondary".to_string(),
-            button_outline: "sd-btn--outline".to_string(),
             button_ghost: "sd-btn--ghost".to_string(),
-            button_danger: "sd-btn--danger".to_string(),
-            button_success: "sd-btn--success".to_string(),
+            button_destructive: "sd-btn--destructive".to_string(),
 
             card_base: "sd-card".to_string(),
             card_header: "sd-card__header".to_string(),
@@ -1275,10 +1308,8 @@ impl Theme {
         match variant {
             ButtonVariant::Primary => &self.button_primary,
             ButtonVariant::Secondary => &self.button_secondary,
-            ButtonVariant::Outline => &self.button_outline,
             ButtonVariant::Ghost => &self.button_ghost,
-            ButtonVariant::Danger => &self.button_danger,
-            ButtonVariant::Success => &self.button_success,
+            ButtonVariant::Destructive => &self.button_destructive,
         }
     }
 
@@ -1532,13 +1563,16 @@ pub fn ThemeProvider(
         GlowMode::Subtle => "sd-glow-subtle",
         GlowMode::Expressive => "sd-glow-expressive",
     };
+    let scheme_class = theme_val.color_scheme.scheme_class();
+    let scheme_attr = theme_val.color_scheme.attr_value();
     let css_vars = theme_val.to_css_variables();
     let inline_vars = theme_val.to_inline_css_variables();
 
     rsx! {
         div {
-            class: "sd-theme-wrapper sd-theme-{prefix} {radius_class} {glow_class}",
+            class: "sd-theme-wrapper sd-theme-{prefix} {radius_class} {glow_class} {scheme_class}",
             "data-sd-theme": "{prefix}",
+            "data-sd-color-scheme": "{scheme_attr}",
             style: "display: contents; {inline_vars}",
             document::Style { "{css_vars}" }
             {children}

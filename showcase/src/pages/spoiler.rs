@@ -123,7 +123,7 @@ Spoiler {
                             div { class: "flex items-center gap-2",
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: ButtonVariant::Outline,
+                                    variant: ButtonVariant::Secondary,
                                     onclick: move |_| controlled_expanded.toggle(),
                                     if controlled_expanded() { "Controlla: Riduci" } else { "Controlla: Espandi" }
                                 }

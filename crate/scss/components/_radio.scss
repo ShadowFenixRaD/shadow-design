@@ -14,7 +14,7 @@
   }
 
   .sd-radio-group-label {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-300;
     user-select: none;
@@ -53,7 +53,7 @@
   .sd-radio {
     display: inline-flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
     cursor: pointer;
     user-select: none;
     transition: opacity $duration-fast ease;
@@ -79,14 +79,14 @@
     min-width: 18px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    background-color: #08080c;
+    background-color: var(--sd-surface-primary, #08080c);
     box-sizing: border-box;
     margin-top: 2px;
     transition: all $duration-fast ease;
 
     &--checked {
-      border-color: #a855f7;
-      color: #a855f7;
+      border-color: var(--sd-accent, #a855f7);
+      color: var(--sd-accent, #a855f7);
       box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
 
       .sd-radio__dot {
@@ -97,7 +97,7 @@
 
     &--checked-obsidian {
       border-color: #e4e4e7;
-      color: #e4e4e7;
+      color: var(--sd-text-primary, #e4e4e7);
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 
       .sd-radio__dot {
@@ -107,8 +107,8 @@
     }
 
     &--checked-crimson {
-      border-color: #f43f5e;
-      color: #f43f5e;
+      border-color: var(--sd-status-danger, #f43f5e);
+      color: var(--sd-status-danger, #f43f5e);
       box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
 
       .sd-radio__dot {
@@ -129,8 +129,8 @@
     }
 
     &--checked-emerald {
-      border-color: #10b981;
-      color: #10b981;
+      border-color: var(--sd-status-success, #10b981);
+      color: var(--sd-status-success, #10b981);
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
 
       .sd-radio__dot {
@@ -155,13 +155,13 @@
   }
 
   .sd-radio__label {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-200;
   }
 
   .sd-radio__description {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: $zinc-400;
   }
 
@@ -174,7 +174,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 16px;
-    background-color: #08080c;
+    background-color: var(--sd-surface-primary, #08080c);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--sd-radius-md, $radius-md);
     cursor: pointer;
@@ -244,20 +244,20 @@
   }
 
   .sd-radio-card__title {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: $zinc-100;
   }
 
   .sd-radio-card__description {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: $zinc-400;
   }
 
   .sd-radio-card__badge {
-    font-size: 10px;
+    font-size: 0.75rem;
     font-family: $font-mono;
-    padding: 2px 6px;
+    padding: 2px 8px;
     border-radius: 4px;
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -265,13 +265,13 @@
   }
 
   .sd-radio-group-error {
-    font-size: 11px;
-    color: #fb7185;
+    font-size: 0.75rem;
+    color: var(--sd-status-danger-text, #fb7185);
     margin: 0;
   }
 
   .sd-radio-group-help {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $zinc-400;
     margin: 0;
   }
