@@ -8,7 +8,7 @@ pub fn CardActionArea(
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(default)] disabled: bool,
     #[props(default)] class: String,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
     let action_id = crate::a11y::use_unique_id("card-action", None);
     let state_cls = if !disabled {
@@ -50,7 +50,7 @@ pub fn CardActionArea(
 /// Scheda contenitore arricchita con testata multimediale immersiva (video o immagine ad aspect ratio fisso).
 #[component]
 pub fn MediaCard(
-    image_url: String,
+    #[props(default)] image_url: String,
     #[props(default)] video_url: Option<String>,
     #[props(default = 16.0 / 9.0)] aspect_ratio: f64,
     #[props(default)] title: Option<String>,

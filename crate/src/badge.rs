@@ -51,7 +51,7 @@ impl BadgeVariant {
 
 #[component]
 pub fn Badge(
-    label: String,
+    #[props(default)] label: String,
     #[props(default)] variant: BadgeVariant,
     #[props(default)] pill: bool,
     #[props(default)] dot: bool,

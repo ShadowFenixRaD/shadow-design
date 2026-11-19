@@ -257,13 +257,13 @@ pub fn generate_stacked_area_band_path(
 /// Contenitore responsive SVG per i grafici vettoriali Shadow.
 #[component]
 pub fn ChartContainer(
-    view_box: String,
+    #[props(default = "0 0 600 300".to_string())] view_box: String,
     #[props(default = 300)] height: u32,
     #[props(default)] class: String,
     #[props(default = "xMidYMid meet".to_string())] preserve_aspect_ratio: String,
     #[props(default)] onmouseleave: Option<EventHandler<MouseEvent>>,
     #[props(default)] onpointerleave: Option<EventHandler<PointerEvent>>,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
     rsx! {
         div {
@@ -302,10 +302,10 @@ pub fn ChartContainer(
 /// Griglia cartesiana con linee guida cartesiane a bassa opacità.
 #[component]
 pub fn ChartGrid(
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+    #[props(default)] x: f64,
+    #[props(default)] y: f64,
+    #[props(default = 530.0)] width: f64,
+    #[props(default = 200.0)] height: f64,
     #[props(default = 4)] y_ticks: usize,
     #[props(default = true)] horizontal: bool,
     #[props(default = false)] vertical: bool,
@@ -358,10 +358,11 @@ pub fn ChartGrid(
 /// Legenda interattiva con toggle di visibilità delle serie.
 #[component]
 pub fn ChartLegend(
-    series: Vec<ChartSeries>,
-    hidden_series: Signal<std::collections::BTreeSet<String>>,
+    #[props(default)] series: Vec<ChartSeries>,
+    #[props(optional)] hidden_series: Option<Signal<std::collections::BTreeSet<String>>>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut hidden_series = crate::util::use_controllable_signal(hidden_series, std::collections::BTreeSet::new);
     rsx! {
         div { class: "sd-chart__legend flex flex-wrap items-center justify-center gap-4 mt-3 text-xs font-mono {class}",
             for (idx, s) in series.into_iter().enumerate() {
@@ -409,8 +410,8 @@ pub fn ChartLegend(
 /// Tooltip popover per grafico con visualizzazione coordinate e valori allineato alla posizione del mouse.
 #[component]
 pub fn ChartTooltip(
-    title: String,
-    entries: Vec<(String, String, String)>,
+    #[props(default)] title: String,
+    #[props(default)] entries: Vec<(String, String, String)>,
     #[props(default = 0.0)] x: f64,
     #[props(default = 0.0)] y: f64,
     #[props(default = 0.0)] x_percent: f64,

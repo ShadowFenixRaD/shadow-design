@@ -18,8 +18,8 @@ pub enum BarChartType {
 /// Istogramma vettoriale SVG a barre verticali o orizzontali, raggruppate o impilate.
 #[component]
 pub fn BarChart(
-    data: Vec<ChartDataPoint>,
-    series: Vec<ChartSeries>,
+    #[props(default)] data: Vec<ChartDataPoint>,
+    #[props(default)] series: Vec<ChartSeries>,
     #[props(default)] orientation: ChartOrientation,
     #[props(default)] chart_type: BarChartType,
     #[props(default = 4)] bar_radius: u32,

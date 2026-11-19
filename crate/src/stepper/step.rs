@@ -35,6 +35,7 @@ pub struct StepperStepProps {
     #[props(default)]
     pub step: usize,
     /// Etichetta testuale principale dello step.
+    #[props(default)]
     pub label: String,
     /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
     #[props(default)]

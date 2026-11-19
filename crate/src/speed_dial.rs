@@ -27,6 +27,7 @@ impl SpeedDialDirection {
 #[component]
 pub fn Fab(
     /// Icon displayed inside the button.
+    #[props(default = IconKind::Plus)]
     icon: IconKind,
     /// Accessible title or tooltip label.
     #[props(default)]
@@ -64,6 +65,7 @@ pub struct SpeedDialContext {
 #[component]
 pub fn SpeedDialAction(
     /// Icon displayed inside the button.
+    #[props(default = IconKind::Plus)]
     icon: IconKind,
     /// Optional text label shown next to the button.
     #[props(default)]
@@ -121,7 +123,7 @@ pub fn SpeedDial(
     #[props(default)]
     direction: SpeedDialDirection,
     /// Optional external signal controlling open/closed state.
-    #[props(default)]
+    #[props(optional)]
     opened: Option<Signal<bool>>,
     /// Whether clicking an action closes the speed dial. Defaults to true.
     #[props(default = true)]
@@ -136,10 +138,10 @@ pub fn SpeedDial(
     #[props(default)]
     class: String,
     /// Secondary action items (e.g. [`SpeedDialAction`]).
+    #[props(default)]
     children: Element,
 ) -> Element {
-    let internal_open = use_signal(|| false);
-    let mut effective_sig = opened.unwrap_or(internal_open);
+    let mut effective_sig = crate::util::use_controllable_signal(opened, || false);
     let is_open = *effective_sig.read();
 
     use_context_provider(|| SpeedDialContext {

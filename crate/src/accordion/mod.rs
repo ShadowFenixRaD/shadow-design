@@ -139,13 +139,16 @@ pub fn Accordion(
 #[component]
 pub fn Collapsible(
     /// Reactive signal controlling whether the collapsible content is open.
-    open: Signal<bool>,
+    #[props(optional)]
+    open: Option<Signal<bool>>,
     /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
     /// Content inside the collapsible container.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let open = crate::util::use_controllable_signal(open, || false);
     let is_open = *open.read();
 
     let (base_override, class_modifiers) =

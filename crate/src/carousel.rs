@@ -8,8 +8,10 @@ use dioxus::prelude::*;
 #[component]
 pub fn Carousel(
     /// Numero totale di slide presenti nel carosello.
+    #[props(default)]
     slide_count: usize,
     /// Indice della slide attiva (opzionale se gestito esternamente).
+    #[props(optional)]
     active_index: Option<Signal<usize>>,
     /// Se consentire il ciclo continuo infinito tra prima e ultima slide. Defaults to true.
     #[props(default = true)]
@@ -24,13 +26,13 @@ pub fn Carousel(
     #[props(default = false)]
     padded: bool,
     /// Elementi figli (istanze di [`CarouselSlide`]).
+    #[props(default)]
     children: Element,
     /// Classi CSS aggiuntive.
     #[props(default)]
     class: String,
 ) -> Element {
-    let internal_index = use_signal(|| 0usize);
-    let mut current_idx = active_index.unwrap_or(internal_index);
+    let mut current_idx = crate::util::use_controllable_signal(active_index, || 0usize);
 
     let count = slide_count.max(1);
     let idx = *current_idx.read();
@@ -129,7 +131,7 @@ pub fn Carousel(
             tabindex: "0",
             role: "region",
             "aria-roledescription": "carousel",
-            "aria-label": "Carosello di contenuti",
+            "aria-label": "Content carousel",
             onkeydown: move |e: KeyboardEvent| {
                 match e.key() {
                     Key::ArrowLeft => {
@@ -161,7 +163,7 @@ pub fn Carousel(
                     disabled: !can_go_prev,
                     class: format!("sd-carousel-control sd-carousel-control--prev {}", if !can_go_prev { "sd-carousel-control--disabled" } else { "" }),
                     onclick: on_prev_click,
-                    "aria-label": "Slide precedente",
+                    "aria-label": "Previous slide",
                     Icon { kind: IconKind::ChevronLeft, size: 18 }
                 }
                 button {
@@ -169,7 +171,7 @@ pub fn Carousel(
                     disabled: !can_go_next,
                     class: format!("sd-carousel-control sd-carousel-control--next {}", if !can_go_next { "sd-carousel-control--disabled" } else { "" }),
                     onclick: on_next_click,
-                    "aria-label": "Slide successiva",
+                    "aria-label": "Next slide",
                     Icon { kind: IconKind::ChevronRight, size: 18 }
                 }
             }
@@ -188,7 +190,7 @@ pub fn Carousel(
                                     role: "tab",
                                     "aria-selected": if is_active { "true" } else { "false" },
                                     class: "{dot_class}",
-                                    "aria-label": "Vai alla slide {i + 1}",
+                                    "aria-label": "Go to slide {i + 1}",
                                     onclick: move |_| current_idx.set(i),
                                 }
                             }

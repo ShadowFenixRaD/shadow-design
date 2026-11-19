@@ -9,6 +9,7 @@ use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 #[derive(Props, Clone, PartialEq)]
 pub struct NavLinkProps {
     /// Etichetta testuale principale del link.
+    #[props(default)]
     pub label: String,
     /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
     #[props(default)]

@@ -10,8 +10,8 @@ use super::primitives::{
 #[allow(clippy::type_complexity)]
 #[component]
 pub fn LineChart(
-    data: Vec<ChartDataPoint>,
-    series: Vec<ChartSeries>,
+    #[props(default)] data: Vec<ChartDataPoint>,
+    #[props(default)] series: Vec<ChartSeries>,
     #[props(default)] curve_type: CurveType,
     #[props(default = true)] with_dots: bool,
     #[props(default = true)] with_grid: bool,

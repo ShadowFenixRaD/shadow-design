@@ -6,7 +6,7 @@ use crate::icon::{Icon, IconKind};
 /// Cluster compatto di avatar di collaboratori con disposizione sovrapposta e badge "+N altri".
 #[component]
 pub fn Facepile(
-    personas: Vec<PersonaProps>,
+    #[props(default)] personas: Vec<PersonaProps>,
     #[props(default = 4)] max_displayable: usize,
     #[props(default)] size: AvatarSize,
     #[props(default = true)] show_presence: bool,
@@ -70,7 +70,7 @@ pub fn Facepile(
                         r#type: "button",
                         class: "sd-facepile__overflow-btn flex items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono font-bold ring-2 ring-black shadow-md cursor-pointer transition-colors z-0 hover:z-10",
                         style: "width: {size.px_size()}px; height: {size.px_size()}px;",
-                        title: "Visualizza tutti i {overflow_count} collaboratori aggiuntivi",
+                        title: "View all {overflow_count} additional collaborators",
                         onclick: move |_| {
                             let curr = show_overflow_menu();
                             show_overflow_menu.set(!curr);
@@ -89,7 +89,7 @@ pub fn Facepile(
                             onclick: move |e| e.stop_propagation(),
 
                             div { class: "px-2 py-1 text-[11px] font-mono text-zinc-400 font-bold border-b border-white/[0.06] mb-1",
-                                "Altri collaboratori ({overflow_count})"
+                                "More collaborators ({overflow_count})"
                             }
 
                             for p in overflow {
@@ -132,7 +132,7 @@ pub fn Facepile(
                     r#type: "button",
                     class: "sd-facepile__add-btn ml-2 flex items-center justify-center rounded-full border border-dashed border-white/20 hover:border-purple-500/60 bg-white/[0.02] hover:bg-purple-600/20 text-zinc-400 hover:text-purple-300 transition-all cursor-pointer",
                     style: "width: {size.px_size()}px; height: {size.px_size()}px;",
-                    title: "Aggiungi nuovo membro",
+                    title: "Add new member",
                     onclick: move |_| add_handler.call(()),
                     Icon { kind: IconKind::Plus, size: (size.px_size() / 2).max(12) }
                 }

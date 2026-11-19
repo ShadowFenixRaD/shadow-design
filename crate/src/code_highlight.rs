@@ -190,6 +190,7 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
 #[component]
 pub fn CodeBlock(
     /// Codice sorgente da visualizzare ed evidenziare.
+    #[props(default)]
     code: String,
     /// Linguaggio di programmazione per il tokenizer (es. "rust", "rsx", "javascript", "python", "json", "bash").
     #[props(default = "rust".to_string(), into)]
@@ -228,8 +229,7 @@ pub fn CodeBlock(
                     div { class: "sd-code-block-actions",
                         CopyButton {
                             value: code.clone(),
-                            label: Some("Copia".to_string()),
-                            copied_label: "Copiato!".to_string(),
+                            label: Some("Copy".to_string()),
                         }
                     }
                 }
@@ -279,6 +279,7 @@ pub fn CodeBlock(
 #[component]
 pub fn CodeHighlight(
     /// Codice sorgente da visualizzare ed evidenziare.
+    #[props(default)]
     code: String,
     /// Linguaggio di programmazione per il tokenizer. Defaults to "rust".
     #[props(default = "rust".to_string(), into)]

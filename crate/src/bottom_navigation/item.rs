@@ -1,13 +1,15 @@
 use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
-use crate::icon::{RenderSvgIcon, SvgIcon};
+use crate::icon::{IconKind, RenderSvgIcon, SvgIcon};
 
 /// Proprietà della singola voce o destinazione [`BottomNavItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavItemProps {
     /// Etichetta testuale della destinazione visualizzata sotto l'icona.
+    #[props(default)]
     pub label: String,
     /// Icona vettoriale di contesto.
+    #[props(default = SvgIcon::Kind(IconKind::Layers))]
     pub icon: SvgIcon,
     /// Indica se questa destinazione è attualmente attiva.
     #[props(default)]

@@ -11,12 +11,12 @@ pub fn Spoiler(
     /// Maximum visible height in pixels when collapsed. Defaults to `120`.
     #[props(default = 120)]
     max_height: u32,
-    /// Label for the toggle button when collapsed. Defaults to `"Mostra di più"`.
-    #[props(default = "Mostra di più".to_string())]
-    show_label: String,
-    /// Label for the toggle button when expanded. Defaults to `"Mostra meno"`.
-    #[props(default = "Mostra meno".to_string())]
-    hide_label: String,
+    /// Label for the toggle button when collapsed. Defaults to `locale.show_more`.
+    #[props(optional)]
+    show_label: Option<String>,
+    /// Label for the toggle button when expanded. Defaults to `locale.show_less`.
+    #[props(optional)]
+    hide_label: Option<String>,
     /// Externally managed reactive signal for expanded state.
     #[props(default)]
     expanded: Option<Signal<bool>>,
@@ -30,10 +30,13 @@ pub fn Spoiler(
     #[props(default)]
     class: String,
     /// Content displayed inside the spoiler.
+    #[props(default)]
     children: Element,
 ) -> Element {
-    let fallback_expanded = use_signal(|| default_expanded);
-    let mut is_expanded_sig = expanded.unwrap_or(fallback_expanded);
+    let locale = crate::locale::use_locale();
+    let show_text = show_label.unwrap_or(locale.show_more);
+    let hide_text = hide_label.unwrap_or(locale.show_less);
+    let mut is_expanded_sig = crate::util::use_controllable_signal(expanded, || default_expanded);
     let is_expanded = *is_expanded_sig.read();
 
     let content_id = crate::a11y::use_unique_id("sd-spoiler-content", None);
@@ -82,7 +85,7 @@ pub fn Spoiler(
         "sd-spoiler--collapsed"
     };
 
-    let label_text = if is_expanded { hide_label } else { show_label };
+    let label_text = if is_expanded { hide_text } else { show_text };
 
     rsx! {
         div {

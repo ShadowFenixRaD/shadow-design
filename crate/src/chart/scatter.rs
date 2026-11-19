@@ -62,7 +62,7 @@ pub enum ScaleType {
 /// Grafico a dispersione (Scatter) e a bolle (Bubble) vettoriale SVG.
 #[component]
 pub fn ScatterChart(
-    data: Vec<ScatterPoint>,
+    #[props(default)] data: Vec<ScatterPoint>,
     #[props(default)] x_label: Option<String>,
     #[props(default)] y_label: Option<String>,
     #[props(default)] x_scale: ScaleType,
@@ -303,7 +303,7 @@ pub fn ScatterChart(
 /// Grafico a bolle (variante con raggio variabile derivato dalla terza coordinata Z).
 #[component]
 pub fn BubbleChart(
-    data: Vec<ScatterPoint>,
+    #[props(default)] data: Vec<ScatterPoint>,
     #[props(default)] x_label: Option<String>,
     #[props(default)] y_label: Option<String>,
     #[props(default = 300)] height: u32,

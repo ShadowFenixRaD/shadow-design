@@ -180,7 +180,7 @@ fn TreeNodeRow(
 /// Componente TreeView per rappresentare topologie di rete mesh, alberi di directory e gerarchie complesse.
 #[component]
 pub fn TreeView(
-    nodes: Vec<TreeNode>,
+    #[props(default)] nodes: Vec<TreeNode>,
     #[props(default)] selected_id: Option<Signal<Option<String>>>,
     #[props(default)] on_select: Option<EventHandler<String>>,
     #[props(default)] class: String,

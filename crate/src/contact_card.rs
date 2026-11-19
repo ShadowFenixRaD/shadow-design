@@ -10,7 +10,7 @@ use dioxus::prelude::*;
 /// - `on_click`: Callback di interazione al click
 #[component]
 pub fn ContactCard(
-    name: String,
+    #[props(default)] name: String,
     #[props(default)] avatar: Option<Element>,
     #[props(default)] subtitle: Option<String>,
     #[props(default)] description: Option<String>,

@@ -15,7 +15,7 @@ pub enum TrendDirection {
 /// Micro-grafico vettoriale compatto senza assi, ottimizzato per metric card e cruscotti finanziari.
 #[component]
 pub fn Sparkline(
-    data: Vec<f64>,
+    #[props(default)] data: Vec<f64>,
     #[props(default)] trend: TrendDirection,
     #[props(default = true)] with_fill: bool,
     #[props(default)] curve_type: CurveType,

@@ -6,7 +6,7 @@ use super::primitives::ChartContainer;
 /// Grafico a tachimetro (Gauge) ad arco o barra radiale circolare per metriche di completamento.
 #[component]
 pub fn GaugeChart(
-    value: f64,
+    #[props(default)] value: f64,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 14)] thickness: u32,
@@ -161,7 +161,7 @@ pub fn GaugeChart(
 /// Barra di progresso circolare radiale (RadialBar a 360°).
 #[component]
 pub fn RadialBar(
-    value: f64,
+    #[props(default)] value: f64,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 10)] thickness: u32,

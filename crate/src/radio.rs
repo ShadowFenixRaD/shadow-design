@@ -32,7 +32,7 @@ pub struct RadioContext {
 /// Raggruppamento semantico per pulsanti radio mutualmente esclusivi.
 #[component]
 pub fn RadioGroup(
-    value: Signal<String>,
+    #[props(optional)] value: Option<Signal<String>>,
     #[props(default)] name: Option<String>,
     #[props(default)] orientation: RadioOrientation,
     #[props(default)] label: Option<String>,
@@ -41,8 +41,9 @@ pub fn RadioGroup(
     #[props(default)] disabled: bool,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
+    let value = crate::util::use_controllable_signal(value, String::new);
     let group_id = crate::a11y::use_unique_id("sd-radio-group", id);
     let name_str = name.clone().unwrap_or_else(|| group_id.clone());
 

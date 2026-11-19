@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 #[component]
 pub fn Switch(
-    checked: Signal<bool>,
+    #[props(optional)] checked: Option<Signal<bool>>,
     #[props(default)] label: Option<String>,
     #[props(default)] description: Option<String>,
     #[props(default)] disabled: bool,
@@ -11,6 +11,7 @@ pub fn Switch(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
 ) -> Element {
+    let checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let switch_id = crate::a11y::use_unique_id("sd-switch", id);
     let label_id = if label.is_some() {

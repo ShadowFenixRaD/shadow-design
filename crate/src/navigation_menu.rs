@@ -94,7 +94,7 @@ impl NavigationMenuItem {
 /// Barra di navigazione avanzata Mega-Menu per applicazioni complesse in stile shadcn/ui.
 #[component]
 pub fn NavigationMenu(
-    items: Vec<NavigationMenuItem>,
+    #[props(default)] items: Vec<NavigationMenuItem>,
     #[props(default)] on_select: Option<EventHandler<NavigationLinkItem>>,
     #[props(default)] class: String,
 ) -> Element {
@@ -236,7 +236,7 @@ pub fn NavigationMenu(
                                     }
 
                                     div { class: "flex flex-col gap-1.5",
-                                        span { class: "text-xs font-mono text-purple-400 font-bold", "In evidenza" }
+                                        span { class: "text-xs font-mono font-semibold text-purple-400 font-bold", "Featured" }
                                         h4 { class: "text-sm font-bold text-white", "{prev.title}" }
                                         p { class: "text-xs text-zinc-400 leading-relaxed", "{prev.description}" }
                                     }

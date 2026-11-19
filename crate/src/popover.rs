@@ -52,7 +52,8 @@ pub struct PopoverContext {
 #[component]
 pub fn Popover(
     /// Signal controlling the open/closed state of the popover.
-    opened: Signal<bool>,
+    #[props(optional)]
+    opened: Option<Signal<bool>>,
     /// Relative position of the popover panel (12 positions). Defaults to Bottom.
     #[props(default)]
     position: PopoverPosition,
@@ -75,8 +76,10 @@ pub fn Popover(
     #[props(default)]
     id: Option<String>,
     /// Children: should contain [`PopoverTrigger`] and [`PopoverDropdown`].
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let mut opened = crate::util::use_controllable_signal(opened, || false);
     let mut position_sig = use_signal(|| position);
     use_effect(use_reactive(&position, move |pos| {
         position_sig.set(pos);

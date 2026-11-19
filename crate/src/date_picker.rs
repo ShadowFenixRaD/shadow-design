@@ -112,6 +112,26 @@ impl Date {
         }
     }
 
+    /// English month name.
+    #[must_use]
+    pub const fn month_name(month: u32) -> &'static str {
+        match month {
+            1 => "January",
+            2 => "February",
+            3 => "March",
+            4 => "April",
+            5 => "May",
+            6 => "June",
+            7 => "July",
+            8 => "August",
+            9 => "September",
+            10 => "October",
+            11 => "November",
+            12 => "December",
+            _ => "",
+        }
+    }
+
     /// Nome del mese in italiano.
     #[must_use]
     pub const fn month_name_it(month: u32) -> &'static str {
@@ -275,7 +295,7 @@ pub fn Calendar(
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
                     onclick: handle_prev,
-                    "aria-label": "Precedente",
+                    "aria-label": "Previous",
                     Icon { kind: IconKind::ChevronLeft, size: 16 }
                 }
 
@@ -286,7 +306,7 @@ pub fn Calendar(
                                 r#type: "button",
                                 class: "sd-calendar-title-btn",
                                 onclick: move |_| view_mode.set(CalendarViewMode::Month),
-                                "{Date::month_name_it(month)}"
+                                "{Date::month_name(month)}"
                             }
                             button {
                                 r#type: "button",
@@ -321,7 +341,7 @@ pub fn Calendar(
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
                     onclick: handle_next,
-                    "aria-label": "Successivo",
+                    "aria-label": "Next",
                     Icon { kind: IconKind::ChevronRight, size: 16 }
                 }
             }
@@ -331,7 +351,7 @@ pub fn Calendar(
                 CalendarViewMode::Day => rsx! {
                     // Intestazione giorni della settimana
                     div { class: "sd-calendar-weekdays",
-                        for dow in &["Lu", "Ma", "Me", "Gi", "Ve", "Sa", "Do"] {
+                        for dow in &["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] {
                             div { class: "sd-calendar-weekday", "{dow}" }
                         }
                     }
@@ -404,7 +424,7 @@ pub fn Calendar(
                                             current_view.set(Date::new(cur.year, m, 1.min(cur.day)));
                                             view_mode.set(CalendarViewMode::Day);
                                         },
-                                        "{Date::month_name_it(m)}"
+                                        "{Date::month_name(m)}"
                                     }
                                 }
                             }
@@ -443,10 +463,11 @@ pub fn Calendar(
 #[component]
 pub fn DatePicker(
     /// Binding reattivo al valore della data selezionata.
-    mut value: Signal<Option<Date>>,
-    /// Testo segnaposto dell'input. Defaults to "Seleziona data...".
-    #[props(default = "Seleziona data...".to_string())]
-    placeholder: String,
+    #[props(optional)]
+    value: Option<Signal<Option<Date>>>,
+    /// Placeholder text for the input. Defaults to `locale.select_date`.
+    #[props(optional)]
+    placeholder: Option<String>,
     /// Se mostrare il pulsante per cancellare la selezione. Defaults to true.
     #[props(default = true)]
     clearable: bool,
@@ -463,6 +484,9 @@ pub fn DatePicker(
     #[props(default)]
     class: String,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || None);
+    let locale = crate::locale::use_locale();
+    let placeholder_text = placeholder.unwrap_or(locale.select_date);
     let mut is_open = use_signal(|| false);
 
     let display_text = match *value.read() {
@@ -489,7 +513,7 @@ pub fn DatePicker(
                     r#type: "text",
                     readonly: true,
                     disabled: disabled,
-                    placeholder: "{placeholder}",
+                    placeholder: "{placeholder_text}",
                     value: "{display_text}",
                     class: "sd-date-picker-input",
                 }
@@ -539,12 +563,14 @@ pub fn DatePicker(
 #[component]
 pub fn DateRangePicker(
     /// Binding alla data di inizio intervallo.
-    mut start_date: Signal<Option<Date>>,
+    #[props(optional)]
+    start_date: Option<Signal<Option<Date>>>,
     /// Binding alla data di fine intervallo.
-    mut end_date: Signal<Option<Date>>,
-    /// Testo segnaposto. Defaults to "Seleziona intervallo...".
-    #[props(default = "Seleziona intervallo...".to_string())]
-    placeholder: String,
+    #[props(optional)]
+    end_date: Option<Signal<Option<Date>>>,
+    /// Placeholder text. Defaults to `locale.select_range`.
+    #[props(optional)]
+    placeholder: Option<String>,
     /// Se il controllo è disabilitato. Defaults to false.
     #[props(default = false)]
     disabled: bool,
@@ -552,11 +578,15 @@ pub fn DateRangePicker(
     #[props(default)]
     class: String,
 ) -> Element {
+    let mut start_date = crate::util::use_controllable_signal(start_date, || None);
+    let mut end_date = crate::util::use_controllable_signal(end_date, || None);
+    let locale = crate::locale::use_locale();
+    let placeholder_text = placeholder.unwrap_or(locale.select_range);
     let mut is_open = use_signal(|| false);
 
     let display_text = match (*start_date.read(), *end_date.read()) {
         (Some(s), Some(e)) => format!("{} — {}", s.format_it(), e.format_it()),
-        (Some(s), None) => format!("{} — Inizio...", s.format_it()),
+        (Some(s), None) => format!("{} — ...", s.format_it()),
         _ => String::new(),
     };
 
@@ -601,7 +631,7 @@ pub fn DateRangePicker(
                     r#type: "text",
                     readonly: true,
                     disabled: disabled,
-                    placeholder: "{placeholder}",
+                    placeholder: "{placeholder_text}",
                     value: "{display_text}",
                     class: "sd-date-picker-input",
                 }

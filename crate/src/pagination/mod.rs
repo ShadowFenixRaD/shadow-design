@@ -11,8 +11,10 @@ use dioxus::prelude::*;
 #[derive(Props, Clone, PartialEq)]
 pub struct PaginationProps {
     /// Signal reattivo per la pagina corrente (1-indexed).
-    pub page: Signal<usize>,
+    #[props(optional)]
+    pub page: Option<Signal<usize>>,
     /// Numero totale di pagine disponibili.
+    #[props(default = 1)]
     pub total: usize,
     /// Numero di pagine adiacenti alla pagina attiva da visualizzare (default: 1).
     #[props(default = 1)]
@@ -43,14 +45,14 @@ pub struct PaginationProps {
 /// Componente Pagination: barra di navigazione numerata per liste e tabelle.
 #[component]
 pub fn Pagination(props: PaginationProps) -> Element {
-    let current_page = (props.page)().clamp(1, props.total.max(1));
+    let page_sig = crate::util::use_controllable_signal(props.page, || 1);
+    let current_page = (page_sig)().clamp(1, props.total.max(1));
     let items =
         calculate_pagination_range(props.total, current_page, props.siblings, props.boundaries);
 
     let is_first = current_page <= 1;
     let is_last = current_page >= props.total;
 
-    let page_sig = props.page;
     let on_change = props.on_change;
     let total = props.total;
 
@@ -78,7 +80,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
     rsx! {
         nav {
             class: "sd-pagination {size_class} {base_override} {class_modifiers} {props.class}",
-            "aria-label": "Paginazione",
+            "aria-label": "Pagination",
             ul { class: "sd-pagination__list",
                 // Pulsante Prima Pagina (se abilitato)
                 if props.show_edges {
@@ -86,7 +88,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                         PaginationControl {
                             is_disabled: props.disabled || is_first,
                             size: props.size,
-                            aria_label: "Prima pagina".to_string(),
+                            aria_label: "First page".to_string(),
                             on_click: move |_| set_page(1),
                             span { class: "sd-pagination__double-chevron",
                                 Icon { kind: IconKind::ChevronLeft, size: 13 }
@@ -102,7 +104,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                         PaginationControl {
                             is_disabled: props.disabled || is_first,
                             size: props.size,
-                            aria_label: "Pagina precedente".to_string(),
+                            aria_label: "Previous page".to_string(),
                             on_click: move |_| set_page(current_page.saturating_sub(1)),
                             Icon { kind: IconKind::ChevronLeft, size: 14 }
                         }
@@ -120,7 +122,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                                         is_active: p_val == current_page,
                                         is_disabled: props.disabled,
                                         size: props.size,
-                                        aria_label: format!("Pagina {p_val}"),
+                                        aria_label: format!("Page {p_val}"),
                                         on_click: move |_| set_page(p_val),
                                         "{p_val}"
                                     }
@@ -143,7 +145,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                         PaginationControl {
                             is_disabled: props.disabled || is_last,
                             size: props.size,
-                            aria_label: "Pagina successiva".to_string(),
+                            aria_label: "Next page".to_string(),
                             on_click: move |_| set_page(current_page + 1),
                             Icon { kind: IconKind::ChevronRight, size: 14 }
                         }
@@ -156,7 +158,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                         PaginationControl {
                             is_disabled: props.disabled || is_last,
                             size: props.size,
-                            aria_label: "Ultima pagina".to_string(),
+                            aria_label: "Last page".to_string(),
                             on_click: move |_| set_page(props.total),
                             span { class: "sd-pagination__double-chevron",
                                 Icon { kind: IconKind::ChevronRight, size: 13 }

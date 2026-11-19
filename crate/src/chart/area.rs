@@ -11,8 +11,8 @@ use super::primitives::{
 #[allow(clippy::type_complexity)]
 #[component]
 pub fn AreaChart(
-    data: Vec<ChartDataPoint>,
-    series: Vec<ChartSeries>,
+    #[props(default)] data: Vec<ChartDataPoint>,
+    #[props(default)] series: Vec<ChartSeries>,
     #[props(default)] curve_type: CurveType,
     #[props(default = true)] stacked: bool,
     #[props(default = true)] with_gradient: bool,

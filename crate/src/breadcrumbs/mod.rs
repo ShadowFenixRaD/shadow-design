@@ -198,7 +198,7 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
                                     button {
                                         r#type: "button",
                                         class: "sd-breadcrumbs__ellipsis-button",
-                                        title: "Mostra percorso completo",
+                                        title: "{crate::locale::use_locale().show_full_path}",
                                         onclick: move |_| set_expanded(true),
                                         "..."
                                     }
@@ -247,7 +247,7 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
                                         button {
                                             r#type: "button",
                                             class: "sd-breadcrumbs__ellipsis-button",
-                                            title: "Comprimi percorso",
+                                            title: "Collapse path",
                                             onclick: move |_| set_expanded(false),
                                             "«"
                                         }

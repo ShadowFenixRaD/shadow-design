@@ -55,10 +55,10 @@ impl ToolbarAction {
 /// Barra degli strumenti responsive che sposta automaticamente le azioni in eccesso in un dropdown.
 #[component]
 pub fn OverflowSet(
-    items: Vec<ToolbarAction>,
+    #[props(default)] items: Vec<ToolbarAction>,
     #[props(default)] overflow_items: Vec<ToolbarAction>,
     #[props(default)] max_visible: Option<usize>,
-    #[props(default = "Altre azioni".to_string())] overflow_button_label: String,
+    #[props(default = "More actions".to_string())] overflow_button_label: String,
     #[props(default)] on_action: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
@@ -169,10 +169,10 @@ pub fn OverflowSet(
 /// Alias per barra degli strumenti responsive (Microsoft Fluent UI pattern).
 #[component]
 pub fn ResponsiveToolbar(
-    items: Vec<ToolbarAction>,
+    #[props(default)] items: Vec<ToolbarAction>,
     #[props(default)] overflow_items: Vec<ToolbarAction>,
     #[props(default)] max_visible: Option<usize>,
-    #[props(default = "Altre azioni".to_string())] overflow_button_label: String,
+    #[props(default = "More actions".to_string())] overflow_button_label: String,
     #[props(default)] on_action: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {

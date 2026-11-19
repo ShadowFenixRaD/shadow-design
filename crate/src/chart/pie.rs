@@ -31,7 +31,7 @@ impl PieSegment {
 /// Grafico a torta vettoriale SVG con supporto per hover dinamico ed etichette percentuali.
 #[component]
 pub fn PieChart(
-    data: Vec<PieSegment>,
+    #[props(default)] data: Vec<PieSegment>,
     #[props(default = true)] with_tooltip: bool,
     #[props(default = false)] with_labels: bool,
     #[props(default)] inner_radius: Option<f64>,
@@ -251,7 +251,7 @@ pub fn PieChart(
 /// Grafico a ciambella vettoriale SVG (variante di `PieChart` con raggio interno preconfigurato).
 #[component]
 pub fn DonutChart(
-    data: Vec<PieSegment>,
+    #[props(default)] data: Vec<PieSegment>,
     #[props(default = true)] with_tooltip: bool,
     #[props(default = false)] with_labels: bool,
     #[props(default = 65.0)] inner_radius: f64,

@@ -15,7 +15,7 @@ use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 /// - `buttons`: Slot aggiuntivo per azioni o pulsanti personalizzati
 #[component]
 pub fn AttachmentCard(
-    title: String,
+    #[props(default)] title: String,
     #[props(default)] subtitle: Option<String>,
     #[props(default)] avatar: Option<Element>,
     #[props(default)] avatar_src: Option<String>,
@@ -70,7 +70,7 @@ pub fn AttachmentCard(
                     variant: ButtonVariant::Secondary,
                     left_icon: Some(rsx! { Icon { kind: IconKind::Download, size: 14 } }),
                     onclick: move |evt| dl.call(evt),
-                    "Scarica"
+                    "Download"
                 }
             }
             if let Some(sh) = on_share {
@@ -79,7 +79,7 @@ pub fn AttachmentCard(
                     variant: ButtonVariant::Ghost,
                     left_icon: Some(rsx! { Icon { kind: IconKind::Share2, size: 14 } }),
                     onclick: move |evt| sh.call(evt),
-                    "Condividi"
+                    "Share"
                 }
             }
             if let Some(custom_btns) = buttons {

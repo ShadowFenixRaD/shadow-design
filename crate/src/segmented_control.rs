@@ -58,14 +58,17 @@ impl SegmentOption {
 /// Selettore a segmenti orizzontale tattile ad alta ergonomia con micro-glow del tema attivo.
 #[component]
 pub fn SegmentedControl(
-    options: Vec<SegmentOption>,
-    value: Signal<String>,
+    #[props(default)] options: Vec<SegmentOption>,
+    #[props(optional)] value: Option<Signal<String>>,
     #[props(default)] size: SegmentedControlSize,
     #[props(default)] full_width: bool,
     #[props(default)] disabled: bool,
     #[props(default)] on_change: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || {
+        options.first().map(|o| o.value.clone()).unwrap_or_default()
+    });
     let size_class = size.scss_class();
     let full_width_class = if full_width { "sd-segmented-control--full-width" } else { "" };
     let disabled_class = if disabled { "sd-segmented-control--disabled" } else { "" };

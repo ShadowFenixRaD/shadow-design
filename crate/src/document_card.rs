@@ -6,19 +6,20 @@ use crate::icon::{Icon, IconKind};
 /// Scheda ricca per documenti e file con thumbnail preview, metadati autore e pulsanti azione.
 #[component]
 pub fn DocumentCard(
-    file_name: String,
-    file_type: String,
+    #[props(default)] file_name: String,
+    #[props(default)] file_type: String,
     #[props(default)] file_size: Option<String>,
     #[props(default)] preview_url: Option<String>,
-    author: PersonaProps,
+    #[props(default)] author: PersonaProps,
     #[props(default)] views: Option<usize>,
-    modified_at: String,
+    #[props(default)] modified_at: String,
     #[props(default)] on_download: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_share: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_delete: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(default)] class: String,
 ) -> Element {
+    let locale = crate::locale::use_locale();
     let ftype = file_type.to_uppercase();
 
     // Stile cromatico badge per estensione/tipo di file
@@ -84,7 +85,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn",
-                                title: "Condividi",
+                                title: "Share",
                                 onclick: move |evt| s_h.call(evt),
                                 Icon { kind: IconKind::Share2, size: 14 }
                             }
@@ -93,7 +94,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn sd-doc-card__action-btn--delete",
-                                title: "Elimina",
+                                title: "{locale.delete}",
                                 onclick: move |evt| del_h.call(evt),
                                 Icon { kind: IconKind::Trash2, size: 14 }
                             }

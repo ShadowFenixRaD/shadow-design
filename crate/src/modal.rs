@@ -30,7 +30,8 @@ impl ModalSize {
 #[component]
 pub fn Modal(
     /// Controls whether the modal dialog is currently visible.
-    is_open: Signal<bool>,
+    #[props(optional)]
+    is_open: Option<Signal<bool>>,
     /// Optional unique identifier for the modal.
     #[props(default)]
     id: Option<String>,
@@ -59,8 +60,10 @@ pub fn Modal(
     #[props(default)]
     class: String,
     /// Dialog contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let resolved = crate::util::resolve_component_theme(
         "modal",
         crate::a11y::ControlSize::Md,

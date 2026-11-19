@@ -15,7 +15,7 @@ pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
 /// mezze valutazioni (frazioni 0.5), anteprima hover dinamica e accessibilità da tastiera.
 #[component]
 pub fn Rating(
-    value: Signal<f64>,
+    #[props(optional)] value: Option<Signal<f64>>,
     #[props(default = 5)] count: usize,
     #[props(default = 1)] fractions: usize,
     #[props(default)] readonly: bool,
@@ -27,6 +27,7 @@ pub fn Rating(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || 0.0);
     let rating_id = crate::a11y::use_unique_id("sd-rating", id);
     let mut hover_val: Signal<Option<f64>> = use_signal(|| None);
 
@@ -81,7 +82,7 @@ pub fn Rating(
             div {
                 id: "{rating_id}",
                 role: "slider",
-                "aria-label": label.as_deref().unwrap_or("Valutazione"),
+                "aria-label": label.as_deref().unwrap_or("Rating"),
                 "aria-valuenow": "{active_val}",
                 "aria-valuemin": "0",
                 "aria-valuemax": "{count}",

@@ -25,6 +25,7 @@ impl TooltipPosition {
 #[component]
 pub fn Tooltip(
     /// Text content displayed in the tooltip bubble.
+    #[props(default)]
     content: String,
     /// Optional unique identifier for the tooltip.
     #[props(default)]
@@ -45,6 +46,7 @@ pub fn Tooltip(
     #[props(default)]
     opened: Option<bool>,
     /// Interactive element wrapped by the tooltip.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let mut is_visible = use_signal(|| false);

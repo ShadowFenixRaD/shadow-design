@@ -32,7 +32,8 @@ impl DrawerSize {
 #[component]
 pub fn Drawer(
     /// Controls whether the drawer is currently open.
-    is_open: Signal<bool>,
+    #[props(optional)]
+    is_open: Option<Signal<bool>>,
     /// Optional unique identifier for the drawer.
     #[props(default)]
     id: Option<String>,
@@ -64,8 +65,10 @@ pub fn Drawer(
     #[props(default)]
     class: String,
     /// Drawer body contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let resolved = crate::util::resolve_component_theme(
         "drawer",
         crate::a11y::ControlSize::Md,

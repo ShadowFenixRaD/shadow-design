@@ -414,7 +414,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                 div {
                     class: "sd-data-table__loading-overlay",
                     div { class: "sd-data-table__loading-spinner" }
-                    span { class: "sd-data-table__loading-text", "Caricamento dati..." }
+                    span { class: "sd-data-table__loading-text", "Loading data..." }
                 }
             }
 
@@ -500,7 +500,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                 if let Some(empty) = empty_state {
                                     {empty}
                                 } else {
-                                    div { class: "text-zinc-500 py-6 text-sm font-mono", "Nessun dato disponibile" }
+                                    div { class: "text-zinc-500 py-6 text-sm font-mono", "No data available" }
                                 }
                             }
                         }
@@ -542,11 +542,11 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
             if let Some(mut p_sig) = page {
                 div { class: "sd-data-table__pagination flex items-center justify-between px-4 py-3 border-t border-white/[0.08] text-xs text-zinc-400 font-mono",
                     div {
-                        "Elementi: "
+                        "Items: "
                         span { class: "text-zinc-200 font-semibold", "{total}" }
-                        " • Pagina "
+                        " • Page "
                         span { class: "text-zinc-200 font-semibold", "{current_page}" }
-                        " di "
+                        " of "
                         span { class: "text-zinc-200 font-semibold", "{total_pages}" }
                     }
                     div { class: "flex items-center gap-1.5",

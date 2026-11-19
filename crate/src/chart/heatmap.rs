@@ -40,7 +40,7 @@ impl HeatmapCell {
 /// Mappa di calore vettoriale a matrice per intensità di frequenza o carichi di lavoro.
 #[component]
 pub fn Heatmap(
-    data: Vec<HeatmapCell>,
+    #[props(default)] data: Vec<HeatmapCell>,
     #[props(default)] color_scale: Vec<String>,
     #[props(default = 14)] cell_size: u32,
     #[props(default = 3)] cell_gap: u32,
@@ -224,7 +224,7 @@ pub fn Heatmap(
 /// Grafico calendario delle attività (in stile commit graph di Forgejo / GitHub).
 #[component]
 pub fn CalendarHeatmap(
-    data: Vec<HeatmapCell>,
+    #[props(default)] data: Vec<HeatmapCell>,
     #[props(default)] color_scale: Vec<String>,
     #[props(default = 11)] cell_size: u32,
     #[props(default = 3)] cell_gap: u32,
@@ -232,11 +232,11 @@ pub fn CalendarHeatmap(
     #[props(default)] class: String,
 ) -> Element {
     let y_days = vec![
-        "Lun".to_string(),
+        "Mon".to_string(),
         "".to_string(),
-        "Mer".to_string(),
+        "Wed".to_string(),
         "".to_string(),
-        "Ven".to_string(),
+        "Fri".to_string(),
         "".to_string(),
         "".to_string(),
     ];

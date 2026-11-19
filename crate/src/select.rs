@@ -184,9 +184,11 @@ pub fn Select(
     #[props(default)]
     id: Option<String>,
     /// Collection of selectable items.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Currently selected value bound reactively.
-    value: Signal<Option<String>>,
+    #[props(optional)]
+    value: Option<Signal<Option<String>>>,
     /// Placeholder text displayed when no item is selected.
     #[props(default)]
     placeholder: Option<String>,
@@ -236,6 +238,7 @@ pub fn Select(
     #[props(default)]
     on_create: Option<EventHandler<String>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || None);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut search_query = use_signal(String::new);
@@ -782,9 +785,11 @@ pub fn MultiSelect(
     #[props(default)]
     id: Option<String>,
     /// Collection of selectable items.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Vector of currently selected values bound reactively.
-    values: Signal<Vec<String>>,
+    #[props(optional)]
+    values: Option<Signal<Vec<String>>>,
     /// Placeholder text when no values are selected.
     #[props(default)]
     placeholder: Option<String>,
@@ -837,6 +842,7 @@ pub fn MultiSelect(
     #[props(default)]
     on_create: Option<EventHandler<String>>,
 ) -> Element {
+    let mut values = crate::util::use_controllable_signal(values, Vec::new);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut search_query = use_signal(String::new);
@@ -1437,9 +1443,11 @@ pub fn Combobox(
     #[props(default)]
     id: Option<String>,
     /// Collection of available suggestions.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Current text value bound reactively.
-    value: Signal<String>,
+    #[props(optional)]
+    value: Option<Signal<String>>,
     /// Placeholder text for the input field.
     #[props(default)]
     placeholder: Option<String>,
@@ -1474,6 +1482,7 @@ pub fn Combobox(
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, String::new);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut active = use_signal(|| None::<usize>);

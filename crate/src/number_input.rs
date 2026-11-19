@@ -40,7 +40,7 @@ pub fn format_number_string(val: f64, precision: usize) -> String {
 /// limiti min/max, supporto per prefisso/suffisso e navigazione da tastiera.
 #[component]
 pub fn NumberInput(
-    value: Signal<f64>,
+    #[props(optional)] value: Option<Signal<f64>>,
     #[props(default = 1.0)] step: f64,
     #[props(default)] min: Option<f64>,
     #[props(default)] max: Option<f64>,
@@ -58,6 +58,7 @@ pub fn NumberInput(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || 0.0);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
     let help_id = if help_text.is_some() {
         Some(format!("{input_id}-help"))
@@ -226,7 +227,7 @@ pub fn NumberInput(
                         r#type: "button",
                         tabindex: "-1",
                         disabled: !can_increment,
-                        "aria-label": "Incrementa",
+                        "aria-label": "Increment",
                         class: "sd-number-input__stepper sd-number-input__stepper--up {up_disabled_class}",
                         onclick: move |e| {
                             e.stop_propagation();
@@ -238,7 +239,7 @@ pub fn NumberInput(
                         r#type: "button",
                         tabindex: "-1",
                         disabled: !can_decrement,
-                        "aria-label": "Decrementa",
+                        "aria-label": "Decrement",
                         class: "sd-number-input__stepper sd-number-input__stepper--down {down_disabled_class}",
                         onclick: move |e| {
                             e.stop_propagation();

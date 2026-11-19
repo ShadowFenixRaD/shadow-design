@@ -79,13 +79,14 @@ impl CommandAction {
 #[component]
 pub fn CommandPalette(
     /// Segnale di controllo dell'apertura del palette.
-    opened: Signal<bool>,
+    #[props(optional)]
+    opened: Option<Signal<bool>>,
     /// Lista di tutte le azioni disponibili.
     #[props(default)]
     actions: Vec<CommandAction>,
-    /// Testo segnaposto dell'input di ricerca. Defaults to "Cerca comandi o naviga...".
-    #[props(default = "Cerca comandi o naviga...".to_string())]
-    placeholder: String,
+    /// Search input placeholder text. Defaults to `locale.search_commands`.
+    #[props(optional)]
+    placeholder: Option<String>,
     /// Callback invocato quando un'azione viene selezionata.
     #[props(default)]
     on_select: Option<EventHandler<CommandAction>>,
@@ -96,6 +97,9 @@ pub fn CommandPalette(
     #[props(default)]
     class: String,
 ) -> Element {
+    let opened = crate::util::use_controllable_signal(opened, || false);
+    let locale = crate::locale::use_locale();
+    let placeholder_text = placeholder.unwrap_or_else(|| locale.search_commands.clone());
     let search_query = use_signal(String::new);
     let mut active_index = use_signal(|| 0usize);
 
@@ -297,7 +301,7 @@ pub fn CommandPalette(
                         r#type: "text",
                         autofocus: true,
                         class: "sd-command-palette-input",
-                        placeholder: "{placeholder}",
+                        placeholder: "{placeholder_text}",
                         value: "{search_query()}",
                         oninput: move |e| {
                             let mut sq = search_query;
@@ -315,7 +319,7 @@ pub fn CommandPalette(
                     if filtered_actions.is_empty() {
                         div { class: "sd-command-palette-empty",
                             Icon { kind: IconKind::AlertCircle, size: 24 }
-                            span { "Nessun comando o risultato per \"{search_query()}\"" }
+                            span { "{locale.no_results}: \"{search_query()}\"" }
                         }
                     } else {
                         {
@@ -374,15 +378,15 @@ pub fn CommandPalette(
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "↑" }
                         Kbd { "↓" }
-                        span { "per navigare" }
+                        span { "to navigate" }
                     }
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "↵" }
-                        span { "per selezionare" }
+                        span { "to select" }
                     }
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "Esc" }
-                        span { "per chiudere" }
+                        span { "to close" }
                     }
                 }
             }

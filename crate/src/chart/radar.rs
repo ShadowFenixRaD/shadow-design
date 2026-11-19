@@ -31,8 +31,8 @@ impl RadarDataPoint {
 #[allow(clippy::type_complexity)]
 #[component]
 pub fn RadarChart(
-    data: Vec<RadarDataPoint>,
-    series: Vec<ChartSeries>,
+    #[props(default)] data: Vec<RadarDataPoint>,
+    #[props(default)] series: Vec<ChartSeries>,
     #[props(default = 4)] levels: usize,
     #[props(default = true)] with_dots: bool,
     #[props(default = true)] with_legend: bool,
@@ -53,7 +53,7 @@ pub fn RadarChart(
     if num_axes < 3 {
         return rsx! {
             div { class: "p-4 text-center text-xs text-zinc-500 font-mono",
-                "RadarChart richiede almeno 3 assi dati."
+                "RadarChart requires at least 3 data axes."
             }
         };
     }

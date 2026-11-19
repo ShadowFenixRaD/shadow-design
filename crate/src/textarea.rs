@@ -8,7 +8,8 @@ use crate::icon::{Icon, IconKind};
 #[component]
 pub fn Textarea(
     /// Signal reattivo per il contenuto testuale multilinea.
-    value: Signal<String>,
+    #[props(optional)]
+    value: Option<Signal<String>>,
     /// Etichetta descrittiva posizionata sopra al campo.
     #[props(default)]
     label: Option<String>,
@@ -61,6 +62,7 @@ pub fn Textarea(
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, String::new);
     let resolved = crate::util::resolve_component_theme(
         "textarea",
         crate::a11y::ControlSize::Md,
@@ -194,7 +196,7 @@ pub fn Textarea(
                             if let Some(max) = max_length {
                                 "{char_count} / {max}"
                             } else {
-                                "{char_count} caratteri"
+                                "{char_count} characters"
                             }
                         }
                     }
@@ -208,7 +210,8 @@ pub fn Textarea(
 #[component]
 pub fn AutoResizeTextarea(
     /// Signal reattivo per il contenuto testuale multilinea.
-    value: Signal<String>,
+    #[props(optional)]
+    value: Option<Signal<String>>,
     /// Etichetta descrittiva superiore.
     #[props(default)]
     label: Option<String>,
@@ -258,6 +261,7 @@ pub fn AutoResizeTextarea(
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
+    let value = crate::util::use_controllable_signal(value, String::new);
     rsx! {
         Textarea {
             value,

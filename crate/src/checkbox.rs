@@ -27,7 +27,7 @@ impl CheckboxSizeExt for CheckboxSize {
 
 #[component]
 pub fn Checkbox(
-    checked: Signal<bool>,
+    #[props(optional)] checked: Option<Signal<bool>>,
     #[props(default)] label: Option<String>,
     #[props(default)] description: Option<String>,
     #[props(default)] disabled: bool,
@@ -39,6 +39,7 @@ pub fn Checkbox(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
 ) -> Element {
+    let mut checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let input_id = crate::a11y::use_unique_id("sd-checkbox", id);
     let desc_id = if description.is_some() {

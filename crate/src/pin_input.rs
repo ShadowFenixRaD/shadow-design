@@ -19,7 +19,8 @@ pub enum PinInputType {
 #[derive(Props, Clone, PartialEq)]
 pub struct PinInputProps {
     /// Reactive string signal binding the full PIN value.
-    pub value: Signal<String>,
+    #[props(optional)]
+    pub value: Option<Signal<String>>,
     /// Number of individual digit or character cells to display (typically 4 or 6).
     #[props(default = 4)]
     pub length: usize,
@@ -78,6 +79,7 @@ pub fn sanitize_pin_value(raw: &str, length: usize, numeric_only: bool) -> Strin
 /// full-string paste distribution, numeric-only constraint, and password masking.
 #[component]
 pub fn PinInput(props: PinInputProps) -> Element {
+    let value = crate::util::use_controllable_signal(props.value, String::new);
     let group_id = use_unique_id("pin-input", None);
 
     #[cfg(feature = "theme")]
@@ -130,7 +132,7 @@ pub fn PinInput(props: PinInputProps) -> Element {
         }
     });
 
-    let current_val = props.value.read().clone();
+    let current_val = value.read().clone();
     let sanitized = sanitize_pin_value(&current_val, props.length, props.numeric_only);
     let chars: Vec<char> = sanitized.chars().collect();
 
@@ -166,8 +168,8 @@ pub fn PinInput(props: PinInputProps) -> Element {
                     let on_complete_prop = props.on_complete;
                     let gid_keydown = group_id.clone();
                     let chars_keydown = chars.clone();
-                    let mut val_input = props.value;
-                    let mut val_keydown = props.value;
+                    let mut val_input = value;
+                    let mut val_keydown = value;
 
                     rsx! {
                         input {

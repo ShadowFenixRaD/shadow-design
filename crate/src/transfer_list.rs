@@ -41,14 +41,17 @@ impl TransferItem {
 /// Interfaccia a due colonne affiancate per spostare elementi da un elenco di origine a destinazione.
 #[component]
 pub fn TransferList(
-    mut source: Signal<Vec<TransferItem>>,
-    mut target: Signal<Vec<TransferItem>>,
+    #[props(optional)] source: Option<Signal<Vec<TransferItem>>>,
+    #[props(optional)] target: Option<Signal<Vec<TransferItem>>>,
     #[props(default = true)] searchable: bool,
-    #[props(default = ("Origine".to_string(), "Destinazione".to_string()))] titles: (String, String),
+    #[props(default = ("Source".to_string(), "Target".to_string()))] titles: (String, String),
     #[props(default = "320px".to_string())] height: String,
     #[props(default)] on_change: Option<EventHandler<(Vec<TransferItem>, Vec<TransferItem>)>>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut source = crate::util::use_controllable_signal(source, Vec::new);
+    let mut target = crate::util::use_controllable_signal(target, Vec::new);
+    let locale = crate::locale::use_locale();
     let mut selected_source = use_signal(BTreeSet::<String>::new);
     let mut selected_target = use_signal(BTreeSet::<String>::new);
     let mut search_source = use_signal(String::new);
@@ -174,7 +177,7 @@ pub fn TransferList(
                         input {
                             r#type: "text",
                             class: "w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/[0.10] text-xs text-white placeholder-zinc-500 outline-none focus:border-purple-500",
-                            placeholder: "Cerca elementi...",
+                            placeholder: "{locale.search_items}",
                             value: "{search_source}",
                             oninput: move |e| search_source.set(e.value()),
                         }
@@ -186,7 +189,7 @@ pub fn TransferList(
                     style: "height: {height};",
                     if filtered_source.is_empty() {
                         div { class: "p-6 text-center text-xs text-zinc-500 font-mono",
-                            "Nessun elemento disponibile"
+                            "{locale.no_available_items}"
                         }
                     } else {
                         for item in filtered_source {
@@ -245,14 +248,14 @@ pub fn TransferList(
             div { class: "flex md:flex-col items-center justify-center gap-2 shrink-0",
                 button {
                     r#type: "button",
-                    title: "Sposta tutti a destra",
+                    title: "Move all right",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_target,
                     Icon { kind: IconKind::ChevronRight, size: 16 }
                 }
                 button {
                     r#type: "button",
-                    title: "Sposta selezionati a destra",
+                    title: "Move selected right",
                     disabled: selected_source().is_empty(),
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
                     onclick: move_selected_to_target,
@@ -260,7 +263,7 @@ pub fn TransferList(
                 }
                 button {
                     r#type: "button",
-                    title: "Sposta selezionati a sinistra",
+                    title: "Move selected left",
                     disabled: selected_target().is_empty(),
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
                     onclick: move_selected_to_source,
@@ -268,7 +271,7 @@ pub fn TransferList(
                 }
                 button {
                     r#type: "button",
-                    title: "Sposta tutti a sinistra",
+                    title: "Move all left",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_source,
                     Icon { kind: IconKind::ChevronLeft, size: 16 }
@@ -290,7 +293,7 @@ pub fn TransferList(
                         input {
                             r#type: "text",
                             class: "w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/[0.10] text-xs text-white placeholder-zinc-500 outline-none focus:border-purple-500",
-                            placeholder: "Cerca elementi...",
+                            placeholder: "{locale.search_items}",
                             value: "{search_target}",
                             oninput: move |e| search_target.set(e.value()),
                         }
@@ -302,7 +305,7 @@ pub fn TransferList(
                     style: "height: {height};",
                     if filtered_target.is_empty() {
                         div { class: "p-6 text-center text-xs text-zinc-500 font-mono",
-                            "Nessun elemento assegnato"
+                            "{locale.no_assigned_items}"
                         }
                     } else {
                         for item in filtered_target {

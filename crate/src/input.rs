@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 #[component]
 pub fn TextInput(
-    value: Signal<String>,
+    #[props(optional)] value: Option<Signal<String>>,
     #[props(default)] size: ControlSize,
     #[props(default)] label: Option<String>,
     #[props(default)] placeholder: Option<String>,
@@ -24,6 +24,7 @@ pub fn TextInput(
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, String::new);
     let itype = input_type.unwrap_or_else(|| "text".to_string());
     let input_id = crate::a11y::use_unique_id("sd-input", id);
     let help_id = if help_text.is_some() {

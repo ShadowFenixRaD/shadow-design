@@ -47,8 +47,8 @@ pub fn Dropzone(
     /// Se consentire il caricamento di più file contemporaneamente. Defaults to false.
     #[props(default = false)]
     multiple: bool,
-    /// Titolo visibile dell'area. Defaults to "Trascina qui i file o clicca per sfogliare".
-    #[props(default = "Trascina qui i file o clicca per sfogliare".to_string())]
+    /// Visible title of the dropzone. Defaults to "Drop files here or click to browse".
+    #[props(default = "Drop files here or click to browse".to_string())]
     title: String,
     /// Descrizione o istruzioni aggiuntive (es. limiti dimensione o formati).
     #[props(default)]

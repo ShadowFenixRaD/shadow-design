@@ -60,6 +60,7 @@ pub struct BottomNavigationProps {
     #[props(default)]
     pub class: String,
     /// Voci o destinazioni figlie ([`BottomNavItem`]).
+    #[props(default)]
     pub children: Element,
 }
 
@@ -81,7 +82,7 @@ pub fn BottomNavigation(props: BottomNavigationProps) -> Element {
     rsx! {
         nav {
             role: "navigation",
-            "aria-label": "Navigazione inferiore principale",
+            "aria-label": "Primary bottom navigation",
             class: "sd-bottom-nav {pos_class} {safe_area_class} {border_class} {blur_class} {base_override} {class_modifiers} {props.class}",
             div { class: "sd-bottom-nav__container",
                 {props.children}
