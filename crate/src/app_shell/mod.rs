@@ -19,7 +19,7 @@ pub struct AppShellCtx {
     pub aside_collapsed: Signal<bool>,
 }
 
-/// Proprietà del layout contenitore master [`AppShell`].
+/// Props for the master container layout [`AppShell`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellProps {
     /// Slot superiore opzionale per [`AppShellHeader`].

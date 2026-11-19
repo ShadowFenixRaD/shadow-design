@@ -4,7 +4,7 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 
 ## Conventions
 
-1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `8-fix-showcase-mechanical.nu`) by dependency and workflow stage.
+1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `9-fix-i18n-mechanical.nu`) by dependency and workflow stage.
 2. **Required Header**: Every `.nu` script MUST begin with a short `#` comment block stating:
    - Purpose / description
    - Usage (CLI invocation and flags)
@@ -23,3 +23,4 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 | 6 | `6-verify.nu` | Full verification runner: scripts `3`–`5`, `cargo check/clippy/test`, feature-isolation checks, optional `--update-graph` | `1-lib.nu`, `3`, `4`, `5` |
 | 7 | `7-fix-scss-tokens.nu` | Mechanically migrates `crate/scss/components/*.scss` onto `--sd-*` tokens and `z()` layers (`--dry-run`) | `1-lib.nu` |
 | 8 | `8-fix-showcase-mechanical.nu` | Mechanically fixes missing RSX classes, arbitrary shadows/hexes, non-swatch purple leaks, and high-frequency Italian boilerplate in `showcase/src/` (`--dry-run`) | `1-lib.nu` |
+| 9 | `9-fix-i18n-mechanical.nu` | Mechanically translates scoped `crate/src/` comments and recurring `showcase/src/pages/` Italian boilerplate to English (`--dry-run`) | `1-lib.nu` |

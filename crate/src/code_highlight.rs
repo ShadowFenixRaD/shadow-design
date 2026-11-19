@@ -174,7 +174,7 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             continue;
         }
 
-        // Spazi o altri caratteri
+        // Spaces or other characters
         tokens.push(SyntaxToken {
             kind: SyntaxTokenKind::Plain,
             text: ch.to_string(),
@@ -198,10 +198,10 @@ pub fn CodeBlock(
     /// Nome del file opzionale visualizzato nella barra superiore (es. "main.rs").
     #[props(default)]
     filename: Option<String>,
-    /// Se mostrare la numerazione delle righe sul margine sinistro. Defaults to true.
+    /// Whether to show line numbers along the left margin. Defaults to true.
     #[props(default = true)]
     with_line_numbers: bool,
-    /// Se includere il pulsante rapido di copia negli appunti. Defaults to true.
+    /// Whether to include the quick copy-to-clipboard button. Defaults to true.
     #[props(default = true)]
     with_copy_button: bool,
     /// Numeri di riga (1-indexed) da evidenziare visivamente con accento luminoso.
@@ -287,10 +287,10 @@ pub fn CodeHighlight(
     /// Nome del file opzionale visualizzato nella barra superiore.
     #[props(default)]
     filename: Option<String>,
-    /// Se mostrare la numerazione delle righe sul margine sinistro. Defaults to true.
+    /// Whether to show line numbers along the left margin. Defaults to true.
     #[props(default = true)]
     with_line_numbers: bool,
-    /// Se includere il pulsante rapido di copia negli appunti. Defaults to true.
+    /// Whether to include the quick copy-to-clipboard button. Defaults to true.
     #[props(default = true)]
     with_copy_button: bool,
     /// Numeri di riga (1-indexed) da evidenziare visivamente con accento luminoso.

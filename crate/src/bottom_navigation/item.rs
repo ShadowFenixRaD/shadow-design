@@ -2,16 +2,16 @@ use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
 use crate::icon::{IconKind, RenderSvgIcon, SvgIcon};
 
-/// Proprietà della singola voce o destinazione [`BottomNavItem`].
+/// Props for a single item or destination in [`BottomNavItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavItemProps {
     /// Etichetta testuale della destinazione visualizzata sotto l'icona.
     #[props(default)]
     pub label: String,
-    /// Icona vettoriale di contesto.
+    /// Contextual vector icon.
     #[props(default = SvgIcon::Kind(IconKind::Layers))]
     pub icon: SvgIcon,
-    /// Indica se questa destinazione è attualmente attiva.
+    /// Indicates whether this destination is currently active.
     #[props(default)]
     pub active: bool,
     /// Badge numerico o indicatore testuale posizionato sopra l'icona (es. "3", "•", "NEW").
@@ -20,10 +20,10 @@ pub struct BottomNavItemProps {
     /// Variante cromatica del badge (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
-    /// URL di navigazione (renderizza un tag `<a>`).
+    /// Navigation URL (renders an `<a>` tag).
     #[props(default)]
     pub href: Option<String>,
-    /// Callback invocata al click sulla destinazione.
+    /// Callback invoked when the destination is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
     /// Disabilita la voce prevenendo interazioni.

@@ -12,62 +12,62 @@ pub fn NotificationsPage() -> Element {
             name: "NotificationProvider",
             r#type: "Component",
             default: "-",
-            description: "Avvolge l'albero Dioxus e gestisce il rendering e la coda dei toast",
+            description: "Wraps the Dioxus tree and manages toast rendering and queue",
         },
         PropRow {
             name: "use_notification()",
             r#type: "Hook -> NotificationHandle",
             default: "-",
-            description: "Fornisce l'handle per mostrare, chiudere o svuotare notifiche da qualsiasi componente",
+            description: "Provides handle to show, dismiss, or clear notifications from any component",
         },
         PropRow {
             name: "show(msg, variant)",
             r#type: "Method -> usize",
             default: "-",
-            description: "Crea una notifica toast con variante specificata e restituisce il suo ID univoco",
+            description: "Creates a toast notification with specified variant and returns its unique ID",
         },
         PropRow {
             name: "show_with_title(t, msg, variant)",
             r#type: "Method -> usize",
             default: "-",
-            description: "Crea una notifica toast con titolo in evidenza",
+            description: "Creates a toast notification with highlighted title",
         },
         PropRow {
             name: "dismiss(id)",
             r#type: "Method",
             default: "-",
-            description: "Rimuove una specifica notifica dalla coda attiva",
+            description: "Removes a specific notification from active queue",
         },
         PropRow {
             name: "clear()",
             r#type: "Method",
             default: "-",
-            description: "Elimina istantaneamente tutte le notifiche visualizzate a schermo",
+            description: "Instantly clears all notifications displayed on screen",
         },
     ];
 
-    let code_snippet = r#"// Inizializza l'handle nel componente:
+    let code_snippet = r#"// Initialize handle in component:
 let mut notify = use_notification();
 
-// Lancia notifiche reattive:
+// Trigger reactive notifications:
 Button {
     variant: ButtonVariant::Primary,
     onclick: move |_| {
-        notify.success("Operazione completata con successo!");
+        notify.success("Operation completed successfully!");
     },
-    "Mostra Notifica Success"
+    "Show Success Notification"
 }
 
 Button {
     variant: ButtonVariant::Primary,
     onclick: move |_| {
         notify.show_with_title(
-            "Snapshot Creato",
-            "Il backup del database è stato salvato sul cluster.",
+            "Snapshot Created",
+            "Database backup was saved on the cluster.",
             NotificationVariant::Info
         );
     },
-    "Con Titolo"
+    "With Title"
 }"#
     .to_string();
 
@@ -75,7 +75,7 @@ Button {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Notification / Toast System" }
-                Text { dimmed: true, size: TextSize::Sm, "Sistema globale di notifiche fluttuanti con animazioni di entrata, icone SVG contestuali, accenti hairline e chiusura manuale o programmata." }
+                Text { dimmed: true, size: TextSize::Sm, "Global floating notification system with entrance animations, contextual SVG icons, hairline accents, and manual or scheduled dismissal." }
             }
 
             FeatureBanner { feature_name: "notification" }
@@ -85,7 +85,7 @@ Button {
                     div { class: "space-y-6",
                         div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-inner space-y-4",
                             span { class: "text-xs font-mono font-semibold text-zinc-300 uppercase tracking-wider block",
-                                "Collauda le Notifiche Toast in tempo reale:"
+                                "Test Toast Notifications in real time:"
                             }
                             div { class: "flex flex-wrap items-center gap-3",
                                 Button {
@@ -93,7 +93,7 @@ Button {
                                     variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::CheckCircle, size: 14 } },
                                     onclick: move |_| {
-                                        notify.success("Operazione registrata ed eseguita correttamente.");
+                                        notify.success("Operation registered and executed correctly.");
                                     },
                                     "Toast Success"
                                 }
@@ -102,7 +102,7 @@ Button {
                                     variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::Info, size: 14 } },
                                     onclick: move |_| {
-                                        notify.info("Nuovo aggiornamento del design system installato.");
+                                        notify.info("New design system update installed.");
                                     },
                                     "Toast Info"
                                 }
@@ -111,7 +111,7 @@ Button {
                                     variant: ButtonVariant::Secondary,
                                     left_icon: rsx! { Icon { kind: IconKind::AlertTriangle, size: 14 } },
                                     onclick: move |_| {
-                                        notify.warning("Attenzione: connessione debole verso il nodo.");
+                                        notify.warning("Warning: weak connection toward node.");
                                     },
                                     "Toast Warning"
                                 }
@@ -120,7 +120,7 @@ Button {
                                     variant: ButtonVariant::Destructive,
                                     left_icon: rsx! { Icon { kind: IconKind::XCircle, size: 14 } },
                                     onclick: move |_| {
-                                        notify.danger("Errore 500: impossibile completare la richiesta.");
+                                        notify.danger("Error 500: unable to complete request.");
                                     },
                                     "Toast Danger"
                                 }
@@ -132,18 +132,18 @@ Button {
                                     left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 14 } },
                                     onclick: move |_| {
                                         notify.show_with_title(
-                                            "Compilazione Rust OK",
-                                            "0 errori e 0 warning in 0.31s con profile release.",
+                                            "Rust Compilation OK",
+                                            "0 errors and 0 warnings in 0.31s with release profile.",
                                             NotificationVariant::Success
                                         );
                                     },
-                                    "Toast con Titolo Strutturato"
+                                    "Structured Title Toast"
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Ghost,
                                     onclick: move |_| notify.clear(),
-                                    "Svuota Tutte le Notifiche"
+                                    "Clear All Notifications"
                                 }
                             }
                         }

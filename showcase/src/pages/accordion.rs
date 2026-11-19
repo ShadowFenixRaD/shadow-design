@@ -90,7 +90,7 @@ Accordion {
 
 // Primitiva indipendente Collapsible
 Collapsible { open: is_open,
-    p { "Contenuto collassabile indipendente fluido..." }
+    p { "Fluid independent collapsible content..." }
 }"#
     .to_string();
 
@@ -178,29 +178,29 @@ Collapsible { open: is_open,
                             }
 
                             AccordionItem { value: "disabled-node".to_string(), disabled: true,
-                                AccordionControl { icon: Some(IconKind::Terminal), "Cluster Telemetry (Nodo Offline)" }
+                                AccordionControl { icon: Some(IconKind::Terminal), "Cluster Telemetry (Offline Node)" }
                                 AccordionPanel {
-                                    p { class: "text-zinc-400", "Questa opzione non è disponibile quando il nodo è in modalità isolata." }
+                                    p { class: "text-zinc-400", "This option is unavailable when the node is in isolated mode." }
                                 }
                             }
                         }
 
-                        // Sezione Collapsible Standalone
+                        // Standalone Collapsible Section
                         div { class: "pt-6 border-t border-white/[0.06] space-y-3",
                             div { class: "flex items-center justify-between",
-                                span { class: "text-sm font-semibold text-white", "Primitiva Standalone: Collapsible" }
+                                span { class: "text-sm font-semibold text-white", "Standalone Primitive: Collapsible" }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
                                     onclick: move |_| collapsible_open.toggle(),
-                                    if collapsible_open() { "Collassa Pannello" } else { "Espandi Pannello" }
+                                    if collapsible_open() { "Collapse Panel" } else { "Expand Panel" }
                                 }
                             }
 
                             Collapsible { open: collapsible_open,
                                 div { class: "p-4 rounded-lg bg-white/[0.02] border border-white/[0.08] text-sm text-zinc-400 space-y-2",
-                                    p { class: "text-zinc-200 font-medium", "Contenuto isolato racchiuso in Collapsible" }
-                                    p { "Questa componente può essere usata singolarmente in form complessi, card espandibili o filtri avanzati senza dipendere da un Accordion genitore." }
+                                    p { class: "text-zinc-200 font-medium", "Isolated content enclosed in Collapsible" }
+                                    p { "This component can be used individually in complex forms, expandable cards, or advanced filters without depending on a parent Accordion." }
                                 }
                             }
                         }

@@ -15,31 +15,31 @@ pub fn ResizablePage() -> Element {
             name: "ResizablePanelGroup",
             r#type: "Component",
             default: "-",
-            description: "Contenitore flex che gestisce la direzione (Horizontal o Vertical)",
+            description: "Flex container managing split direction (Horizontal or Vertical)",
         },
         PropRow {
             name: "direction",
             r#type: "ResizableDirection",
             default: "Horizontal",
-            description: "Orientamento dello split (Horizontal o Vertical)",
+            description: "Split orientation (Horizontal or Vertical)",
         },
         PropRow {
             name: "on_resize",
             r#type: "Option<EventHandler<f64>>",
             default: "None",
-            description: "Callback invocato in tempo reale durante il trascinamento con la percentuale",
+            description: "Callback invoked in real-time during dragging with percentage",
         },
         PropRow {
             name: "ResizablePanel",
             r#type: "Component",
             default: "-",
-            description: "Pannello con default_size, min_size e max_size percentuali",
+            description: "Panel with percentage default_size, min_size, and max_size",
         },
         PropRow {
             name: "ResizableHandle",
             r#type: "Component",
             default: "-",
-            description: "Maniglia divisoria trascinabile con icona grip opzionale",
+            description: "Draggable divider handle with optional grip icon",
         },
     ];
 
@@ -47,11 +47,11 @@ pub fn ResizablePage() -> Element {
     direction: ResizableDirection::Horizontal,
     on_resize: move |pct| println!("Panel 1 size: {pct:.1}%"),
     ResizablePanel { default_size: 35.0, min_size: 20.0, max_size: 70.0,
-        div { "Sidebar di navigazione" }
+        div { "Navigation sidebar" }
     }
     ResizableHandle { with_handle: true }
     ResizablePanel { default_size: 65.0, min_size: 30.0,
-        div { "Area di lavoro principale" }
+        div { "Main workspace area" }
     }
 }"#
     .to_string();
@@ -62,7 +62,7 @@ pub fn ResizablePage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Resizable (SplitPane)" }
-                Text { dimmed: true, size: TextSize::Sm, "Pannelli divisori ridimensionabili con maniglia di presa tattile per layout split orizzontali o verticali." }
+                Text { dimmed: true, size: TextSize::Sm, "Resizable split panels with tactile grip handle for horizontal or vertical split layouts." }
             }
 
             FeatureBanner { feature_name: "resizable" }
@@ -71,7 +71,7 @@ pub fn ResizablePage() -> Element {
                 preview: rsx! {
                     div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         div { class: "flex items-center gap-3",
-                            span { class: "text-xs font-mono text-zinc-400 font-semibold", "Direzione Split:" }
+                            span { class: "text-xs font-mono text-zinc-400 font-semibold", "Split Direction:" }
                             button {
                                 r#type: "button",
                                 class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if is_horiz { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
@@ -80,7 +80,7 @@ pub fn ResizablePage() -> Element {
                                     panel_1_size.set(35.0);
                                     panel_2_size.set(65.0);
                                 },
-                                "Orizzontale"
+                                "Horizontal"
                             }
                             button {
                                 r#type: "button",
@@ -90,7 +90,7 @@ pub fn ResizablePage() -> Element {
                                     panel_1_size.set(35.0);
                                     panel_2_size.set(65.0);
                                 },
-                                "Verticale"
+                                "Vertical"
                             }
                         }
 
@@ -105,30 +105,28 @@ pub fn ResizablePage() -> Element {
                                     default_size: 35.0,
                                     min_size: 20.0,
                                     max_size: 70.0,
-                                    div { class: format!("h-full p-4 flex flex-col justify-between bg-zinc-950/50 {}", if is_horiz { "border-r border-white/[0.04]" } else { "border-b border-white/[0.04]" }),
-                                        div { class: "space-y-2",
-                                            span { class: "text-xs font-mono sd-text-accent-bright font-bold", "Pannello 1 (Explorer)" }
-                                            p { class: "text-[11px] text-zinc-400", "Albero file, moduli o parametri di configurazione." }
+                                    div { class: "p-6 h-full flex flex-col justify-between bg-zinc-950/80 border-r border-white/[0.06]",
+                                        div { class: "space-y-3",
+                                            h4 { class: "text-xs font-mono font-semibold text-zinc-300 uppercase tracking-wider", "Panel One" }
+                                            p { class: "text-xs text-zinc-400", "Navigation sidebar or directory tree with adjustable width." }
                                         }
-                                        div {
-                                            id: "sd-demo-panel-1-size",
-                                            class: "text-[10px] font-mono text-zinc-400 font-medium",
-                                            "Size: {panel_1_size():.1}% (Min 20% / Max 70%)"
+                                        div { class: "text-[11px] font-mono sd-text-accent font-bold",
+                                            "Size: {panel_1_size():.1}%"
                                         }
                                     }
                                 }
-                                ResizableHandle { with_handle: true }
+                                ResizableHandle {
+                                    with_handle: true,
+                                }
                                 ResizablePanel {
                                     default_size: 65.0,
                                     min_size: 30.0,
-                                    div { class: "h-full p-4 flex flex-col justify-between bg-black",
-                                        div { class: "space-y-2",
-                                            span { class: "text-xs font-mono text-cyan-300 font-bold", "Pannello 2 (Editor Principale)" }
-                                            p { class: "text-[11px] text-zinc-400", "Visualizzazione contenuto, editor sorgente o canvas interattivo." }
+                                    div { class: "p-6 h-full flex flex-col justify-between bg-black/40",
+                                        div { class: "space-y-3",
+                                            h4 { class: "text-xs font-mono font-semibold text-zinc-300 uppercase tracking-wider", "Panel Two (Workspace)" }
+                                            p { class: "text-xs text-zinc-400", "Main editor or preview content canvas reacting to split adjustments." }
                                         }
-                                        div {
-                                            id: "sd-demo-panel-2-size",
-                                            class: "text-[10px] font-mono text-zinc-400 font-medium",
+                                        div { class: "text-[11px] font-mono text-cyan-300 font-bold",
                                             "Size: {panel_2_size():.1}%"
                                         }
                                     }

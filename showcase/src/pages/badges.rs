@@ -16,7 +16,7 @@ pub fn BadgesPage() -> Element {
             name: "label",
             r#type: "String",
             default: "-",
-            description: "Testo visualizzato all'interno del badge",
+            description: "Text displayed inside the badge",
         },
         PropRow {
             name: "variant",
@@ -34,13 +34,13 @@ pub fn BadgesPage() -> Element {
             name: "dot",
             r#type: "bool",
             default: "false",
-            description: "Mostra un indicatore circolare con micro-animazione pulsante",
+            description: "Displays a circular dot indicator with a pulsing micro-animation",
         },
         PropRow {
             name: "glow",
             r#type: "Option<bool>",
             default: "None",
-            description: "Bagliore semantico coordinato con il colore della variante",
+            description: "Semantic glow coordinated with the variant color",
         },
         PropRow {
             name: "class",
@@ -62,7 +62,7 @@ pub fn BadgesPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Badge" }
-                Text { dimmed: true, size: TextSize::Sm, "Etichette di stato e indicatori a pillola con supporto a micro-pulsazioni e forme rettangolari o arrotondate." }
+                Text { dimmed: true, size: TextSize::Sm, "Status labels and pill indicators supporting pulsing dots and rectangular or rounded shapes." }
             }
 
             FeatureBanner { feature_name: "badge" }
@@ -87,7 +87,7 @@ pub fn BadgesPage() -> Element {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Label Text:" }
                                 TextInput {
                                     value: badge_text,
-                                    placeholder: "Testo badge...".to_string(),
+                                    placeholder: "Badge text...".to_string(),
                                 }
                             }
 
@@ -118,7 +118,7 @@ pub fn BadgesPage() -> Element {
                                 }
                                 Checkbox {
                                     checked: has_dot,
-                                    label: Some("Dot Pulsante".to_string()),
+                                    label: Some("Pulsing Dot".to_string()),
                                     size: CheckboxSize::Sm,
                                 }
                                 Checkbox {
@@ -137,7 +137,7 @@ pub fn BadgesPage() -> Element {
             // Visual Catalog
             Card {
                 title: "Varianti Semantiche e Forme".to_string(),
-                subtitle: "Anteprima comparativa di tutti gli stati e combinazioni grafiche".to_string(),
+                subtitle: "Comparative preview of all states and visual combinations".to_string(),
                 div { class: "space-y-4",
                     div { class: "flex flex-wrap items-center gap-2.5",
                         Badge { label: "Default".to_string(), variant: BadgeVariant::Default }

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use crate::stepper::StepperCtx;
 
-/// Proprietà del componente di completamento [`StepperCompleted`].
+/// Props for the [`StepperCompleted`] completion component.
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperCompletedProps {
     /// Mostra forzatamente il completamento (override).

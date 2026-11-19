@@ -20,7 +20,7 @@ pub fn BreadcrumbsPage() -> Element {
         BreadcrumbData::new("Nodi Mesh P2P")
             .with_href("#/mesh-nodes")
             .with_icon(SvgIcon::Kind(IconKind::Wifi)),
-        BreadcrumbData::new("Sicurezza & Cifratura")
+        BreadcrumbData::new("Security & Encryption")
             .with_href("#/security")
             .with_icon(SvgIcon::Kind(IconKind::ShieldCheck)),
         BreadcrumbData::new("Audit Log #42").with_icon(SvgIcon::Kind(IconKind::Lock)),
@@ -166,7 +166,7 @@ pub fn BreadcrumbsPage() -> Element {
                                             max_items_choice.set(None);
                                             is_expanded.set(true);
                                         },
-                                        "Tutti (5)"
+                                        "All (5)"
                                     }
                                     button {
                                         r#type: "button",
@@ -200,7 +200,7 @@ pub fn BreadcrumbsPage() -> Element {
                             div { class: "flex items-center pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
                                 Checkbox {
                                     checked: with_icons,
-                                    label: Some("Includi Icone Vettoriali".to_string()),
+                                    label: Some("Include Vector Icons".to_string()),
                                 }
                             }
                         }

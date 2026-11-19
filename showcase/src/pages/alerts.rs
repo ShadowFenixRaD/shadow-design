@@ -13,7 +13,7 @@ pub fn AlertsPage() -> Element {
             name: "title",
             r#type: "Option<String>",
             default: "None",
-            description: "Intestazione in grassetto evidenziata con il colore della variante",
+            description: "Bold heading highlighted with the variant color",
         },
         PropRow {
             name: "variant",
@@ -25,7 +25,7 @@ pub fn AlertsPage() -> Element {
             name: "on_close",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Se specificato, mostra un pulsante X per chiudere o nascondere l'alert",
+            description: "When provided, renders an X button to dismiss or hide the alert",
         },
     ];
 
@@ -33,7 +33,7 @@ pub fn AlertsPage() -> Element {
     title: "Aggiornamento Disponibile".to_string(),
     variant: AlertVariant::Info,
     on_close: move |_| println!("Alert chiuso!"),
-    "La versione 0.7.1 di Dioxus è ora supportata."
+    "Dioxus version 0.7.1 is now supported."
 }"#
     .to_string();
 
@@ -41,7 +41,7 @@ pub fn AlertsPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Alert" }
-                Text { dimmed: true, size: TextSize::Sm, "Riquadri di avviso e notifica con icone SVG vettoriali native, bordo laterale di accento e supporto a chiusura dismissibile." }
+                Text { dimmed: true, size: TextSize::Sm, "Alert and notification callouts with native vector SVG icons, an accent side border, and dismissible close support." }
             }
 
             FeatureBanner { feature_name: "alert" }
@@ -54,11 +54,11 @@ pub fn AlertsPage() -> Element {
                                 title: "Notifica di Sistema".to_string(),
                                 variant: selected_variant(),
                                 on_close: move |_| alert_visible.set(false),
-                                "Tutti i moduli dell'ecosistema shadow-design sono configurati e operativi con feature flags indipendenti."
+                                "All shadow-design ecosystem modules are configured and operational with independent feature flags."
                             }
                         } else {
                             div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] flex items-center justify-between text-xs text-zinc-400 font-mono",
-                                span { "L'alert è stato chiuso." }
+                                span { "The alert has been dismissed." }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
@@ -94,7 +94,7 @@ pub fn AlertsPage() -> Element {
                 Alert {
                     title: "Informazione di Sistema (Info)".to_string(),
                     variant: AlertVariant::Info,
-                    "La suite include componenti nativi senza alcuna dipendenza CSS pesante o icone esterne."
+                    "The suite includes native components without heavy CSS dependencies or external icon packs."
                 }
                 Alert {
                     title: "Operazione Riuscita (Success)".to_string(),
@@ -107,7 +107,7 @@ pub fn AlertsPage() -> Element {
                     "Assicurati di non trattenere lock generazionali attraverso chiamate .await asincrone."
                 }
                 Alert {
-                    title: "Errore di Rete (Danger)".to_string(),
+                    title: "Network Error (Danger)".to_string(),
                     variant: AlertVariant::Danger,
                     "Impossibile raggiungere l'endpoint specificato. Riprova tra alcuni secondi."
                 }

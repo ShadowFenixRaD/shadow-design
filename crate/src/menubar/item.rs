@@ -3,13 +3,13 @@ use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::menubar::shortcut::MenubarShortcut;
 use crate::menubar::MenubarCtx;
 
-/// Proprietà della singola voce di menu [`MenubarItem`].
+/// Props for a single menu item in [`MenubarItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarItemProps {
-    /// Etichetta testuale della voce.
+    /// Text label for the item.
     #[props(default)]
     pub label: Option<String>,
-    /// Icona vettoriale a sinistra.
+    /// Left-side vector icon.
     #[props(default)]
     pub icon: Option<SvgIcon>,
     /// Scorciatoia da tastiera visualizzata a destra (es. "Ctrl+S", "⌘N").
@@ -21,7 +21,7 @@ pub struct MenubarItemProps {
     /// Disabilita la voce prevenendo interazioni.
     #[props(default)]
     pub disabled: bool,
-    /// Callback invocata al click sulla voce.
+    /// Callback invoked when the item is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
     /// Classi CSS addizionali.

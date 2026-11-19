@@ -73,7 +73,7 @@ pub fn calculate_pagination_range(
     items
 }
 
-/// Proprietà del controllo singolo di paginazione.
+/// Props for an individual pagination control.
 #[derive(Props, Clone, PartialEq)]
 pub struct PaginationControlProps {
     #[props(default)]

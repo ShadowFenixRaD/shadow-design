@@ -14,7 +14,7 @@ pub fn DropdownPage() -> Element {
             name: "is_open",
             r#type: "Signal<bool>",
             default: "-",
-            description: "Signal reattivo che governa la visibilità del menu a tendina",
+            description: "Reactive signal governing dropdown visibility",
         },
         PropRow {
             name: "trigger",
@@ -26,7 +26,7 @@ pub fn DropdownPage() -> Element {
             name: "placement",
             r#type: "DropdownPlacement",
             default: "DropdownPlacement::BottomRight",
-            description: "Direzione di ancoraggio: BottomRight, BottomLeft, TopRight, TopLeft (ideale vicino ai bordi della card)",
+            description: "Anchor direction: BottomRight, BottomLeft, TopRight, TopLeft (ideal near card edges)",
         },
         PropRow {
             name: "glow",
@@ -38,7 +38,7 @@ pub fn DropdownPage() -> Element {
             name: "DropdownItem",
             r#type: "Component",
             default: "-",
-            description: "Singola voce di menu con supporto a icona, colore danger ed handler onclick",
+            description: "Single menu item supporting an icon, danger color, and onclick handler",
         },
         PropRow {
             name: "DropdownDivider",
@@ -91,7 +91,7 @@ Dropdown {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Dropdown / Popover Component" }
-                Text { dimmed: true, size: TextSize::Sm, "Menu contestuali ancorati al trigger con z-index prioritario (z-[1000]), apertura bidirezionale (Top / Bottom) per non uscire dalla vista a fondo card, e chiusura automatica click-outside." }
+                Text { dimmed: true, size: TextSize::Sm, "Trigger-anchored contextual menus with elevated z-index (z-[1000]), bidirectional opening (Top / Bottom) to stay visible near card bottoms, and automatic click-outside dismiss." }
             }
 
             FeatureBanner { feature_name: "dropdown" }
@@ -160,7 +160,7 @@ Dropdown {
                                         Button {
                                             variant: ButtonVariant::Secondary,
                                             right_icon: rsx! { Icon { kind: IconKind::ChevronUp, size: 14 } },
-                                            "Opzioni Fondo (Up)"
+                                            "Bottom Options (Up)"
                                         }
                                     },
                                     DropdownItem {

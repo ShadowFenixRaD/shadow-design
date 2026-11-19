@@ -15,13 +15,13 @@ pub fn TypographyPage() -> Element {
             name: "size",
             r#type: "TextSize (Xs..Xl)",
             default: "TextSize::Md",
-            description: "Scala dimensionale del corpo del testo",
+            description: "Body text size scale",
         },
         PropRow {
             name: "dimmed",
             r#type: "bool",
             default: "false",
-            description: "Applica colore attenuato text-zinc-400 per metadati e spiegazioni",
+            description: "Applies dimmed text-zinc-400 color for metadata and explanations",
         },
     ];
 
@@ -30,7 +30,7 @@ Heading { order: HeadingOrder::H1, "Heading di Primo Livello" }
 Heading { order: HeadingOrder::H3, "Sottotitolo di Sezione" }
 
 // Text with size variants:
-Text { size: TextSize::Md, "Testo normale per descrizioni e paragrafi." }
+Text { size: TextSize::Md, "Regular body text for descriptions and paragraphs." }
 Text { size: TextSize::Sm, dimmed: true, "Metadato o etichetta secondaria attenuata." }
 
 // Badge di tasti di scelta rapida e codice inline:
@@ -42,7 +42,7 @@ Code { "cargo add shadow-design" }"#
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Typography" }
-                Text { dimmed: true, size: TextSize::Sm, "Componenti per gerarchia testuale, scorciatoie da tastiera e codice inline basati sui font Geist e Geist Mono." }
+                Text { dimmed: true, size: TextSize::Sm, "Typography hierarchy, keyboard shortcut, and inline code components powered by Geist and Geist Mono." }
             }
 
             FeatureBanner { feature_name: "typography" }
@@ -57,9 +57,9 @@ Code { "cargo add shadow-design" }"#
                             Heading { order: HeadingOrder::H4, "Titolo H4 Subsection" }
                         }
                         div { class: "pt-4 border-t border-white/[0.06] space-y-3",
-                            Text { size: TextSize::Lg, "Paragrafo Large: eccellente leggibilità su display Retina ad alta densità." }
+                            Text { size: TextSize::Lg, "Large paragraph: crisp readability on high-density Retina displays." }
                             Text { size: TextSize::Md, "Paragrafo Standard: progettato con il font Geist Sans per un'esperienza di lettura pulita ed essenziale." }
-                            Text { size: TextSize::Sm, dimmed: true, "Testo attenuato (dimmed): ideale per note a piè di pagina e timestamp." }
+                            Text { size: TextSize::Sm, dimmed: true, "Dimmed text: ideal for footnotes and timestamps." }
                         }
                         div { class: "pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-4",
                             div { class: "flex items-center gap-1.5",

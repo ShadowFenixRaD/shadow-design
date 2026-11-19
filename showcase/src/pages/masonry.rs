@@ -7,23 +7,23 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn MasonryPage() -> Element {
     let sample_items = vec![
         MasonryItem::new("1", "https://picsum.photos/seed/shadow1/600/400")
-            .with_title("Architettura Cyber")
-            .with_subtitle("Superfici oscure e specular highlights"),
+            .with_title("Cyber Architecture")
+            .with_subtitle("Dark surfaces and specular highlights"),
         MasonryItem::new("2", "https://picsum.photos/seed/shadow2/600/750")
             .with_title("Neon Telemetry")
-            .with_subtitle("Data visualization su asse cartesiano"),
+            .with_subtitle("Cartesian axis data visualization"),
         MasonryItem::new("3", "https://picsum.photos/seed/shadow3/600/500")
             .with_title("Mesh Radio")
             .with_subtitle("Decentralized P2P connectivity"),
         MasonryItem::new("4", "https://picsum.photos/seed/shadow4/600/650")
             .with_title("Obsidian Titanium")
-            .with_subtitle("Monocromatico puro ad alto contrasto"),
+            .with_subtitle("High contrast pure monochrome"),
         MasonryItem::new("5", "https://picsum.photos/seed/shadow5/600/450")
             .with_title("Crimson Phoenix")
-            .with_subtitle("Bagliori cremisi e gradiente vulcanico"),
+            .with_subtitle("Crimson glow and volcanic gradient"),
         MasonryItem::new("6", "https://picsum.photos/seed/shadow6/600/800")
             .with_title("Emerald Matrix")
-            .with_subtitle("Verde smeraldo telemetry SLA"),
+            .with_subtitle("SLA telemetry emerald green"),
     ];
 
     let props = vec![
@@ -31,19 +31,19 @@ pub fn MasonryPage() -> Element {
             name: "items",
             r#type: "Vec<MasonryItem>",
             default: "-",
-            description: "Collezione di elementi multimediali con URL sorgente, titolo e didascalia",
+            description: "Collection of media items with source URL, title, and caption",
         },
         PropRow {
             name: "cols",
             r#type: "ResponsiveCols",
             default: "ResponsiveCols::default()",
-            description: "Configurazione responsive colonne (base, sm, md, lg, xl)",
+            description: "Responsive column configuration (base, sm, md, lg, xl)",
         },
         PropRow {
             name: "gap",
             r#type: "ComponentSpacing",
             default: "ComponentSpacing::Sm",
-            description: "Spaziatura orizzontale e verticale tra le colonne",
+            description: "Horizontal and vertical gap between columns",
         },
         PropRow {
             name: "with_lightbox",

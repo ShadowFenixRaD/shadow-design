@@ -1256,7 +1256,7 @@ impl Theme {
         t.card_base = "sd-card--comic".to_string();
         t.badge_primary = "sd-badge--primary-cartoon".to_string();
 
-        // Livello 2: Configurazione dei componenti
+        // Level 2: Component configuration
         let mut btn_override = ComponentOverride::new();
         btn_override.base_class = Some("sd-btn--comic".to_string());
         btn_override
@@ -1406,7 +1406,7 @@ impl Theme {
         self
     }
 
-    // Helper per componenti (RS-05)
+    // Component helpers (RS-05)
     #[cfg(feature = "button")]
     #[must_use]
     pub fn button_variant_classes(&self, variant: ButtonVariant) -> &str {

@@ -27,19 +27,19 @@ pub fn IconsPage() -> Element {
             name: "kind",
             r#type: "IconKind",
             default: "-",
-            description: "Variante geometrica vettoriale nitida da 1.5px stroke (50 icone integrate a zero dipendenze).",
+            description: "Sharp 1.5px stroke vector geometric variant (69 built-in zero-dependency icons).",
         },
         PropRow {
             name: "size",
             r#type: "usize",
             default: "16",
-            description: "Dimensione in pixel (larghezza e altezza) del viewport SVG.",
+            description: "Pixel size (width and height) of the SVG viewport.",
         },
         PropRow {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS aggiuntive applicate all'elemento <svg>.",
+            description: "Additional CSS classes applied to the <svg> element.",
         },
     ];
 
@@ -50,7 +50,7 @@ pub fn IconsPage() -> Element {
                 div { class: "flex-1 max-w-sm",
                     TextInput {
                         value: search,
-                        placeholder: "Cerca icona (es. Check, Chevron, User)...".to_string(),
+                        placeholder: "Search icon (e.g. Check, Chevron, User)...".to_string(),
                         left_icon: SvgIcon::Kind(IconKind::Search),
                     }
                 }
@@ -86,8 +86,8 @@ pub fn IconsPage() -> Element {
                                 let ok = copy_text(&snippet).await;
                                 if ok {
                                     toast.show_with_title(
-                                        format!("Copiato IconKind::{name}"),
-                                        "Snippet RSX copiato negli appunti",
+                                        format!("Copied IconKind::{name}"),
+                                        "RSX snippet copied to clipboard",
                                         NotificationVariant::Success,
                                     );
                                 }
@@ -107,7 +107,7 @@ pub fn IconsPage() -> Element {
             div { class: "mt-4 p-5 rounded-xl border border-white/[0.08] sd-panel flex flex-col gap-3",
                 Heading { order: HeadingOrder::H3, "SvgIcon::Custom Example" }
                 Text { size: TextSize::Sm, class: "text-zinc-400",
-                    "Shadow Design supporta anche icone SVG customizzate con il tipo polimorfico SvgIcon."
+                    "Shadow Design also supports custom SVG icons via the polymorphic SvgIcon type."
                 }
                 div { class: "flex items-center gap-4 mt-2",
                     span { class: "sd-text-accent",
@@ -129,7 +129,7 @@ pub fn IconsPage() -> Element {
             div { class: "flex flex-col gap-2",
                 Heading { order: HeadingOrder::H1, "Icon" }
                 Text { size: TextSize::Md, class: "text-zinc-400",
-                    "Suite completa di 50 icone geometriche native vettoriali con stroke a 1.5px e zero dipendenze esterne."
+                    "Complete suite of 69 native vector geometric icons with 1.5px stroke and zero external dependencies."
                 }
             }
             ShowcaseTabs {

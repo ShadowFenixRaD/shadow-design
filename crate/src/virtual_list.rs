@@ -55,7 +55,7 @@ pub fn VirtualList(
                 style: "height: {total_height}px; width: 100%; pointer-events: none;",
             }
 
-            // Slice renderizzata traslata alla posizione corrente
+            // Rendered slice translated to the current position
             div {
                 class: "sd-virtual-list-content",
                 style: "transform: translateY({offset_y}px); position: absolute; top: 0; left: 0; right: 0;",

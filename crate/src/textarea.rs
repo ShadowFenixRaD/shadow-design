@@ -13,10 +13,10 @@ pub fn Textarea(
     /// Etichetta descrittiva posizionata sopra al campo.
     #[props(default)]
     label: Option<String>,
-    /// Testo segnaposto informativo visibile quando il campo è vuoto.
+    /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Testo di aiuto o istruzione secondaria sotto al campo.
+    /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
     /// Messaggio di errore che evidenzia il bordo in rosso fenice e mostra il messaggio.
@@ -58,7 +58,7 @@ pub fn Textarea(
     /// Classi CSS o SCSS addizionali.
     #[props(default)]
     class: String,
-    /// Callback invocata ad ogni variazione del testo.
+    /// Callback invoked on every text change.
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
@@ -215,10 +215,10 @@ pub fn AutoResizeTextarea(
     /// Etichetta descrittiva superiore.
     #[props(default)]
     label: Option<String>,
-    /// Testo segnaposto informativo visibile a campo vuoto.
+    /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Testo di aiuto o istruzione secondaria sotto al campo.
+    /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
     /// Messaggio di errore.
@@ -257,7 +257,7 @@ pub fn AutoResizeTextarea(
     /// Classi CSS o SCSS addizionali.
     #[props(default)]
     class: String,
-    /// Callback invocata ad ogni variazione del testo.
+    /// Callback invoked on every text change.
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {

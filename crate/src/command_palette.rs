@@ -17,7 +17,7 @@ pub struct CommandAction {
     pub category: Option<String>,
     /// Scorciatoia da tastiera associata da visualizzare come badge Kbd (es. "Ctrl+P").
     pub shortcut: Option<String>,
-    /// Icona grafica associata.
+    /// Associated icon.
     pub icon: Option<IconKind>,
     /// Parole chiave aggiuntive per la ricerca fuzzy.
     pub keywords: Vec<String>,
@@ -81,7 +81,7 @@ pub fn CommandPalette(
     /// Segnale di controllo dell'apertura del palette.
     #[props(optional)]
     opened: Option<Signal<bool>>,
-    /// Lista di tutte le azioni disponibili.
+    /// List of all available actions.
     #[props(default)]
     actions: Vec<CommandAction>,
     /// Search input placeholder text. Defaults to `locale.search_commands`.
@@ -93,7 +93,7 @@ pub fn CommandPalette(
     /// Se chiudere automaticamente il palette alla selezione di un'azione. Defaults to true.
     #[props(default = true)]
     close_on_select: bool,
-    /// Classi CSS aggiuntive per il contenitore della modale.
+    /// Additional CSS classes for the modal container.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -107,7 +107,7 @@ pub fn CommandPalette(
 
     let query_val = search_query.read().trim().to_lowercase();
 
-    // Filtra le azioni in base alla query
+    // Filter actions based on the query
     let filtered_actions: Vec<CommandAction> = actions
         .iter()
         .filter(|action| {
@@ -137,7 +137,7 @@ pub fn CommandPalette(
 
     let count = filtered_actions.len();
 
-    // Normalizza active_index per prevenire overflow senza mutare nel body
+    // Normalize active_index to prevent overflow without mutating in the body
     let current_idx = if count == 0 {
         0
     } else {
@@ -189,7 +189,7 @@ pub fn CommandPalette(
         }
     };
 
-    // Gestore eventi da tastiera nativo / globale quando il palette è aperto
+    // Native / global keyboard event handler when the palette is open
     let filtered_actions_for_keys = filtered_actions.clone();
     use_effect(move || {
         let is_open = *opened.read();
@@ -314,7 +314,7 @@ pub fn CommandPalette(
                     }
                 }
 
-                // Lista delle azioni
+                // Action list
                 div { class: "sd-command-palette-list",
                     if filtered_actions.is_empty() {
                         div { class: "sd-command-palette-empty",
@@ -373,7 +373,7 @@ pub fn CommandPalette(
                     }
                 }
 
-                // Footer con legenda navigazione
+                // Footer with navigation legend
                 div { class: "sd-command-palette-footer",
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "↑" }

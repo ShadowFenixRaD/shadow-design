@@ -12,19 +12,19 @@ pub fn TabsPage() -> Element {
             name: "TabList",
             r#type: "Component",
             default: "-",
-            description: "Contenitore orizzontale per i pulsanti delle schede con sfondo compatto",
+            description: "Horizontal container for tab buttons with compact background",
         },
         PropRow {
             name: "Tab",
             r#type: "Component",
             default: "-",
-            description: "Singolo pulsante di selezione scheda con supporto a icona e badge",
+            description: "Single tab selection button supporting an icon and badge",
         },
         PropRow {
             name: "value",
             r#type: "String",
             default: "-",
-            description: "Identificatore univoco della scheda (es. \"account\", \"security\")",
+            description: "Unique tab identifier (e.g. \"account\", \"security\")",
         },
         PropRow {
             name: "active",
@@ -36,7 +36,7 @@ pub fn TabsPage() -> Element {
             name: "TabPanel",
             r#type: "Component",
             default: "-",
-            description: "Pannello di contenuto visualizzato solo quando corrisponde al tab attivo",
+            description: "Content panel rendered only when it matches the active tab",
         },
     ];
 
@@ -70,7 +70,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Tabs Component" }
-                Text { dimmed: true, size: TextSize::Sm, "Navigazione a schede orizzontali stile Mantine con supporto a icone native, badge di notifica e rendering condizionale fluido." }
+                Text { dimmed: true, size: TextSize::Sm, "Mantine-style horizontal tab navigation supporting native icons, notification badges, and smooth conditional rendering." }
             }
 
             FeatureBanner { feature_name: "tabs" }
@@ -115,7 +115,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
                             TabPanel { value: "security".to_string(), active: active_tab,
                                 div { class: "space-y-3",
                                     h4 { class: "text-sm font-semibold text-white", "Parametri di Protezione e Accesso" }
-                                    p { class: "text-xs text-zinc-400", "L'autenticazione a due fattori con chiave di sicurezza hardware è raccomandata." }
+                                    p { class: "text-xs text-zinc-400", "Two-factor authentication with a hardware security key is recommended." }
                                     Button {
                                         size: ButtonSize::Sm,
                                         variant: ButtonVariant::Primary,
@@ -128,7 +128,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
                             TabPanel { value: "api".to_string(), active: active_tab,
                                 div { class: "space-y-3",
                                     h4 { class: "text-sm font-semibold text-white", "Token di Accesso al Cluster" }
-                                    p { class: "text-xs text-zinc-400", "Utilizza questo token nelle tue pipeline CI/CD o da linea di comando." }
+                                    p { class: "text-xs text-zinc-400", "Use this token in your CI/CD pipelines or from the command line." }
                                     Code { "sh_live_948fbc923a10488cd723" }
                                 }
                             }

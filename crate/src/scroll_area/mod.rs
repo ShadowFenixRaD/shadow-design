@@ -27,7 +27,7 @@ impl ScrollType {
     }
 }
 
-/// Proprietà del componente [`ScrollArea`].
+/// Props for the [`ScrollArea`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ScrollAreaProps {
     /// Modalità di visualizzazione della scrollbar (default: `ScrollType::Hover`).

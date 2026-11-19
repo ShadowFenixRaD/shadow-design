@@ -5,16 +5,16 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn OverflowSetPage() -> Element {
-    let mut last_action = use_signal(|| "Nessuna".to_string());
+    let mut last_action = use_signal(|| "None".to_string());
     let mut limit = use_signal(|| 4usize);
 
     let toolbar_actions = vec![
         ToolbarAction::new("new", "New File").with_icon(IconKind::Plus),
-        ToolbarAction::new("edit", "Modifica").with_icon(IconKind::Sparkles),
-        ToolbarAction::new("copy", "Copia").with_icon(IconKind::Copy),
-        ToolbarAction::new("share", "Condividi").with_icon(IconKind::Share2),
+        ToolbarAction::new("edit", "Edit").with_icon(IconKind::Sparkles),
+        ToolbarAction::new("copy", "Copy").with_icon(IconKind::Copy),
+        ToolbarAction::new("share", "Share").with_icon(IconKind::Share2),
         ToolbarAction::new("download", "Download").with_icon(IconKind::Download),
-        ToolbarAction::new("trash", "Elimina").with_icon(IconKind::Trash2).with_danger(true),
+        ToolbarAction::new("trash", "Delete").with_icon(IconKind::Trash2).with_danger(true),
     ];
 
     let props = vec![
@@ -22,32 +22,32 @@ pub fn OverflowSetPage() -> Element {
             name: "items",
             r#type: "Vec<ToolbarAction>",
             default: "-",
-            description: "Elenco completo delle azioni disponibili nella barra degli strumenti",
+            description: "Complete list of available actions in the toolbar",
         },
         PropRow {
             name: "max_visible",
             r#type: "Option<usize>",
             default: "Some(4)",
-            description: "Numero massimo di pulsanti visibili prima di compattare in tendina",
+            description: "Maximum number of visible buttons before collapsing into a dropdown menu",
         },
         PropRow {
             name: "overflow_button_label",
             r#type: "String",
-            default: "\"Altre azioni\"",
-            description: "Tooltip e accessibilità per il pulsante con tre puntini",
+            default: "\"More actions\"",
+            description: "Tooltip and accessibility label for the ellipsis overflow button",
         },
         PropRow {
             name: "on_action",
             r#type: "Option<EventHandler<String>>",
             default: "None",
-            description: "Callback invocata con l'ID dell'azione cliccata (visibile o nel menu)",
+            description: "Callback invoked with the clicked action ID (visible or in menu)",
         },
     ];
 
     let code_snippet = r#"ResponsiveToolbar {
     items: toolbar_actions,
     max_visible: Some(4),
-    on_action: move |id| println!("Azione: {id}"),
+    on_action: move |id| println!("Action: {id}"),
 }"#
     .to_string();
 
@@ -55,7 +55,7 @@ pub fn OverflowSetPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "OverflowSet / ResponsiveToolbar" }
-                Text { dimmed: true, size: TextSize::Sm, "Barra degli strumenti intelligente che garantisce zero overflow visivo spostando automaticamente le azioni in eccesso in una tendina Altre azioni (•••)." }
+                Text { dimmed: true, size: TextSize::Sm, "Intelligent toolbar ensuring zero visual overflow by automatically moving excess actions into an overflow dropdown menu (•••)." }
             }
 
             FeatureBanner { feature_name: "overflow_set" }
@@ -64,7 +64,7 @@ pub fn OverflowSetPage() -> Element {
                 preview: rsx! {
                     div { class: "flex flex-col gap-6 w-full p-6 rounded-2xl bg-zinc-950/70 border border-white/[0.08]",
                         div { class: "flex items-center gap-3 text-xs font-mono text-zinc-400",
-                            span { "Pulsanti visibili:" }
+                            span { "Visible buttons:" }
                             for val in [2, 3, 4, 5] {
                                 {
                                     let is_active = limit() == val;
@@ -97,7 +97,7 @@ pub fn OverflowSetPage() -> Element {
                         }
 
                         div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-zinc-400 flex items-center justify-between",
-                            span { "Ultima azione eseguita:" }
+                            span { "Last executed action:" }
                             span { class: "sd-text-accent font-bold", "{last_action()}" }
                         }
                     }

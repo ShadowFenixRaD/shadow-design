@@ -21,7 +21,7 @@ pub fn DatePickerPage() -> Element {
             name: "placeholder",
             r#type: "String",
             default: "\"Seleziona data...\"",
-            description: "Testo segnaposto dell'input quando nessuna data è attiva",
+            description: "Placeholder text of the input when no date is active",
         },
         PropRow {
             name: "clearable",

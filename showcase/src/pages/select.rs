@@ -89,7 +89,7 @@ pub fn SelectPage() -> Element {
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
-            default: "\"Seleziona un'opzione...\"",
+            default: "\"Select an option...\"",
             description: "Testo segnaposto informativo visibile prima della selezione",
         },
         PropRow {
@@ -270,7 +270,7 @@ MultiSelect {
 Combobox {
     data: data,
     value: combo_val,
-    label: Some("Ricerca Preset".to_string()),
+    label: Some("Preset Search".to_string()),
     clearable: true,
 }"#
         .to_string();
@@ -377,7 +377,7 @@ Combobox {
 
             // Component-Split API Reference (SC-10)
             Card {
-                title: "Specifiche Parametri API per Componente".to_string(),
+                title: "Component API Parameter Specifications".to_string(),
                 subtitle: "Tabelle dettagliate dei parametri per Select, MultiSelect, Combobox e SelectItem builder".to_string(),
                 div { class: "space-y-4 pt-2",
                     div { class: "flex flex-wrap gap-2 border-b border-white/[0.06] pb-3",
@@ -407,8 +407,8 @@ Combobox {
 
             // Sezione con Varianti ed Error States
             Card {
-                title: "Stati Particolari: Disabilitato, Errore e Loading".to_string(),
-                subtitle: "Supporto integrato a feedback visivo e stati transitori".to_string(),
+                title: "Special States: Disabled, Error, and Loading".to_string(),
+                subtitle: "Built-in support for visual feedback and transient states".to_string(),
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-6 pt-2",
                     Select {
                         data: vec![SelectItem::new("1", "Option")],
@@ -427,7 +427,7 @@ Combobox {
                     Select {
                         data: vec![SelectItem::new("1", "Option")],
                         value: loading_select_val,
-                        label: Some("Caricamento Asincrono".to_string()),
+                        label: Some("Async Loading".to_string()),
                         loading: true,
                     }
                 }

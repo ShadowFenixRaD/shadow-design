@@ -58,7 +58,7 @@ impl Date {
             y -= 1;
         }
         let dow_sun_zero = (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] + self.day as i32).rem_euclid(7);
-        // Converti da Domenica=0 a Lunedì=0 ... Domenica=6
+        // Convert from Sunday=0 to Monday=0 ... Sunday=6
         let res = (dow_sun_zero + 6).rem_euclid(7);
         res as u32
     }
@@ -177,7 +177,7 @@ pub fn Calendar(
     /// Intervallo attualmente selezionato (modalità range: start, end).
     #[props(default)]
     range: Option<(Date, Date)>,
-    /// Callback invocato alla selezione di un giorno.
+    /// Callback invoked when a day is selected.
     #[props(default)]
     on_select: Option<EventHandler<Date>>,
     /// Data minima selezionabile.
@@ -468,10 +468,10 @@ pub fn DatePicker(
     /// Placeholder text for the input. Defaults to `locale.select_date`.
     #[props(optional)]
     placeholder: Option<String>,
-    /// Se mostrare il pulsante per cancellare la selezione. Defaults to true.
+    /// Whether to show the clear-selection button. Defaults to true.
     #[props(default = true)]
     clearable: bool,
-    /// Se il controllo è disabilitato. Defaults to false.
+    /// Whether the control is disabled. Defaults to false.
     #[props(default = false)]
     disabled: bool,
     /// Data minima selezionabile.
@@ -571,7 +571,7 @@ pub fn DateRangePicker(
     /// Placeholder text. Defaults to `locale.select_range`.
     #[props(optional)]
     placeholder: Option<String>,
-    /// Se il controllo è disabilitato. Defaults to false.
+    /// Whether the control is disabled. Defaults to false.
     #[props(default = false)]
     disabled: bool,
     /// Classi CSS aggiuntive.

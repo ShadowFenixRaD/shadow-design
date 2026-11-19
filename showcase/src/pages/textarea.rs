@@ -5,93 +5,93 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn TextareaPage() -> Element {
-    let bio = use_signal(|| "Ingegnere di sistemi distribuiti ed estimatore di architetture zero-runtime.".to_string());
-    let auto_note = use_signal(|| "Prima riga di appunti...\nSeconda riga espansa automaticamente!".to_string());
+    let bio = use_signal(|| "Distributed systems engineer and zero-runtime architecture enthusiast.".to_string());
+    let auto_note = use_signal(|| "First note line...\nSecond line expanded automatically!".to_string());
     let commit_msg = use_signal(|| "feat(core): implement zero-cost abstractions".to_string());
     let feedback = use_signal(String::new);
-    let resize_demo_text = use_signal(|| "Trascina la maniglia in basso a destra per ridimensionare questo campo liberamente sia in larghezza che in altezza!".to_string());
-    let height_only_text = use_signal(|| "Trascina l'angolo in basso a destra: questo campo consente di modificare solo l'altezza in verticale.".to_string());
-    let readonly_text = use_signal(|| "Questo campo è in sola lettura e non può essere modificato.".to_string());
-    let disabled_text = use_signal(|| "Contenuto bloccato dal sistema.".to_string());
+    let resize_demo_text = use_signal(|| "Drag the bottom-right handle to resize this field freely in both width and height!".to_string());
+    let height_only_text = use_signal(|| "Drag the bottom-right corner: this field allows adjusting vertical height only.".to_string());
+    let readonly_text = use_signal(|| "This field is readonly and cannot be edited.".to_string());
+    let disabled_text = use_signal(|| "Content locked by system.".to_string());
 
     let props = vec![
         PropRow {
             name: "value",
             r#type: "Signal<String>",
             default: "-",
-            description: "Signal reattivo bidirezionale Dioxus 0.7 per il testo multilinea",
+            description: "Dioxus 0.7 two-way reactive signal for multiline text",
         },
         PropRow {
             name: "label",
             r#type: "Option<String>",
             default: "None",
-            description: "Etichetta descrittiva posizionata sopra al campo",
+            description: "Descriptive label positioned above the field",
         },
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
             default: "None",
-            description: "Testo segnaposto informativo visibile quando il campo è vuoto",
+            description: "Informational placeholder text visible when empty",
         },
         PropRow {
             name: "min_rows",
             r#type: "usize",
             default: "3 (2 in AutoResizeTextarea)",
-            description: "Numero minimo di righe verticali visibili",
+            description: "Minimum number of visible vertical rows",
         },
         PropRow {
             name: "max_rows",
             r#type: "Option<usize>",
             default: "None",
-            description: "Numero massimo di righe per l'espansione automatica autosize",
+            description: "Maximum number of rows for autosize expansion",
         },
         PropRow {
             name: "autosize",
             r#type: "bool",
             default: "false",
-            description: "Abilita l'adattamento verticale dinamico proporzionale al contenuto digitato",
+            description: "Enables dynamic vertical expansion proportional to typed content",
         },
         PropRow {
             name: "resize_width",
             r#type: "bool",
             default: "false",
-            description: "Abilita la maniglia di ridimensionamento manuale per la larghezza in basso a destra (resize orizzontale o both)",
+            description: "Enables bottom-right manual width resizing handle",
         },
         PropRow {
             name: "resize_height",
             r#type: "bool",
             default: "false",
-            description: "Abilita la maniglia di ridimensionamento manuale per l'altezza in basso a destra (resize verticale o both)",
+            description: "Enables bottom-right manual height resizing handle",
         },
         PropRow {
             name: "show_count",
             r#type: "bool",
             default: "false",
-            description: "Mostra il contatore di caratteri in basso a destra",
+            description: "Shows character counter in the bottom-right corner",
         },
         PropRow {
             name: "max_length",
             r#type: "Option<usize>",
             default: "None",
-            description: "Limite massimo di caratteri ammessi nel campo",
+            description: "Maximum allowed character limit",
         },
         PropRow {
             name: "clearable",
             r#type: "bool",
             default: "false",
-            description: "Mostra un pulsante tattile rapido (X) per azzerare il contenuto",
+            description: "Shows a tactile clear button (X) to reset content",
         },
         PropRow {
             name: "error",
             r#type: "Option<String>",
             default: "None",
-            description: "Messaggio di errore che colora il bordo di rosso fenice e mostra la descrizione",
+            description: "Error message styling the border and displaying helper text",
         },
         PropRow {
             name: "help_text",
             r#type: "Option<String>",
             default: "None",
-            description: "Istruzione o nota di supporto posizionata sotto al campo",
+            description: "Instruction or support note positioned below the field",
         },
     ];
 
@@ -228,30 +228,30 @@ Textarea {
                 }
             }
 
-            // Varianti ed Error States
+            // Validation and error states
             Card {
-                title: "Stati di Validazione ed Eccezioni".to_string(),
-                subtitle: "Comportamento visivo con stato disabilitato, sola lettura ed errore di validazione".to_string(),
+                title: "Validation States & Exceptions".to_string(),
+                subtitle: "Visual behavior for readonly, disabled, and validation error states".to_string(),
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-6 pt-2",
                     Textarea {
                         value: readonly_text,
-                        label: Some("Sola Lettura (Readonly)".to_string()),
+                        label: Some("Readonly".to_string()),
                         readonly: true,
                         min_rows: 3,
                     }
 
                     Textarea {
                         value: disabled_text,
-                        label: Some("Disabilitato (Disabled)".to_string()),
+                        label: Some("Disabled".to_string()),
                         disabled: true,
                         min_rows: 3,
                     }
 
                     Textarea {
                         value: feedback,
-                        label: Some("Segnalazione Bug".to_string()),
-                        placeholder: Some("Descrivi il problema riscontrato...".to_string()),
-                        error: if feedback().is_empty() { Some("La descrizione dell'anomalia è obbligatoria".to_string()) } else { None },
+                        label: Some("Bug Report".to_string()),
+                        placeholder: Some("Describe the issue encountered...".to_string()),
+                        error: if feedback().is_empty() { Some("Anomaly description is required".to_string()) } else { None },
                         min_rows: 3,
                     }
                 }

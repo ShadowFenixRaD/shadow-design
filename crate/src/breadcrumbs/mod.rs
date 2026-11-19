@@ -9,9 +9,9 @@ use dioxus::prelude::*;
 pub struct BreadcrumbData {
     /// Testo visibile dell'elemento.
     pub label: String,
-    /// URL di navigazione opzionale.
+    /// Optional navigation URL.
     pub href: Option<String>,
-    /// Icona opzionale posizionata prima del testo.
+    /// Optional icon positioned before the text.
     pub icon: Option<SvgIcon>,
 }
 
@@ -40,7 +40,7 @@ impl BreadcrumbData {
     }
 }
 
-/// Proprietà del componente [`Breadcrumbs`].
+/// Props for the [`Breadcrumbs`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct BreadcrumbsProps {
     /// Lista dichiarativa degli elementi di navigazione (supporta ellissi automatica con `max_items`).
@@ -67,7 +67,7 @@ pub struct BreadcrumbsProps {
     /// Separatore testuale semplice (es. "/", ">", "•").
     #[props(default)]
     pub separator_text: Option<String>,
-    /// Classi CSS addizionali per il contenitore di navigazione `<nav>`.
+    /// Additional CSS classes for the `<nav>` navigation container.
     #[props(default)]
     pub class: String,
     /// Contenuto compositivo personalizzato (istanze di [`BreadcrumbItem`]).

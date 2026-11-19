@@ -57,7 +57,7 @@ pub fn Sparkline(
         })
         .collect();
 
-    // Risoluzione colore in base al trend
+    // Color resolution based on trend
     let resolved_color = if let Some(c) = color {
         c
     } else {

@@ -112,15 +112,15 @@ Carousel {
                                 CarouselSlide {
                                     div { class: "p-8 rounded-xl bg-gradient-to-br from-cyan-950/50 via-zinc-950 to-black border border-cyan-500/20 flex flex-col items-center justify-center text-center space-y-3",
                                         span { class: "px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-mono text-cyan-300 font-bold", "Preset 2 / 3" }
-                                        h3 { class: "text-base font-bold text-white", "Modularità Cargo Zero-Bloat" }
-                                        p { class: "text-xs text-zinc-400 max-w-md", "Ogni componente è racchiuso in una feature flag indipendente senza codice superfluo." }
+                                        h3 { class: "text-base font-bold text-white", "Zero-Bloat Cargo Modularity" }
+                                        p { class: "text-xs text-zinc-400 max-w-md", "Every component is enclosed in an independent feature flag without superfluous code." }
                                     }
                                 }
                                 CarouselSlide {
                                     div { class: "p-8 rounded-xl bg-gradient-to-br from-emerald-950/50 via-zinc-950 to-black border border-emerald-500/20 flex flex-col items-center justify-center text-center space-y-3",
                                         span { class: "px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300 font-bold", "Preset 3 / 3" }
                                         h3 { class: "text-base font-bold text-white", "Dioxus 0.7 Signal Architecture" }
-                                        p { class: "text-xs text-zinc-400 max-w-md", "Reattività istantanea a 60 FPS con transizioni cubic-bezier e zero overhead." }
+                                        p { class: "text-xs text-zinc-400 max-w-md", "Instant 60 FPS reactivity with cubic-bezier transitions and zero overhead." }
                                     }
                                 }
                             }

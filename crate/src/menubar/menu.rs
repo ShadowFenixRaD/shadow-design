@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use crate::menubar::MenubarCtx;
 
-/// Proprietà del menu a discesa [`MenubarMenu`].
+/// Props for the dropdown menu [`MenubarMenu`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarMenuProps {
     /// Identificatore univoco del menu (es. "file", "edit", "view"). Se omesso, viene generato automaticamente.
@@ -33,7 +33,7 @@ pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
     }
 }
 
-/// Proprietà del pulsante di attivazione [`MenubarTrigger`].
+/// Props for the trigger button [`MenubarTrigger`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarTriggerProps {
     /// Disabilita il trigger.
@@ -105,7 +105,7 @@ pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     }
 }
 
-/// Proprietà del pannello a comparsa [`MenubarContent`].
+/// Props for the popup panel [`MenubarContent`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarContentProps {
     /// Classi CSS addizionali.

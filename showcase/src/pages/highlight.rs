@@ -7,20 +7,20 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn HighlightPage() -> Element {
     let query = use_signal(|| "shadow".to_string());
     let mut case_sensitive = use_signal(|| false);
-    let sample_text = "Shadow Design è una suite di componenti modulari per Dioxus 0.7. L'architettura Shadow garantisce micro-interazioni tattili, zero-bloat e stile cyberpunk.";
+    let sample_text = "Shadow Design is a modular component suite for Dioxus 0.7. The Shadow architecture delivers tactile micro-interactions, zero bloat, and cyberpunk styling.";
 
     let props = vec![
         PropRow {
             name: "text",
             r#type: "String",
             default: "-",
-            description: "Testo di input sorgente in cui individuare i frammenti",
+            description: "Source input text to search for matching fragments",
         },
         PropRow {
             name: "query",
             r#type: "String",
             default: "-",
-            description: "Termine o token da evidenziare all'interno della stringa",
+            description: "Term or token to highlight inside the string",
         },
         PropRow {
             name: "case_sensitive",
@@ -32,7 +32,7 @@ pub fn HighlightPage() -> Element {
             name: "highlight_color",
             r#type: "Option<String>",
             default: "None",
-            description: "Colore personalizzato per lo sfondo del marker <mark>",
+            description: "Custom background color for the <mark> marker",
         },
         PropRow {
             name: "highlight_class",
@@ -53,7 +53,7 @@ pub fn HighlightPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Highlight" }
-                Text { dimmed: true, size: TextSize::Sm, "Evidenzia visivamente occorrenze di testo o query di ricerca tramite tag <mark> integrati con supporto case-insensitive e stili ad alto contrasto." }
+                Text { dimmed: true, size: TextSize::Sm, "Visually highlights text occurrences or search queries via built-in <mark> tags with case-insensitive matching and high-contrast styling." }
             }
 
             FeatureBanner { feature_name: "highlight" }
@@ -65,7 +65,7 @@ pub fn HighlightPage() -> Element {
                             div { class: "flex-1 min-w-[200px]",
                                 TextInput {
                                     value: query,
-                                    placeholder: "Cerca nel testo...",
+                                    placeholder: "Search in text...",
                                 }
                             }
                             button {

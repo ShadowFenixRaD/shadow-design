@@ -64,7 +64,7 @@ pub fn AppShellPage() -> Element {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS/SCSS addizionali applicate alla radice del layout master",
+            description: "Additional CSS/SCSS classes applied to the master layout root",
         },
     ];
 
@@ -114,7 +114,7 @@ AppShell {
             width: "260px",
             div { class: "p-4 space-y-3",
                 div { class: "text-xs font-semibold text-zinc-400 uppercase", "Ispettore Attivo" }
-                div { class: "text-xs text-zinc-500", "Nessun nodo selezionato" }
+                div { class: "text-xs text-zinc-500", "No node selected" }
             }
         }
     },
@@ -265,7 +265,7 @@ AppShell {
                                         div { class: "flex items-center justify-between w-full h-full text-xs text-zinc-500 font-mono",
                                             div { class: "flex items-center gap-2",
                                                 span { class: "w-1.5 h-1.5 rounded-full bg-emerald-400" }
-                                                span { "Tutti i sistemi operativi" }
+                                                span { "All systems operational" }
                                             }
                                             span { "Shadow Design v{VERSION}" }
                                         }
@@ -282,7 +282,7 @@ AppShell {
                                                 size: ButtonSize::Sm,
                                                 variant: ButtonVariant::Primary,
                                                 left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 14 } },
-                                                "Nuovo Deploy"
+                                                "New Deploy"
                                             }
                                         }
 

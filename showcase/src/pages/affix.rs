@@ -12,13 +12,13 @@ pub fn AffixPage() -> Element {
             name: "position",
             r#type: "AffixPosition",
             default: "AffixPosition::BottomRight",
-            description: "Angolo di ancoraggio fisso nella viewport (BottomRight, BottomLeft, TopRight, TopLeft)",
+            description: "Fixed viewport anchor corner (BottomRight, BottomLeft, TopRight, TopLeft)",
         },
         PropRow {
             name: "scroll_threshold",
             r#type: "Option<u32>",
             default: "None",
-            description: "Soglia minima di scroll della pagina in pixel per attivare la visibilità dell'elemento",
+            description: "Minimum page scroll threshold in pixels to reveal the element",
         },
         PropRow {
             name: "z_index",
@@ -30,7 +30,7 @@ pub fn AffixPage() -> Element {
             name: "BackToTop",
             r#type: "Component",
             default: "-",
-            description: "Pulsante autonomo con scroll fluido a inizio pagina (window.scrollTo)",
+            description: "Standalone button with smooth scroll to top of page (window.scrollTo)",
         },
     ];
 
@@ -56,7 +56,7 @@ BackToTop {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Affix & BackToTop" }
-                Text { dimmed: true, size: TextSize::Sm, "Contenitore fisso in overlay a coordinate assolute dello schermo con attivazione condizionale allo scroll e componente rapido BackToTop." }
+                Text { dimmed: true, size: TextSize::Sm, "Fixed overlay container anchored to absolute screen coordinates with scroll-triggered visibility and a quick BackToTop component." }
             }
 
             FeatureBanner { feature_name: "affix" }
@@ -65,7 +65,7 @@ BackToTop {
                 preview: rsx! {
                     div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
                         p { class: "text-xs text-zinc-400 max-w-md",
-                            "Il componente Affix fissa qualsiasi elemento a una posizione della viewport. Il pulsante BackToTop rileva lo scroll verticale della pagina ed effettua uno scroll fluido verso l'alto."
+                            "The Affix component pins any element to a viewport corner. The BackToTop button detects vertical page scroll and smoothly scrolls back to the top."
                         }
 
                         div { class: "flex items-center gap-2 flex-wrap justify-center",

@@ -197,9 +197,9 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         left_icon: rsx! { Icon { kind: IconKind::Check, size: 14 } },
                         onclick: move |_| {
                             save_theme_to_storage(&theme());
-                            toast.success("Tema salvato nel browser! Rimarrà attivo durante la navigazione e i riavvii.");
+                            toast.success("Theme saved to browser! It will remain active across navigation and reboots.");
                         },
-                        "Salva nel Browser"
+                        "Save to Browser"
                     }
 
                     Button {
@@ -210,13 +210,13 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             let text = rust_to_copy.clone();
                             spawn(async move {
                                 if copy_text(&text).await {
-                                    toast.info("Codice Rust (ThemeBuilder) copiato negli appunti!");
+                                    toast.info("Rust code (ThemeBuilder) copied to clipboard!");
                                 } else {
                                     toast.danger("Unable to copy to clipboard.");
                                 }
                             });
                         },
-                        "Copia Rust Code"
+                        "Copy Rust Code"
                     }
 
                     Button {
@@ -226,9 +226,9 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         onclick: move |_| {
                             clear_theme_from_storage();
                             *theme.write() = Theme::shadow();
-                            toast.warning("Tema ripristinato ai valori predefiniti (Ultraviolet Shadow).");
+                            toast.warning("Theme reset to default (Ultraviolet Shadow).");
                         },
-                        "Ripristina Default"
+                        "Reset Default"
                     }
                 }
             }
@@ -241,16 +241,16 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         Checkbox {
                             checked: auto_save,
                             size: CheckboxSize::Sm,
-                            label: "Auto-save su modifiche (localStorage)".to_string(),
+                            label: "Auto-save on changes (localStorage)".to_string(),
                         }
                         span { class: "text-zinc-600", "•" }
                         span { class: "text-xs font-mono sd-text-accent-bright",
-                            "Tema Attivo: "
+                            "Active Theme: "
                             strong { "{theme().name}" }
                         }
                     }
 
-                    // Bottoni Preset Rapidi
+                    // Quick Preset Buttons
                     div { class: "flex flex-wrap items-center gap-1.5",
                         span { class: "text-[11px] font-mono text-zinc-500 uppercase mr-1", "Preset:" }
                         button {
@@ -259,7 +259,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::shadow();
                                 apply_change();
-                                toast.info("Applicato preset: Ultraviolet Shadow");
+                                toast.info("Applied preset: Ultraviolet Shadow");
                             },
                             "Shadow"
                         }
@@ -269,7 +269,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::obsidian();
                                 apply_change();
-                                toast.info("Applicato preset: Obsidian Titanium");
+                                toast.info("Applied preset: Obsidian Titanium");
                             },
                             "Obsidian"
                         }
@@ -279,7 +279,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::crimson();
                                 apply_change();
-                                toast.info("Applicato preset: Crimson Phoenix");
+                                toast.info("Applied preset: Crimson Phoenix");
                             },
                             "Crimson"
                         }
@@ -289,7 +289,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::cyan();
                                 apply_change();
-                                toast.info("Applicato preset: Cyber Cyan");
+                                toast.info("Applied preset: Cyber Cyan");
                             },
                             "Cyan"
                         }
@@ -299,7 +299,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::emerald();
                                 apply_change();
-                                toast.info("Applicato preset: Emerald Matrix");
+                                toast.info("Applied preset: Emerald Matrix");
                             },
                             "Emerald"
                         }
@@ -309,7 +309,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             onclick: move |_| {
                                 *theme.write() = Theme::cartoon();
                                 apply_change();
-                                toast.success("Applicato preset: Cartoon Pop Neo-Brutalist!");
+                                toast.success("Applied preset: Cartoon Pop Neo-Brutalist!");
                             },
                             "Cartoon Pop"
                         }
@@ -391,7 +391,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
 
                                 div { class: "space-y-3",
-                                    label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Colore Primario (PrimaryColor):" }
+                                    label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Primary Color (PrimaryColor):" }
                                     div { class: "flex flex-wrap gap-2",
                                         for p in [PrimaryColor::Violet, PrimaryColor::Obsidian, PrimaryColor::Crimson, PrimaryColor::Cyan, PrimaryColor::Emerald] {
                                             {
@@ -425,7 +425,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-4",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block flex items-center gap-2",
                                         Icon { kind: IconKind::Palette, size: 14 }
-                                        "Colore Primario Custom (HEX Libero):"
+                                        "Custom Primary Color (Free HEX):"
                                     }
 
                                     div { class: "grid grid-cols-1 sm:grid-cols-3 gap-3 items-end",
@@ -463,7 +463,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                         }
 
                                         div { class: "space-y-1",
-                                            span { class: "text-[11px] font-mono text-zinc-400 block", "Nome Colore:" }
+                                            span { class: "text-[11px] font-mono text-zinc-400 block", "Color Name:" }
                                             input {
                                                 class: "sd-input text-xs",
                                                 value: "{custom_name_input}",
@@ -635,7 +635,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                             // Elevation Style
                             div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
-                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Stile di Elevazione (Shadows):" }
+                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Elevation Style (Shadows):" }
                                 div { class: "flex flex-col gap-2",
                                     for (e, label, desc) in [
                                         (ElevationStyle::NeonGlow, "Neon Glow", "Specular halo sfumato"),
@@ -663,7 +663,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                             // Glow Mode
                             div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
-                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Intensità Bagliore (Glow Mode):" }
+                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Glow Intensity (Glow Mode):" }
                                 div { class: "flex flex-col gap-2",
                                     for g in [GlowMode::Off, GlowMode::Subtle, GlowMode::Expressive] {
                                         button {
@@ -679,9 +679,9 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                             },
                                             span {
                                                 match g {
-                                                    GlowMode::Off => "Off (Disattivato)",
-                                                    GlowMode::Subtle => "Subtle (Calibrato)",
-                                                    GlowMode::Expressive => "Expressive (Vibrante)",
+                                                    GlowMode::Off => "Off (Disabled)",
+                                                    GlowMode::Subtle => "Subtle (Calibrated)",
+                                                    GlowMode::Expressive => "Expressive (Vibrant)",
                                                 }
                                             }
                                         }
@@ -694,7 +694,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     BuilderSection::Overrides => rsx! {
                         div { class: "space-y-6",
                             Text { size: TextSize::Sm, dimmed: true,
-                                "Il Livello 2 permette di applicare classi personalizzate per specifici componenti. Gli override hanno priorità automatica grazie all'architettura @layer sd-components."
+                                "Level 2 allows applying custom classes for specific components. Overrides take automatic priority via the @layer sd-components architecture."
                             }
 
                             div { class: "grid grid-cols-1 md:grid-cols-3 gap-6",
@@ -702,10 +702,10 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Button Overrides:" }
                                     div { class: "space-y-2",
-                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
+                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Additional Base Class:" }
                                         input {
                                             class: "sd-input font-mono text-xs",
-                                            placeholder: "Es. sd-btn--comic",
+                                            placeholder: "E.g. sd-btn--comic",
                                             value: theme().components.get("button").and_then(|c| c.base_class.clone()).unwrap_or_default(),
                                             oninput: move |e| {
                                                 let val = e.value();
@@ -773,7 +773,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                         let text = json_to_copy.clone();
                                         spawn(async move {
                                             if copy_text(&text).await {
-                                                toast.info("JSON del tema copiato negli appunti!");
+                                                toast.info("Theme JSON copied to clipboard!");
                                             } else {
                                                 toast.danger("Unable to copy to clipboard.");
                                             }
@@ -813,7 +813,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                                     *theme.write() = loaded;
                                                     apply_change();
                                                     json_parse_error.set(None);
-                                                    toast.success("Tema importato con successo!");
+                                                    toast.success("Theme imported successfully!");
                                                 }
                                                 Err(err) => {
                                                     let err_msg = format!("Errore parsing JSON: {}", err);
@@ -897,7 +897,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             }
                         },
                         p { class: "text-xs text-zinc-300 leading-relaxed",
-                            "Il tema custom applica raggi di curvatura ed elevazione in modo totalmente reattivo."
+                            "The custom theme applies border radius and elevation fully reactively."
                         }
                     }
 
@@ -906,8 +906,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         hover_glow: true,
                         div { class: "space-y-2",
                             span { class: "text-[11px] font-mono uppercase tracking-wider sd-text-accent-bright block", "Card Interactive" }
-                            p { class: "text-sm text-white font-semibold", "Passa il mouse per osservare il micro-glow" }
-                            span { class: "text-xs text-zinc-400 block", "L'elevazione rispetta la modalità attiva." }
+                            p { class: "text-sm text-white font-semibold", "Hover to observe micro-glow" }
+                            span { class: "text-xs text-zinc-400 block", "Elevation respects active mode." }
                         }
                     }
 
@@ -915,11 +915,11 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         variant: CardVariant::Metric,
                         div { class: "flex items-start justify-between gap-3",
                             div { class: "space-y-1.5",
-                                span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Metrica Attiva" }
+                                span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Active Metric" }
                                 div { class: "text-2xl font-extrabold text-white tracking-tight", "99.98%" }
                                 span { class: "text-[11px] text-emerald-400 font-mono flex items-center gap-1",
                                     Icon { kind: IconKind::Check, size: 12 }
-                                    "Runtime Ottimizzato"
+                                    "Optimized Runtime"
                                 }
                             }
                             span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
@@ -929,23 +929,23 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     }
                 }
 
-                // 3. TextInput & Dropdown & Toggle Tattili
+                // 3. TextInput & Dropdown & Toggles
                 div { class: "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start",
                     Card {
-                        title: "Campi di Input & Dropdown".to_string(),
-                        subtitle: "Interattività utente e menu ad alta precisione".to_string(),
+                        title: "Input Fields & Dropdowns".to_string(),
+                        subtitle: "User interactivity and high-precision menus".to_string(),
                         div { class: "space-y-5",
                             TextInput {
                                 value: test_input_val,
-                                label: "Input con Icona e Clear Button".to_string(),
-                                placeholder: "Scrivi qualcosa...".to_string(),
+                                label: "Input with Icon & Clear Button".to_string(),
+                                placeholder: "Type something...".to_string(),
                                 left_icon: Some(IconKind::Terminal.into()),
                                 clearable: true,
-                                help_text: "Modifica il testo per verificare il binding reattivo.".to_string(),
+                                help_text: "Edit text to verify reactive binding.".to_string(),
                             }
 
                             div { class: "pt-2 flex items-center justify-between",
-                                span { class: "text-xs text-zinc-400 font-mono", "Menu a Tendina Ancorato:" }
+                                span { class: "text-xs text-zinc-400 font-mono", "Anchored Dropdown:" }
                                 Dropdown {
                                     is_open: test_dropdown_open,
                                     placement: DropdownPlacement::BottomRight,
@@ -954,33 +954,33 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                             variant: ButtonVariant::Primary,
                                             size: ButtonSize::Sm,
                                             right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
-                                            "Apri Dropdown"
+                                            "Open Dropdown"
                                         }
                                     },
                                     DropdownItem {
                                         icon: Some(IconKind::Sparkles),
                                         onclick: move |_| {
-                                            toast.info("Azione eseguita dal Dropdown!");
+                                            toast.info("Action executed from Dropdown!");
                                             test_dropdown_open.set(false);
                                         },
-                                        "Azione Rapida 1"
+                                        "Quick Action 1"
                                     }
                                     DropdownItem {
                                         icon: Some(IconKind::Settings),
                                         onclick: move |_| {
                                             test_dropdown_open.set(false);
                                         },
-                                        "Impostazioni"
+                                        "Settings"
                                     }
                                     DropdownDivider {}
                                     DropdownItem {
                                         icon: Some(IconKind::XCircle),
                                         danger: true,
                                         onclick: move |_| {
-                                            toast.danger("Azione distruttiva annullata.");
+                                            toast.danger("Destructive action executed.");
                                             test_dropdown_open.set(false);
                                         },
-                                        "Elimina Risorsa"
+                                        "Delete Resource"
                                     }
                                 }
                             }
@@ -989,7 +989,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                     Card {
                         title: "Badge, Checkbox & Switch".to_string(),
-                        subtitle: "Stati di selezione e pillole informative".to_string(),
+                        subtitle: "Selection states and information pills".to_string(),
                         div { class: "space-y-5",
                             // Badge
                             div { class: "flex flex-wrap items-center gap-2",
@@ -1005,31 +1005,31 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             div { class: "pt-3 border-t border-white/[0.06] space-y-3",
                                 Checkbox {
                                     checked: test_checkbox,
-                                    label: "Checkbox interattiva di verifica".to_string(),
-                                    description: "Controlla il feedback visivo al click.".to_string(),
+                                    label: "Interactive verification checkbox".to_string(),
+                                    description: "Check visual feedback on click.".to_string(),
                                 }
 
                                 Switch {
                                     checked: test_switch,
-                                    label: "Interruttore Switch a scatto".to_string(),
-                                    description: "Sincronizzato con l'accento cromatico del tema.".to_string(),
+                                    label: "Toggle switch control".to_string(),
+                                    description: "Synchronized with theme primary accent color.".to_string(),
                                 }
                             }
                         }
                     }
                 }
 
-                // 4. Alert di Sistema
+                // 4. System Alerts
                 div { class: "grid grid-cols-1 sm:grid-cols-2 gap-4",
                     Alert {
-                        title: "Informazione di Sistema".to_string(),
+                        title: "System Information".to_string(),
                         variant: AlertVariant::Info,
-                        "Il tema appena creato è attivo in tutta l'applicazione."
+                        "The newly created theme is active across the application."
                     }
                     Alert {
-                        title: "Operazione Riuscita".to_string(),
+                        title: "Operation Successful".to_string(),
                         variant: AlertVariant::Success,
-                        "Bordi e contrasti ottici calibrati secondo gli standard Mantine."
+                        "Optical borders and contrasts calibrated according to design standards."
                     }
                 }
             }

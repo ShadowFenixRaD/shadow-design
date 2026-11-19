@@ -118,7 +118,7 @@ pub fn ActivityItem(
                 }
             }
 
-            // Avatar autore con icona sovrapposta
+            // Author avatar with overlaid icon
             div { class: "relative shrink-0 z-10",
                 Avatar {
                     src: author.avatar_url.clone(),

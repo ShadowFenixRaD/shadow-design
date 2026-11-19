@@ -7,7 +7,7 @@ use crate::a11y::ControlSize;
 use crate::icon::{Icon, IconKind};
 use dioxus::prelude::*;
 
-/// Proprietà del componente [`Pagination`].
+/// Props for the [`Pagination`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct PaginationProps {
     /// Signal reattivo per la pagina corrente (1-indexed).
@@ -28,7 +28,7 @@ pub struct PaginationProps {
     /// Mostra i pulsanti Prima Pagina e Ultima Pagina (default: false).
     #[props(default)]
     pub show_edges: bool,
-    /// Dimensione dei controlli tattili (default: `ControlSize::Md`).
+    /// Tactile control size (default: `ControlSize::Md`).
     #[props(default)]
     pub size: ControlSize,
     /// Disabilita l'intera barra di paginazione.

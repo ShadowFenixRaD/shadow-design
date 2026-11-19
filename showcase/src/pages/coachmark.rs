@@ -80,7 +80,7 @@ Coachmark {
         ),
         _ => (
             "Navigazione & Scorciatoie",
-            "Produttività Immediata",
+            "Immediate Productivity",
             "Premi la scorciatoia Ctrl+K o Cmd+K in qualsiasi momento per filtrare tutti i 50+ componenti ed entrare subito nella demo.",
         ),
     };
@@ -99,7 +99,7 @@ Coachmark {
                     div { class: "p-10 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
                         if !*is_tour_active.read() {
                             div { class: "text-center space-y-3 py-6",
-                                p { class: "text-xs text-zinc-400", "Il tour guidato è stato completato o chiuso." }
+                                p { class: "text-xs text-zinc-400", "The guided tour has been completed or closed." }
                                 Button {
                                     variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 15 } },

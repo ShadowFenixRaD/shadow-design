@@ -215,16 +215,16 @@ pub fn ResizablePanelGroup(
 /// Singolo pannello all'interno di un [`ResizablePanelGroup`] con dimensione percentuale e vincoli min/max.
 #[component]
 pub fn ResizablePanel(
-    /// Dimensione percentuale iniziale o corrente (0.0..=100.0). Defaults to 50.0.
+    /// Initial or current percentage size (0.0..=100.0). Defaults to 50.0.
     #[props(default = 50.0)]
     default_size: f64,
-    /// Dimensione percentuale minima consentita. Defaults to 10.0.
+    /// Minimum allowed percentage size. Defaults to 10.0.
     #[props(default = 10.0)]
     min_size: f64,
-    /// Dimensione percentuale massima consentita. Defaults to 90.0.
+    /// Maximum allowed percentage size. Defaults to 90.0.
     #[props(default = 90.0)]
     max_size: f64,
-    /// Contenuto interno del pannello.
+    /// Inner content of the panel.
     children: Element,
     /// Classi CSS aggiuntive.
     #[props(default)]
@@ -254,7 +254,7 @@ pub fn ResizableHandle(
     /// Se mostrare l'icona centrale con indicatore di presa tattile. Defaults to true.
     #[props(default = true)]
     with_handle: bool,
-    /// Se disabilitare il ridimensionamento della maniglia. Defaults to false.
+    /// Whether to disable handle resizing. Defaults to false.
     #[props(default = false)]
     disabled: bool,
     /// Callback invocato durante il trascinamento con delta pixel o percentuale.

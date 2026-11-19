@@ -48,7 +48,7 @@ pub struct StepperCtx {
     pub on_change: Option<EventHandler<usize>>,
 }
 
-/// Proprietà del componente contenitore [`Stepper`].
+/// Props for the [`Stepper`] container component.
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperProps {
     /// Indice numerico dello step correntemente attivo (0-based).

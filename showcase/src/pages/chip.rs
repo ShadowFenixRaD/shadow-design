@@ -60,7 +60,7 @@ pub fn ChipPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita le interazioni del chip e ne sfuma l'opacità",
+            description: "Disables chip interactions and dims its opacity",
         },
         PropRow {
             name: "on_toggle",

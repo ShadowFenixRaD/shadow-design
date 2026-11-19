@@ -81,7 +81,7 @@ pub fn TransferList(
         }
     };
 
-    // Sposta tutti da source a target
+    // Move all from source to target
     let move_all_to_target = move |_| {
         let src_list = source();
         let mut tgt_list = target();
@@ -124,7 +124,7 @@ pub fn TransferList(
         }
     };
 
-    // Sposta tutti da target a source
+    // Move all from target to source
     let move_all_to_source = move |_| {
         let mut src_list = source();
         let tgt_list = target();
@@ -244,7 +244,7 @@ pub fn TransferList(
                 }
             }
 
-            // Pulsanti Centrali di Controllo
+            // Center Control Buttons
             div { class: "flex md:flex-col items-center justify-center gap-2 shrink-0",
                 button {
                     r#type: "button",

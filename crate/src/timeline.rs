@@ -162,7 +162,7 @@ pub fn TimelineItem(
                 style: "left: {b_size / 2}px;",
                 aria_hidden: "true",
             }
-            // Bullet circolare con icona opzionale
+            // Circular bullet with optional icon
             div {
                 class: "sd-timeline-item__bullet",
                 style: "width: {b_size}px; height: {b_size}px; min-width: {b_size}px;",

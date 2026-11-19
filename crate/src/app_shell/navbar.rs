@@ -1,13 +1,13 @@
 use crate::app_shell::AppShellCtx;
 use dioxus::prelude::*;
 
-/// Proprietà del pannello di navigazione sinistro [`AppShellNavbar`].
+/// Props for the left navigation panel [`AppShellNavbar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellNavbarProps {
     /// Larghezza da aperto (default: "260px").
     #[props(default)]
     pub width: Option<String>,
-    /// Stato di collasso controllato localmente (sovrascrive il context di AppShell se specificato).
+    /// Locally controlled collapse state (overrides the AppShell context when specified).
     #[props(default)]
     pub collapsed: Option<bool>,
     /// Include il bordo separatore destro. Default: true.

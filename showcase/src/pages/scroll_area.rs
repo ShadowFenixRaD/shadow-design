@@ -15,49 +15,49 @@ pub fn ScrollAreaPage() -> Element {
             name: "scroll_type",
             r#type: "ScrollType",
             default: "ScrollType::Hover",
-            description: "Comportamento di visualizzazione scrollbar: Hover, Always, Auto o Never",
+            description: "Scrollbar display behavior: Hover, Always, Auto, or Never",
         },
         PropRow {
             name: "offset_scrollbars",
             r#type: "bool",
             default: "false",
-            description: "Aggiunge padding automatico per evitare che la scrollbar si sovrapponga visivamente al testo",
+            description: "Adds automatic padding to prevent the scrollbar from visually overlapping content",
         },
         PropRow {
             name: "fade_edges",
             r#type: "bool",
             default: "false",
-            description: "Attiva una maschera gradiente ottica (fade edges) alle estremità per evidenziare contenuto non visibile",
+            description: "Enables an optical gradient mask (fade edges) at the extremities to highlight overflowing content",
         },
         PropRow {
             name: "scroll_x",
             r#type: "bool",
             default: "false",
-            description: "Abilita lo scorrimento lungo l'asse orizzontale",
+            description: "Enables scrolling along the horizontal axis",
         },
         PropRow {
             name: "scroll_y",
             r#type: "bool",
             default: "true",
-            description: "Abilita lo scorrimento lungo l'asse verticale",
+            description: "Enables scrolling along the vertical axis",
         },
         PropRow {
             name: "height / max_height",
             r#type: "Option<String>",
             default: "None",
-            description: "Vincolo di altezza o altezza massima per l'area di scorrimento (es. '280px')",
+            description: "Height constraint or maximum height for the scroll area (e.g. '280px')",
         },
         PropRow {
             name: "width / max_width",
             r#type: "Option<String>",
             default: "None",
-            description: "Vincolo di larghezza o larghezza massima per l'area di scorrimento",
+            description: "Width constraint or maximum width for the scroll area",
         },
         PropRow {
             name: "viewport_class",
             r#type: "String",
             default: "String::new()",
-            description: "Classi CSS addizionali applicate al viewport interno di scorrimento",
+            description: "Additional CSS classes applied to the internal scroll viewport",
         },
     ];
 
@@ -76,7 +76,7 @@ pub fn ScrollAreaPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ScrollArea" }
-                Text { dimmed: true, size: TextSize::Sm, "Contenitore a scorrimento con micro-scrollbar stilizzate coordinate al tema Shadow, dissolvenza bordi (fade edges) e supporto a scomparsa su inattività." }
+                Text { dimmed: true, size: TextSize::Sm, "Scrollable container featuring themed micro-scrollbars, fade edges, and auto-hide on inactivity." }
             }
 
             FeatureBanner { feature_name: "scroll_area" }
@@ -84,10 +84,10 @@ pub fn ScrollAreaPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        // Toolbar interattiva
+                        // Interactive toolbar
                         div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Modalità Scrollbar:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Scrollbar Mode:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
                                     button {
                                         r#type: "button",
@@ -205,8 +205,8 @@ pub fn ScrollAreaPage() -> Element {
                                                 div { class: "flex items-center gap-3",
                                                     span { class: "text-xs font-mono sd-text-accent font-semibold", "#{i:02}" }
                                                     div {
-                                                        div { class: "text-xs text-zinc-200 font-medium", "Evento di sicurezza registrato nel blocco #{1000 + i}" }
-                                                        div { class: "text-[10px] text-zinc-500 font-mono", "Handshake crittografico PQ completato con successo (0.84ms)" }
+                                                        div { class: "text-xs text-zinc-200 font-medium", "Security event recorded in block #{1000 + i}" }
+                                                        div { class: "text-[10px] text-zinc-500 font-mono", "PQ cryptographic handshake completed successfully (0.84ms)" }
                                                     }
                                                 }
                                                 Badge {

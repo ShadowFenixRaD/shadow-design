@@ -14,7 +14,7 @@ pub struct MenubarCtx {
     pub active_menu: Signal<Option<String>>,
 }
 
-/// Proprietà della barra dei menu [`Menubar`].
+/// Props for the menubar [`Menubar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarProps {
     /// Segnale reattivo per controllare o monitorare l'id del menu correntemente aperto.
@@ -58,7 +58,7 @@ pub fn Menubar(props: MenubarProps) -> Element {
     }
 }
 
-/// Proprietà per il componente [`CommandBar`].
+/// Props for the [`CommandBar`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct CommandBarProps {
     /// Barra dei menu integrata a sinistra ([`Menubar`]).

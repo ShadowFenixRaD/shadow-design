@@ -9,12 +9,12 @@ pub fn TransferListPage() -> Element {
         TransferItem::new("1", "Dioxus 0.7 Engine").with_description("Framework reattivo Rust"),
         TransferItem::new("2", "Tailwind Preflight Reset").with_description("Normalizzazione browser"),
         TransferItem::new("3", "Pure SCSS Theme Pipeline").with_description("Zero-tooling bundling asset"),
-        TransferItem::new("4", "SVG Data Visualization").with_description("Grafici nativi senza JS"),
+        TransferItem::new("4", "SVG Data Visualization").with_description("Native JS-free charts"),
         TransferItem::new("5", "WAI-ARIA Accessibility").with_description("Focus trapping e ruoli APG"),
     ]);
 
     let target_items = use_signal(|| vec![
-        TransferItem::new("6", "Zero Bloat Feature Flags").with_description("Modularità estrema Cargo"),
+        TransferItem::new("6", "Zero Bloat Feature Flags").with_description("Extreme Cargo modularity"),
         TransferItem::new("7", "Geist Typography Hierarchy").with_description("Font stack nitido dark"),
     ]);
 
@@ -23,19 +23,19 @@ pub fn TransferListPage() -> Element {
             name: "source",
             r#type: "Signal<Vec<TransferItem>>",
             default: "-",
-            description: "Segnale reattivo per la colonna degli elementi di origine",
+            description: "Reactive signal for the source items column",
         },
         PropRow {
             name: "target",
             r#type: "Signal<Vec<TransferItem>>",
             default: "-",
-            description: "Segnale reattivo per la colonna degli elementi assegnati/destinazione",
+            description: "Reactive signal for the assigned/target items column",
         },
         PropRow {
             name: "searchable",
             r#type: "bool",
             default: "true",
-            description: "Mostra campo di ricerca con filtro live in cima a ciascuna colonna",
+            description: "Shows a live-filtering search input at the top of each column",
         },
         PropRow {
             name: "titles",
@@ -57,7 +57,7 @@ let target = use_signal(|| vec![...]);
 TransferList {
     source: source,
     target: target,
-    titles: ("Funzionalità Disponibili".to_string(), "Funzionalità Assegnate".to_string()),
+    titles: ("Available Features".to_string(), "Assigned Features".to_string()),
     searchable: true,
 }"#
     .to_string();
@@ -66,7 +66,7 @@ TransferList {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TransferList" }
-                Text { dimmed: true, size: TextSize::Sm, "Interfaccia a due colonne affiancate in stile Material UI per trasferire elementi da un elenco di origine a un elenco di destinazione con ricerca e selezione multipla." }
+                Text { dimmed: true, size: TextSize::Sm, "Material UI-style dual-column interface for transferring items between source and target lists with search and multi-selection." }
             }
 
             FeatureBanner { feature_name: "transfer_list" }
@@ -77,7 +77,7 @@ TransferList {
                         TransferList {
                             source: source_items,
                             target: target_items,
-                            titles: ("Componenti da Integrare".to_string(), "Componenti Attivi".to_string()),
+                            titles: ("Components to Integrate".to_string(), "Active Components".to_string()),
                             height: "280px".to_string(),
                         }
                     }

@@ -6,7 +6,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 #[component]
 pub fn RichTextPage() -> Element {
     let editor_value = use_signal(|| {
-        "# Titolo Documento\n\nQuesto è un paragrafo formattato con **Shadow Design**.\n\n- Voce elenco 1\n- Voce elenco 2\n\n> Citazione di rilievo\n\n```rust\nfn hello() {\n    println!(\"Hello World\");\n}\n```".to_string()
+        "# Document Title\n\nThis is a formatted paragraph with **Shadow Design**.\n\n- List item 1\n- List item 2\n\n> Featured quote\n\n```rust\nfn hello() {\n    println!(\"Hello World\");\n}\n```".to_string()
     });
 
     let props = vec![
@@ -14,39 +14,39 @@ pub fn RichTextPage() -> Element {
             name: "value",
             r#type: "Signal<String>",
             default: "-",
-            description: "Segnale reattivo contenente il testo Markdown o HTML",
+            description: "Reactive signal containing Markdown or HTML text",
         },
         PropRow {
             name: "placeholder",
             r#type: "String",
-            default: "\"Scrivi qui il contenuto...\"",
-            description: "Testo segnaposto visualizzato quando l'editor è vuoto",
+            default: "\"Write content here...\"",
+            description: "Placeholder text displayed when the editor is empty",
         },
         PropRow {
             name: "editable",
             r#type: "bool",
             default: "true",
-            description: "Abilita o disabilita la modifica diretta del testo",
+            description: "Enables or disables direct text editing",
         },
         PropRow {
             name: "sticky_toolbar",
             r#type: "bool",
             default: "true",
-            description: "Mantiene la barra degli strumenti ancorata in alto durante lo scroll",
+            description: "Keeps the toolbar anchored at the top during scrolling",
         },
         PropRow {
             name: "mode",
             r#type: "Option<RichTextMode>",
             default: "Some(RichTextMode::Wysiwyg)",
-            description: "Modalità iniziale di visualizzazione (Wysiwyg, Markdown, Split)",
+            description: "Initial display mode (Wysiwyg, Markdown, Split)",
         },
     ];
 
-    let code_snippet = r##"let editor_value = use_signal(|| "# Titolo".to_string());
+    let code_snippet = r##"let editor_value = use_signal(|| "# Title".to_string());
 
 RichTextEditor {
     value: editor_value,
-    placeholder: "Scrivi documentazione...".to_string(),
+    placeholder: "Write documentation...".to_string(),
     sticky_toolbar: true,
 }"##
     .to_string();
@@ -55,7 +55,7 @@ RichTextEditor {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "RichTextEditor" }
-                Text { dimmed: true, size: TextSize::Sm, "Editor di testo ricco con motore duale WYSIWYG + Markdown, toolbar modulare componibile e zero dipendenze JavaScript esterne." }
+                Text { dimmed: true, size: TextSize::Sm, "Rich text editor with dual WYSIWYG + Markdown engine, modular composable toolbar, and zero external JavaScript dependencies." }
             }
 
             FeatureBanner { feature_name: "rich_text" }
@@ -65,7 +65,7 @@ RichTextEditor {
                     div { class: "w-full p-4 rounded-2xl bg-zinc-950/70 border border-white/[0.08] shadow-inner",
                         RichTextEditor {
                             value: editor_value,
-                            placeholder: "Digita qualcosa o usa la toolbar...".to_string(),
+                            placeholder: "Type something or use the toolbar...".to_string(),
                             min_height: Some("260px".to_string()),
                         }
                     }

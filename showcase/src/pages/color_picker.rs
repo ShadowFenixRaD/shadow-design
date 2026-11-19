@@ -88,7 +88,7 @@ ColorInput {
                 Heading { order: HeadingOrder::H2, "ColorPicker & ColorInput" }
                 Text { dimmed: true, size: TextSize::Sm,
                     "Strumenti avanzati per la selezione e regolazione cromatica. Includono slider hue arcobaleno a 360°, "
-                    "slider saturazione e luminosità HSL, canale alpha per la trasparenza, palette swatch tematica e "
+                    "HSL saturation and brightness sliders, alpha channel for transparency, theme swatch palette, and "
                     "form control ColorInput con popup popover ancorato."
                 }
             }
@@ -183,7 +183,7 @@ ColorInput {
                                 div { class: "p-6 space-y-4",
                                     Heading { order: HeadingOrder::H4, "ColorInput con Trasparenza Alpha" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Supporta valori RGBA con cursore di opacità e rendering a scacchiera."
+                                        "Supports RGBA values with opacity slider and checkerboard rendering."
                                     }
                                     div { class: "py-2",
                                         ColorInput {
@@ -206,7 +206,7 @@ ColorInput {
                                         ColorInput {
                                             value: brand_color,
                                             label: "Colore Non Conforme".to_string(),
-                                            error: Some("Il contrasto con lo sfondo è inferiore a 4.5:1 (WCAG AA)".to_string()),
+                                            error: Some("Contrast with background is below 4.5:1 (WCAG AA)".to_string()),
                                         }
                                     }
                                 }

@@ -197,7 +197,7 @@ pub fn AvatarGroup(
     }
 }
 
-/// Proprietà persona per collaboratori, autori di documenti, timeline e facepile.
+/// Person props for collaborators, document authors, timelines, and facepiles.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct PersonaProps {
     pub name: String,
@@ -235,4 +235,3 @@ impl PersonaProps {
         self
     }
 }
-

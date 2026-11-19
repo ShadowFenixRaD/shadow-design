@@ -93,7 +93,7 @@ Drawer {
                 position: DrawerPosition::Right,
                 size: DrawerSize::Md,
                 div { class: "space-y-6 text-xs text-zinc-300",
-                    p { "Configura i parametri del runtime e della connettività cluster." }
+                    p { "Configure runtime parameters and cluster connectivity." }
                     div { class: "space-y-4 pt-3 border-t border-white/[0.06]",
                         Switch {
                             checked: gzip_enabled,

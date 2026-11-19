@@ -318,7 +318,7 @@ pub fn BottomNavigationPage() -> Element {
                                     li { "• Top specular hairline (border-t border-white/10) e glassmorphism." }
                                 }
                                 div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04]",
-                                    div { class: "text-zinc-500 text-[10px]", "Stato Reattivo:" }
+                                    div { class: "text-zinc-500 text-[10px]", "Reactive State:" }
                                     div { class: "text-zinc-200 mt-1", "Tab Attiva: \"{active_tab()}\" • Totale Tab: {tab_count()}" }
                                 }
                             }

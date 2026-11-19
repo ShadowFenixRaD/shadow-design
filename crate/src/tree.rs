@@ -109,7 +109,7 @@ fn TreeNodeRow(
                     }
                 },
 
-                // Pulsante chevron per espansione se ha figli
+                // Chevron button to expand if it has children
                 if has_children {
                     button {
                         r#type: "button",
@@ -134,7 +134,7 @@ fn TreeNodeRow(
                     span { class: "sd-tree-node__toggle-spacer" }
                 }
 
-                // Icona del nodo
+                // Node icon
                 if let Some(custom_icon) = &node.icon {
                     RenderSvgIcon {
                         icon: custom_icon.clone(),
@@ -143,7 +143,7 @@ fn TreeNodeRow(
                     }
                 }
 
-                // Testo principale e sublabel
+                // Primary text and sublabel
                 div {
                     class: "sd-tree-node__content",
                     span { class: "sd-tree-node__label", "{node.label}" }

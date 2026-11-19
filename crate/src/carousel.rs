@@ -16,7 +16,7 @@ pub fn Carousel(
     /// Se consentire il ciclo continuo infinito tra prima e ultima slide. Defaults to true.
     #[props(default = true)]
     r#loop: bool,
-    /// Se mostrare le frecce laterali di navigazione precedente/successiva. Defaults to true.
+    /// Whether to show previous/next side navigation arrows. Defaults to true.
     #[props(default = true)]
     with_controls: bool,
     /// Se mostrare gli indicatori a punto (*dots*) in basso. Defaults to true.
@@ -205,7 +205,7 @@ pub fn Carousel(
 /// Singola slide all'interno del [`Carousel`].
 #[component]
 pub fn CarouselSlide(
-    /// Contenuto interno della slide.
+    /// Inner content of the slide.
     children: Element,
     /// Classi CSS aggiuntive.
     #[props(default)]

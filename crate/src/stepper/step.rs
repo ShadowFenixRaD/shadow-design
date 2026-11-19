@@ -28,13 +28,13 @@ impl StepState {
     }
 }
 
-/// Proprietà del singolo step [`StepperStep`].
+/// Props for a single step in [`StepperStep`].
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperStepProps {
     /// Indice numerico dello step (0-based).
     #[props(default)]
     pub step: usize,
-    /// Etichetta testuale principale dello step.
+    /// Primary text label for the step.
     #[props(default)]
     pub label: String,
     /// Descrizione secondaria opzionale posizionata sotto l'etichetta.

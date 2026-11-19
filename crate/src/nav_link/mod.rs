@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Proprietà del componente [`NavLink`].
+/// Props for the [`NavLink`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct NavLinkProps {
     /// Etichetta testuale principale del link.
@@ -14,13 +14,13 @@ pub struct NavLinkProps {
     /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
     #[props(default)]
     pub description: Option<String>,
-    /// Icona vettoriale di contesto posizionata a sinistra.
+    /// Contextual vector icon positioned on the left.
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Indica se questo link rappresenta la pagina o destinazione attualmente attiva.
+    /// Indicates whether this link represents the currently active page or destination.
     #[props(default)]
     pub active: bool,
-    /// URL di navigazione (renderizza un tag `<a>`).
+    /// Navigation URL (renders an `<a>` tag).
     #[props(default)]
     pub href: Option<String>,
     /// Callback invocata al click sul link.
@@ -32,10 +32,10 @@ pub struct NavLinkProps {
     /// Variante cromatica del badge a destra (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
-    /// Stato di apertura controllato esternamente per i sottomenu.
+    /// Externally controlled open state for submenus.
     #[props(default)]
     pub opened: Option<Signal<bool>>,
-    /// Stato iniziale di apertura per i sottomenu figli (default: false).
+    /// Initial open state for child submenus (default: false).
     #[props(default)]
     pub default_opened: bool,
     /// Disabilita il link prevenendo interazioni.

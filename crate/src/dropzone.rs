@@ -8,7 +8,7 @@ use dioxus::prelude::*;
 pub struct FileMetadata {
     /// Nome del file con estensione (es. "documento.pdf").
     pub name: String,
-    /// Dimensione in byte del file.
+    /// File size in bytes.
     pub size_bytes: u64,
     /// Tipo MIME rilevato (es. "image/png").
     pub mime_type: Option<String>,
@@ -44,7 +44,7 @@ pub fn Dropzone(
     /// Dimensione massima consentita per singolo file in byte (es. 5 * 1024 * 1024 per 5MB).
     #[props(default)]
     max_size_bytes: Option<u64>,
-    /// Se consentire il caricamento di più file contemporaneamente. Defaults to false.
+    /// Whether to allow uploading multiple files simultaneously. Defaults to false.
     #[props(default = false)]
     multiple: bool,
     /// Visible title of the dropzone. Defaults to "Drop files here or click to browse".
@@ -53,7 +53,7 @@ pub fn Dropzone(
     /// Descrizione o istruzioni aggiuntive (es. limiti dimensione o formati).
     #[props(default)]
     description: Option<String>,
-    /// Se mostrare lo stato di caricamento in corso con spinner. Defaults to false.
+    /// Whether to show the loading state with a spinner. Defaults to false.
     #[props(default = false)]
     loading: bool,
     /// Se disabilitare l'interazione con l'area. Defaults to false.

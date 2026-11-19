@@ -13,13 +13,13 @@ pub fn LoadingOverlayPage() -> Element {
             name: "visible",
             r#type: "bool",
             default: "-",
-            description: "Se true, attiva l'overlay con spinner e blur bloccando l'interazione sul contenitore",
+            description: "Whether the overlay with spinner and blur is active, blocking container interaction",
         },
         PropRow {
             name: "blur_px",
             r#type: "u32",
             default: "3",
-            description: "Raggio di sfocatura in pixel per l'effetto backdrop-filter",
+            description: "Backdrop blur radius in pixels",
         },
         PropRow {
             name: "loader_size",
@@ -44,9 +44,9 @@ pub fn LoadingOverlayPage() -> Element {
     let code_snippet = r#"LoadingOverlay {
     visible: is_loading(),
     blur_px: 3,
-    description: Some("Elaborazione dati...".to_string()),
+    description: Some("Processing data...".to_string()),
     div { class: "p-6",
-        p { "Contenuto protetto" }
+        p { "Protected content" }
     }
 }"#
     .to_string();
@@ -55,7 +55,7 @@ pub fn LoadingOverlayPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "LoadingOverlay" }
-                Text { dimmed: true, size: TextSize::Sm, "Strato semitrasparente in overlay con spinner circolare animato e sfocatura ottica per isolare e disabilitare sezioni durante operazioni asincrone." }
+                Text { dimmed: true, size: TextSize::Sm, "Semi-transparent overlay with an animated circular spinner and optical blur to isolate and disable sections during asynchronous operations." }
             }
 
             FeatureBanner { feature_name: "loading_overlay" }
@@ -68,7 +68,7 @@ pub fn LoadingOverlayPage() -> Element {
                                 r#type: "button",
                                 class: "px-3 py-1.5 text-xs font-mono rounded-lg border sd-border-accent bg-white/[0.08] sd-text-accent-bright transition-all cursor-pointer hover:bg-white/[0.08]",
                                 onclick: move |_| visible.toggle(),
-                                if visible() { "Disattiva Overlay" } else { "Attiva Overlay" }
+                                if visible() { "Deactivate Overlay" } else { "Activate Overlay" }
                             }
                             button {
                                 r#type: "button",
@@ -85,7 +85,7 @@ pub fn LoadingOverlayPage() -> Element {
                             LoadingOverlay {
                                 visible: visible(),
                                 blur_px: blur_px(),
-                                description: Some("Sincronizzazione archivio...".to_string()),
+                                description: Some("Synchronizing archive...".to_string()),
                                 div { class: "p-6 rounded-xl border border-white/[0.06] bg-zinc-950/60 space-y-4",
                                     h4 { class: "text-sm font-semibold text-zinc-200", "Operations Panel" }
                                     p { class: "text-xs text-zinc-400 leading-relaxed", "This module includes parameters and buttons whose interaction is blocked while the overlay is visible." }
@@ -93,12 +93,12 @@ pub fn LoadingOverlayPage() -> Element {
                                         Button {
                                             variant: ButtonVariant::Primary,
                                             size: ButtonSize::Sm,
-                                            "Invia Task"
+                                            "Submit Task"
                                         }
                                         Button {
                                             variant: ButtonVariant::Secondary,
                                             size: ButtonSize::Sm,
-                                            "Annulla"
+                                            "Cancel"
                                         }
                                     }
                                 }

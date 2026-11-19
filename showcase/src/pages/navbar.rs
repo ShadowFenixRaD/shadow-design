@@ -10,13 +10,13 @@ pub fn NavbarDemoPage() -> Element {
             name: "brand",
             r#type: "Element",
             default: "-",
-            description: "Slot principale per il logo, titolo o identificatore dell'applicazione",
+            description: "Main slot for application logo, title, or identifier",
         },
         PropRow {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS/SCSS personalizzate per sovrascrivere o arricchire la barra",
+            description: "Custom CSS/SCSS classes to override or enrich the bar",
         },
         PropRow {
             name: "children",
@@ -35,11 +35,11 @@ pub fn NavbarDemoPage() -> Element {
     },
     div { class: "flex items-center gap-4 text-xs font-medium text-zinc-300",
         span { class: "hover:text-white cursor-pointer transition-colors", "Dashboard" }
-        span { class: "hover:text-white cursor-pointer transition-colors", "Progetti" }
+        span { class: "hover:text-white cursor-pointer transition-colors", "Projects" }
         Button {
             size: ButtonSize::Sm,
             variant: ButtonVariant::Primary,
-            "Accedi"
+            "Sign In"
         }
     }
 }"#
@@ -70,19 +70,19 @@ pub fn NavbarDemoPage() -> Element {
                                 }
                             },
                             div { class: "flex items-center gap-4 text-xs font-medium text-zinc-400",
-                                span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Panoramica" }
+                                span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Overview" }
                                 span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Components" }
-                                span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Documentazione" }
+                                span { class: "hover:text-white cursor-pointer transition-colors hidden sm:inline", "Documentation" }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Primary,
                                     left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 13 } },
-                                    "Accedi"
+                                    "Sign In"
                                 }
                             }
                         }
                         div { class: "p-8 text-center text-zinc-500 text-xs font-mono",
-                            "Area sottostante con scroll e supporto trasparenza sticky top-0."
+                            "Underlying area with scroll and sticky top-0 transparency support."
                         }
                     }
                 },

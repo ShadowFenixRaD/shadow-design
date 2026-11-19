@@ -14,19 +14,19 @@ pub fn ContextMenuPage() -> Element {
             name: "ContextMenuTrigger",
             r#type: "Component",
             default: "-",
-            description: "Area interattiva che intercetta il click destro del mouse alle coordinate del puntatore",
+            description: "Interactive area that intercepts right-click events at pointer coordinates",
         },
         PropRow {
             name: "ContextMenuContent",
             r#type: "Component",
             default: "-",
-            description: "Pannello menu ancorato a coordinate fisse con z-index 1000 e chiusura automatica",
+            description: "Menu panel anchored at fixed coordinates with z-index 1000 and auto-dismiss",
         },
         PropRow {
             name: "ContextMenuItem",
             r#type: "Component",
             default: "-",
-            description: "Voce d'azione con supporto per icone, scorciatoie da tastiera e variante distruttiva",
+            description: "Action item supporting icons, keyboard shortcuts, and a destructive variant",
         },
         PropRow {
             name: "ContextMenuCheckboxItem",
@@ -80,7 +80,7 @@ pub fn ContextMenuPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ContextMenu" }
-                Text { dimmed: true, size: TextSize::Sm, "Menu a tendina contestuale richiamato dal click destro del mouse alle coordinate precise del puntatore, con supporto per scorciatoie, checkbox e azioni distruttive." }
+                Text { dimmed: true, size: TextSize::Sm, "Contextual dropdown menu triggered by right-click at exact pointer coordinates, supporting shortcuts, checkboxes, and destructive actions." }
             }
 
             FeatureBanner { feature_name: "context_menu" }
@@ -96,7 +96,7 @@ pub fn ContextMenuPage() -> Element {
                                     }
                                     h4 { class: "font-semibold text-sm text-zinc-100", "Area di Test Menu Contestuale" }
                                     p { class: "text-xs text-zinc-400 max-w-xs",
-                                        "Fai click con il tasto destro del mouse ovunque all'interno di questo riquadro per aprire il menu Shadow."
+                                        "Right-click anywhere inside this box to open the Shadow context menu."
                                     }
                                 }
                             }

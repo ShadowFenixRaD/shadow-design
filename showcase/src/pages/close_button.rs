@@ -14,7 +14,7 @@ pub fn CloseButtonPage() -> Element {
             name: "size",
             r#type: "CloseButtonSize",
             default: "CloseButtonSize::Md",
-            description: "Dimensione del pulsante (Sm = 24px, Md = 32px, Lg = 40px)",
+            description: "Button size (Sm = 24px, Md = 32px, Lg = 40px)",
         },
         PropRow {
             name: "variant",
@@ -26,20 +26,20 @@ pub fn CloseButtonPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita il pulsante e blocca le interazioni",
+            description: "Disables the button and blocks interactions",
         },
         PropRow {
             name: "aria_label",
             r#type: "String",
-            default: "\"Chiudi\"",
-            description: "Etichetta di accessibilità per screen reader e tooltip nativo",
+            default: "\"Close\"",
+            description: "Accessibility label for screen readers and native tooltip",
         },
     ];
 
     let code_snippet = r#"CloseButton {
     size: CloseButtonSize::Md,
     variant: CloseButtonVariant::Subtle,
-    onclick: move |_| println!("Finestra chiusa"),
+    onclick: move |_| println!("Window closed"),
 }"#
     .to_string();
 
@@ -47,7 +47,7 @@ pub fn CloseButtonPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CloseButton" }
-                Text { dimmed: true, size: TextSize::Sm, "Pulsante di chiusura standardizzato con icona 'X' e feedback tattile, coerente su modali, notifiche toast, drawer e schede." }
+                Text { dimmed: true, size: TextSize::Sm, "Standardized close button with an 'X' icon and tactile feedback, consistent across modals, toast notifications, drawers, and cards." }
             }
 
             FeatureBanner { feature_name: "close_button" }

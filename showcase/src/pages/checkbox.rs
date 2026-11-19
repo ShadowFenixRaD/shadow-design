@@ -54,7 +54,7 @@ pub fn CheckboxPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita l'interazione e sfuma l'opacità del componente",
+            description: "Disables interaction and dims component opacity",
         },
         PropRow {
             name: "glow",

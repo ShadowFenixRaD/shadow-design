@@ -1,13 +1,13 @@
 use crate::app_shell::AppShellCtx;
 use dioxus::prelude::*;
 
-/// Proprietà del pannello laterale destro [`AppShellAside`].
+/// Props for the right side panel [`AppShellAside`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellAsideProps {
     /// Larghezza da aperto (default: "280px").
     #[props(default)]
     pub width: Option<String>,
-    /// Stato di collasso controllato localmente (sovrascrive il context di AppShell se specificato).
+    /// Locally controlled collapse state (overrides the AppShell context when specified).
     #[props(default)]
     pub collapsed: Option<bool>,
     /// Include il bordo separatore sinistro. Default: true.

@@ -41,7 +41,7 @@ impl BottomNavPosition {
     }
 }
 
-/// Proprietà del componente contenitore [`BottomNavigation`].
+/// Props for the [`BottomNavigation`] container component.
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavigationProps {
     /// Modalità di posizionamento (default: `BottomNavPosition::Fixed`).
@@ -110,4 +110,3 @@ mod tests {
         assert_eq!(BottomNavPosition::ALL.len(), 3);
     }
 }
-

@@ -53,7 +53,7 @@ pub fn CardsPage() -> Element {
             name: "shadow",
             r#type: "CardShadow",
             default: "CardShadow::Md",
-            description: "Livello di elevazione e profondità dell'ombra ottica (None, Sm, Md, Lg, Xl).",
+            description: "Elevation level and optical shadow depth (None, Sm, Md, Lg, Xl).",
         },
         PropRow {
             name: "hover_glow",
@@ -107,7 +107,7 @@ pub fn CardsPage() -> Element {
             name: "footer",
             r#type: "Option<Element>",
             default: "None",
-            description: "Slot per la sezione a piè di pagina con sfondo e divisore dedicato.",
+            description: "Slot for the footer section with dedicated background and divider.",
         },
         PropRow {
             name: "overflow_hidden",

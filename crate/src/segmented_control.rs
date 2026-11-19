@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{RenderSvgIcon, SvgIcon};
 
-/// Dimensione del SegmentedControl.
+/// Size of the SegmentedControl.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum SegmentedControlSize {
     Sm,

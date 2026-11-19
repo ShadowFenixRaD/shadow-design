@@ -34,7 +34,7 @@ pub fn ChartsPage() -> Element {
 
     // Dati Radar
     let sample_radar = vec![
-        RadarDataPoint::new("Velocità").with_value("Prodotto A", 85.0).with_value("Prodotto B", 65.0),
+        RadarDataPoint::new("Speed").with_value("Product A", 85.0).with_value("Product B", 65.0),
         RadarDataPoint::new("Reliability").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
         RadarDataPoint::new("Comfort").with_value("Prodotto A", 70.0).with_value("Prodotto B", 95.0),
         RadarDataPoint::new("Security").with_value("Prodotto A", 95.0).with_value("Prodotto B", 85.0),
@@ -105,19 +105,19 @@ pub fn ChartsPage() -> Element {
             name: "series",
             r#type: "Vec<ChartSeries>",
             default: "-",
-            description: "Definizione serie con etichette, colori ed eventuale tratteggio dashed",
+            description: "Series definition with labels, colors, and optional dashed stroke",
         },
         PropRow {
             name: "with_tooltip",
             r#type: "bool",
             default: "true",
-            description: "Abilita popover di hover con valori formattati in tempo reale",
+            description: "Enables hover popover with live formatted values",
         },
         PropRow {
             name: "with_legend",
             r#type: "bool",
             default: "true",
-            description: "Abilita legenda interattiva con toggle visibilità serie",
+            description: "Enables interactive legend with series visibility toggle",
         },
         PropRow {
             name: "height",
@@ -141,7 +141,7 @@ pub fn ChartsPage() -> Element {
         div { class: "max-w-5xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Charts & Data Visualization" }
-                Text { dimmed: true, size: TextSize::Sm, "Suite completa di grafici vettoriali SVG nativi in Rust per Dioxus 0.7: zero dipendenze JavaScript esterne, rendering reattivo e glow coordinato con il tema." }
+                Text { dimmed: true, size: TextSize::Sm, "Complete suite of native Rust SVG vector charts for Dioxus 0.7: zero external JavaScript dependencies, reactive rendering, and theme-coordinated glow." }
             }
 
             FeatureBanner { feature_name: "charts" }

@@ -10,10 +10,10 @@ pub struct SidebarMenuProps {
     /// Se true, l'intera sezione può essere aperta/collassata.
     #[props(default)]
     pub collapsible: bool,
-    /// Stato di apertura controllato esternamente.
+    /// Externally controlled open state.
     #[props(default)]
     pub opened: Option<Signal<bool>>,
-    /// Stato di apertura iniziale se non controllato (default: true).
+    /// Initial open state when uncontrolled (default: true).
     #[props(default = true)]
     pub default_opened: bool,
     /// Classi CSS addizionali.

@@ -12,7 +12,7 @@ pub fn KeytipPage() -> Element {
             name: "key_sequence",
             r#type: "String",
             default: "-",
-            description: "Sequenza o combinazione di tasti da mostrare nel badge (es. 'Alt+F', 'Ctrl+S')",
+            description: "Key sequence or combination displayed in the badge (e.g. 'Alt+F', 'Ctrl+S')",
         },
         PropRow {
             name: "visible",
@@ -24,7 +24,7 @@ pub fn KeytipPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Se true, disattiva e nasconde il badge keytip",
+            description: "Whether the keytip is disabled and hidden",
         },
         PropRow {
             name: "children",
@@ -39,7 +39,7 @@ pub fn KeytipPage() -> Element {
     visible: Some(true),
     Button {
         variant: ButtonVariant::Primary,
-        "Salva Progetto"
+        "Save Project"
     }
 }"#
     .to_string();
@@ -61,7 +61,7 @@ pub fn KeytipPage() -> Element {
                                 r#type: "button",
                                 class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if visible() { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| visible.toggle(),
-                                if visible() { "Nascondi Keytips" } else { "Mostra Keytips" }
+                                if visible() { "Hide Keytips" } else { "Show Keytips" }
                             }
                             span { class: "text-xs font-mono text-zinc-400", "Simulate keyboard activation" }
                         }
@@ -81,7 +81,7 @@ pub fn KeytipPage() -> Element {
                                 visible: Some(visible()),
                                 Button {
                                     variant: ButtonVariant::Secondary,
-                                    "Modifica"
+                                    "Edit"
                                 }
                             }
 
@@ -90,7 +90,7 @@ pub fn KeytipPage() -> Element {
                                 visible: Some(visible()),
                                 Button {
                                     variant: ButtonVariant::Primary,
-                                    "Salva"
+                                    "Save"
                                 }
                             }
 
