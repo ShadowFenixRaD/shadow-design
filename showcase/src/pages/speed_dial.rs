@@ -6,7 +6,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 #[component]
 pub fn SpeedDialPage() -> Element {
     let mut selected_direction = use_signal(|| SpeedDialDirection::Up);
-    let mut last_action = use_signal(|| "Nessuna azione selezionata".to_string());
+    let mut last_action = use_signal(|| "No action selected".to_string());
 
     let props = vec![
         PropRow {
@@ -79,30 +79,30 @@ pub fn SpeedDialPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[360px]",
+                    div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[360px]",
                         div { class: "flex items-center gap-2 flex-wrap justify-center",
                             span { class: "text-xs text-zinc-400 mr-2 font-mono", "Direzione:" }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Up { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Up { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_direction.set(SpeedDialDirection::Up),
                                 "Up"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Down { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Down { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_direction.set(SpeedDialDirection::Down),
                                 "Down"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Left { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Left { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_direction.set(SpeedDialDirection::Left),
                                 "Left"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Right { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_direction.read() == SpeedDialDirection::Right { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_direction.set(SpeedDialDirection::Right),
                                 "Right"
                             }
@@ -133,7 +133,7 @@ pub fn SpeedDialPage() -> Element {
                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
                             Icon { kind: IconKind::Sparkles, size: 14 }
                             span { "Ultima azione eseguita: " }
-                            span { class: "text-purple-300 font-semibold", "{last_action}" }
+                            span { class: "sd-text-accent-bright font-semibold", "{last_action}" }
                         }
                     }
                 },

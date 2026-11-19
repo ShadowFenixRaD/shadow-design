@@ -76,7 +76,7 @@ Rating {
     fractions: 2,
 }
 
-// Icona Personalizzata (Flame)
+// Custom Icon (Flame)
 Rating {
     value: score,
     icon: Some(IconKind::Flame),
@@ -97,7 +97,7 @@ Rating {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                             div { class: "flex flex-col gap-2",
                                 span { class: "text-xs font-mono text-zinc-400", "Valutazione Standard: [{score}]" }
                                 Rating {
@@ -142,7 +142,7 @@ Rating {
                                         button {
                                             r#type: "button",
                                             class: if star_count() == c {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -159,7 +159,7 @@ Rating {
                                     button {
                                         r#type: "button",
                                         class: if fractions_val() == 1 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -169,7 +169,7 @@ Rating {
                                     button {
                                         r#type: "button",
                                         class: if fractions_val() == 2 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },

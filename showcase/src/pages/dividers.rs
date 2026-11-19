@@ -43,7 +43,7 @@ pub fn DividersPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex items-center justify-center min-h-[160px] shadow-inner",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex items-center justify-center min-h-[160px] shadow-inner",
                             if orientation() == Orientation::Horizontal {
                                 div { class: "w-full space-y-3",
                                     div { class: "text-xs text-zinc-400 font-mono", "Messaggio precedente (Ieri 23:40)" }
@@ -55,12 +55,12 @@ pub fn DividersPage() -> Element {
                                 }
                             } else {
                                 div { class: "flex items-center h-28 gap-4 text-xs font-mono text-zinc-400",
-                                    span { "Pannello Sinistro" }
+                                    span { "Left Panel" }
                                     Divider {
                                         orientation: Orientation::Vertical,
                                         label: if with_label() { Some("OR".to_string()) } else { None },
                                     }
-                                    span { "Pannello Destro" }
+                                    span { "Right Panel" }
                                 }
                             }
                         }
@@ -73,7 +73,7 @@ pub fn DividersPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if orientation() == Orientation::Horizontal {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -83,7 +83,7 @@ pub fn DividersPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if orientation() == Orientation::Vertical {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -101,10 +101,10 @@ pub fn DividersPage() -> Element {
 
                                 if with_label() {
                                     div { class: "space-y-1",
-                                        span { class: "text-zinc-400 block text-[10px]", "Testo Etichetta:" }
+                                        span { class: "text-zinc-400 block text-[10px]", "Label Text:" }
                                         input {
                                             r#type: "text",
-                                            class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none focus:border-purple-500",
+                                            class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none",
                                             value: "{label_text}",
                                             oninput: move |e| label_text.set(e.value()),
                                         }

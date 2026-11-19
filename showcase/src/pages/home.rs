@@ -26,11 +26,11 @@ use shadow_design::prelude::*;
 #[component]
 pub fn App() -> Element {
     rsx! {
-        // Includi il foglio di stile SCSS nativo
+        // Include the native SCSS stylesheet
         document::Link { rel: "stylesheet", href: shadow_design::STYLES }
 
         Card {
-            title: "Pannello Operativo".to_string(),
+            title: "Operations Panel".to_string(),
             variant: CardVariant::Interactive,
             hover_glow: true,
             p { "Interfaccia tactile dark mode pronta all'uso." }
@@ -47,7 +47,7 @@ pub fn App() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-10",
             // Hero Section: Cyber-Industrial Tactile Craft
-            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#07070b] p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
+            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
                 div { class: "relative z-10 space-y-5",
                     div { class: "flex items-center gap-3",
                         Badge {
@@ -92,13 +92,13 @@ pub fn App() -> Element {
                     }
 
                     // Selettore Rapido Preset
-                    div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.14] space-y-4 shadow-inner",
+                    div { class: "p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
                         div { class: "flex flex-wrap items-center justify-between gap-2",
                             span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5",
                                 Icon { kind: IconKind::Palette, size: 14 }
                                 "Collaudo Reattività Tema (Live Preview)"
                             }
-                            span { class: "text-xs font-mono px-2 py-0.5 rounded bg-purple-950/60 text-purple-200 border border-purple-500/30",
+                            span { class: "text-xs font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent",
                                 "Attivo: {theme().name}"
                             }
                         }
@@ -107,7 +107,7 @@ pub fn App() -> Element {
                             Button {
                                 size: ButtonSize::Sm,
                                 variant: if theme().primary_color == PrimaryColor::Violet { ButtonVariant::Primary } else { ButtonVariant::Secondary },
-                                left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #a855f7; box-shadow: 0 0 6px #a855f7;" } },
+                                left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #a855f7; box-shadow: 0 0 6px var(--sd-accent);" } },
                                 onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
                                 "Violet (Default)"
                             }

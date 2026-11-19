@@ -79,7 +79,7 @@ pub fn ListsPage() -> Element {
     marker: Some(ListMarker::Custom),
     spacing: ListSpacing::Sm,
     size: ListSize::Md,
-    icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-purple-400" } },
+    icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" } },
     ListItem { "Crittografia End-to-End post-quantica" }
     ListItem { "Protocollo di routing mesh p2p zero-trust" }
     ListItem { "Sincronizzazione decentralizzata dei nodi" }
@@ -99,7 +99,7 @@ pub fn ListsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview Panel
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] min-h-[300px] shadow-inner flex flex-col justify-center",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] min-h-[300px] shadow-inner flex flex-col justify-center",
                             List {
                                 list_type: list_type(),
                                 marker: Some(marker()),
@@ -109,7 +109,7 @@ pub fn ListsPage() -> Element {
                                 center: center(),
                                 icon: if use_custom_icons() {
                                     Some(rsx! {
-                                        Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-purple-400" }
+                                        Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" }
                                     })
                                 } else {
                                     None
@@ -131,7 +131,7 @@ pub fn ListsPage() -> Element {
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Unordered { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if list_type() == ListType::Unordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| {
                                             list_type.set(ListType::Unordered);
                                             marker.set(ListMarker::Disc);
@@ -140,7 +140,7 @@ pub fn ListsPage() -> Element {
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Ordered { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if list_type() == ListType::Ordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| {
                                             list_type.set(ListType::Ordered);
                                             marker.set(ListMarker::Decimal);
@@ -166,7 +166,7 @@ pub fn ListsPage() -> Element {
                                     ] {
                                         button {
                                             class: format!("px-2 py-1 rounded text-xs border transition-colors {}",
-                                                if marker() == m { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if marker() == m { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| marker.set(m),
                                             "{lbl}"
                                         }
@@ -181,7 +181,7 @@ pub fn ListsPage() -> Element {
                                     for (sp, lbl) in [(ListSpacing::Xs, "Xs"), (ListSpacing::Sm, "Sm"), (ListSpacing::Md, "Md"), (ListSpacing::Lg, "Lg"), (ListSpacing::Xl, "Xl")] {
                                         button {
                                             class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if spacing() == sp { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if spacing() == sp { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| spacing.set(sp),
                                             "{lbl}"
                                         }
@@ -196,7 +196,7 @@ pub fn ListsPage() -> Element {
                                     for (sz, lbl) in [(ListSize::Xs, "Xs"), (ListSize::Sm, "Sm"), (ListSize::Md, "Md"), (ListSize::Lg, "Lg"), (ListSize::Xl, "Xl")] {
                                         button {
                                             class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if size() == sz { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if size() == sz { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| size.set(sz),
                                             "{lbl}"
                                         }
@@ -243,8 +243,8 @@ pub fn ListsPage() -> Element {
 
                 div { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
                     // Sub-list example
-                    div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
-                        div { class: "text-xs font-semibold text-purple-400 font-mono uppercase tracking-wider", "Gerarchia ad Albero" }
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] space-y-3",
+                        div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Gerarchia ad Albero" }
                         List {
                             list_type: ListType::Unordered,
                             marker: Some(ListMarker::Disc),
@@ -272,8 +272,8 @@ pub fn ListsPage() -> Element {
                     }
 
                     // Individual Custom Item Icons
-                    div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
-                        div { class: "text-xs font-semibold text-purple-400 font-mono uppercase tracking-wider", "Icone Individuali per Item" }
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] space-y-3",
+                        div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Icone Individuali per Item" }
                         List {
                             spacing: ListSpacing::Md,
                             ListItem {

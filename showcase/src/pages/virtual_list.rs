@@ -18,7 +18,7 @@ pub fn VirtualListPage() -> Element {
             name: "item_height",
             r#type: "u32",
             default: "48",
-            description: "Altezza uniforme in pixel di ogni singola riga per il calcolo geometrico",
+            description: "Uniform pixel height of each row for geometric calculation",
         },
         PropRow {
             name: "height",
@@ -48,7 +48,7 @@ pub fn VirtualListPage() -> Element {
     render_item: move |idx| rsx! {
         div { class: "flex items-center justify-between px-4 w-full h-full text-xs font-mono",
             span { "Record ID: #{idx + 1}" }
-            span { class: "text-purple-400", "0x{idx * 1337:08X}" }
+            span { class: "sd-text-accent", "0x{idx * 1337:08X}" }
         }
     },
 }"#
@@ -65,9 +65,9 @@ pub fn VirtualListPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-4 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-4 shadow-inner",
                         div { class: "flex items-center justify-between text-xs font-mono text-zinc-400",
-                            span { "Elementi totali virtualizzati: " span { class: "text-purple-300 font-bold", "10,000" } }
+                            span { "Elementi totali virtualizzati: " span { class: "sd-text-accent-bright font-bold", "10,000" } }
                             span { class: "text-emerald-400 font-semibold", "● 60 FPS Smooth Scroll" }
                         }
 

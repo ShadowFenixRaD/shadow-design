@@ -18,7 +18,7 @@ pub fn KeytipPage() -> Element {
             name: "visible",
             r#type: "Option<bool>",
             default: "None",
-            description: "Controllo esplicito della visibilità del keytip (None = sempre visibile se non disabled)",
+            description: "Explicit keytip visibility control (None = always visible unless disabled)",
         },
         PropRow {
             name: "disabled",
@@ -30,7 +30,7 @@ pub fn KeytipPage() -> Element {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Elemento interattivo associato alla scorciatoia",
+            description: "Interactive element associated with the shortcut",
         },
     ];
 
@@ -48,22 +48,22 @@ pub fn KeytipPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Keytip" }
-                Text { dimmed: true, size: TextSize::Sm, "Micro-etichette di scorciatoia da tastiera in sovrimpressione su comandi e pulsanti (stile Office Ribbon / IntelliJ)." }
+                Text { dimmed: true, size: TextSize::Sm, "Keyboard shortcut micro-badges overlaid on commands and buttons (Office Ribbon / IntelliJ style)." }
             }
 
             FeatureBanner { feature_name: "keytip" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         div { class: "flex items-center gap-3",
                             button {
                                 r#type: "button",
-                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if visible() { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if visible() { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| visible.toggle(),
                                 if visible() { "Nascondi Keytips" } else { "Mostra Keytips" }
                             }
-                            span { class: "text-xs font-mono text-zinc-400", "Simula l'attivazione della tastiera" }
+                            span { class: "text-xs font-mono text-zinc-400", "Simulate keyboard activation" }
                         }
 
                         div { class: "p-6 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-6 flex-wrap justify-center",
@@ -99,7 +99,7 @@ pub fn KeytipPage() -> Element {
                                 visible: Some(visible()),
                                 Button {
                                     variant: ButtonVariant::Secondary,
-                                    "Cerca"
+                                    "Search"
                                 }
                             }
                         }

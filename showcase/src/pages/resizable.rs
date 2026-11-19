@@ -69,12 +69,12 @@ pub fn ResizablePage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         div { class: "flex items-center gap-3",
                             span { class: "text-xs font-mono text-zinc-400 font-semibold", "Direzione Split:" }
                             button {
                                 r#type: "button",
-                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if is_horiz { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.3)]" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
+                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if is_horiz { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
                                 onclick: move |_| {
                                     current_direction.set(ResizableDirection::Horizontal);
                                     panel_1_size.set(35.0);
@@ -84,7 +84,7 @@ pub fn ResizablePage() -> Element {
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if !is_horiz { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.3)]" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
+                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if !is_horiz { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
                                 onclick: move |_| {
                                     current_direction.set(ResizableDirection::Vertical);
                                     panel_1_size.set(35.0);
@@ -107,7 +107,7 @@ pub fn ResizablePage() -> Element {
                                     max_size: 70.0,
                                     div { class: format!("h-full p-4 flex flex-col justify-between bg-zinc-950/50 {}", if is_horiz { "border-r border-white/[0.04]" } else { "border-b border-white/[0.04]" }),
                                         div { class: "space-y-2",
-                                            span { class: "text-xs font-mono text-purple-300 font-bold", "Pannello 1 (Explorer)" }
+                                            span { class: "text-xs font-mono sd-text-accent-bright font-bold", "Pannello 1 (Explorer)" }
                                             p { class: "text-[11px] text-zinc-400", "Albero file, moduli o parametri di configurazione." }
                                         }
                                         div {

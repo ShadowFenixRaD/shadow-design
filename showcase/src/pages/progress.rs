@@ -22,7 +22,7 @@ pub fn ProgressPage() -> Element {
             name: "size",
             r#type: "ProgressSize",
             default: "ProgressSize::Md",
-            description: "Spessore della barra: Sm (4px), Md (8px), Lg (12px)",
+            description: "Bar thickness: Sm (4px), Md (8px), Lg (12px)",
         },
         PropRow {
             name: "variant",
@@ -65,7 +65,7 @@ pub fn ProgressPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col justify-center min-h-[160px] shadow-inner space-y-4",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col justify-center min-h-[160px] shadow-inner space-y-4",
                             ProgressBar {
                                 value: progress_val(),
                                 size: selected_size(),
@@ -84,7 +84,7 @@ pub fn ProgressPage() -> Element {
                                         button {
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -106,7 +106,7 @@ pub fn ProgressPage() -> Element {
                                         button {
                                             r#type: "button",
                                             class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -120,7 +120,7 @@ pub fn ProgressPage() -> Element {
                             div { class: "pt-2 border-t border-white/[0.06] space-y-3",
                                 div { class: "space-y-1.5",
                                     div { class: "flex justify-between text-zinc-400 text-[10px]",
-                                        span { "VALORE:" }
+                                        span { "VALUE:" }
                                         span { "{progress_val():.0}%" }
                                     }
                                     input {
@@ -128,7 +128,7 @@ pub fn ProgressPage() -> Element {
                                         min: "0",
                                         max: "100",
                                         step: "1",
-                                        class: "w-full accent-purple-500 cursor-pointer",
+                                        class: "w-full cursor-pointer",
                                         value: "{progress_val}",
                                         oninput: move |e| {
                                             if let Ok(v) = e.value().parse::<f32>() {

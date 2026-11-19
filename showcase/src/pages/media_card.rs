@@ -69,7 +69,7 @@ pub fn MediaCardPage() -> Element {
                             badge: Some("ATTIVO".to_string()),
                             on_click: move |_| click_count += 1,
                             footer: rsx! {
-                                span { class: "font-mono text-purple-400 font-bold", "Click: {click_count()}" }
+                                span { class: "font-mono sd-text-accent font-bold", "Click: {click_count()}" }
                                 span { "Visualizza dettagli →" }
                             },
                         }

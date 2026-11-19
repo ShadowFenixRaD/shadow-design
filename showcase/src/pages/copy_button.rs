@@ -58,10 +58,10 @@ pub fn CopyButtonPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 py-16 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
+                    div { class: "p-12 py-16 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
                         div { class: "p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-4 max-w-md w-full shadow-lg",
                             div { class: "flex items-center gap-2 text-xs font-mono text-zinc-300",
-                                span { class: "text-purple-400 select-none", "$" }
+                                span { class: "sd-text-accent select-none", "$" }
                                 span { "{sample_code}" }
                             }
                             CopyButton {

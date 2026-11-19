@@ -55,24 +55,24 @@ Burger {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 py-20 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[300px]",
+                    div { class: "p-12 py-20 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[300px]",
                         div { class: "flex items-center gap-2 flex-wrap justify-center",
-                            span { class: "text-xs text-zinc-400 mr-2 font-mono", "Dimensione:" }
+                            span { class: "text-xs text-zinc-400 mr-2 font-mono", "Size:" }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Sm { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Sm { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| size.set(BurgerSize::Sm),
                                 "Sm (18px)"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Md { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Md { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| size.set(BurgerSize::Md),
                                 "Md (24px)"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Lg { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *size.read() == BurgerSize::Lg { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| size.set(BurgerSize::Lg),
                                 "Lg (32px)"
                             }
@@ -88,7 +88,7 @@ Burger {
                         div { class: "flex items-center gap-2 text-xs font-mono text-zinc-400",
                             span { "Stato corrente: " }
                             span {
-                                class: if *opened.read() { "text-purple-300 font-bold" } else { "text-zinc-500" },
+                                class: if *opened.read() { "sd-text-accent-bright font-bold" } else { "text-zinc-500" },
                                 if *opened.read() { "Aperto (X)" } else { "Chiuso (Hamburger)" }
                             }
                         }

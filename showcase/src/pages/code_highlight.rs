@@ -15,9 +15,9 @@ use shadow_design::prelude::*;
 pub fn AppRouter() -> Element {
     let theme = use_theme();
     rsx! {
-        div { class: "app-shell",
+        div { class: "sd-app-shell",
             Navbar { title: "Shadow Design Studio" }
-            main { class: "content-container",
+            main { class: "sd-content",
                 Outlet::<Route> {}
             }
         }
@@ -54,7 +54,7 @@ if __name__ == "__main__":
             name: "code",
             r#type: "String",
             default: "-",
-            description: "Sorgente di testo da visualizzare con formattazione e syntax highlighting",
+            description: "Source text to display with formatting and syntax highlighting",
         },
         PropRow {
             name: "language",
@@ -66,19 +66,19 @@ if __name__ == "__main__":
             name: "filename",
             r#type: "Option<String>",
             default: "None",
-            description: "Nome file visualizzato nel badge della barra superiore (es. \"main.rs\")",
+            description: "File name displayed in the top bar badge (e.g. \"main.rs\")",
         },
         PropRow {
             name: "with_line_numbers",
             r#type: "bool",
             default: "true",
-            description: "Abilita la colonna con la numerazione progressiva delle righe",
+            description: "Enables the sequential line numbers column",
         },
         PropRow {
             name: "with_copy_button",
             r#type: "bool",
             default: "true",
-            description: "Mostra il pulsante di copia negli appunti con feedback di avvenuta copia",
+            description: "Shows the copy-to-clipboard button with copy confirmation feedback",
         },
         PropRow {
             name: "highlight_lines",
@@ -113,14 +113,14 @@ if __name__ == "__main__":
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CodeBlock & CodeHighlight" }
-                Text { dimmed: true, size: TextSize::Sm, "Visualizzatore di codice sorgente con syntax highlighting multilinguaggio, numerazione righe, badge di file e pulsante rapido di copia." }
+                Text { dimmed: true, size: TextSize::Sm, "Source code viewer with multi-language syntax highlighting, line numbers, file badge, and quick copy button." }
             }
 
             FeatureBanner { feature_name: "code_highlight" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         // Switch linguaggio
                         div { class: "flex items-center gap-3",
                             span { class: "text-xs font-mono text-zinc-400 font-semibold", "Linguaggio Demo:" }
@@ -132,7 +132,7 @@ if __name__ == "__main__":
                                         button {
                                             key: "{lang}",
                                             r#type: "button",
-                                            class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if is_active { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.3)]" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
+                                            class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if is_active { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.08]" }),
                                             onclick: move |_| selected_lang.set(l.clone()),
                                             "{label}"
                                         }

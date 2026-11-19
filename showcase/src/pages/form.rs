@@ -91,7 +91,7 @@ pub fn FormValidationPage() -> Element {
     }),
 );
 
-// Nel pulsante submit
+// Inside the submit button
 Button {
     variant: ButtonVariant::Primary,
     on_click: move |_| {
@@ -121,13 +121,13 @@ Button {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
-                        // Telemetria di stato del form
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                        // Form state telemetry
                         div { class: "flex items-center justify-between text-xs font-mono text-zinc-400 p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex-wrap gap-3",
                             div { class: "flex items-center gap-3",
                                 span { "Stato Form:" }
                                 span {
-                                    class: if is_dirty_val { "text-purple-300 font-semibold" } else { "text-zinc-500" },
+                                    class: if is_dirty_val { "sd-text-accent-bright font-semibold" } else { "text-zinc-500" },
                                     if is_dirty_val { "Modificato (Dirty)" } else { "Iniziale (Pristine)" }
                                 }
                             }
@@ -153,7 +153,7 @@ Button {
                                     r#type: "text",
                                     value: "{current_values.username}",
                                     placeholder: "es. shadow_operator",
-                                    class: format!("w-full px-3 py-2 text-xs font-mono rounded-lg border bg-zinc-950/80 text-zinc-200 transition-all focus:outline-none focus:ring-1 {}", if err_username.is_some() { "border-rose-500/80 focus:ring-rose-400" } else { "border-white/[0.1] focus:ring-purple-400" }),
+                                    class: format!("w-full px-3 py-2 text-xs font-mono rounded-lg border bg-zinc-950/80 text-zinc-200 transition-all focus:outline-none focus:ring-1 {}", if err_username.is_some() { "border-rose-500/80 focus:ring-rose-400" } else { "border-white/[0.1]" }),
                                     oninput: move |e| {
                                         let val = e.value();
                                         form.with_mut(|m| m.username = val);
@@ -173,7 +173,7 @@ Button {
                                     r#type: "email",
                                     value: "{current_values.email}",
                                     placeholder: "es. user@shadowfenix.net",
-                                    class: format!("w-full px-3 py-2 text-xs font-mono rounded-lg border bg-zinc-950/80 text-zinc-200 transition-all focus:outline-none focus:ring-1 {}", if err_email.is_some() { "border-rose-500/80 focus:ring-rose-400" } else { "border-white/[0.1] focus:ring-purple-400" }),
+                                    class: format!("w-full px-3 py-2 text-xs font-mono rounded-lg border bg-zinc-950/80 text-zinc-200 transition-all focus:outline-none focus:ring-1 {}", if err_email.is_some() { "border-rose-500/80 focus:ring-rose-400" } else { "border-white/[0.1]" }),
                                     oninput: move |e| {
                                         let val = e.value();
                                         form.with_mut(|m| m.email = val);
@@ -185,7 +185,7 @@ Button {
                             div { class: "flex items-center gap-3 pt-2",
                                 button {
                                     r#type: "button",
-                                    class: "px-4 py-2 text-xs font-mono font-semibold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/50 hover:bg-purple-900 transition-all cursor-pointer shadow-[0_0_12px_rgba(168,85,247,0.25)]",
+                                    class: "px-4 py-2 text-xs font-mono font-semibold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent hover:bg-white/[0.08] transition-all cursor-pointer shadow-sm",
                                     onclick: move |_| {
                                         form.submit(|data| {
                                             last_submission.set(Some(data));
@@ -215,7 +215,7 @@ Button {
                             }
 
                             if let Some(ref submitted) = last_submission() {
-                                div { class: "p-4 rounded-lg border border-emerald-500/50 bg-emerald-950/30 text-emerald-200 text-xs font-mono space-y-1 shadow-[0_0_14px_rgba(16,185,129,0.2)] animate-fade-in",
+                                div { class: "p-4 rounded-lg border border-emerald-500/50 bg-emerald-950/30 text-emerald-200 text-xs font-mono space-y-1 shadow-md animate-fade-in",
                                     div { class: "font-semibold text-emerald-300 flex items-center gap-2",
                                         Icon { kind: IconKind::CheckCircle, size: 14 }
                                         "Modulo Convalidato e Inviato con Successo!"

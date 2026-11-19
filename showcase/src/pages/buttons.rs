@@ -107,7 +107,7 @@ pub fn ButtonsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Preview Box
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center min-h-[180px] shadow-inner w-full",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center min-h-[180px] shadow-inner w-full",
                             div { class: if is_full_width() { "w-full" } else { "" },
                                 Button {
                                     variant: selected_variant(),
@@ -132,7 +132,7 @@ pub fn ButtonsPage() -> Element {
                             }
                             span { class: "text-xs font-mono text-zinc-500 mt-4",
                                 "Click registrati: "
-                                strong { class: "text-purple-300", "{click_count}" }
+                                strong { class: "sd-text-accent-bright", "{click_count}" }
                             }
                         }
 
@@ -146,7 +146,7 @@ pub fn ButtonsPage() -> Element {
                                             key: "{v:?}",
                                             r#type: "button",
                                             class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                             },
@@ -165,7 +165,7 @@ pub fn ButtonsPage() -> Element {
                                             key: "{s:?}",
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                             },

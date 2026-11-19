@@ -68,7 +68,7 @@ pub fn TimelinesPage() -> Element {
         title: Some("Sincronizzazione Snapshot".to_string()),
         time: Some("In corso".to_string()),
         state: Some(TimelineBulletState::Active),
-        bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 text-purple-400 animate-pulse" } },
+        bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 sd-text-accent animate-pulse" } },
         "Verifica crittografica dei blocchi in memoria volatile."
     }
     TimelineItem {
@@ -93,7 +93,7 @@ pub fn TimelinesPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] min-h-[380px] shadow-inner flex flex-col justify-center",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] min-h-[380px] shadow-inner flex flex-col justify-center",
                             Timeline {
                                 align: align(),
                                 line_variant: line_variant(),
@@ -145,13 +145,13 @@ pub fn TimelinesPage() -> Element {
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if align() == TimelineAlign::Left { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if align() == TimelineAlign::Left { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| align.set(TimelineAlign::Left),
                                         "Sinistra (Standard)"
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if align() == TimelineAlign::Right { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if align() == TimelineAlign::Right { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| align.set(TimelineAlign::Right),
                                         "Destra"
                                     }
@@ -164,13 +164,13 @@ pub fn TimelinesPage() -> Element {
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if line_variant() == TimelineLineVariant::Solid { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if line_variant() == TimelineLineVariant::Solid { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| line_variant.set(TimelineLineVariant::Solid),
                                         "Continua (Solid)"
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if line_variant() == TimelineLineVariant::Dashed { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if line_variant() == TimelineLineVariant::Dashed { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| line_variant.set(TimelineLineVariant::Dashed),
                                         "Tratteggiata (Dashed)"
                                     }
@@ -184,7 +184,7 @@ pub fn TimelinesPage() -> Element {
                                     for sz in [20u32, 24u32, 28u32, 32u32] {
                                         button {
                                             class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                                if bullet_size() == sz { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if bullet_size() == sz { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| bullet_size.set(sz),
                                             "{sz}px"
                                         }

@@ -12,7 +12,7 @@ pub fn ShowcaseTabs(
     let active_tab = use_signal(|| "playground".to_string());
 
     rsx! {
-        div { class: "rounded-2xl border sd-border sd-surface-1 shadow-xl overflow-visible relative",
+        div { class: "rounded-2xl border sd-border sd-surface shadow-xl overflow-visible relative",
             TabList {
                 aria_label: "Exhibitor mode",
                 Tab {

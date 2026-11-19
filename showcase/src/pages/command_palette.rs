@@ -6,19 +6,19 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 #[component]
 pub fn CommandPalettePage() -> Element {
     let mut opened = use_signal(|| false);
-    let mut last_selected = use_signal(|| "Nessuna azione selezionata".to_string());
+    let mut last_selected = use_signal(|| "No action selected".to_string());
 
 
     let actions = vec![
-        CommandAction::new("home", "Vai alla Home")
+        CommandAction::new("home", "Go to Home")
             .with_description("Ritorna alla schermata principale di Shadow Design")
-            .with_category("Navigazione")
+            .with_category("Navigation")
             .with_shortcut("Ctrl+H")
             .with_icon(IconKind::Terminal)
             .with_keywords(["dashboard", "inizio"]),
         CommandAction::new("buttons", "Showcase Pulsanti")
             .with_description("Esplora varianti, glow e dimensioni dei bottoni")
-            .with_category("Navigazione")
+            .with_category("Navigation")
             .with_shortcut("Ctrl+B")
             .with_icon(IconKind::Box)
             .with_keywords(["button", "cta"]),
@@ -84,8 +84,8 @@ pub fn CommandPalettePage() -> Element {
 CommandPalette {
     opened: opened,
     actions: vec![
-        CommandAction::new("home", "Vai alla Home")
-            .with_category("Navigazione")
+        CommandAction::new("home", "Go to Home")
+            .with_category("Navigation")
             .with_shortcut("Ctrl+H")
             .with_icon(IconKind::Terminal),
         CommandAction::new("theme", "Cambia Tema")
@@ -111,7 +111,7 @@ CommandPalette {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
                         p { class: "text-xs text-zinc-400 font-mono text-center max-w-md",
                             "Premi Ctrl+K da tastiera o clicca sul pulsante. Naviga con frecce ↑/↓, premi Invio per confermare ed Esc per chiudere."
                         }
@@ -137,7 +137,7 @@ CommandPalette {
 
                         div { class: "p-3 rounded-lg border border-white/[0.06] bg-zinc-950/60 text-xs font-mono flex items-center gap-3",
                             span { class: "text-zinc-500", "Ultima azione eseguita:" }
-                            span { class: "text-purple-300 font-bold", "{last_selected()}" }
+                            span { class: "sd-text-accent-bright font-bold", "{last_selected()}" }
                         }
 
                         CommandPalette {

@@ -12,7 +12,7 @@ pub fn TreesPage() -> Element {
             name: "nodes",
             r#type: "Vec<TreeNode>",
             default: "-",
-            description: "Gerarchia ricorsiva dei nodi con id, label, sublabel, icona e figli",
+            description: "Recursive node hierarchy with id, label, sublabel, icon, and children",
         },
         PropRow {
             name: "selected_id",
@@ -83,7 +83,7 @@ pub fn TreesPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TreeView & Nodi ad Albero" }
-                Text { dimmed: true, size: TextSize::Sm, "Struttura gerarchica per topologie di rete mesh, mappe dei nodi subordinati e filesystem con guide di connessione e indicatori di latenza." }
+                Text { dimmed: true, size: TextSize::Sm, "Hierarchical tree for mesh network topologies, subordinate node maps, and filesystems with connection guides and latency indicators." }
             }
 
             FeatureBanner { feature_name: "tree" }
@@ -92,7 +92,7 @@ pub fn TreesPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-inner",
                             TreeView {
                                 nodes: mesh_nodes,
                                 selected_id: Some(selected_node),
@@ -103,14 +103,14 @@ pub fn TreesPage() -> Element {
                         div { class: "space-y-4 text-xs font-mono",
                             div { class: "p-4 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2",
                                 span { class: "text-zinc-400 block text-[10px] uppercase tracking-wider", "Nodo Selezionato:" }
-                                div { class: "text-sm font-bold text-purple-300",
+                                div { class: "text-sm font-bold sd-text-accent-bright",
                                     {
                                         let sel = selected_node().unwrap_or_else(|| "Nessuno".to_string());
                                         rsx! { "{sel}" }
                                     }
                                 }
                                 p { class: "text-zinc-400 text-xs leading-relaxed",
-                                    "Fai clic sulle frecce chevron per espandere/collassare i rami dell'albero mesh e sui nodi per selezionarli."
+                                    "Click the chevron arrows to expand/collapse mesh tree branches and click nodes to select them."
                                 }
                             }
                         }

@@ -32,7 +32,7 @@ pub fn DocumentCardPage() -> Element {
             name: "author",
             r#type: "PersonaProps",
             default: "-",
-            description: "Dati dell'autore (nome, avatar, stato presenza, ruolo)",
+            description: "Author metadata (name, avatar, presence status, role)",
         },
         PropRow {
             name: "modified_at",
@@ -57,7 +57,7 @@ pub fn DocumentCardPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "DocumentCard" }
-                Text { dimmed: true, size: TextSize::Sm, "Scheda ricca per la visualizzazione di documenti, allegati e file con thumbnail preview, badge cromatici di formato e barra azioni rapide in hover." }
+                Text { dimmed: true, size: TextSize::Sm, "Rich card for displaying documents, attachments, and files with thumbnail preview, format color badges, and hover quick actions." }
             }
 
             FeatureBanner { feature_name: "document_card" }

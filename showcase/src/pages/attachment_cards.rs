@@ -79,7 +79,7 @@ pub fn AttachmentCardsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center min-h-[220px] shadow-inner",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center min-h-[220px] shadow-inner",
                             if is_file_mode() {
                                 AttachmentCard {
                                     title: "the_mind_genesis_block.enc".to_string(),
@@ -114,7 +114,7 @@ pub fn AttachmentCardsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if is_file_mode() {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -124,7 +124,7 @@ pub fn AttachmentCardsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if !is_file_mode() {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -160,7 +160,7 @@ pub fn AttachmentCardsPage() -> Element {
                                         min: "0",
                                         max: "100",
                                         step: "1",
-                                        class: "w-full accent-purple-500 cursor-pointer",
+                                        class: "w-full cursor-pointer",
                                         value: "{progress_val}",
                                         oninput: move |e| {
                                             if let Ok(v) = e.value().parse::<f32>() {

@@ -25,19 +25,19 @@ pub fn LoadingOverlayPage() -> Element {
             name: "loader_size",
             r#type: "u32",
             default: "32",
-            description: "Dimensione dell'icona animata dello spinner in pixel",
+            description: "Animated spinner icon size in pixels",
         },
         PropRow {
             name: "description",
             r#type: "Option<String>",
             default: "None",
-            description: "Testo opzionale visualizzato al di sotto dello spinner di caricamento",
+            description: "Optional text displayed below the loading spinner",
         },
         PropRow {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Contenuto isolato o form da proteggere durante il caricamento",
+            description: "Isolated content or form protected while loading",
         },
     ];
 
@@ -62,11 +62,11 @@ pub fn LoadingOverlayPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         div { class: "flex items-center gap-3 flex-wrap",
                             button {
                                 r#type: "button",
-                                class: "px-3 py-1.5 text-xs font-mono rounded-lg border border-purple-500/50 bg-purple-950/80 text-purple-200 transition-all cursor-pointer hover:bg-purple-900",
+                                class: "px-3 py-1.5 text-xs font-mono rounded-lg border sd-border-accent bg-white/[0.08] sd-text-accent-bright transition-all cursor-pointer hover:bg-white/[0.08]",
                                 onclick: move |_| visible.toggle(),
                                 if visible() { "Disattiva Overlay" } else { "Attiva Overlay" }
                             }
@@ -87,8 +87,8 @@ pub fn LoadingOverlayPage() -> Element {
                                 blur_px: blur_px(),
                                 description: Some("Sincronizzazione archivio...".to_string()),
                                 div { class: "p-6 rounded-xl border border-white/[0.06] bg-zinc-950/60 space-y-4",
-                                    h4 { class: "text-sm font-semibold text-zinc-200", "Pannello Operativo" }
-                                    p { class: "text-xs text-zinc-400 leading-relaxed", "Questo modulo include parametri e pulsanti la cui interazione viene inibita mentre l'overlay è visibile." }
+                                    h4 { class: "text-sm font-semibold text-zinc-200", "Operations Panel" }
+                                    p { class: "text-xs text-zinc-400 leading-relaxed", "This module includes parameters and buttons whose interaction is blocked while the overlay is visible." }
                                     div { class: "flex gap-2 pt-2",
                                         Button {
                                             variant: ButtonVariant::Primary,

@@ -141,7 +141,7 @@ Checkbox {
                         }
 
                         div { class: "space-y-4",
-                            div { class: "p-4 rounded-xl bg-[#0e0e14] border border-white/[0.08] space-y-3",
+                            div { class: "p-4 rounded-xl sd-panel border border-white/[0.08] space-y-3",
                                 h4 { class: "text-xs font-bold text-white uppercase tracking-wider", "Controlli Live" }
                                 div { class: "flex items-center justify-between",
                                     span { class: "text-xs text-zinc-400", "Glow Perimetrale:" }
@@ -157,10 +157,10 @@ Checkbox {
                                 }
                             }
 
-                            div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
+                            div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
                                 p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Stato Reattivo Checkbox:" }
                                 div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-1.5",
-                                    div { class: "text-purple-300",
+                                    div { class: "sd-text-accent-bright",
                                         span { class: "text-zinc-500", "accept_terms = " }
                                         "{accept_terms}"
                                     }

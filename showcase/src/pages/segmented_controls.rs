@@ -82,7 +82,7 @@ SegmentedControl {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[200px] shadow-inner max-w-full overflow-hidden",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[200px] shadow-inner max-w-full overflow-hidden",
                             div { class: "w-full max-w-full flex flex-col items-center gap-2 overflow-x-auto py-1",
                                 span { class: "text-[11px] font-mono text-zinc-400", "Modalità Storage: [{storage_val}]" }
                                 SegmentedControl {
@@ -115,7 +115,7 @@ SegmentedControl {
                                         button {
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },

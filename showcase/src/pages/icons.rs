@@ -46,7 +46,7 @@ pub fn IconsPage() -> Element {
     let preview = rsx! {
         div { class: "flex flex-col gap-6",
             // Controls
-            div { class: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] bg-[#0c0c12]/80",
+            div { class: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] sd-panel",
                 div { class: "flex-1 max-w-sm",
                     TextInput {
                         value: search,
@@ -77,7 +77,7 @@ pub fn IconsPage() -> Element {
                     button {
                         key: "{icon.name()}",
                         r#type: "button",
-                        class: "flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] hover:border-purple-500/30 transition-all cursor-pointer group text-center active:scale-95",
+                        class: "flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] transition-all cursor-pointer group text-center active:scale-95",
                         onclick: move |_| {
                             let name = icon.name();
                             let s = icon_size();
@@ -93,7 +93,7 @@ pub fn IconsPage() -> Element {
                                 }
                             });
                         },
-                        div { class: "text-zinc-200 group-hover:text-purple-300 transition-colors",
+                        div { class: "text-zinc-200 group-hover:sd-text-accent-bright transition-colors",
                             Icon { kind: icon, size: icon_size() as u32 }
                         }
                         span { class: "text-[11px] font-mono text-zinc-400 group-hover:text-zinc-200 truncate w-full",
@@ -104,13 +104,13 @@ pub fn IconsPage() -> Element {
             }
 
             // Custom SVG Icon Example
-            div { class: "mt-4 p-5 rounded-xl border border-white/[0.08] bg-[#0c0c12]/80 flex flex-col gap-3",
+            div { class: "mt-4 p-5 rounded-xl border border-white/[0.08] sd-panel flex flex-col gap-3",
                 Heading { order: HeadingOrder::H3, "SvgIcon::Custom Example" }
                 Text { size: TextSize::Sm, class: "text-zinc-400",
                     "Shadow Design supporta anche icone SVG customizzate con il tipo polimorfico SvgIcon."
                 }
                 div { class: "flex items-center gap-4 mt-2",
-                    span { class: "text-purple-400",
+                    span { class: "sd-text-accent",
                         Icon { kind: IconKind::Sparkles, size: 24 }
                     }
                     span { class: "text-emerald-400",

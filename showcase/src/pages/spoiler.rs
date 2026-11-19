@@ -84,7 +84,7 @@ Spoiler {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-6 rounded-xl bg-[#09090d] border border-white/[0.08] shadow-xl space-y-6",
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-xl space-y-6",
                         // Toolbar interattiva
                         div { class: "flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.06]",
                             div { class: "flex items-center gap-3",
@@ -94,7 +94,7 @@ Spoiler {
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if selected_height() == 60 { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if selected_height() == 60 { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| selected_height.set(60),
                                         "60px"
@@ -103,7 +103,7 @@ Spoiler {
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if selected_height() == 100 { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if selected_height() == 100 { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| selected_height.set(100),
                                         "100px"
@@ -112,7 +112,7 @@ Spoiler {
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if selected_height() == 160 { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if selected_height() == 160 { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| selected_height.set(160),
                                         "160px"

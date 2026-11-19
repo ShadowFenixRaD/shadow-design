@@ -136,7 +136,7 @@ pub fn ThemeBuilderPage() -> Element {
         format!(
 r#"use shadow_design::theme::{{ThemeBuilder, PrimaryColor, RadiusScale, ElevationStyle, GlowMode}};
 
-/// Genera il tema custom con tutte le personalizzazioni e override componenti.
+/// Generates the custom theme with all customizations and component overrides.
 pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
     ThemeBuilder::new()
         .name("{name}")
@@ -212,7 +212,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 if copy_text(&text).await {
                                     toast.info("Codice Rust (ThemeBuilder) copiato negli appunti!");
                                 } else {
-                                    toast.danger("Impossibile copiare negli appunti.");
+                                    toast.danger("Unable to copy to clipboard.");
                                 }
                             });
                         },
@@ -233,7 +233,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                 }
             }
 
-            // Barra di Stato Persistenza & Preset di Partenza Rapidi
+            // Persistence Status Bar & Quick Starter Presets
             Card {
                 shadow: CardShadow::Sm,
                 div { class: "flex flex-wrap items-center justify-between gap-4",
@@ -244,7 +244,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             label: "Auto-save su modifiche (localStorage)".to_string(),
                         }
                         span { class: "text-zinc-600", "•" }
-                        span { class: "text-xs font-mono text-purple-300",
+                        span { class: "text-xs font-mono sd-text-accent-bright",
                             "Tema Attivo: "
                             strong { "{theme().name}" }
                         }
@@ -255,7 +255,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         span { class: "text-[11px] font-mono text-zinc-500 uppercase mr-1", "Preset:" }
                         button {
                             r#type: "button",
-                            class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-purple-300 border border-purple-500/30 cursor-pointer transition-colors",
+                            class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer transition-colors",
                             onclick: move |_| {
                                 *theme.write() = Theme::shadow();
                                 apply_change();
@@ -317,18 +317,18 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                 }
             }
 
-            // Sezione Editor a Schede (Configurazione Tema)
+            // Tabbed Editor Section (Theme Configuration)
             Card {
                 title: "Configurazione Parametri Tema".to_string(),
                 subtitle: "Modifica i parametri e osserva i componenti aggiornarsi all'istante in tutto il sito".to_string(),
                 shadow: CardShadow::Md,
 
-                // Selettore Schede Editor
+                // Editor Tab Selector
                 div { class: "flex items-center gap-2 pb-4 mb-6 border-b border-white/[0.08] overflow-x-auto",
                     button {
                         r#type: "button",
                         class: if *active_section.read() == BuilderSection::Palette {
-                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/40 cursor-pointer shadow-sm flex items-center gap-1.5"
+                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center gap-1.5"
                         } else {
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
@@ -339,7 +339,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     button {
                         r#type: "button",
                         class: if *active_section.read() == BuilderSection::Shape {
-                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/40 cursor-pointer shadow-sm flex items-center gap-1.5"
+                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center gap-1.5"
                         } else {
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
@@ -350,7 +350,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     button {
                         r#type: "button",
                         class: if *active_section.read() == BuilderSection::Overrides {
-                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/40 cursor-pointer shadow-sm flex items-center gap-1.5"
+                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center gap-1.5"
                         } else {
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
@@ -361,7 +361,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     button {
                         r#type: "button",
                         class: if *active_section.read() == BuilderSection::Json {
-                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/40 cursor-pointer shadow-sm flex items-center gap-1.5"
+                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center gap-1.5"
                         } else {
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
@@ -371,11 +371,11 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     }
                 }
 
-                // Contenuto Schede
+                // Tab Content
                 match *active_section.read() {
                     BuilderSection::Palette => rsx! {
                         div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8",
-                            // Colonna Sinistra: Nome e Colore Primario
+                            // Left Column: Name and Primary Color
                             div { class: "space-y-5",
                                 div { class: "space-y-1.5",
                                     label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Nome Tema:" }
@@ -403,7 +403,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                                     button {
                                                         r#type: "button",
                                                         class: if is_active {
-                                                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/50 cursor-pointer shadow-sm flex items-center gap-2"
+                                                            "px-3 py-1.5 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center gap-2"
                                                         } else {
                                                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-2"
                                                         },
@@ -421,8 +421,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     }
                                 }
 
-                                // Personalizzazione Colore Custom HEX
-                                div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-4",
+                                // Custom HEX Color Customization
+                                div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-4",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block flex items-center gap-2",
                                         Icon { kind: IconKind::Palette, size: 14 }
                                         "Colore Primario Custom (HEX Libero):"
@@ -503,7 +503,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                                 div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
                                     // surface_0
-                                    div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-1.5",
+                                    div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
                                             span { class: "text-xs font-mono text-zinc-300", "surface_0 (Void / Sfondo)" }
                                             input {
@@ -527,7 +527,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     }
 
                                     // surface_1
-                                    div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-1.5",
+                                    div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
                                             span { class: "text-xs font-mono text-zinc-300", "surface_1 (Card Base)" }
                                             input {
@@ -551,7 +551,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     }
 
                                     // surface_2
-                                    div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-1.5",
+                                    div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
                                             span { class: "text-xs font-mono text-zinc-300", "surface_2 (Elevata)" }
                                             input {
@@ -575,7 +575,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     }
 
                                     // surface_3
-                                    div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-1.5",
+                                    div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
                                             span { class: "text-xs font-mono text-zinc-300", "surface_3 (Overlay/Menu)" }
                                             input {
@@ -605,14 +605,14 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     BuilderSection::Shape => rsx! {
                         div { class: "grid grid-cols-1 md:grid-cols-3 gap-6",
                             // Raggi di Curvatura
-                            div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                            div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                 span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Raggio di Curvatura (Radius):" }
                                 div { class: "flex flex-col gap-2",
                                     for r in [RadiusScale::Sharp, RadiusScale::Medium, RadiusScale::Soft] {
                                         button {
                                             r#type: "button",
                                             class: if theme().radius_scale == r {
-                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/50 cursor-pointer shadow-sm flex items-center justify-between"
+                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center justify-between"
                                             } else {
                                                 "w-full text-left px-3 py-2 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center justify-between"
                                             },
@@ -633,8 +633,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
                             }
 
-                            // Stile di Elevazione
-                            div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                            // Elevation Style
+                            div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                 span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Stile di Elevazione (Shadows):" }
                                 div { class: "flex flex-col gap-2",
                                     for (e, label, desc) in [
@@ -646,7 +646,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                         button {
                                             r#type: "button",
                                             class: if theme().elevation_style == e {
-                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/50 cursor-pointer shadow-sm flex items-center justify-between"
+                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center justify-between"
                                             } else {
                                                 "w-full text-left px-3 py-2 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center justify-between"
                                             },
@@ -662,14 +662,14 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             }
 
                             // Glow Mode
-                            div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                            div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                 span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Intensità Bagliore (Glow Mode):" }
                                 div { class: "flex flex-col gap-2",
                                     for g in [GlowMode::Off, GlowMode::Subtle, GlowMode::Expressive] {
                                         button {
                                             r#type: "button",
                                             class: if theme().glow_mode == g {
-                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/50 cursor-pointer shadow-sm flex items-center justify-between"
+                                                "w-full text-left px-3 py-2 text-xs font-mono font-bold rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm flex items-center justify-between"
                                             } else {
                                                 "w-full text-left px-3 py-2 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center justify-between"
                                             },
@@ -699,7 +699,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                             div { class: "grid grid-cols-1 md:grid-cols-3 gap-6",
                                 // Button Overrides
-                                div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                                div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Button Overrides:" }
                                     div { class: "space-y-2",
                                         span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
@@ -719,7 +719,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
 
                                 // Card Overrides
-                                div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                                div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Card Overrides:" }
                                     div { class: "space-y-2",
                                         span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
@@ -739,7 +739,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
 
                                 // Badge Overrides
-                                div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                                div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Badge Overrides:" }
                                     div { class: "space-y-2",
                                         span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
@@ -775,7 +775,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                             if copy_text(&text).await {
                                                 toast.info("JSON del tema copiato negli appunti!");
                                             } else {
-                                                toast.danger("Impossibile copiare negli appunti.");
+                                                toast.danger("Unable to copy to clipboard.");
                                             }
                                         });
                                     },
@@ -783,7 +783,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
                             }
 
-                            pre { class: "p-4 rounded-xl bg-[#030305] border border-white/[0.08] font-mono text-xs text-purple-200 overflow-x-auto max-h-60",
+                            pre { class: "p-4 rounded-xl sd-content border border-white/[0.08] font-mono text-xs sd-text-accent-bright overflow-x-auto max-h-60",
                                 code { "{theme_json}" }
                             }
 
@@ -885,7 +885,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     }
                 }
 
-                // 2. Schede & Metriche
+                // 2. Cards & Metrics
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-5",
                     Card {
                         title: "Card Standard".to_string(),
@@ -905,7 +905,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         variant: CardVariant::Interactive,
                         hover_glow: true,
                         div { class: "space-y-2",
-                            span { class: "text-[11px] font-mono uppercase tracking-wider text-purple-300 block", "Card Interactive" }
+                            span { class: "text-[11px] font-mono uppercase tracking-wider sd-text-accent-bright block", "Card Interactive" }
                             p { class: "text-sm text-white font-semibold", "Passa il mouse per osservare il micro-glow" }
                             span { class: "text-xs text-zinc-400 block", "L'elevazione rispetta la modalità attiva." }
                         }
@@ -922,7 +922,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     "Runtime Ottimizzato"
                                 }
                             }
-                            span { class: "p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 flex items-center justify-center shrink-0",
+                            span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
                                 Icon { kind: IconKind::Sparkles, size: 18 }
                             }
                         }

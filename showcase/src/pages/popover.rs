@@ -80,30 +80,30 @@ Popover {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 py-24 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner min-h-[460px]",
+                    div { class: "p-8 py-24 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner min-h-[460px]",
                         div { class: "flex items-center gap-2 flex-wrap justify-center",
                             span { class: "text-xs text-zinc-400 mr-2 font-mono", "Posizione:" }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Top { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Top { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(PopoverPosition::Top),
                                 "Top"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Bottom { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Bottom { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(PopoverPosition::Bottom),
                                 "Bottom"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Left { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Left { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(PopoverPosition::Left),
                                 "Left"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Right { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == PopoverPosition::Right { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(PopoverPosition::Right),
                                 "Right"
                             }

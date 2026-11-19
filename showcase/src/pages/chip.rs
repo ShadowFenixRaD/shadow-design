@@ -133,7 +133,7 @@ Chip {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_variant.read() == v { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_variant.read() == v { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_variant.set(v),
                                                 "{name}"
                                             }
@@ -141,7 +141,7 @@ Chip {
                                     }
 
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Dimensione:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Size:" }
                                         for (s, name) in [
                                             (ControlSize::Sm, "Sm"),
                                             (ControlSize::Md, "Md"),
@@ -150,7 +150,7 @@ Chip {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_size.read() == s { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_size.read() == s { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_size.set(s),
                                                 "{name}"
                                             }
@@ -178,7 +178,7 @@ Chip {
 
                                     div { class: "text-xs text-zinc-400 font-mono mt-2",
                                         "Stato selezionato: "
-                                        span { class: "text-purple-400 font-bold", "{play_checked}" }
+                                        span { class: "sd-text-accent font-bold", "{play_checked}" }
                                     }
                                 }
                             }

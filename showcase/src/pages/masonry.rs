@@ -14,7 +14,7 @@ pub fn MasonryPage() -> Element {
             .with_subtitle("Data visualization su asse cartesiano"),
         MasonryItem::new("3", "https://picsum.photos/seed/shadow3/600/500")
             .with_title("Mesh Radio")
-            .with_subtitle("Connettività decentralizzata P2P"),
+            .with_subtitle("Decentralized P2P connectivity"),
         MasonryItem::new("4", "https://picsum.photos/seed/shadow4/600/650")
             .with_title("Obsidian Titanium")
             .with_subtitle("Monocromatico puro ad alto contrasto"),
@@ -49,7 +49,7 @@ pub fn MasonryPage() -> Element {
             name: "with_lightbox",
             r#type: "bool",
             default: "true",
-            description: "Abilita il lightbox modale a schermo intero con zoom e navigazione",
+            description: "Enables fullscreen modal lightbox with zoom and navigation",
         },
     ];
 
@@ -65,7 +65,7 @@ pub fn MasonryPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "MasonryGrid & ImageList" }
-                Text { dimmed: true, size: TextSize::Sm, "Griglia a cascata in stile Pinterest con altezze eterogenee distribuite fluidamente e visualizzatore Lightbox modale integrato." }
+                Text { dimmed: true, size: TextSize::Sm, "Pinterest-style waterfall grid with smoothly distributed variable heights and built-in modal Lightbox viewer." }
             }
 
             FeatureBanner { feature_name: "masonry" }

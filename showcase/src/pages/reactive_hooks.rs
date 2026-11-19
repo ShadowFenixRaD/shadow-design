@@ -87,11 +87,11 @@ use_hotkey("ctrl+k", move || {
     println!("Apro Command Palette!");
 });
 
-// Ricerca debounced
+// Debounced search
 let search = use_signal(|| "".to_string());
 let debounced = use_debounced_signal(search, 300);
 
-// Appunti
+// Notes
 let clipboard = use_clipboard(Some(2000));
 clipboard.copy("Testo copiato!");
 
@@ -110,19 +110,19 @@ let is_desktop = use_media_query("(min-width: 1024px)");"#
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-8 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-8 shadow-inner",
                         // Griglia interattiva dei moduli hook
                         div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
                             // 1. Hotkey Card
                             div { class: "p-5 rounded-xl border border-white/[0.06] bg-zinc-950/40 space-y-3",
                                 div { class: "flex items-center justify-between",
-                                    span { class: "text-xs font-mono text-purple-300 font-semibold", "use_hotkey" }
-                                    span { class: "text-[10px] font-mono px-2 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/30", "Ctrl+K o Escape" }
+                                    span { class: "text-xs font-mono sd-text-accent-bright font-semibold", "use_hotkey" }
+                                    span { class: "text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent", "Ctrl+K o Escape" }
                                 }
                                 p { class: "text-xs text-zinc-400", "Premi Ctrl+K oppure Escape sulla tastiera per testare l'intercettazione globale." }
                                 div { class: "flex items-center justify-between text-xs font-mono p-2.5 rounded bg-white/[0.02] border border-white/[0.04]",
                                     span { class: "text-zinc-500", "Attivazioni: {hotkey_count()}" }
-                                    span { class: "text-purple-300 font-bold", "Ultimo: {last_hotkey()}" }
+                                    span { class: "sd-text-accent-bright font-bold", "Ultimo: {last_hotkey()}" }
                                 }
                             }
 
@@ -170,7 +170,7 @@ let is_desktop = use_media_query("(min-width: 1024px)");"#
                                 p { class: "text-xs text-zinc-400", "Copia istantaneamente una stringa negli appunti con feedback visivo temporizzato." }
                                 button {
                                     r#type: "button",
-                                    class: format!("w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if *clipboard.copied.read() { "bg-emerald-950/80 text-emerald-200 border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.3)]" } else { "bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.08]" }),
+                                    class: format!("w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold {}", if *clipboard.copied.read() { "bg-emerald-950/80 text-emerald-200 border-emerald-500/50 shadow-sm" } else { "bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.08]" }),
                                     onclick: move |_| {
                                         clipboard.copy("Token Segreto: shadow-token-9988");
                                     },
@@ -212,7 +212,7 @@ let is_desktop = use_media_query("(min-width: 1024px)");"#
                             // 7. Scroll Card
                             div { class: "p-5 rounded-xl border border-white/[0.06] bg-zinc-950/40 space-y-3",
                                 div { class: "flex items-center justify-between",
-                                    span { class: "text-xs font-mono text-purple-300 font-semibold", "use_window_scroll" }
+                                    span { class: "text-xs font-mono sd-text-accent-bright font-semibold", "use_window_scroll" }
                                     button {
                                         r#type: "button",
                                         class: "text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:bg-white/[0.08] cursor-pointer",
@@ -223,7 +223,7 @@ let is_desktop = use_media_query("(min-width: 1024px)");"#
                                 p { class: "text-xs text-zinc-400", "Traccia la coordinata Y della pagina in pixel durante lo scorrimento." }
                                 div { class: "flex items-center justify-between text-xs font-mono p-2.5 rounded bg-white/[0.02] border border-white/[0.04]",
                                     span { class: "text-zinc-500", "Coordinate Viewport:" }
-                                    span { class: "text-purple-300 font-bold", "X: {scroll_x as i32}px | Y: {scroll_y as i32}px" }
+                                    span { class: "sd-text-accent-bright font-bold", "X: {scroll_x as i32}px | Y: {scroll_y as i32}px" }
                                 }
                             }
                         }

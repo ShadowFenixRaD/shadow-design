@@ -54,10 +54,10 @@ pub fn AspectRatioPage() -> Element {
 
     let code_snippet = r#"AspectRatio {
     ratio: 16.0 / 9.0,
-    div { class: "p-6 rounded-xl bg-purple-950/40 border border-purple-800/40 flex flex-col items-center justify-center text-center",
+    div { class: "p-6 rounded-xl bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center",
         Icon { kind: IconKind::Layers, size: 32 }
-        span { class: "mt-2 font-mono text-sm text-purple-200 font-bold", "Video Stream Player" }
-        span { class: "text-xs text-purple-400/80", "Aspect Ratio 16:9 garantito senza CLS" }
+        span { class: "mt-2 font-mono text-sm sd-text-accent-bright font-bold", "Video Stream Player" }
+        span { class: "text-xs sd-text-accent", "Guaranteed 16:9 Aspect Ratio with zero CLS" }
     }
 }"#
     .to_string();
@@ -79,12 +79,12 @@ pub fn AspectRatioPage() -> Element {
                             AspectRatio {
                                 ratio: selected_preset().value(),
                                 class: "rounded-2xl border border-white/10 shadow-lg overflow-hidden bg-zinc-950",
-                                div { class: "p-6 bg-purple-950/40 border border-purple-800/40 flex flex-col items-center justify-center text-center",
-                                    span { class: "p-3 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 mb-2 flex items-center justify-center",
+                                div { class: "p-6 bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center",
+                                    span { class: "p-3 rounded-full bg-white/[0.06] border sd-border-accent sd-text-accent-bright mb-2 flex items-center justify-center",
                                         Icon { kind: IconKind::Layers, size: 28 }
                                     }
                                     span { class: "text-sm font-bold text-white font-mono", "{selected_preset().label()}" }
-                                    span { class: "text-xs text-purple-300 font-mono mt-1", "ratio = {selected_preset().value():.3}" }
+                                    span { class: "text-xs sd-text-accent-bright font-mono mt-1", "ratio = {selected_preset().value():.3}" }
                                     div { class: "mt-3 flex items-center gap-2",
                                         Badge { label: "Zero CLS".to_string(), variant: BadgeVariant::Success, dot: true }
                                         Badge { label: "Responsive Fit".to_string(), variant: BadgeVariant::Primary }
@@ -100,7 +100,7 @@ pub fn AspectRatioPage() -> Element {
                                 for p in [RatioPreset::Widescreen16_9, RatioPreset::Standard4_3, RatioPreset::Square1_1, RatioPreset::Cinematic21_9] {
                                     button {
                                         class: if selected_preset() == p {
-                                            "px-3 py-1.5 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200 font-bold"
+                                            "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright font-bold"
                                         } else {
                                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                         },

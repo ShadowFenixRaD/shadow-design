@@ -80,7 +80,7 @@ Pagination {
 }"#
     .to_string();
 
-    // Dati fittizi per la demo interattiva basata sulla pagina attiva
+    // Mock data for the interactive demo based on the active page
     let current_p = page();
     let records = (1..=4)
         .map(|i| {
@@ -107,14 +107,14 @@ Pagination {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Toolbar di configurazione
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Totale Pagine:" }
                                 div { class: "flex gap-2",
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 8 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -124,7 +124,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 15 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -134,7 +134,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 30 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -150,7 +150,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Sm {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -160,7 +160,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Md {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -170,7 +170,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Lg {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -200,7 +200,7 @@ Pagination {
                         div { class: "p-6 rounded-xl bg-zinc-950 border border-white/[0.08] shadow-2xl space-y-6",
                             div { class: "flex items-center justify-between text-xs font-mono text-zinc-400 pb-3 border-b border-white/[0.06]",
                                 span { "TABELLA AUDIT PAGINATA (RECORD REAL-TIME)" }
-                                span { class: "text-purple-400 font-bold", "Pagina {page()} di {total_pages()}" }
+                                span { class: "sd-text-accent font-bold", "Pagina {page()} di {total_pages()}" }
                             }
 
                             // Mock table rows
@@ -210,7 +210,7 @@ Pagination {
                                         key: "{id}",
                                         class: "p-3 rounded-lg bg-zinc-950/60 border border-white/[0.04] flex items-center justify-between hover:border-white/[0.1] transition-colors",
                                         div { class: "flex items-center gap-3",
-                                            span { class: "text-xs font-mono text-purple-400 font-bold w-12", "#{id:03}" }
+                                            span { class: "text-xs font-mono sd-text-accent font-bold w-12", "#{id:03}" }
                                             div {
                                                 div { class: "text-xs font-medium text-zinc-200", "{name}" }
                                                 div { class: "text-[10px] font-mono text-zinc-500", "Digest crittografico: {hash}" }

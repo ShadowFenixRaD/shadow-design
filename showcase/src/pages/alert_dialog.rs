@@ -84,7 +84,7 @@ AlertDialog {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
+                    div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
                         p { class: "text-xs text-zinc-400 max-w-sm",
                             "Scegli una delle azioni sottostanti per verificare il comportamento dell'AlertDialog in modalità distruttiva o informativa."
                         }

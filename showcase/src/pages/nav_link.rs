@@ -113,14 +113,14 @@ pub fn NavLinkPage() -> Element {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Toolbar interattiva con flexbox e spaziatura generosa
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs font-mono",
                             div { class: "flex items-center gap-3 flex-wrap",
                                 span { class: "text-zinc-400 uppercase tracking-wider text-[10px]", "Voce Attiva:" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     button {
                                         r#type: "button",
                                         class: if active_id() == "dashboard" {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer transition-colors"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
                                         },
@@ -130,7 +130,7 @@ pub fn NavLinkPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if active_id() == "analytics" {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer transition-colors"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
                                         },
@@ -140,7 +140,7 @@ pub fn NavLinkPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if active_id() == "mesh" {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer transition-colors"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
                                         },
@@ -150,12 +150,12 @@ pub fn NavLinkPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if active_id() == "security" {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer transition-colors"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
                                         },
                                         onclick: move |_| active_id.set("security".to_string()),
-                                        "Sicurezza"
+                                        "Security"
                                     }
                                 }
                             }
@@ -179,12 +179,12 @@ pub fn NavLinkPage() -> Element {
                             }
                         }
 
-                        // Preview box: Mockup Barra laterale completa Shadow UI affiancato al pannello info
+                        // Preview box: Full Shadow UI sidebar mockup beside the info panel
                         div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
-                            div { class: "p-5 rounded-2xl bg-[#060608] border border-white/[0.08] shadow-2xl flex flex-col gap-4 w-full",
+                            div { class: "p-5 rounded-2xl sd-surface border border-white/[0.08] shadow-2xl flex flex-col gap-4 w-full",
                                 div { class: "text-[11px] font-mono text-zinc-400 pb-2.5 border-b border-white/[0.06] flex items-center justify-between",
                                     span { class: "font-semibold tracking-wider", "PANNELLO DI NAVIGAZIONE LATERALE" }
-                                    span { class: "text-purple-400 font-bold", "NEON ACTIVE" }
+                                    span { class: "sd-text-accent font-bold", "NEON ACTIVE" }
                                 }
 
                                 div { class: "flex flex-col gap-3 w-full",
@@ -247,7 +247,7 @@ pub fn NavLinkPage() -> Element {
                                     }
 
                                     SidebarMenu {
-                                        title: Some("Sicurezza & Accesso".to_string()),
+                                        title: Some("Security & Access".to_string()),
                                         collapsible: true,
                                         default_opened: true,
                                         NavLink {
@@ -267,8 +267,8 @@ pub fn NavLinkPage() -> Element {
                             }
 
                             // Info panel accanto
-                            div { class: "p-6 rounded-2xl bg-[#060608] border border-white/[0.08] space-y-4 text-xs font-mono w-full",
-                                div { class: "text-purple-400 font-bold uppercase tracking-wider text-[11px]", "Caratteristiche Visuali & Interazione" }
+                            div { class: "p-6 rounded-2xl sd-surface border border-white/[0.08] space-y-4 text-xs font-mono w-full",
+                                div { class: "sd-text-accent font-bold uppercase tracking-wider text-[11px]", "Caratteristiche Visuali & Interazione" }
                                 ul { class: "space-y-2.5 text-zinc-300",
                                     li { "• Indicatore al neon sul bordo sinistro con specular glow coordinato." }
                                     li { "• Sottomenu collassabili con linea di giunzione connettiva a sinistra." }
@@ -325,7 +325,7 @@ pub fn NavLinkPage() -> Element {
                     }
 
                     div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
-                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "Stato Disabilitato" }
+                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "Disabled State" }
                         NavLink {
                             label: "Accesso Root Limitato".to_string(),
                             description: Some("Privilegi amministrativi richiesti".to_string()),

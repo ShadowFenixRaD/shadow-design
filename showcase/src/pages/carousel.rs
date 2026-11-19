@@ -60,7 +60,7 @@ Carousel {
     }
 }
 
-// 2. Carosello Immagini Full-Bleed (senza bordi)
+// 2. Full-Bleed Image Carousel (borderless)
 Carousel {
     slide_count: 3,
     padded: false,
@@ -86,8 +86,8 @@ Carousel {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-10 shadow-inner",
-                        // 1. Carosello Contenuto & Schede con Padding Protetto
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-10 shadow-inner",
+                        // 1. Content & Card Carousel with Protected Padding
                         div { class: "space-y-3",
                             div { class: "flex items-center justify-between",
                                 span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "1. Carosello Schede con Spaziatura Protetta (padded = true)" }
@@ -126,7 +126,7 @@ Carousel {
                             }
                         }
 
-                        // 2. Carosello Immagini Full-Bleed (Senza Spazio con i Bordi)
+                        // 2. Full-Bleed Image Carousel (Edge-to-Edge)
                         div { class: "space-y-3",
                             div { class: "flex items-center justify-between",
                                 span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "2. Carosello Immagini Full-Bleed (padded = false, flush)" }

@@ -55,7 +55,7 @@ pub fn StepperPage() -> Element {
 
     StepperStep {
         step: 0,
-        label: "Identità".to_string(),
+        label: "Identity".to_string(),
         description: Some("Chiavi HSM & ID".to_string()),
         icon: Some(SvgIcon::Kind(IconKind::Key)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
@@ -73,7 +73,7 @@ pub fn StepperPage() -> Element {
     }
     StepperStep {
         step: 2,
-        label: "Sicurezza".to_string(),
+        label: "Security".to_string(),
         description: Some("Post-Quantum ML-KEM".to_string()),
         icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
@@ -81,7 +81,7 @@ pub fn StepperPage() -> Element {
         }
     }
     StepperCompleted {
-        div { class: "p-6 rounded-xl bg-purple-950/20 border border-purple-500/30 text-center",
+        div { class: "p-6 rounded-xl bg-white/[0.03] border sd-border-accent text-center",
             "Provisioning del nodo completato con successo!"
         }
     }
@@ -103,14 +103,14 @@ pub fn StepperPage() -> Element {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Toolbar interattiva
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Orientamento:" }
                                 div { class: "flex space-x-2",
                                     button {
                                         r#type: "button",
                                         class: if orientation() == StepperOrientation::Horizontal {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -120,7 +120,7 @@ pub fn StepperPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if orientation() == StepperOrientation::Vertical {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -179,21 +179,21 @@ pub fn StepperPage() -> Element {
                         }
 
                         // Preview Box: Stepper Interattivo
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] shadow-2xl",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-2xl",
                             Stepper {
                                 active: active_step(),
                                 orientation: orientation(),
                                 allow_click_completed: allow_click_completed(),
                                 on_change: move |step| active_step.set(step),
 
-                                // Step 0: Identità
+                                // Step 0: Identity
                                 StepperStep {
                                     step: 0,
-                                    label: "Identità".to_string(),
+                                    label: "Identity".to_string(),
                                     description: Some("Chiavi HSM & ID".to_string()),
                                     icon: Some(SvgIcon::Kind(IconKind::Key)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 1: Definizione Identità Nodo" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Passo 1: Definizione Identità Nodo" }
                                         div { class: "max-w-md space-y-3",
                                             TextInput {
                                                 value: node_id,
@@ -213,7 +213,7 @@ pub fn StepperPage() -> Element {
                                     icon: Some(SvgIcon::Kind(IconKind::Radio)),
                                     state: if simulate_error() && active_step() == 1 { Some(StepState::Error) } else { None },
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 2: Configurazione Canale Radio" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Passo 2: Configurazione Canale Radio" }
                                         if simulate_error() {
                                             Alert {
                                                 variant: AlertVariant::Danger,
@@ -238,11 +238,11 @@ pub fn StepperPage() -> Element {
                                 // Step 2: Crittografia Post-Quantum
                                 StepperStep {
                                     step: 2,
-                                    label: "Sicurezza".to_string(),
+                                    label: "Security".to_string(),
                                     description: Some("Post-Quantum ML-KEM".to_string()),
                                     icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 3: Parametri di Crittografia Quantistica" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Passo 3: Parametri di Crittografia Quantistica" }
                                         div { class: "space-y-3",
                                             Switch {
                                                 checked: pq_enabled,
@@ -253,12 +253,12 @@ pub fn StepperPage() -> Element {
                                     }
                                 }
 
-                                // Stato finale completato
+                                // Completed final state
                                 if active_step() >= total_steps {
                                     StepperCompleted {
-                                        div { class: "p-8 rounded-xl bg-purple-950/20 border border-purple-500/30 text-center space-y-4",
+                                        div { class: "p-8 rounded-xl bg-white/[0.03] border sd-border-accent text-center space-y-4",
                                             div {
-                                                class: "w-12 h-12 rounded-full bg-purple-900/60 border border-purple-400/40 text-purple-200 flex items-center justify-center mx-auto shadow-lg",
+                                                class: "w-12 h-12 rounded-full bg-white/[0.08] border sd-border-accent sd-text-accent-bright flex items-center justify-center mx-auto shadow-lg",
                                                 style: "box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);",
                                                 Icon { kind: IconKind::Check, size: 24 }
                                             }

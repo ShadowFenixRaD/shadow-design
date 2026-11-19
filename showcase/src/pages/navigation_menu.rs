@@ -27,7 +27,7 @@ pub fn NavigationMenuPage() -> Element {
                     ],
                 },
                 NavigationMenuSection {
-                    heading: Some("Sicurezza & Accesso".to_string()),
+                    heading: Some("Security & Access".to_string()),
                     links: vec![
                         NavigationLinkItem::new("Zero Trust Auth")
                             .with_description("Verifica continua identità e permessi")
@@ -108,7 +108,7 @@ pub fn NavigationMenuPage() -> Element {
 
                         div { class: "mt-12 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-zinc-400 flex items-center justify-between",
                             span { "Ultimo link cliccato:" }
-                            span { class: "text-purple-400 font-bold", "{selected_link()}" }
+                            span { class: "sd-text-accent font-bold", "{selected_link()}" }
                         }
                     }
                 },

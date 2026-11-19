@@ -65,11 +65,11 @@ pub fn TablesPage() -> Element {
         .with_align(TableAlign::Center)
         .with_width("120px")
         .with_sort_by(|r: &PeerRecord| r.latency),
-        DataTableColumn::new("status", "Stato", |r: &PeerRecord| {
+        DataTableColumn::new("status", "Status", |r: &PeerRecord| {
             let st = r.status;
             let (dot_color, text_color) = match st {
-                "Online" => ("bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]", "text-emerald-300"),
-                "Syncing" => ("bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.5)]", "text-purple-300"),
+                "Online" => ("bg-emerald-400 shadow-sm", "text-emerald-300"),
+                "Syncing" => ("bg-purple-400 shadow-sm", "text-purple-300"),
                 _ => ("bg-zinc-600", "text-zinc-500"),
             };
             rsx! {

@@ -126,10 +126,10 @@ TextInput {
                         }
 
                         // State Telemetry
-                        div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
-                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Stato Reattivo Signal:" }
+                        div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
+                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Reactive Signal State:" }
                             div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-1.5",
-                                div { class: "text-purple-300",
+                                div { class: "sd-text-accent-bright",
                                     span { class: "text-zinc-500", "username = " }
                                     "\"{username}\""
                                 }

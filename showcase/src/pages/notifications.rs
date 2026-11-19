@@ -83,7 +83,7 @@ Button {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner space-y-4",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-inner space-y-4",
                             span { class: "text-xs font-mono font-semibold text-zinc-300 uppercase tracking-wider block",
                                 "Collauda le Notifiche Toast in tempo reale:"
                             }

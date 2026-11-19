@@ -60,7 +60,7 @@ pub fn HighlightPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         div { class: "flex items-center gap-4 flex-wrap",
                             div { class: "flex-1 min-w-[200px]",
                                 TextInput {
@@ -70,7 +70,7 @@ pub fn HighlightPage() -> Element {
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if case_sensitive() { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-3 py-1.5 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if case_sensitive() { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| case_sensitive.toggle(),
                                 "Case Sensitive"
                             }

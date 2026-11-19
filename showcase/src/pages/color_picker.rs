@@ -116,7 +116,7 @@ ColorInput {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_format.read() == fmt { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_format.read() == fmt { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_format.set(fmt),
                                                 "{name}"
                                             }
@@ -198,7 +198,7 @@ ColorInput {
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Stato di Errore" }
+                                    Heading { order: HeadingOrder::H4, "Error State" }
                                     Text { dimmed: true, size: TextSize::Sm,
                                         "Evidenziazione perimetrale di validazione per palette e contrasti non conformi."
                                     }

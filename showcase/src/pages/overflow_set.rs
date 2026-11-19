@@ -9,7 +9,7 @@ pub fn OverflowSetPage() -> Element {
     let mut limit = use_signal(|| 4usize);
 
     let toolbar_actions = vec![
-        ToolbarAction::new("new", "Nuovo File").with_icon(IconKind::Plus),
+        ToolbarAction::new("new", "New File").with_icon(IconKind::Plus),
         ToolbarAction::new("edit", "Modifica").with_icon(IconKind::Sparkles),
         ToolbarAction::new("copy", "Copia").with_icon(IconKind::Copy),
         ToolbarAction::new("share", "Condividi").with_icon(IconKind::Share2),
@@ -69,7 +69,7 @@ pub fn OverflowSetPage() -> Element {
                                 {
                                     let is_active = limit() == val;
                                     let btn_cls = if is_active {
-                                        "bg-purple-600 text-white border-purple-500 font-bold"
+                                        "sd-btn--primary-custom sd-border-accent font-bold"
                                     } else {
                                         "bg-white/[0.03] border-white/10 text-zinc-300 hover:bg-white/[0.08]"
                                     };
@@ -98,7 +98,7 @@ pub fn OverflowSetPage() -> Element {
 
                         div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-zinc-400 flex items-center justify-between",
                             span { "Ultima azione eseguita:" }
-                            span { class: "text-purple-400 font-bold", "{last_action()}" }
+                            span { class: "sd-text-accent font-bold", "{last_action()}" }
                         }
                     }
                 },

@@ -29,7 +29,7 @@ pub fn TypographyPage() -> Element {
 Heading { order: HeadingOrder::H1, "Heading di Primo Livello" }
 Heading { order: HeadingOrder::H3, "Sottotitolo di Sezione" }
 
-// Testo con varianti di dimensione:
+// Text with size variants:
 Text { size: TextSize::Md, "Testo normale per descrizioni e paragrafi." }
 Text { size: TextSize::Sm, dimmed: true, "Metadato o etichetta secondaria attenuata." }
 

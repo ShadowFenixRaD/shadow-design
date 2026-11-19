@@ -105,7 +105,7 @@ RangeSlider {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-8 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-8 shadow-inner",
                             // Single Slider
                             Slider {
                                 label: "Livello Volume".to_string(),

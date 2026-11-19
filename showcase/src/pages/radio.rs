@@ -96,7 +96,7 @@ RadioGroup {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                             // Classic RadioGroup
                             RadioGroup {
                                 value: plan,
@@ -159,7 +159,7 @@ RadioGroup {
                                     button {
                                         r#type: "button",
                                         class: if orientation() == RadioOrientation::Vertical {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -169,7 +169,7 @@ RadioGroup {
                                     button {
                                         r#type: "button",
                                         class: if orientation() == RadioOrientation::Horizontal {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -187,7 +187,7 @@ RadioGroup {
                                 }
                                 Checkbox {
                                     checked: has_error,
-                                    label: "Stato Errore".to_string(),
+                                    label: "Error State".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                             }

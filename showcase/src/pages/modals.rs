@@ -68,7 +68,7 @@ Modal {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-4 text-center shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-4 text-center shadow-inner",
                         p { class: "text-xs text-zinc-400 max-w-sm",
                             "Clicca sul pulsante sottostante per aprire la finestra di dialogo. Puoi chiuderla cliccando sulla X, premendo il pulsante 'Chiudi' o cliccando sul backdrop esterno."
                         }
@@ -90,10 +90,10 @@ Modal {
                 div { class: "space-y-4 text-xs sm:text-sm text-zinc-300",
                     p { class: "leading-relaxed",
                         "Questa finestra modale utilizza l'architettura a 4 livelli con elevazione "
-                        strong { class: "text-purple-300 font-mono", "Surface Elevated (Level 2)" }
+                        strong { class: "sd-text-accent-bright font-mono", "Surface Elevated (Level 2)" }
                         ", rifinitura con top specular highlight a 1px e chiusura intelligente con blocco della propagazione degli eventi."
                     }
-                    div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
+                    div { class: "p-3 rounded-lg sd-surface border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
                         Icon { kind: IconKind::Sparkles, size: 14 }
                         span { "Colore e raggio si adattano in tempo reale al tema attivo." }
                     }

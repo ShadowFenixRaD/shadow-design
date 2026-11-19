@@ -57,7 +57,7 @@ pub fn AlertsPage() -> Element {
                                 "Tutti i moduli dell'ecosistema shadow-design sono configurati e operativi con feature flags indipendenti."
                             }
                         } else {
-                            div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] flex items-center justify-between text-xs text-zinc-400 font-mono",
+                            div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] flex items-center justify-between text-xs text-zinc-400 font-mono",
                                 span { "L'alert è stato chiuso." }
                                 Button {
                                     size: ButtonSize::Sm,
@@ -74,7 +74,7 @@ pub fn AlertsPage() -> Element {
                                 button {
                                     r#type: "button",
                                     class: if selected_variant() == v {
-                                        "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                        "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                     } else {
                                         "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                     },

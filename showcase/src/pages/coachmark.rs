@@ -59,7 +59,7 @@ Coachmark {
     step: step(),
     total_steps: 3,
     title: "Esplora i Componenti".to_string(),
-    headline: Some("Navigazione Rapida".to_string()),
+    headline: Some("Quick Navigation".to_string()),
     on_next: move |_| step.set((step() + 1).min(3)),
     on_prev: move |_| step.set((step() - 1).max(1)),
     on_dismiss: move |_| println!("Guida chiusa"),
@@ -96,7 +96,7 @@ Coachmark {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-10 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
+                    div { class: "p-10 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
                         if !*is_tour_active.read() {
                             div { class: "text-center space-y-3 py-6",
                                 p { class: "text-xs text-zinc-400", "Il tour guidato è stato completato o chiuso." }

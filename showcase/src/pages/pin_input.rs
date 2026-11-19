@@ -140,7 +140,7 @@ PinInput {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_len.read() == len { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_len.read() == len { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_len.set(len),
                                                 "{len} cifre"
                                             }
@@ -148,7 +148,7 @@ PinInput {
                                     }
 
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Dimensione:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Size:" }
                                         for (s, name) in [
                                             (ControlSize::Sm, "Sm"),
                                             (ControlSize::Md, "Md"),
@@ -157,7 +157,7 @@ PinInput {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_size.read() == s { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_size.read() == s { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_size.set(s),
                                                 "{name}"
                                             }
@@ -202,7 +202,7 @@ PinInput {
 
                                     div { class: "text-xs text-zinc-400 font-mono mt-2",
                                         "Valore live: "
-                                        span { class: "text-purple-400 font-bold", "\"{playground_val}\"" }
+                                        span { class: "sd-text-accent font-bold", "\"{playground_val}\"" }
                                     }
                                 }
                             }

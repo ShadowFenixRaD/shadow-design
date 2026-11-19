@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn DropdownPage() -> Element {
     let mut is_open = use_signal(|| false);
     let mut is_top_open = use_signal(|| false);
-    let mut selected_action = use_signal(|| "Nessuna azione eseguita".to_string());
+    let mut selected_action = use_signal(|| "No action executed".to_string());
 
     let props = vec![
         PropRow {
@@ -69,7 +69,7 @@ Dropdown {
     }
 }
 
-// Apertura verso l'alto (quando vicino al fondo della card)
+// Open upward (when near bottom of card)
 Dropdown {
     is_open: is_top_open,
     placement: DropdownPlacement::TopRight,
@@ -99,7 +99,7 @@ Dropdown {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-around gap-8 min-h-[300px] overflow-visible relative",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-around gap-8 min-h-[300px] overflow-visible relative",
                             // 1. Dropdown verso il basso (Bottom)
                             div { class: "flex flex-col items-center gap-2",
                                 span { class: "text-xs text-zinc-400 font-medium", "Apertura Verso il Basso:" }
@@ -192,9 +192,9 @@ Dropdown {
                             }
                         }
 
-                        div { class: "p-3 rounded-lg bg-[#0e0e14] border border-white/[0.06] flex items-center justify-between text-xs font-mono",
+                        div { class: "p-3 rounded-lg sd-panel border border-white/[0.06] flex items-center justify-between text-xs font-mono",
                             span { class: "text-zinc-500", "Ultima azione eseguita:" }
-                            strong { class: "text-purple-300", "{selected_action}" }
+                            strong { class: "sd-text-accent-bright", "{selected_action}" }
                         }
                     }
                 },

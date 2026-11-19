@@ -36,7 +36,7 @@ pub fn HoverCardPage() -> Element {
     open_delay: 150,
     close_delay: 200,
     HoverCardTrigger {
-        span { class: "text-purple-400 font-semibold cursor-pointer underline underline-offset-4",
+        span { class: "sd-text-accent font-semibold cursor-pointer underline underline-offset-4",
             "@shadowfenix"
         }
     }
@@ -69,7 +69,7 @@ pub fn HoverCardPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 py-20 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner min-h-[400px]",
+                    div { class: "p-8 py-20 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner min-h-[400px]",
                         p { class: "text-xs text-zinc-400 max-w-md",
                             "Passa il cursore sulla menzione sottostante per visualizzare l'anteprima del profilo. Il card rimane interattivo consentendo di cliccare pulsanti o link al suo interno."
                         }
@@ -80,7 +80,7 @@ pub fn HoverCardPage() -> Element {
                                 open_delay: 100,
                                 close_delay: 200,
                                 HoverCardTrigger {
-                                    span { class: "text-purple-400 font-bold hover:text-purple-300 underline underline-offset-4 decoration-purple-500/50 cursor-pointer transition-colors",
+                                    span { class: "sd-text-accent font-bold hover:sd-text-accent-bright underline underline-offset-4 cursor-pointer transition-colors",
                                         "@shadowfenix"
                                     }
                                 }

@@ -105,7 +105,7 @@ Collapsible { open: is_open,
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-6 rounded-xl bg-[#09090d] border border-white/[0.08] shadow-xl space-y-6",
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-xl space-y-6",
                         // Toolbar interattiva per playground
                         div { class: "flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.06]",
                             div { class: "flex items-center gap-3",
@@ -115,7 +115,7 @@ Collapsible { open: is_open,
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if variant() == AccordionVariant::Separated { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if variant() == AccordionVariant::Separated { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| variant.set(AccordionVariant::Separated),
                                         "Separated"
@@ -124,7 +124,7 @@ Collapsible { open: is_open,
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if variant() == AccordionVariant::Contained { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if variant() == AccordionVariant::Contained { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| variant.set(AccordionVariant::Contained),
                                         "Contained"
@@ -133,7 +133,7 @@ Collapsible { open: is_open,
                                         r#type: "button",
                                         class: format!(
                                             "px-2.5 py-1 text-xs rounded-md border transition-all {}",
-                                            if variant() == AccordionVariant::Default { "bg-purple-950/80 text-purple-200 border-purple-500/50 shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
+                                            if variant() == AccordionVariant::Default { "bg-white/[0.08] sd-text-accent-bright sd-border-accent shadow-sm" } else { "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:text-white" }
                                         ),
                                         onclick: move |_| variant.set(AccordionVariant::Default),
                                         "Default"

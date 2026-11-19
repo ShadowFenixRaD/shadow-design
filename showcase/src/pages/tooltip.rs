@@ -10,7 +10,7 @@ pub fn TooltipPage() -> Element {
             name: "content",
             r#type: "String",
             default: "-",
-            description: "Testo visualizzato all'interno del fumetto fluttuante del tooltip",
+            description: "Text displayed inside the floating tooltip bubble",
         },
         PropRow {
             name: "position",
@@ -28,7 +28,7 @@ pub fn TooltipPage() -> Element {
     ];
 
     let code_snippet = r#"Tooltip {
-    content: "Copia comando negli appunti".to_string(),
+    content: "Copy command to clipboard".to_string(),
     position: TooltipPosition::Top,
     Button {
         variant: ButtonVariant::Secondary,
@@ -49,7 +49,7 @@ pub fn TooltipPage() -> Element {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-6",
+                    div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-6",
                         Tooltip {
                             content: "Tooltip ancorato in alto (Top)".to_string(),
                             position: TooltipPosition::Top,

@@ -80,11 +80,11 @@ DateRangePicker {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-8 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-8 shadow-inner",
                         div { class: "grid grid-cols-1 md:grid-cols-2 gap-8 items-start",
                             // 1. Singolo DatePicker
                             div { class: "p-5 rounded-xl border border-white/[0.06] bg-zinc-950/40 space-y-4",
-                                span { class: "text-xs font-mono text-purple-300 font-semibold uppercase tracking-wider", "Selezione Data Singola" }
+                                span { class: "text-xs font-mono sd-text-accent-bright font-semibold uppercase tracking-wider", "Selezione Data Singola" }
                                 p { class: "text-xs text-zinc-400", "Clicca sull'input per aprire il calendario con evidenziazione del giorno." }
                                 DatePicker {
                                     value: selected_date,
@@ -92,7 +92,7 @@ DateRangePicker {
                                 }
                                 div { class: "text-xs font-mono p-2.5 rounded bg-white/[0.02] border border-white/[0.04] text-zinc-300",
                                     span { class: "text-zinc-500", "Data attiva: " }
-                                    span { class: "text-purple-300 font-bold", "{display_single}" }
+                                    span { class: "sd-text-accent-bright font-bold", "{display_single}" }
                                 }
                             }
 

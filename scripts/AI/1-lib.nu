@@ -66,3 +66,59 @@ def showcase-rs-files [] {
     let dir = ((workspace-root) | path join "showcase" "src")
     glob $"($dir)/**/*.rs" | sort
 }
+
+# Apply a table/list of replacement rules ({ pattern, replacement, mode?: "literal"|"regex" } or [pattern replacement mode?]) to files.
+def apply-replacements [
+    files: list<string>
+    rules: list<any>
+    --dry-run
+    --label: string = "Replacements"
+] {
+    let root = (workspace-root)
+    let normalized = ($rules | each {|r|
+        if ($r | describe | str starts-with "record") {
+            { pattern: $r.pattern, replacement: $r.replacement, mode: ($r.mode? | default "literal") }
+        } else {
+            { pattern: ($r | get 0), replacement: ($r | get 1), mode: ($r | get -i 2 | default "literal") }
+        }
+    })
+
+    mut modified_files = 0
+    mut total_lines = 0
+
+    for file in $files {
+        let raw = (open --raw $file)
+        mut text = $raw
+        for rule in $normalized {
+            if $rule.mode == "regex" {
+                $text = ($text | str replace -ra $rule.pattern $rule.replacement)
+            } else if ($text | str contains $rule.pattern) {
+                $text = ($text | str replace -a $rule.pattern $rule.replacement)
+            }
+        }
+        if $text != $raw {
+            let orig_lines = ($raw | lines)
+            let new_lines = ($text | lines)
+            let common = ([($orig_lines | length), ($new_lines | length)] | math min)
+            mut changed = (($orig_lines | length) - ($new_lines | length) | math abs)
+            if $common > 0 {
+                for i in 0..<($common) {
+                    if ($orig_lines | get $i) != ($new_lines | get $i) {
+                        $changed = $changed + 1
+                    }
+                }
+            }
+            $modified_files = $modified_files + 1
+            $total_lines = $total_lines + $changed
+            let rel = ($file | path relative-to $root)
+            print $"  ($rel): ($changed) lines"
+            if not $dry_run {
+                $text | save --force $file
+            }
+        }
+    }
+
+    let mode = if $dry_run { "dry-run" } else { "applied" }
+    print $"($label) \(($mode)\): ($modified_files)/($files | length) files, ($total_lines) lines updated"
+    { modified_files: $modified_files, changed_lines: $total_lines, total_files: ($files | length) }
+}

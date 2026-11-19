@@ -4,7 +4,7 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 
 ## Conventions
 
-1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `7-fix-scss-tokens.nu`) by dependency and workflow stage.
+1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `8-fix-showcase-mechanical.nu`) by dependency and workflow stage.
 2. **Required Header**: Every `.nu` script MUST begin with a short `#` comment block stating:
    - Purpose / description
    - Usage (CLI invocation and flags)
@@ -15,10 +15,11 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 
 | # | Script | Role | Reuses |
 | :--- | :--- | :--- | :--- |
-| 1 | `1-lib.nu` | Shared helpers (`workspace-root`, `sass-cmd`, `graphify-bin`, `scss-component-files`, `crate-rs-files`, `showcase-rs-files`) | — |
+| 1 | `1-lib.nu` | Shared helpers (`workspace-root`, `sass-cmd`, `graphify-bin`, `scss-component-files`, `crate-rs-files`, `showcase-rs-files`, `apply-replacements`) | — |
 | 2 | `2-compile-scss.nu` | Compiles `crate/scss/main.scss` -> `target/compiled_styles.css` | `1-lib.nu` |
 | 3 | `3-check-classes.nu` | Verifies RSX `class:` / `class_modifiers:` tokens against compiled CSS (`class -> file:line`, exits 1 on missing) | `1-lib.nu`, `2-compile-scss.nu` |
 | 4 | `4-audit-scss.nu` | Audits `crate/scss/components/*.scss` (violet leaks, overlay `z-index`, `font-family`, `border-radius`, neutral borders; `--strict`) | `1-lib.nu` |
 | 5 | `5-audit-docs-and-i18n.nu` | Audits Cargo feature docs/nav parity, version parity, `IconKind` count parity, `CHANGELOG.md` parity, and residual Italian text (`--strict`) | `1-lib.nu` |
 | 6 | `6-verify.nu` | Full verification runner: scripts `3`–`5`, `cargo check/clippy/test`, feature-isolation checks, optional `--update-graph` | `1-lib.nu`, `3`, `4`, `5` |
 | 7 | `7-fix-scss-tokens.nu` | Mechanically migrates `crate/scss/components/*.scss` onto `--sd-*` tokens and `z()` layers (`--dry-run`) | `1-lib.nu` |
+| 8 | `8-fix-showcase-mechanical.nu` | Mechanically fixes missing RSX classes, arbitrary shadows/hexes, non-swatch purple leaks, and high-frequency Italian boilerplate in `showcase/src/` (`--dry-run`) | `1-lib.nu` |

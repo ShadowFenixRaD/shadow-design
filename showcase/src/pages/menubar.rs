@@ -5,7 +5,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn MenubarPage() -> Element {
-    let mut last_action = use_signal(|| "Nessuna azione eseguita".to_string());
+    let mut last_action = use_signal(|| "No action executed".to_string());
     let mut show_terminal = use_signal(|| true);
     let mut show_metrics = use_signal(|| true);
     let mut show_minimap = use_signal(|| false);
@@ -32,7 +32,7 @@ pub fn MenubarPage() -> Element {
         MenubarTrigger { "File" }
         MenubarContent {
             MenubarItem {
-                label: Some("Nuovo File".to_string()),
+                label: Some("New File".to_string()),
                 shortcut: Some("Ctrl+N".to_string()),
                 icon: Some(SvgIcon::Kind(IconKind::Code)),
                 on_click: move |_| println!("Nuovo file!"),
@@ -76,7 +76,7 @@ pub fn MenubarPage() -> Element {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Box Desktop Window Mockup
-                        div { class: "rounded-xl bg-[#060608] border border-white/[0.08] shadow-2xl overflow-hidden",
+                        div { class: "rounded-xl sd-surface border border-white/[0.08] shadow-2xl overflow-hidden",
                             // Title bar simulata dell'applicazione desktop
                             div { class: "px-4 py-2.5 bg-black/60 border-b border-white/[0.06] flex items-center justify-between text-xs font-mono select-none",
                                 div { class: "flex items-center space-x-2",
@@ -86,12 +86,12 @@ pub fn MenubarPage() -> Element {
                                     span { class: "text-zinc-400 pl-2 font-bold", "Shadow IDE — Mesh Station v0.3" }
                                 }
                                 div { class: "flex items-center space-x-2 text-[11px] text-zinc-500",
-                                    span { class: "w-2 h-2 rounded-full bg-purple-500 inline-block", style: "box-shadow: 0 0 6px #a855f7;" }
+                                    span { class: "w-2 h-2 rounded-full sd-btn--primary-custom inline-block", style: "box-shadow: 0 0 6px var(--sd-accent);" }
                                     span { "ML-KEM ACTIVE" }
                                 }
                             }
 
-                            // Barra dei menu principale al di sotto della barra del titolo e sopra la barra di ricerca comandi
+                            // Main menubar below the title bar and above the command search bar
                             Menubar {
                                 border: true,
 
@@ -201,10 +201,10 @@ pub fn MenubarPage() -> Element {
                                     }
                                 }
 
-                                // Menu Sicurezza
+                                // Security Menu
                                 MenubarMenu {
                                     id: Some("security".to_string()),
-                                    MenubarTrigger { "Sicurezza" }
+                                    MenubarTrigger { "Security" }
                                     MenubarContent {
                                         MenubarItem {
                                             label: Some("Genera Coppia Chiavi ML-KEM".to_string()),
@@ -226,7 +226,7 @@ pub fn MenubarPage() -> Element {
                                 }
                             }
 
-                            // Barra di ricerca comandi posizionata subito al di sotto
+                            // Command search bar positioned immediately below
                             div { class: "px-4 py-2 bg-black/60 border-b border-white/[0.06] flex items-center justify-between",
                                 div { class: "px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-zinc-400 flex items-center space-x-2 cursor-pointer hover:bg-white/[0.06] transition-colors",
                                     Icon { kind: IconKind::Search, size: 12 }
@@ -247,21 +247,21 @@ pub fn MenubarPage() -> Element {
                             div { class: "p-6 min-h-[160px] bg-black space-y-4 font-mono text-xs",
                                 div { class: "p-4 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2",
                                     div { class: "text-zinc-500 uppercase tracking-wider text-[10px]", "Console di Feedback Interattivo:" }
-                                    div { class: "text-purple-300 font-bold", "Azione Ricevuta: \"{last_action()}\"" }
+                                    div { class: "sd-text-accent-bright font-bold", "Azione Ricevuta: \"{last_action()}\"" }
                                 }
 
                                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]",
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
                                         span { class: "text-zinc-400", "Terminale:" }
-                                        span { class: if show_terminal() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_terminal() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: if show_terminal() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_terminal() { "ATTIVO" } else { "NASCOSTO" } }
                                     }
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
                                         span { class: "text-zinc-400", "Metriche Mesh:" }
-                                        span { class: if show_metrics() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_metrics() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: if show_metrics() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_metrics() { "ATTIVO" } else { "NASCOSTO" } }
                                     }
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
                                         span { class: "text-zinc-400", "Minimappa:" }
-                                        span { class: if show_minimap() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_minimap() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: if show_minimap() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_minimap() { "ATTIVO" } else { "NASCOSTO" } }
                                     }
                                 }
                             }

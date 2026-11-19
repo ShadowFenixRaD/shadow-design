@@ -246,7 +246,7 @@ let data = vec![
         .with_description("Server HTTP ad alte prestazioni"),
 ];
 
-// 1. Select singolo con ricerca e clearable
+// 1. Single select with search and clearable
 Select {
     data: data.clone(),
     value: selected,
@@ -336,11 +336,11 @@ Combobox {
                             }
                         }
 
-                        // Telemetria Stato Reattivo
-                        div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-4 font-mono text-xs shadow-inner",
-                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Stato Reattivo Signal:" }
+                        // Reactive State Telemetry
+                        div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-4 font-mono text-xs shadow-inner",
+                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Reactive Signal State:" }
                             div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-2.5",
-                                div { class: "text-purple-300",
+                                div { class: "sd-text-accent-bright",
                                     span { class: "text-zinc-500", "selected_framework = " }
                                     if let Some(v) = selected_framework() {
                                         "Some(\"{v}\")"
@@ -375,7 +375,7 @@ Combobox {
                 props: select_props.clone(),
             }
 
-            // Reference API Specifica Divisa per Componente (SC-10)
+            // Component-Split API Reference (SC-10)
             Card {
                 title: "Specifiche Parametri API per Componente".to_string(),
                 subtitle: "Tabelle dettagliate dei parametri per Select, MultiSelect, Combobox e SelectItem builder".to_string(),
@@ -386,7 +386,7 @@ Combobox {
                                 key: "{name}",
                                 r#type: "button",
                                 class: if active_api_tab() == idx {
-                                    "px-3 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold cursor-pointer"
+                                    "px-3 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent text-xs font-mono font-bold cursor-pointer"
                                 } else {
                                     "px-3 py-1 rounded bg-white/[0.02] hover:bg-white/[0.06] text-zinc-400 hover:text-white border border-white/[0.06] text-xs font-mono cursor-pointer transition-colors"
                                 },
@@ -411,21 +411,21 @@ Combobox {
                 subtitle: "Supporto integrato a feedback visivo e stati transitori".to_string(),
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-6 pt-2",
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: disabled_select_val,
-                        label: Some("Stato Disabilitato".to_string()),
+                        label: Some("Disabled State".to_string()),
                         disabled: true,
                     }
 
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: error_select_val,
-                        label: Some("Stato di Errore".to_string()),
+                        label: Some("Error State".to_string()),
                         error: Some("Selezione obbligatoria".to_string()),
                     }
 
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: loading_select_val,
                         label: Some("Caricamento Asincrono".to_string()),
                         loading: true,

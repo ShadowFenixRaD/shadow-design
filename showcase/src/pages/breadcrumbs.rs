@@ -112,7 +112,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 0 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -122,7 +122,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 1 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -132,7 +132,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 2 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -142,7 +142,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 3 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -158,7 +158,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice().is_none() || is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -171,7 +171,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice() == Some(4) && !is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -184,7 +184,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice() == Some(3) && !is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -209,7 +209,7 @@ pub fn BreadcrumbsPage() -> Element {
                         div { class: "p-8 rounded-xl bg-zinc-950/90 border border-white/[0.08] shadow-2xl space-y-6",
                             div { class: "text-[11px] font-mono text-zinc-400 mb-2 flex items-center justify-between",
                                 span { "NAVIGATORE GERARCHICO REATTIVO" }
-                                span { class: "text-purple-400/80", "Sep: {separator_choice()} | Max: {max_items_choice():?} | Espanso: {is_expanded()}" }
+                                span { class: "sd-text-accent", "Sep: {separator_choice()} | Max: {max_items_choice():?} | Espanso: {is_expanded()}" }
                             }
 
                             div { class: "p-4 rounded-lg bg-zinc-950/80 border border-white/[0.06]",

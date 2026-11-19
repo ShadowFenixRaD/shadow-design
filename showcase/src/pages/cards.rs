@@ -210,7 +210,7 @@ pub fn CardsPage() -> Element {
                                             key: "{v:?}",
                                             r#type: "button",
                                             class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                             },
@@ -229,7 +229,7 @@ pub fn CardsPage() -> Element {
                                             key: "{s:?}",
                                             r#type: "button",
                                             class: if selected_shadow() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                             },
@@ -321,12 +321,12 @@ pub fn CardsPage() -> Element {
                         div { class: "space-y-1.5",
                             span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Richieste Totali" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "4.8M" }
-                            span { class: "text-[11px] text-purple-300 font-mono flex items-center gap-1",
+                            span { class: "text-[11px] sd-text-accent-bright font-mono flex items-center gap-1",
                                 Icon { kind: IconKind::Layers, size: 12 }
                                 "Hover per micro-glow"
                             }
                         }
-                        span { class: "p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 flex items-center justify-center shrink-0",
+                        span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
                             Icon { kind: IconKind::Layers, size: 18 }
                         }
                     }
@@ -335,7 +335,7 @@ pub fn CardsPage() -> Element {
                     variant: CardVariant::Elevated,
                     div { class: "flex items-start justify-between gap-3",
                         div { class: "space-y-1.5",
-                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Affidabilità" }
+                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Reliability" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "99.99%" }
                             span { class: "text-[11px] text-zinc-400 font-mono flex items-center gap-1",
                                 Icon { kind: IconKind::CheckCircle, size: 12 }

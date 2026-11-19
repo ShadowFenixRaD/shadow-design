@@ -93,14 +93,14 @@ pub fn BottomNavigationPage() -> Element {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Toolbar Controlli
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Destinazione Attiva:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
                                     button {
                                         r#type: "button",
                                         class: if active_tab() == "home" {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -110,7 +110,7 @@ pub fn BottomNavigationPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if active_tab() == "radio" {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -120,7 +120,7 @@ pub fn BottomNavigationPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if active_tab() == "chat" {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -131,7 +131,7 @@ pub fn BottomNavigationPage() -> Element {
                                         button {
                                             r#type: "button",
                                             class: if active_tab() == "vault" {
-                                                "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -143,7 +143,7 @@ pub fn BottomNavigationPage() -> Element {
                                         button {
                                             r#type: "button",
                                             class: if active_tab() == "setup" {
-                                                "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -160,7 +160,7 @@ pub fn BottomNavigationPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if tab_count() == 3 {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -170,7 +170,7 @@ pub fn BottomNavigationPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if tab_count() == 4 {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -180,7 +180,7 @@ pub fn BottomNavigationPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if tab_count() == 5 {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -235,22 +235,22 @@ pub fn BottomNavigationPage() -> Element {
                                         class: "p-4 space-y-3 flex-1 overflow-y-auto font-mono text-xs",
                                         style: "padding-bottom: 7rem;",
                                         div { class: "p-3 rounded-lg bg-white/[0.04] border border-white/[0.06]",
-                                            div { class: "text-[10px] text-purple-400 uppercase tracking-widest", "Nodo Mesh Connesso" }
+                                            div { class: "text-[10px] sd-text-accent uppercase tracking-widest", "Nodo Mesh Connesso" }
                                             div { class: "text-zinc-100 font-bold mt-0.5", "Shadowfenix Node #01" }
                                             div { class: "text-[11px] text-zinc-500 mt-1", "Latenza: 14ms • P2P Attivo" }
                                         }
 
                                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]",
                                             div { class: "text-[10px] text-zinc-400 uppercase", "Destinazione Selezionata:" }
-                                            div { class: "text-purple-300 font-bold text-sm uppercase mt-0.5", "{active_tab()}" }
+                                            div { class: "sd-text-accent-bright font-bold text-sm uppercase mt-0.5", "{active_tab()}" }
                                         }
 
-                                        div { class: "p-2.5 rounded border border-purple-500/20 bg-purple-950/20 text-[11px] text-purple-200",
+                                        div { class: "p-2.5 rounded border sd-border-accent bg-white/[0.03] text-[11px] sd-text-accent-bright",
                                             "La barra inferiore rimane fissa in basso con supporto nativo alla safe area."
                                         }
                                     }
 
-                                    // Barra di Navigazione Mobile Ancorata
+                                    // Anchored Mobile Bottom Navigation Bar
                                     BottomNavigation {
                                         position: Some(BottomNavPosition::Absolute),
                                         safe_area: with_safe_area(),
@@ -297,7 +297,7 @@ pub fn BottomNavigationPage() -> Element {
                                         }
                                     }
 
-                                    // iOS / Mobile Home Indicator Bar (visibile se safe_area è attiva)
+                                    // iOS / Mobile Home Indicator Bar (visible when safe_area is enabled)
                                     if with_safe_area() {
                                         div {
                                             class: "absolute pointer-events-none z-40",
@@ -307,9 +307,9 @@ pub fn BottomNavigationPage() -> Element {
                                 }
                             }
 
-                            // Pannello Specifiche Tecniche
-                            div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.06] space-y-4 text-xs font-mono",
-                                div { class: "text-purple-400 font-bold uppercase tracking-wider text-[11px]", "Caratteristiche Mobile UX" }
+                            // Technical Specifications Panel
+                            div { class: "p-6 rounded-xl sd-surface border border-white/[0.06] space-y-4 text-xs font-mono",
+                                div { class: "sd-text-accent font-bold uppercase tracking-wider text-[11px]", "Caratteristiche Mobile UX" }
                                 ul { class: "space-y-2 text-zinc-300",
                                     li { "• Layout equispaziato flessibile per 3, 4 o 5 destinazioni." }
                                     li { "• Micro-glow al neon viola e pillola luminosa sotto l'icona attiva." }

@@ -71,7 +71,7 @@ pub fn BadgesPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex items-center justify-center min-h-[140px] shadow-inner",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex items-center justify-center min-h-[140px] shadow-inner",
                             Badge {
                                 label: badge_text(),
                                 variant: selected_variant(),
@@ -84,7 +84,7 @@ pub fn BadgesPage() -> Element {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Testo Etichetta:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Label Text:" }
                                 TextInput {
                                     value: badge_text,
                                     placeholder: "Testo badge...".to_string(),
@@ -99,7 +99,7 @@ pub fn BadgesPage() -> Element {
                                             key: "{v:?}",
                                             r#type: "button",
                                             class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer shadow-sm"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
                                             },

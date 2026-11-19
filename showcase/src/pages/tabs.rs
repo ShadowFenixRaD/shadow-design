@@ -54,7 +54,7 @@ TabList {
         active: active_tab,
         icon: Some(IconKind::Eye),
         badge: Some("2FA".to_string()),
-        "Sicurezza"
+        "Security"
     }
 }
 
@@ -77,7 +77,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-6 rounded-xl bg-[#09090d] border border-white/[0.08] shadow-xl space-y-6",
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-xl space-y-6",
                         TabList {
                             Tab {
                                 value: "account".to_string(),
@@ -90,7 +90,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
                                 active: active_tab,
                                 icon: Some(IconKind::Eye),
                                 badge: Some("2FA".to_string()),
-                                "Sicurezza"
+                                "Security"
                             }
                             Tab {
                                 value: "api".to_string(),
@@ -100,7 +100,7 @@ TabPanel { value: "security".to_string(), active: active_tab,
                             }
                         }
 
-                        div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.06] shadow-inner",
+                        div { class: "p-5 rounded-xl sd-surface border border-white/[0.06] shadow-inner",
                             TabPanel { value: "account".to_string(), active: active_tab,
                                 div { class: "space-y-3",
                                     h4 { class: "text-sm font-semibold text-white", "Configurazione Profilo Utente" }

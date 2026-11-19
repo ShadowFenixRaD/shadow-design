@@ -27,7 +27,7 @@ pub fn AvatarsPage() -> Element {
             name: "size",
             r#type: "AvatarSize",
             default: "AvatarSize::Md",
-            description: "Dimensione dell'avatar (Xs: 24px, Sm: 32px, Md: 40px, Lg: 48px, Xl: 64px)",
+            description: "Avatar size (Xs: 24px, Sm: 32px, Md: 40px, Lg: 48px, Xl: 64px)",
         },
         PropRow {
             name: "status",
@@ -54,7 +54,7 @@ pub fn AvatarsPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Avatar & Presenza Utente" }
-                Text { dimmed: true, size: TextSize::Sm, "Rappresentazione del profilo, rubrica e nodi mesh con fallback ad iniziali su gradiente matematico e stato di connettività real-time." }
+                Text { dimmed: true, size: TextSize::Sm, "Profile, directory, and mesh node representation with deterministic gradient initials fallback and real-time connectivity status." }
             }
 
             FeatureBanner { feature_name: "avatar" }
@@ -63,7 +63,7 @@ pub fn AvatarsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[180px] shadow-inner",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[180px] shadow-inner",
                             Avatar {
                                 name: Some(user_name()),
                                 src: image_url,
@@ -85,13 +85,13 @@ pub fn AvatarsPage() -> Element {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Dimensione Avatar:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Avatar Size:" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     for s in [AvatarSize::Xs, AvatarSize::Sm, AvatarSize::Md, AvatarSize::Lg, AvatarSize::Xl] {
                                         button {
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer"
                                             },
@@ -103,12 +103,12 @@ pub fn AvatarsPage() -> Element {
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Stato di Presenza:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Presence Status:" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     button {
                                         r#type: "button",
                                         class: if selected_status().is_none() {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -119,7 +119,7 @@ pub fn AvatarsPage() -> Element {
                                         button {
                                             r#type: "button",
                                             class: if selected_status() == Some(st) {
-                                                "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -139,7 +139,7 @@ pub fn AvatarsPage() -> Element {
                                     span { class: "text-zinc-400 block text-[10px]", "Nome per Iniziali & Gradiente:" }
                                     input {
                                         r#type: "text",
-                                        class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none focus:border-purple-500",
+                                        class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none",
                                         value: "{user_name}",
                                         oninput: move |e| user_name.set(e.value()),
                                     }

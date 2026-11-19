@@ -67,7 +67,7 @@ Drawer {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-4",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-4",
                         Button {
                             variant: ButtonVariant::Primary,
                             left_icon: rsx! { Icon { kind: IconKind::Settings, size: 15 } },
@@ -120,7 +120,7 @@ Drawer {
             // Left Drawer Instance
             Drawer {
                 is_open: left_open,
-                title: "Navigazione Rapida".to_string(),
+                title: "Quick Navigation".to_string(),
                 position: DrawerPosition::Left,
                 size: DrawerSize::Sm,
                 div { class: "space-y-4 text-xs text-zinc-300",

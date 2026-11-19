@@ -85,7 +85,7 @@ pub fn ScrollAreaPage() -> Element {
                 preview: rsx! {
                     div { class: "space-y-6",
                         // Toolbar interattiva
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Modalità Scrollbar:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
@@ -184,7 +184,7 @@ pub fn ScrollAreaPage() -> Element {
                         div { class: "p-6 rounded-xl bg-zinc-950/90 border border-white/[0.08] shadow-2xl relative",
                             div { class: "text-[11px] font-mono text-zinc-400 mb-3 flex items-center justify-between",
                                 span { "SHADOW VIRTUAL SCROLL CONTAINER • 6px MICRO-TRACK" }
-                                span { class: "text-purple-400/80", "ScrollType: {scroll_type():?}" }
+                                span { class: "sd-text-accent", "ScrollType: {scroll_type():?}" }
                             }
 
                             if demo_mode() == 0 {
@@ -203,7 +203,7 @@ pub fn ScrollAreaPage() -> Element {
                                                 key: "{i}",
                                                 class: "p-2.5 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between hover:bg-white/[0.04] transition-colors",
                                                 div { class: "flex items-center gap-3",
-                                                    span { class: "text-xs font-mono text-purple-400 font-semibold", "#{i:02}" }
+                                                    span { class: "text-xs font-mono sd-text-accent font-semibold", "#{i:02}" }
                                                     div {
                                                         div { class: "text-xs text-zinc-200 font-medium", "Evento di sicurezza registrato nel blocco #{1000 + i}" }
                                                         div { class: "text-[10px] text-zinc-500 font-mono", "Handshake crittografico PQ completato con successo (0.84ms)" }
@@ -269,14 +269,14 @@ pub fn ScrollAreaPage() -> Element {
                                                         class: "p-3 rounded-lg bg-zinc-900/60 border border-white/[0.06] flex flex-col justify-between select-none cursor-default",
                                                         style: "width: 160px; height: 110px;",
                                                         div { class: "flex items-center justify-between",
-                                                            span { class: "text-[11px] font-mono text-purple-400 font-bold", "NODE-[{row:02},{col:02}]" }
+                                                            span { class: "text-[11px] font-mono sd-text-accent font-bold", "NODE-[{row:02},{col:02}]" }
                                                             span {
                                                                 class: if (row + col) % 3 == 0 {
-                                                                    "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-emerald-400 shadow-sm"
                                                                 } else if (row + col) % 3 == 1 {
-                                                                    "w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-cyan-400 shadow-sm"
                                                                 } else {
-                                                                    "w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-purple-400 shadow-sm"
                                                                 },
                                                             }
                                                         }
