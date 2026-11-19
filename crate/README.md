@@ -1,27 +1,27 @@
 # Shadow Design (`shadow-design`)
 
-Libreria di componenti UI modulare e ad alte prestazioni per **Dioxus 0.7**, costruita su architettura **100% Pure SCSS** nativa, senza dipendenze npm o Tailwind CLI.
+Modular, zero-bloat UI component library for **Dioxus 0.7** (Web, Desktop, Mobile), built on a **100% Pure SCSS** architecture with self-contained `--sd-*` theme tokens and a `#000000` pure-black void (`--sd-surface-void`).
 
 ---
 
-## 📦 Installazione in Cargo.toml
+## Installation
+
+Add `shadow-design` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-# Importa solo ciò che ti serve con default-features = false (zero bloat):
-shadow-design = { version = "0.4.0", default-features = false, features = ["button", "card", "theme", "icon"] }
+# Import only the features you need (zero bloat):
+shadow-design = { version = "0.5.0", default-features = false, features = ["button", "card", "theme", "icon"] }
 
-# Oppure l'intera suite:
-# shadow-design = { version = "0.4.0", features = ["all"] }
+# Or enable the full suite:
+# shadow-design = { version = "0.5.0", features = ["all"] }
 ```
 
 ---
 
-## 🎨 Integrazione Diretta Asset SCSS in Dioxus 0.7
+## Zero-Tooling SCSS Integration (`STYLES`)
 
-`shadow-design` fornisce direttamente il foglio di stile SCSS compilato nativamente dalla pipeline asset di Dioxus. **Non richiede comandi aggiuntivi, nessun watcher e nessun compilatore esterno.**
-
-Nel tuo file `main.rs` (o nel componente radice `App`):
+`shadow-design` exposes its compiled stylesheet directly through Dioxus 0.7's `asset!()` pipeline (`shadow_design::STYLES`). Downstream apps need **no Node.js, npm, Tailwind CLI, or external CSS watchers**.
 
 ```rust
 use dioxus::prelude::*;
@@ -32,79 +32,13 @@ pub const STYLES: Asset = shadow_design::STYLES;
 #[component]
 fn App() -> Element {
     rsx! {
-        // Inclusione automatica del foglio di stile
         document::Link { rel: "stylesheet", href: STYLES }
 
-        NotificationProvider {
-            MyContent {}
-        }
-    }
-}
-```
-
----
-
-## 🧩 Feature Flags Disponibili
-
-| Feature | Componente | Descrizione |
-|---|---|---|
-| `button` | `Button`, `ButtonVariant`, `ButtonSize` | Pulsanti con varianti BEM, dimensioni, loading spinner |
-| `card` | `Card`, `CardShadow`, `CardVariant` | Schede contenitore con varianti, ombre e footer |
-| `input` | `TextInput` | Input di testo reattivi con icone cliccabili e clear button |
-| `checkbox` | `Checkbox`, `CheckboxSize` | Caselle di spunta tattili con stati indeterminato ed errore |
-| `select` | `Select`, `MultiSelect`, `Combobox`, `SelectItem` | Menu di selezione singola, multipla e combobox con filtri |
-| `textarea` | `Textarea` | Campi di testo multilinea con autosize reattivo e contatore |
-| `badge` | `Badge`, `BadgeVariant` | Etichette, pillole di stato e dot pulsante |
-| `navbar` | `Navbar` | Barra di navigazione responsive con specular highlight |
-| `modal` | `Modal` | Finestre di dialogo in overlay con backdrop click-to-close |
-| `alert` | `Alert`, `AlertVariant` | Riquadri di notifica con icone semantiche e dismiss |
-| `notification` | `NotificationProvider`, `use_notification` | Sistema Toast globale a comparsa |
-| `tabs` | `TabList`, `Tab`, `TabPanel` | Navigazione a schede orizzontali conformi ad APG |
-| `switch` | `Switch` | Interruttori a scatto tattili ad alta precisione |
-| `tooltip` | `Tooltip`, `TooltipPosition` | Micro-etichette fluttuanti su hover a 4 direzioni |
-| `drawer` | `Drawer`, `DrawerPosition`, `DrawerSize` | Pannelli laterali a scomparsa da sinistra o destra |
-| `dropdown` | `Dropdown`, `DropdownItem`, `DropdownPlacement` | Menu a tendina ancorati al trigger |
-| `avatar` | `Avatar`, `AvatarSize`, `AvatarShape` | Avatar utente con indicatori di presenza e fallback |
-| `chat` | `MessageBubble`, `BubbleDirection`, `DeliveryStatus` | Bolle messaggio con timestamp, stato e badge |
-| `progress` | `ProgressBar`, `ProgressVariant`, `ProgressSize` | Barre di progresso determinate e indeterminate con glow |
-| `attachment_card` | `AttachmentCard`, `FileKind` | Card allegato con progresso e azioni rapide |
-| `contact_card` | `ContactCard` | Schede contatto con avatar e dettagli di stato |
-| `segmented_control` | `SegmentedControl`, `SegmentedOption` | Selettori a segmenti tattili fluidi |
-| `divider` | `Divider`, `DividerOrientation` | Divisori orizzontali e verticali con etichette opzionali |
-| `tree` | `TreeView`, `TreeNode` | Alberi gerarchici espandibili |
-| `skeleton` | `Skeleton`, `SkeletonShape` | Segnaposto scheletrati con animazione shimmer |
-| `icon` | Native SVG Icons (50 `IconKind`) | Icone vettoriali ad alta nitidezza senza dipendenze esterne |
-| `typography` | `Heading`, `Text`, `Kbd`, `Code` | Componenti tipografici con scala Geist |
-| `animation` | `Transition`, `AnimationVariant` | Transizioni ottiche e micro-animazioni Dioxus |
-| `theme` | `ThemeProvider`, `use_theme`, `Theme`, `ThemeBuilder` | Engine reattivo Mantine con 5 preset, custom HEX e builder |
-| `serde` | `Serialize`, `Deserialize` | Serializzazione e deserializzazione JSON per Theme e Overrides |
-| `all` | *Tutti i componenti* | Abilita l'intera suite |
-
----
-
-## 💻 Esempio d'Uso
-
-```rust
-use dioxus::prelude::*;
-use shadow_design::prelude::*;
-
-#[component]
-pub fn MyView() -> Element {
-    rsx! {
-        Alert {
-            title: "Operazione completata".to_string(),
-            variant: AlertVariant::Success,
-            "Tutti i componenti sono sincronizzati correttamente in puro SCSS!"
-        }
-
-        Card {
-            title: "Scheda di Esempio".to_string(),
-            shadow: CardShadow::Md,
-            p { "Contenuto del corpo della scheda." }
-            Button {
-                variant: ButtonVariant::Primary,
-                onclick: move |_| println!("Pulsante premuto!"),
-                "Conferma"
+        ThemeProvider {
+            LocaleProvider {
+                NotificationProvider {
+                    MyView {}
+                }
             }
         }
     }
@@ -113,13 +47,218 @@ pub fn MyView() -> Element {
 
 ---
 
-## 🎨 Sistema del Tema Mantine (`theme`)
+## Usage Examples
 
-Con la feature `theme` attiva, puoi commutare dinamicamente il colore primario, il raggio di curvatura e il micro-glow su tutti i componenti senza duplicare stili:
+### Quick Prototyping with Optional Props (`use_controllable_signal`)
 
-- **Preset inclusi**:
-  - `Theme::shadow()`: Ultraviolet Shadow (Default viola profondo)
-  - `Theme::obsidian()`: Obsidian Titanium (Monocromatico rigoroso)
-  - `Theme::crimson()`: Crimson Phoenix (Rosso fenice)
-  - `Theme::cyan()`: Cyber Cyan (Ciano elettrico)
-  - `Theme::emerald()`: Emerald Matrix (Verde smeraldo)
+Stateful components accept `#[props(optional)]` `Signal<T>` props and default blocks via `use_controllable_signal`, so you can prototype immediately without wiring boilerplate state, or pass a `Signal<T>` whenever controlled binding is needed:
+
+```rust
+use dioxus::prelude::*;
+use shadow_design::prelude::*;
+
+#[component]
+pub fn MyView() -> Element {
+    let options = vec![
+        SegmentOption::new("preview", "Preview"),
+        SegmentOption::new("code", "Code"),
+        SegmentOption::new("diff", "Diff"),
+    ];
+
+    rsx! {
+        Alert {
+            title: "Build succeeded".to_string(),
+            variant: AlertVariant::Success,
+            "All components are styled with pure SCSS tokens."
+        }
+
+        Card {
+            title: "Quick Controls".to_string(),
+            shadow: CardShadow::Md,
+            Stack {
+                TextInput {
+                    label: "Project name".to_string(),
+                    placeholder: "shadow-app".to_string(),
+                    clearable: true,
+                }
+                Switch {
+                    label: "Enable telemetry".to_string(),
+                }
+                SegmentedControl {
+                    options: options,
+                    full_width: true,
+                }
+                Divider {
+                    orientation: Orientation::Horizontal,
+                    label: "Editor".to_string(),
+                }
+                RichTextEditor {
+                    mode: RichTextMode::Wysiwyg,
+                    placeholder: "Write release notes...".to_string(),
+                }
+                Button {
+                    variant: ButtonVariant::Primary,
+                    onclick: move |_| println!("Saved!"),
+                    "Save Changes"
+                }
+            }
+        }
+    }
+}
+```
+
+### Controlled `Signal<T>` & Custom `RichTextEditor` Toolbar
+
+```rust
+use dioxus::prelude::*;
+use shadow_design::prelude::*;
+
+#[component]
+pub fn ControlledEditor() -> Element {
+    let mut content = use_signal(|| "# Hello Shadow Design".to_string());
+
+    rsx! {
+        RichTextEditor {
+            value: content,
+            mode: RichTextMode::Split,
+            sticky_toolbar: true,
+            min_height: "280px".to_string(),
+            on_change: move |md| println!("Updated {} chars", md.len()),
+        }
+    }
+}
+```
+
+---
+
+## Theme Engine (`theme`) & Localization (`Locale`)
+
+With the `theme` feature enabled, components reactively read `ThemeProvider` / `use_theme()` and update on runtime changes. Without `theme`, components fall back to static BEM classes with zero context overhead.
+
+- **6 Built-in Presets**:
+  - `Theme::shadow()`: Ultraviolet Shadow (default `#000000` pure-black void + `#a855f7` amethyst accents)
+  - `Theme::obsidian()`: Obsidian Titanium (monochrome graphite & crisp white highlights)
+  - `Theme::crimson()`: Crimson Phoenix (deep void with crimson glow)
+  - `Theme::cyan()`: Cyber Cyan (electric cyan telemetry palette)
+  - `Theme::emerald()`: Emerald Matrix (emerald green accent palette)
+  - `Theme::cartoon()`: Cartoon Pop (neo-brutalist light scheme with sharp corners and hard block shadows)
+- **Customizations**: `ThemeBuilder`, `PrimaryColor::custom`, `RadiusScale` (`Sharp`, `Medium`, `Soft`), `GlowMode` (`Subtle`, `Expressive`, `Off`), `ElevationStyle` (`NeonGlow`, `HardBlock`, `SoftElevated`, `Flat`), `ComponentOverride`, and self-contained `--sd-*` CSS custom properties (`Theme::to_css_variables()`).
+- **Localization**: Wrap your root with `LocaleProvider` (English is the default via `Locale::english()`) or override individual component labels via props.
+
+---
+
+## Canonical Cargo Feature Flags
+
+All 102 canonical features defined in `Cargo.toml` (`default = ["all"]`, multi-word features also support `kebab-case` aliases):
+
+| Feature | Exports / Role | Description |
+| :--- | :--- | :--- |
+| `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
+| `serde` | `Serialize`, `Deserialize` | JSON serialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
+| `theme` | `Theme`, `ThemeBuilder`, `ThemeProvider`, `use_theme` | Reactive theme engine with 6 presets, custom HEX accents, and `--sd-*` variables |
+| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
+| `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
+| `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |
+| `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | 9 reactive browser/UI hooks (`use_idle`, `use_local_storage`, `use_media_query`, etc.) |
+| `button` | `Button`, `ButtonVariant`, `ButtonSize` | Tactile buttons with BEM variants, loading spinner, and icon slots |
+| `input` | `TextInput` | Reactive text/password inputs with icons, validation, and clear button |
+| `select` | `Select`, `MultiSelect`, `Combobox`, `SelectItem` | Single/multi dropdown selectors and searchable comboboxes |
+| `textarea` | `Textarea`, `AutoResizeTextarea` | Multiline inputs with auto-resize, character counter, and clear button |
+| `checkbox` | `Checkbox`, `CheckboxSize` | Tactile checkboxes with indeterminate and error states |
+| `radio` | `Radio`, `RadioGroup`, `RadioCard`, `RadioOrientation` | Exclusive selection controls with horizontal/vertical layout |
+| `switch` | `Switch` | High-precision tactile toggle switches |
+| `slider` | `Slider`, `RangeSlider`, `SliderMark` | Continuous sliders and dual-thumb range sliders with tooltip marks |
+| `rating` | `Rating` | Interactive star/icon rating with half-step precision |
+| `number_input` | `NumberInput` | Numeric input with stepper buttons, clamping, and decimal precision |
+| `pin_input` | `PinInput`, `PinInputSize`, `PinInputType` | Segmented PIN/OTP/2FA inputs with auto-advance and masking |
+| `color_picker` | `ColorPicker`, `ColorInput`, `ColorFormat` | 2D HSV picker, Hex/RGB/HSL converters, alpha slider, and swatches |
+| `chip` | `Chip`, `ChipGroup`, `ChipVariant` | Compact interactive filter/selection pills |
+| `segmented_control` | `SegmentedControl`, `SegmentOption`, `SegmentedControlSize` | Tactile segmented radio-group selector |
+| `date_picker` | `Calendar`, `DatePicker`, `DateRangePicker`, `Date` | Calendar grid, single date, and range selection |
+| `dropzone` | `Dropzone`, `FileMetadata` | Drag-and-drop file upload zone with MIME filtering |
+| `fieldset` | `Fieldset`, `FieldsetVariant` | Semantic form grouping container with legend |
+| `form` | `use_form`, `UseForm`, `FormValidator`, `FormOptions` | Composable reactive form state and validation engine |
+| `app_shell` | `AppShell`, `AppShellCtx`, `AppShellProps` | 5-zone responsive master layout (Header, Navbar, Aside, Main, Footer) |
+| `grid` | `Grid`, `GridCol`, `SimpleGrid` | Responsive 12-column grid and equal-width auto grid |
+| `group` | `Group`, `SpacingToken`, `AlignItems`, `JustifyContent` | Horizontal Flexbox layout primitive |
+| `stack` | `Stack` | Vertical Flexbox layout primitive |
+| `layout_primitives` | `group` + `stack` | Convenience feature enabling both `Group` and `Stack` |
+| `aspect_ratio` | `AspectRatio` | Aspect-ratio media container preventing CLS |
+| `center` | `Center` | Horizontal and vertical centering container |
+| `divider` | `Divider`, `Orientation` | Horizontal/vertical hairline separator with optional label |
+| `scroll_area` | `ScrollArea`, `ScrollType` | Custom micro-scrollbar container with fade edges |
+| `resizable` | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` | Draggable horizontal/vertical split panes |
+| `masonry` | `MasonryGrid`, `ImageList`, `MasonryItem` | Multi-column masonry layout with lightbox support |
+| `navbar` | `Navbar` | Top navigation bar with brand, links, and burger support |
+| `tabs` | `Tabs`, `TabList`, `Tab`, `TabPanel` | WAI-ARIA APG horizontal tab navigation |
+| `breadcrumbs` | `Breadcrumbs`, `BreadcrumbData` | Hierarchical breadcrumb trail with collapsible ellipsis |
+| `pagination` | `Pagination`, `PaginationProps` | Numbered pagination bar with sibling/boundary ellipsis |
+| `nav_link` | `NavLink`, `SidebarMenu` | Sidebar navigation link with nested submenus and active indicator |
+| `bottom_navigation` | `BottomNavigation`, `BottomNavPosition` | Mobile bottom navigation bar with safe-area support |
+| `stepper` | `Stepper`, `Step`, `StepperOrientation` | Multi-step horizontal/vertical wizard indicator |
+| `menubar` | `Menubar`, `CommandBar` | Desktop application menu bar with cascading items and shortcuts |
+| `navigation_menu` | `NavigationMenu`, `NavigationMenuSection`, `NavigationPreviewCard` | Multi-column enterprise mega-menu navigation |
+| `overflow_set` | `OverflowSet`, `ResponsiveToolbar`, `ToolbarAction` | Width-aware toolbar moving overflow actions into a dropdown |
+| `burger` | `Burger`, `BurgerSize` | Animated 3-line to X navigation toggle button |
+| `modal` | `Modal`, `ModalSize` | Accessible overlay dialog with backdrop and Escape handling |
+| `drawer` | `Drawer`, `DrawerPosition`, `DrawerSize` | Slide-over side panel from left or right |
+| `dropdown` | `Dropdown`, `DropdownItem`, `DropdownDivider`, `DropdownPlacement` | Trigger-anchored floating menu with placement control |
+| `tooltip` | `Tooltip`, `TooltipPosition` | Hover/focus floating tooltip in 4 directions |
+| `popover` | `Popover`, `PopoverTrigger`, `PopoverDropdown`, `PopoverPosition` | Anchored floating panel with 12 placements |
+| `hover_card` | `HoverCard`, `HoverCardTrigger`, `HoverCardDropdown` | Rich hover-triggered preview card with open/close delays |
+| `context_menu` | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent` | Pointer-anchored right-click context menu |
+| `alert_dialog` | `AlertDialog`, `ConfirmDialog` | Blocking confirmation dialog for destructive actions |
+| `coachmark` | `Coachmark`, `TeachingBubble`, `CoachmarkPosition` | Step-by-step onboarding callout anchored to UI elements |
+| `speed_dial` | `SpeedDial`, `SpeedDialAction`, `Fab`, `SpeedDialDirection` | Floating action button with expandable radial/linear actions |
+| `affix` | `Affix`, `BackToTop`, `AffixPosition` | Viewport-pinned overlay container and scroll-to-top trigger |
+| `command_palette` | `CommandPalette`, `CommandAction` | Global `Ctrl+K` fuzzy-search command overlay |
+| `keytip` | `Keytip` | Floating keyboard shortcut hint badges |
+| `card` | `Card`, `CardVariant`, `CardShadow` | Surface container with elevation, header/footer, and interactive modes |
+| `badge` | `Badge`, `BadgeVariant` | Status labels, pill badges, and live indicator dots |
+| `alert` | `Alert`, `AlertVariant` | Semantic callout banners with icons and dismiss action |
+| `notification` | `NotificationProvider`, `use_notification`, `NotificationVariant` | Global toast notification queue |
+| `progress` | `ProgressBar`, `ProgressVariant`, `ProgressSize` | Determinate and indeterminate progress bars |
+| `skeleton` | `Skeleton`, `SkeletonShape` | Shimmer loading placeholders |
+| `loading_overlay` | `LoadingOverlay` | Blurred async loading overlay with spinner |
+| `indicator` | `Indicator`, `IndicatorPosition`, `IndicatorColor` | 9-quadrant notification dot/count overlay |
+| `table` | `Table`, `DataTable`, `TableHeader`, `TableBody`, `TableFooter` | Semantic data tables with sorting and pagination |
+| `list` | `List`, `ListItem`, `ListType` | Ordered, unordered, and icon-prefixed lists |
+| `timeline` | `Timeline`, `TimelineItem`, `TimelineAlign` | Vertical event timeline with bullet states |
+| `tree` | `TreeView`, `TreeNode` | Collapsible hierarchical tree view |
+| `virtual_list` | `VirtualList` | Viewport-windowed virtual list for large datasets |
+| `transfer_list` | `TransferList`, `TransferItem` | Dual-list item transfer selector with search |
+| `accordion` | `Accordion`, `Collapsible`, `AccordionVariant` | Expandable WAI-ARIA panels (single or multiple open) |
+| `spoiler` | `Spoiler` | Height-truncated expandable content container |
+| `carousel` | `Carousel`, `CarouselSlide` | Animated media/content slide carousel |
+| `charts` | *All chart modules* | Enables `chart_primitives` and all 9 SVG chart modules |
+| `chart_core` | `chart` module core | Base SVG charting infrastructure |
+| `chart_primitives` | `ChartContainer`, `ChartGrid`, `ChartLegend`, `ChartTooltip` | Shared SVG axes, tooltips, legends, and path generators |
+| `chart_area` | `AreaChart` | Multi-series SVG area chart |
+| `chart_bar` | `BarChart`, `BarChartType` | Grouped and stacked vertical/horizontal bar charts |
+| `chart_line` | `LineChart` | Multi-series linear and smooth spline charts |
+| `chart_pie` | `PieChart`, `DonutChart`, `PieSegment` | Trigonometric SVG pie and donut charts |
+| `chart_radar` | `RadarChart`, `RadarDataPoint` | Multi-dimensional SVG radar chart |
+| `chart_scatter` | `ScatterChart`, `BubbleChart`, `ScatterPoint` | Cartesian scatter and bubble plots |
+| `chart_sparkline` | `Sparkline`, `TrendDirection` | Compact inline telemetry sparkline |
+| `chart_gauge` | `GaugeChart`, `RadialBar` | Radial gauge and progress arc meters |
+| `chart_heatmap` | `Heatmap`, `CalendarHeatmap`, `HeatmapCell` | Matrix and calendar activity heatmaps |
+| `avatar` | `Avatar`, `AvatarGroup`, `AvatarSize`, `PresenceStatus` | User avatars with presence status and initials fallback |
+| `chat` | `MessageBubble`, `BubbleDirection`, `DeliveryStatus` | Messaging bubbles with timestamps and delivery state |
+| `attachment_card` | `AttachmentCard` | File attachment card with progress bar and quick actions |
+| `contact_card` | `ContactCard` | Contact summary card with avatar, presence, and actions |
+| `document_card` | `DocumentCard` | Document preview card with file metadata and actions |
+| `media_card` | `MediaCard`, `CardActionArea` | Fixed-aspect media card with hover lift and overlay |
+| `facepile` | `Facepile` | Overlapping avatar stack with `+N` overflow counter |
+| `activity_feed` | `ActivityFeed`, `ActivityItem`, `ActivityEvent`, `ActivityComment` | Collaborative activity timeline with inline comments |
+| `rich_text` | `RichTextEditor`, `RichTextMode`, `RichTextToolbar`, `RichTextCommand` | WYSIWYG / Markdown / Split rich text editor with modular toolbar |
+| `code_highlight` | `CodeHighlight`, `CodeBlock`, `tokenize_line` | Multi-language syntax-highlighted code viewer with line numbers |
+| `close_button` | `CloseButton`, `CloseButtonSize`, `CloseButtonVariant` | Accessible close button primitive |
+| `copy_button` | `CopyButton` | Clipboard copy button with timed confirmation state |
+| `highlight` | `Highlight` | Substring search match highlighter |
+| `marquee_selection` | `MarqueeSelection`, `MarqueeRect` | Pointer-drag elastic selection rectangle |
+
+---
+
+## License
+
+Dual-licensed under `MIT OR Apache-2.0`.

@@ -1,22 +1,24 @@
 # Shadow Design — Showcase App
 
-Espositore interattivo per la libreria di componenti UI **Shadow Design** basata su Dioxus 0.7.
+Interactive documentation and live playground for the **Shadow Design** (`0.5.0`) UI component library built with **Dioxus 0.7**.
 
-## 🚀 Sviluppo Locale (Integrazione Diretta Dioxus 0.7)
+## Local Development
 
-L'applicazione utilizza l'integrazione diretta degli asset di Dioxus 0.7 per compilare nativamente il master SCSS della libreria (`shadow_design::STYLES`), **senza bisogno di comandi aggiuntivi, senza npm e senza Tailwind**:
+The showcase compiles the library stylesheet (`shadow_design::STYLES`) directly through Dioxus 0.7's native `asset!()` pipeline—no Node.js, npm, or Tailwind CLI required:
 
 ```bash
+cd showcase
 dx serve
 ```
 
-Per eseguire su piattaforma desktop:
+Run on desktop:
+
 ```bash
 dx serve --platform desktop
 ```
 
-## 🎨 Architettura Stili
+## Architecture Highlights
 
-- **Zero-Tailwind**: TailwindCSS è stato rimosso e disabilitato al 100%.
-- **Pure SCSS**: L'intera suite di fogli di stile è modulare e risiede in `crate/scss/`, compilata direttamente dal pipeline asset di Dioxus (`asset!("/scss/main.scss")`).
-- **Mantine Theme Engine**: Supporto reattivo per palette di colori primari (Violet, Obsidian, Crimson, Cyan, Emerald), scale di raggio di curvatura e micro-glow ottico.
+- **100% Pure SCSS**: All styles live in `crate/scss/` using cascade layers (`@layer sd-reset, sd-base, sd-components, sd-utilities, sd-theme;`) and self-contained `--sd-*` CSS custom properties.
+- **Reactive Theme Engine**: Interactive **Theme Builder** (`/theme-builder`) with 6 presets (`Ultraviolet Shadow` default `#000000` void, `Obsidian Titanium`, `Crimson Phoenix`, `Cyber Cyan`, `Emerald Matrix`, and `Cartoon Pop`), custom HEX accents, radius scales, elevation styles, and JSON import/export.
+- **Organized Navigation**: 9 balanced English categories (`CATEGORIES`) covering 89 entries with instant `Ctrl+K` fuzzy search (`SearchPalette`), live playgrounds, RSX code snippets, and API props tables (`ShowcaseTabs`).

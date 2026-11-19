@@ -1,11 +1,12 @@
-# Showcase — Istruzioni Agenti
+# Showcase — Agent Instructions
 
-Questo crate fa parte del workspace **Shadow Design**.
+This crate is part of the **Shadow Design** workspace.
 
-Per l'architettura completa del workspace, la struttura di tutti i componenti, le regole di linting Dioxus 0.7 e le convenzioni di sviluppo, fai riferimento al file principale:
-👉 **[AGENTS.md](../AGENTS.md)** nella root del repository.
+For full workspace architecture, engineering rules, Dioxus 0.7 conventions, and Nushell verification scripts, see the root guide:
+- **[AGENTS.md](../AGENTS.md)**
 
-### Note specifiche per Showcase
-- **Esecuzione dev server**: `dx serve` eseguito all'interno di questa directory (`showcase/`). Integrazione asset SCSS automatica e diretta.
-- **Pagine & Router**: Tutte le route sono censite nell'enum `Route` in [showcase/src/main.rs](src/main.rs).
-- **Stili SCSS**: Gli stili risiedono in `crate/scss/` e vengono inclusi tramite `shadow_design::STYLES`. Nessun comando o compilatore esterno richiesto.
+### Showcase-Specific Notes
+- **Dev Server**: Run `dx serve` inside `showcase/` (or `dx serve -p showcase` from the workspace root). Dioxus compiles `shadow_design::STYLES` natively without external Node/Tailwind tooling.
+- **Routes**: All pages are declared in `enum Route` in [showcase/src/main.rs](src/main.rs).
+- **Navigation Registry**: The 9 balanced English categories (`CATEGORIES`) and component entries (`COMPONENTS`) live in [showcase/src/components/nav.rs](src/components/nav.rs) and drive the sidebar, `SearchPalette` (`Ctrl+K`), and `all_cargo_features()`.
+- **Styling**: Library styles reside in `crate/scss/` and are linked via `shadow_design::STYLES`.
