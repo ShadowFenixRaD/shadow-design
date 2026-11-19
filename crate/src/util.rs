@@ -2,6 +2,18 @@
 
 #[cfg(feature = "theme")]
 use dioxus::prelude::ReadableExt;
+use dioxus::prelude::{use_signal, Signal};
+
+/// Returns the external signal if provided, otherwise creates an internal uncontrolled signal.
+/// Calls `use_signal` unconditionally to preserve Dioxus hook ordering.
+#[allow(dead_code)]
+pub(crate) fn use_controllable_signal<T: 'static>(
+    external: Option<Signal<T>>,
+    init: impl FnOnce() -> T,
+) -> Signal<T> {
+    let internal = use_signal(init);
+    external.unwrap_or(internal)
+}
 
 /// Resolves only `(base_override, class_modifiers)` for components without size/glow/variant overrides.
 #[allow(unused_variables)]

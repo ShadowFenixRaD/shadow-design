@@ -167,8 +167,7 @@ impl RadiusScale {
     pub fn sm(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-md",
-            RadiusScale::Soft => "rounded-lg",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-sm",
         }
     }
 
@@ -176,8 +175,7 @@ impl RadiusScale {
     pub fn md(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-lg",
-            RadiusScale::Soft => "rounded-xl",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-md",
         }
     }
 
@@ -185,8 +183,7 @@ impl RadiusScale {
     pub fn lg(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-xl",
-            RadiusScale::Soft => "rounded-2xl",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-lg",
         }
     }
 }
@@ -549,77 +546,184 @@ impl Theme {
         }
     }
 
-    /// Genera la stringa di CSS Custom Properties da iniettare dinamicamente a runtime (DS-10, SC-15).
-    #[must_use]
-    pub fn to_css_variables(&self) -> String {
-        let safe_primary = if is_valid_hex_color(self.primary_color.hex()) {
-            self.primary_color.hex()
+    fn css_variable_declarations(&self) -> String {
+        let is_light = self.color_scheme == ColorScheme::Light;
+        let raw_primary = self.primary_color.accent_hex();
+        let safe_primary = if is_valid_hex_color(raw_primary) {
+            raw_primary
         } else {
             "#a855f7"
         };
-        let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
-        let safe_s0 = if is_valid_hex_color(&self.surface_0) {
-            &self.surface_0
-        } else {
-            "#030305"
-        };
-        let safe_s1 = if is_valid_hex_color(&self.surface_1) {
-            &self.surface_1
-        } else {
-            "#09090d"
-        };
-        let safe_s2 = if is_valid_hex_color(&self.surface_2) {
-            &self.surface_2
-        } else {
-            "#111118"
-        };
-        let safe_s3 = if is_valid_hex_color(&self.surface_3) {
-            &self.surface_3
-        } else {
-            "#181824"
-        };
+
+        let (accent, accent_strong, accent_soft, accent_soft_bg, accent_border, accent_fg, accent_glow, focus_ring, rgb) =
+            match &self.primary_color {
+                PrimaryColor::Violet => (
+                    "#a855f7".to_string(),
+                    "#c084fc".to_string(),
+                    "rgba(168, 85, 247, 0.16)".to_string(),
+                    "rgba(59, 7, 100, 0.4)".to_string(),
+                    "rgba(168, 85, 247, 0.36)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(168, 85, 247, 0.4)".to_string(),
+                    "#c084fc".to_string(),
+                    (168u8, 85u8, 247u8),
+                ),
+                PrimaryColor::Crimson => (
+                    "#ff1744".to_string(),
+                    "#ff5277".to_string(),
+                    "rgba(255, 23, 68, 0.16)".to_string(),
+                    "rgba(76, 5, 25, 0.4)".to_string(),
+                    "rgba(255, 23, 68, 0.36)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(255, 23, 68, 0.45)".to_string(),
+                    "#ff5277".to_string(),
+                    (255, 23, 68),
+                ),
+                PrimaryColor::Cyan => (
+                    "#00f0ff".to_string(),
+                    "#80f7ff".to_string(),
+                    "rgba(0, 240, 255, 0.16)".to_string(),
+                    "rgba(8, 51, 68, 0.4)".to_string(),
+                    "rgba(0, 240, 255, 0.36)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(0, 240, 255, 0.45)".to_string(),
+                    "#80f7ff".to_string(),
+                    (0, 240, 255),
+                ),
+                PrimaryColor::Emerald => (
+                    "#00ff9d".to_string(),
+                    "#6ee7b7".to_string(),
+                    "rgba(0, 255, 157, 0.16)".to_string(),
+                    "rgba(2, 44, 34, 0.4)".to_string(),
+                    "rgba(0, 255, 157, 0.36)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(0, 255, 157, 0.45)".to_string(),
+                    "#6ee7b7".to_string(),
+                    (0, 255, 157),
+                ),
+                PrimaryColor::Obsidian if is_light => (
+                    "#18181b".to_string(),
+                    "#09090b".to_string(),
+                    "rgba(24, 24, 27, 0.10)".to_string(),
+                    "rgba(24, 24, 27, 0.08)".to_string(),
+                    "rgba(24, 24, 27, 0.28)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(24, 24, 27, 0.18)".to_string(),
+                    "#18181b".to_string(),
+                    (24, 24, 27),
+                ),
+                PrimaryColor::Obsidian => (
+                    "#ffffff".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(255, 255, 255, 0.12)".to_string(),
+                    "rgba(255, 255, 255, 0.1)".to_string(),
+                    "rgba(255, 255, 255, 0.28)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(255, 255, 255, 0.25)".to_string(),
+                    "#ffffff".to_string(),
+                    (255, 255, 255),
+                ),
+                PrimaryColor::Custom { css_prefix: Some(p), .. } if p == "cartoon" => (
+                    "#ffcc00".to_string(),
+                    "#000000".to_string(),
+                    "rgba(255, 204, 0, 0.25)".to_string(),
+                    "rgba(255, 204, 0, 0.35)".to_string(),
+                    "#000000".to_string(),
+                    "#000000".to_string(),
+                    "transparent".to_string(),
+                    "#000000".to_string(),
+                    (255, 204, 0),
+                ),
+                PrimaryColor::Custom { .. } => {
+                    let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
+                    let lum = 0.299 * f32::from(r) + 0.587 * f32::from(g) + 0.114 * f32::from(b);
+                    let fg = if lum > 186.0 { "#000000" } else { "#ffffff" };
+                    let mix_target = if is_light { "black" } else { "white" };
+                    (
+                        safe_primary.to_string(),
+                        format!("color-mix(in srgb, {safe_primary} 80%, {mix_target})"),
+                        format!("rgba({r}, {g}, {b}, 0.16)"),
+                        format!("rgba({r}, {g}, {b}, 0.2)"),
+                        format!("rgba({r}, {g}, {b}, 0.4)"),
+                        fg.to_string(),
+                        format!("rgba({r}, {g}, {b}, 0.4)"),
+                        safe_primary.to_string(),
+                        (r, g, b),
+                    )
+                }
+            };
+
+        let (r, g, b) = rgb;
         let glow_strength = match self.glow_mode {
             GlowMode::Off => "0",
-            GlowMode::Subtle => "0.7",
+            GlowMode::Subtle => "0.5",
             GlowMode::Expressive => "1.0",
         };
 
-        format!(
-            ":root {{ \
-                --sd-primary-color: {safe_primary}; \
-                --sd-accent: {safe_primary}; \
-                --sd-accent-rgb: {r}, {g}, {b}; \
+        let surface_vars = if is_light {
+            String::new()
+        } else {
+            let safe_s0 = if is_valid_hex_color(&self.surface_0) {
+                &self.surface_0
+            } else {
+                "#000000"
+            };
+            let safe_s1 = if is_valid_hex_color(&self.surface_1) {
+                &self.surface_1
+            } else {
+                "#09090d"
+            };
+            let safe_s2 = if is_valid_hex_color(&self.surface_2) {
+                &self.surface_2
+            } else {
+                "#111118"
+            };
+            let safe_s3 = if is_valid_hex_color(&self.surface_3) {
+                &self.surface_3
+            } else {
+                "#181824"
+            };
+            format!(
+                " --sd-surface-void: {safe_s0}; \
+                --sd-surface-primary: {safe_s1}; \
+                --sd-surface-secondary: {safe_s2}; \
+                --sd-surface-tertiary: {safe_s3}; \
                 --sd-surface-0: {safe_s0}; \
                 --sd-surface-1: {safe_s1}; \
                 --sd-surface-2: {safe_s2}; \
-                --sd-surface-3: {safe_s3}; \
-                --sd-glow-strength: {glow_strength}; \
-            }}"
+                --sd-surface-3: {safe_s3};"
+            )
+        };
+
+        format!(
+            "--sd-primary-color: {accent}; \
+            --sd-accent: {accent}; \
+            --sd-accent-default: {accent}; \
+            --sd-accent-rgb: {r}, {g}, {b}; \
+            --sd-accent-strong: {accent_strong}; \
+            --sd-accent-soft: {accent_soft}; \
+            --sd-accent-soft-bg: {accent_soft_bg}; \
+            --sd-accent-border: {accent_border}; \
+            --sd-accent-fg: {accent_fg}; \
+            --sd-accent-glow: {accent_glow}; \
+            --sd-focus-ring: {focus_ring}; \
+            --sd-highlight-color: rgba({r}, {g}, {b}, 0.28); \
+            --sd-ring-color: {accent};{surface_vars} \
+            --sd-glow-strength: {glow_strength};"
         )
+    }
+
+    /// Genera la stringa di CSS Custom Properties da iniettare dinamicamente a runtime (DS-10, SC-15).
+    #[must_use]
+    pub fn to_css_variables(&self) -> String {
+        let vars = self.css_variable_declarations();
+        format!("@layer sd-theme {{ :root {{ {vars} }} }}")
     }
 
     /// Restituisce le sole variabili CSS come stili inline per il wrapping scoped.
     #[must_use]
     pub fn to_inline_css_variables(&self) -> String {
-        let safe_primary = if is_valid_hex_color(self.primary_color.accent_hex()) {
-            self.primary_color.accent_hex()
-        } else {
-            "#a855f7"
-        };
-        let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
-        let safe_s0 = if is_valid_hex_color(&self.surface_0) { &self.surface_0 } else { "#030305" };
-        let safe_s1 = if is_valid_hex_color(&self.surface_1) { &self.surface_1 } else { "#09090d" };
-        let safe_s2 = if is_valid_hex_color(&self.surface_2) { &self.surface_2 } else { "#111118" };
-        let safe_s3 = if is_valid_hex_color(&self.surface_3) { &self.surface_3 } else { "#181824" };
-        let glow_strength = match self.glow_mode {
-            GlowMode::Off => "0",
-            GlowMode::Subtle => "0.7",
-            GlowMode::Expressive => "1.0",
-        };
-
-        format!(
-            "--sd-primary-color: {safe_primary}; --sd-accent: {safe_primary}; --sd-accent-rgb: {r}, {g}, {b}; --sd-surface-0: {safe_s0}; --sd-surface-1: {safe_s1}; --sd-surface-2: {safe_s2}; --sd-surface-3: {safe_s3}; --sd-glow-strength: {glow_strength};"
-        )
+        self.css_variable_declarations()
     }
 
     /// Calcola i valori di glow per ogni componente in base al colore primario e alla modalità (DS-13, DS-12, DS-02).
@@ -935,45 +1039,45 @@ impl Theme {
         match color {
             PrimaryColor::Violet => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active".to_string(),
-                border_accent: "border-purple-500/40".to_string(),
-                text_accent: "text-purple-400".to_string(),
-                text_accent_bright: "text-purple-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary".to_string(),
                 badge_primary: "sd-badge--primary".to_string(),
                 banner: "sd-banner".to_string(),
             },
             PrimaryColor::Obsidian => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-obsidian".to_string(),
-                border_accent: "border-zinc-500/40".to_string(),
-                text_accent: "text-zinc-300".to_string(),
-                text_accent_bright: "text-white".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-obsidian".to_string(),
                 badge_primary: "sd-badge--default".to_string(),
                 banner: "sd-banner sd-banner--obsidian".to_string(),
             },
             PrimaryColor::Crimson => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-crimson".to_string(),
-                border_accent: "border-rose-500/40".to_string(),
-                text_accent: "text-rose-400".to_string(),
-                text_accent_bright: "text-rose-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-crimson".to_string(),
                 badge_primary: "sd-badge--danger".to_string(),
                 banner: "sd-banner sd-banner--crimson".to_string(),
             },
             PrimaryColor::Cyan => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-cyan".to_string(),
-                border_accent: "border-cyan-500/40".to_string(),
-                text_accent: "text-cyan-400".to_string(),
-                text_accent_bright: "text-cyan-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-cyan".to_string(),
                 badge_primary: "sd-badge--primary".to_string(),
                 banner: "sd-banner sd-banner--cyan".to_string(),
             },
             PrimaryColor::Emerald => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-emerald".to_string(),
-                border_accent: "border-emerald-500/40".to_string(),
-                text_accent: "text-emerald-400".to_string(),
-                text_accent_bright: "text-emerald-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-emerald".to_string(),
                 badge_primary: "sd-badge--success".to_string(),
                 banner: "sd-banner sd-banner--emerald".to_string(),
@@ -982,9 +1086,9 @@ impl Theme {
                 let prefix = color.css_prefix();
                 ColorTokens {
                     sidebar_link_active: "sd-sidebar-link--active".to_string(),
-                    border_accent: "border-custom".to_string(),
-                    text_accent: "text-custom".to_string(),
-                    text_accent_bright: "text-custom-bright".to_string(),
+                    border_accent: "sd-border-accent".to_string(),
+                    text_accent: "sd-text-accent".to_string(),
+                    text_accent_bright: "sd-text-accent-bright".to_string(),
                     button_primary: format!("sd-btn--primary-{}", prefix),
                     badge_primary: "sd-badge--primary".to_string(),
                     banner: "sd-banner".to_string(),
@@ -1006,7 +1110,7 @@ impl Theme {
             elevation_style: ElevationStyle::NeonGlow,
             glow_mode: GlowMode::Subtle,
 
-            surface_0: "#030305".to_string(),
+            surface_0: "#000000".to_string(),
             surface_1: "#09090d".to_string(),
             surface_2: "#111118".to_string(),
             surface_3: "#181824".to_string(),
@@ -1021,11 +1125,11 @@ impl Theme {
             panel: "sd-panel".to_string(),
             banner: "sd-banner".to_string(),
 
-            border: "border-purple-500/25".to_string(),
-            border_subtle: "border-purple-500/10".to_string(),
-            border_accent: "border-purple-500/40".to_string(),
-            text_accent: "text-purple-400".to_string(),
-            text_accent_bright: "text-purple-300".to_string(),
+            border: "sd-border".to_string(),
+            border_subtle: "sd-border-subtle".to_string(),
+            border_accent: "sd-border-accent".to_string(),
+            text_accent: "sd-text-accent".to_string(),
+            text_accent_bright: "sd-text-accent-bright".to_string(),
             glow: glows.glow,
 
             glow_button: glows.button,
@@ -1129,6 +1233,7 @@ impl Theme {
     pub fn cartoon() -> Self {
         let mut t = Self::shadow();
         t.name = "Cartoon Pop".to_string();
+        t.color_scheme = ColorScheme::Light;
         t.primary_color = PrimaryColor::custom_with_prefix("Cartoon Yellow", "#FFCC00", "cartoon");
         t.radius_scale = RadiusScale::Sharp;
         t.elevation_style = ElevationStyle::HardBlock;
@@ -1696,5 +1801,74 @@ mod tests {
         assert_eq!(theme.name, "Saved Theme");
         assert_eq!(theme.primary_color, PrimaryColor::Violet);
         assert_eq!(theme.radius_scale, RadiusScale::Medium);
+    }
+
+    #[test]
+    fn test_shadow_void_pure_black_and_layer() {
+        let theme = Theme::shadow();
+        assert_eq!(theme.surface_0, "#000000");
+        assert_eq!(theme.border, "sd-border");
+        assert_eq!(theme.border_subtle, "sd-border-subtle");
+        assert_eq!(theme.border_accent, "sd-border-accent");
+        assert_eq!(theme.text_accent, "sd-text-accent");
+        assert_eq!(theme.text_accent_bright, "sd-text-accent-bright");
+
+        let css = theme.to_css_variables();
+        assert!(css.starts_with("@layer sd-theme {"));
+        assert!(css.contains("--sd-surface-void: #000000;"));
+        assert!(css.contains("--sd-surface-primary: #09090d;"));
+        assert!(css.contains("--sd-surface-secondary: #111118;"));
+        assert!(css.contains("--sd-surface-tertiary: #181824;"));
+        assert!(css.contains("--sd-surface-0: #000000;"));
+        assert!(css.contains("--sd-surface-1: #09090d;"));
+        assert!(css.contains("--sd-surface-2: #111118;"));
+        assert!(css.contains("--sd-surface-3: #181824;"));
+        assert!(css.contains("--sd-glow-strength: 0.5;"));
+    }
+
+    #[test]
+    fn test_css_variables_respects_light_scheme() {
+        let mut theme = Theme::shadow();
+        theme.color_scheme = ColorScheme::Light;
+        let css = theme.to_css_variables();
+        let inline = theme.to_inline_css_variables();
+        assert!(!css.contains("--sd-surface-void:"));
+        assert!(!css.contains("--sd-surface-0:"));
+        assert!(!inline.contains("--sd-surface-void:"));
+        assert!(!inline.contains("--sd-surface-0:"));
+        assert!(css.contains("--sd-accent: #a855f7;"));
+    }
+
+    #[test]
+    fn test_css_variables_custom_accent_vars() {
+        let theme = Theme::builder()
+            .primary_color(PrimaryColor::custom("Brand Amber", "#ff8800"))
+            .build();
+        let css = theme.to_css_variables();
+        assert!(css.contains("--sd-accent: #ff8800;"));
+        assert!(css.contains("--sd-accent-default: #ff8800;"));
+        assert!(css.contains("--sd-accent-rgb: 255, 136, 0;"));
+        assert!(css.contains("--sd-accent-strong:"));
+        assert!(css.contains("--sd-accent-soft: rgba(255, 136, 0, 0.16);"));
+        assert!(css.contains("--sd-accent-soft-bg: rgba(255, 136, 0, 0.2);"));
+        assert!(css.contains("--sd-accent-border: rgba(255, 136, 0, 0.4);"));
+        assert!(css.contains("--sd-accent-fg: #ffffff;"));
+        assert!(css.contains("--sd-accent-glow: rgba(255, 136, 0, 0.4);"));
+        assert!(css.contains("--sd-focus-ring: #ff8800;"));
+    }
+
+    #[test]
+    fn test_radius_scale_semantic_classes() {
+        assert_eq!(RadiusScale::Sharp.sm(), "sd-radius-sharp");
+        assert_eq!(RadiusScale::Sharp.md(), "sd-radius-sharp");
+        assert_eq!(RadiusScale::Sharp.lg(), "sd-radius-sharp");
+
+        assert_eq!(RadiusScale::Medium.sm(), "sd-radius-sm");
+        assert_eq!(RadiusScale::Medium.md(), "sd-radius-md");
+        assert_eq!(RadiusScale::Medium.lg(), "sd-radius-lg");
+
+        assert_eq!(RadiusScale::Soft.sm(), "sd-radius-sm");
+        assert_eq!(RadiusScale::Soft.md(), "sd-radius-md");
+        assert_eq!(RadiusScale::Soft.lg(), "sd-radius-lg");
     }
 }
