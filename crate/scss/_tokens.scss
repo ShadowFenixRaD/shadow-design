@@ -41,6 +41,8 @@ $typography-scale: (
   :root,
   [data-sd-color-scheme="dark"],
   .sd-scheme-dark {
+    color-scheme: dark;
+
     // Spacing tokens (4px multiples)
     --sd-space-1: 4px;
     --sd-space-2: 8px;
@@ -85,12 +87,12 @@ $typography-scale: (
     --sd-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
     // Semantic Surfaces (60% Neutral Surfaces)
-    --sd-surface-void: #030305;
+    --sd-surface-void: #000000;
     --sd-surface-primary: #09090d;
     --sd-surface-secondary: #111118;
     --sd-surface-tertiary: #181824;
     --sd-surface-elevated: #1e1e2c;
-    --sd-surface-backdrop: rgba(3, 3, 5, 0.78);
+    --sd-surface-backdrop: rgba(0, 0, 0, 0.78);
     --sd-surface-hover: rgba(255, 255, 255, 0.05);
     --sd-surface-active: rgba(255, 255, 255, 0.09);
 
@@ -145,12 +147,13 @@ $typography-scale: (
     // Interactive Focus Ring
     --sd-focus-ring-width: 2px;
     --sd-focus-ring-offset: 2px;
-    --sd-glow-strength: 1;
+    --sd-glow-strength: 0.5;
   }
 
   // --- Light Mode Semantic Overrides ---
   [data-sd-color-scheme="light"],
   .sd-scheme-light {
+    color-scheme: light;
     --sd-surface-void: #f4f4f6;
     --sd-surface-primary: #ffffff;
     --sd-surface-secondary: #f8f8fa;

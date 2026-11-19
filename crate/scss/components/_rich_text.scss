@@ -1,7 +1,6 @@
 // ==============================================================================
-// Shadow Design — RichTextEditor Component Styles (Tokens, 4px Grid, Dark/Light)
+// Shadow Design — RichTextEditor Component Styles (100% --sd-* Tokens)
 // ==============================================================================
-@use '../variables' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -10,15 +9,15 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    background-color: var(--sd-surface-primary, $color-surface-1);
-    color: var(--sd-text-primary, $zinc-100);
-    border: var(--sd-border-width, 1px) solid var(--sd-border-default);
-    border-radius: var(--sd-radius-lg, $radius-lg);
+    background-color: var(--sd-surface-primary);
+    color: var(--sd-text-primary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-lg);
     box-shadow: var(--sd-shadow-md);
-    overflow: hidden;
+    overflow: clip;
     transition:
-      border-color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-      box-shadow var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+      border-color var(--sd-duration-micro) var(--sd-ease-out),
+      box-shadow var(--sd-duration-micro) var(--sd-ease-out);
 
     &:focus-within {
       border-color: var(--sd-focus-ring);
@@ -28,10 +27,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--sd-space-2, 8px);
-      padding: var(--sd-space-2, 8px) var(--sd-space-3, 12px);
-      background-color: var(--sd-surface-secondary, $color-surface-2);
-      border-bottom: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
+      gap: var(--sd-space-2);
+      padding: var(--sd-space-2) var(--sd-space-3);
+      background-color: var(--sd-surface-secondary);
+      border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -39,30 +38,30 @@
     &__group {
       display: flex;
       align-items: center;
-      gap: var(--sd-space-1, 4px);
-      padding: var(--sd-space-1, 4px);
-      border-radius: var(--sd-radius-sm, $radius-sm);
+      gap: var(--sd-space-1);
+      padding: var(--sd-space-1);
+      border-radius: var(--sd-radius-sm);
       background-color: var(--sd-surface-hover);
-      border: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
     }
 
     &__control {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: var(--sd-hit-target, 32px);
-      min-height: var(--sd-hit-target, 32px);
-      padding: var(--sd-space-1, 4px);
-      border-radius: var(--sd-radius-xs, 4px);
-      color: var(--sd-text-secondary, $zinc-300);
-      border: var(--sd-border-width, 1px) solid transparent;
+      min-width: var(--sd-hit-target);
+      min-height: var(--sd-hit-target);
+      padding: var(--sd-space-1);
+      border-radius: var(--sd-radius-xs);
+      color: var(--sd-text-secondary);
+      border: var(--sd-border-width) solid transparent;
       background: transparent;
       cursor: pointer;
       transition:
-        background-color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-        color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-        transform var(--sd-duration-micro, 120ms) var(--sd-ease-out);
-      @include focus-ring;
+        background-color var(--sd-duration-micro) var(--sd-ease-out),
+        color var(--sd-duration-micro) var(--sd-ease-out),
+        transform var(--sd-duration-micro) var(--sd-ease-out);
+      @include focus-ring(var(--sd-focus-ring));
 
       &:hover:not(:disabled) {
         background-color: var(--sd-surface-active);
@@ -76,7 +75,13 @@
       &--active {
         background-color: var(--sd-accent-soft-bg);
         color: var(--sd-accent-strong);
-        border-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.4);
+        border-color: rgba(var(--sd-accent-rgb), 0.4);
+      }
+
+      &--disabled,
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
     }
 
@@ -84,23 +89,23 @@
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: var(--sd-space-1, 4px);
-      padding: var(--sd-space-1, 4px);
-      border-radius: var(--sd-radius-sm, $radius-sm);
+      gap: var(--sd-space-1);
+      padding: var(--sd-space-1);
+      border-radius: var(--sd-radius-sm);
       background-color: var(--sd-surface-hover);
-      border: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
-      font-family: var(--sd-font-mono, $font-mono);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
+      font-family: var(--sd-font-mono);
       font-size: 0.75rem;
     }
 
     &__mode-btn {
-      padding: var(--sd-space-1, 4px) var(--sd-space-2, 8px);
-      min-height: var(--sd-hit-target, 32px);
-      border-radius: var(--sd-radius-xs, 4px);
+      padding: var(--sd-space-1) var(--sd-space-2);
+      min-height: var(--sd-hit-target);
+      border-radius: var(--sd-radius-xs);
       color: var(--sd-text-secondary);
       cursor: pointer;
-      transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
-      @include focus-ring;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+      @include focus-ring(var(--sd-focus-ring));
 
       &:hover {
         color: var(--sd-text-primary);
@@ -108,118 +113,214 @@
 
       &--active {
         background-color: var(--sd-accent);
-        color: var(--sd-accent-fg, #ffffff);
+        color: var(--sd-accent-fg);
         font-weight: 600;
+      }
+    }
+
+    &__body {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &--split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > * + * {
+          border-left: var(--sd-border-width) solid var(--sd-border-subtle);
+        }
       }
     }
 
     &__markdown {
       width: 100%;
-      padding: var(--sd-space-4, 16px);
+      padding: var(--sd-space-4);
       background: transparent;
-      color: var(--sd-text-primary, $zinc-100);
-      font-family: var(--sd-font-mono, $font-mono);
+      color: var(--sd-text-primary);
+      font-family: var(--sd-font-mono);
       font-size: 0.875rem;
       line-height: 1.5;
       outline: none;
       resize: vertical;
       border: none;
+
+      &::placeholder {
+        color: var(--sd-text-muted);
+      }
     }
 
     &__editable {
       width: 100%;
-      padding: var(--sd-space-4, 16px);
-      color: var(--sd-text-primary, $zinc-100);
-      font-family: var(--sd-font-sans, $font-sans);
+      padding: var(--sd-space-4);
+      color: var(--sd-text-primary);
+      font-family: var(--sd-font-sans);
       font-size: 0.875rem;
       line-height: 1.5;
       outline: none;
       overflow-y: auto;
       cursor: text;
 
+      &:empty::before {
+        content: attr(data-placeholder);
+        color: var(--sd-text-muted);
+        pointer-events: none;
+      }
+
+      p {
+        margin: var(--sd-space-1) 0;
+      }
+
       h1 {
         font-size: 1.5rem;
         font-weight: 700;
         line-height: 1.2;
-        color: var(--sd-text-primary, #ffffff);
-        margin-top: var(--sd-space-3, 12px);
-        margin-bottom: var(--sd-space-2, 8px);
-        padding-bottom: var(--sd-space-1, 4px);
-        border-bottom: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
+        color: var(--sd-text-primary);
+        margin-top: var(--sd-space-3);
+        margin-bottom: var(--sd-space-2);
+        padding-bottom: var(--sd-space-1);
+        border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
       }
 
       h2 {
         font-size: 1.25rem;
         font-weight: 700;
         line-height: 1.2;
-        color: var(--sd-accent-strong, #d8b4fe);
-        margin-top: var(--sd-space-3, 12px);
-        margin-bottom: var(--sd-space-2, 8px);
+        color: var(--sd-accent-strong);
+        margin-top: var(--sd-space-3);
+        margin-bottom: var(--sd-space-2);
       }
 
       h3 {
         font-size: 1.125rem;
         font-weight: 600;
         line-height: 1.2;
-        color: var(--sd-text-primary, #f4f4f5);
-        margin-top: var(--sd-space-2, 8px);
-        margin-bottom: var(--sd-space-1, 4px);
+        color: var(--sd-text-primary);
+        margin-top: var(--sd-space-2);
+        margin-bottom: var(--sd-space-1);
+      }
+
+      strong,
+      b {
+        font-weight: 700;
+        color: var(--sd-text-primary);
+      }
+
+      em,
+      i {
+        font-style: italic;
       }
 
       blockquote {
-        border-left: 3px solid var(--sd-accent, #a855f7);
-        padding-left: var(--sd-space-3, 12px);
-        margin: var(--sd-space-2, 8px) 0;
-        color: var(--sd-text-secondary, #a1a1aa);
+        border-left: 3px solid var(--sd-accent);
+        padding-left: var(--sd-space-3);
+        margin: var(--sd-space-2) 0;
+        color: var(--sd-text-secondary);
         font-style: italic;
       }
 
       ul {
         list-style-type: disc;
-        margin-left: var(--sd-space-6, 24px);
-        margin-top: var(--sd-space-1, 4px);
-        margin-bottom: var(--sd-space-1, 4px);
+        margin-left: var(--sd-space-6);
+        margin-top: var(--sd-space-1);
+        margin-bottom: var(--sd-space-1);
       }
 
       ol {
         list-style-type: decimal;
-        margin-left: var(--sd-space-6, 24px);
-        margin-top: var(--sd-space-1, 4px);
-        margin-bottom: var(--sd-space-1, 4px);
+        margin-left: var(--sd-space-6);
+        margin-top: var(--sd-space-1);
+        margin-bottom: var(--sd-space-1);
+      }
+
+      li {
+        margin: var(--sd-space-1) 0;
+      }
+
+      code {
+        background-color: var(--sd-surface-tertiary);
+        border: var(--sd-border-width) solid var(--sd-border-subtle);
+        border-radius: var(--sd-radius-xs);
+        padding: 1px var(--sd-space-1);
+        font-family: var(--sd-font-mono);
+        font-size: 0.8125rem;
+        color: var(--sd-accent-strong);
       }
 
       pre {
-        background-color: var(--sd-surface-tertiary, #18181b);
-        border: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
-        border-radius: var(--sd-radius-sm, 8px);
-        padding: var(--sd-space-3, 12px);
-        font-family: var(--sd-font-mono, $font-mono);
+        background-color: var(--sd-surface-tertiary);
+        border: var(--sd-border-width) solid var(--sd-border-subtle);
+        border-radius: var(--sd-radius-sm);
+        padding: var(--sd-space-3);
+        font-family: var(--sd-font-mono);
         font-size: 0.875rem;
-        color: var(--sd-accent-strong, #d8b4fe);
-        margin: var(--sd-space-2, 8px) 0;
+        color: var(--sd-accent-strong);
+        margin: var(--sd-space-2) 0;
+        overflow-x: auto;
+
+        code {
+          background: transparent;
+          border: none;
+          padding: 0;
+          font-size: inherit;
+          color: inherit;
+        }
       }
 
       mark {
         background-color: var(--sd-accent-soft-bg);
-        color: var(--sd-text-primary, #ffffff);
-        padding: 0 var(--sd-space-1, 4px);
-        border-radius: 2px;
+        color: var(--sd-text-primary);
+        padding: 0 var(--sd-space-1);
+        border-radius: var(--sd-radius-xs);
       }
 
       u {
         text-decoration: underline;
-        text-decoration-color: var(--sd-accent, #a855f7);
+        text-decoration-color: var(--sd-accent);
         text-underline-offset: 3px;
       }
 
-      del, s {
+      del,
+      s {
         text-decoration: line-through;
-        color: var(--sd-text-muted, #71717a);
+        color: var(--sd-text-muted);
       }
 
       a {
-        color: var(--sd-accent-strong, #00f0ff);
+        color: var(--sd-accent-strong);
         text-decoration: underline;
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--sd-radius-sm);
+        margin: var(--sd-space-2) 0;
+      }
+
+      hr {
+        border: none;
+        border-top: var(--sd-border-width) solid var(--sd-border-default);
+        margin: var(--sd-space-3) 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: var(--sd-space-2) 0;
+        font-size: 0.875rem;
+      }
+
+      th,
+      td {
+        border: var(--sd-border-width) solid var(--sd-border-default);
+        padding: var(--sd-space-1) var(--sd-space-2);
+        text-align: left;
+      }
+
+      th {
+        background-color: var(--sd-surface-secondary);
+        color: var(--sd-text-primary);
+        font-weight: 600;
       }
     }
   }

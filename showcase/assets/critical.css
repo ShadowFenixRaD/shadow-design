@@ -1,6 +1,6 @@
 /* Critical boot CSS to prevent white flash before WASM hydrations (VQA-16) */
 html, body {
-  background-color: #030305;
+  background-color: #000000;
   color: #f4f4f5;
   color-scheme: dark;
   margin: 0;

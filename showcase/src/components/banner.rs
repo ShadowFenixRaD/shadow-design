@@ -9,13 +9,13 @@ pub fn FeatureBanner(feature_name: &'static str) -> Element {
             div { class: "flex items-center gap-2",
                 span { class: "{theme().text_accent} flex items-center gap-1.5 font-semibold",
                     Icon { kind: IconKind::Box, size: 15 }
-                    "Feature Cargo:"
+                    "Cargo Feature:"
                 }
                 Code {
                     "shadow-design = {{ version = \"{VERSION}\", default-features = false, features = [\"{feature_name}\"] }}"
                 }
             }
-            span { class: "text-xs text-zinc-500 font-mono", "Zero bloat: importa solo ciò che usi" }
+            span { class: "text-xs text-zinc-500 font-mono", "Zero bloat: import only what you use" }
         }
     }
 }

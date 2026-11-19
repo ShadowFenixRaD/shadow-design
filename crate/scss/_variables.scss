@@ -3,7 +3,7 @@
 // ==============================================================================
 
 // --- Void & Surface System (4-Level Optical Depth) ---
-$color-void: #030305;
+$color-void: #000000;
 $color-surface-1: #09090d;
 $color-surface-2: #111118;
 $color-surface-3: #181824;
@@ -47,40 +47,40 @@ $obsidian-highlight: #ffffff;
 
 // --- Semantic Accents & Ramps (DS-27) ---
 $color-info:    #a855f7;
-$color-success: #00ff9d;
-$color-warning: #fbbf24;
-$color-danger:  #ff1744;
+$color-success: #10b981;
+$color-warning: #f59e0b;
+$color-danger:  #f43f5e;
 
 $success: (
-  solid:  #00ff9d,
-  text:   #5dfcc3,
-  border: rgba(0, 255, 157, 0.35),
-  bg:     rgba(0, 255, 157, 0.10),
-  glow:   rgba(0, 255, 157, 0.28)
+  solid:  #10b981,
+  text:   #6ee7b7,
+  border: rgba(16, 185, 129, 0.36),
+  bg:     rgba(16, 185, 129, 0.12),
+  glow:   rgba(16, 185, 129, 0.32)
 );
 
 $danger: (
-  solid:  #ff1744,
-  text:   #ff859b,
-  border: rgba(255, 23, 68, 0.35),
-  bg:     rgba(255, 23, 68, 0.10),
-  glow:   rgba(255, 23, 68, 0.28)
+  solid:  #f43f5e,
+  text:   #fda4af,
+  border: rgba(244, 63, 94, 0.36),
+  bg:     rgba(244, 63, 94, 0.12),
+  glow:   rgba(244, 63, 94, 0.32)
 );
 
 $warning: (
-  solid:  #fbbf24,
+  solid:  #f59e0b,
   text:   #fde68a,
-  border: rgba(251, 191, 36, 0.35),
-  bg:     rgba(251, 191, 36, 0.10),
-  glow:   rgba(251, 191, 36, 0.28)
+  border: rgba(245, 158, 11, 0.36),
+  bg:     rgba(245, 158, 11, 0.12),
+  glow:   rgba(245, 158, 11, 0.32)
 );
 
 $info: (
   solid:  #a855f7,
-  text:   #c084fc,
-  border: rgba(168, 85, 247, 0.35),
-  bg:     rgba(168, 85, 247, 0.10),
-  glow:   rgba(168, 85, 247, 0.28)
+  text:   #d8b4fe,
+  border: rgba(168, 85, 247, 0.36),
+  bg:     rgba(168, 85, 247, 0.12),
+  glow:   rgba(168, 85, 247, 0.32)
 );
 
 // --- Control Sizing Scale (4px aligned: sm 32px, md 40px, lg 48px) ---

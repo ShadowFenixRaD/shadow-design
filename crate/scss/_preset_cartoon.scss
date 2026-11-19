@@ -3,6 +3,86 @@
 // ==============================================================================
 
 @layer sd-theme {
+  .sd-theme-cartoon,
+  [data-sd-theme="cartoon"],
+  .sd-root--cartoon {
+    color-scheme: light;
+
+    // Surfaces (Warm paper + crisp card)
+    --sd-surface-void: #fbfaf3;
+    --sd-surface-primary: #ffffff;
+    --sd-surface-secondary: #f4f4f4;
+    --sd-surface-tertiary: #eae6df;
+    --sd-surface-elevated: #ffffff;
+    --sd-surface-backdrop: rgba(0, 0, 0, 0.55);
+    --sd-surface-hover: rgba(0, 0, 0, 0.05);
+    --sd-surface-active: rgba(0, 0, 0, 0.10);
+
+    --sd-surface-0: var(--sd-surface-void);
+    --sd-surface-1: var(--sd-surface-primary);
+    --sd-surface-2: var(--sd-surface-secondary);
+    --sd-surface-3: var(--sd-surface-tertiary);
+
+    // Ink Text (High-contrast)
+    --sd-text-primary: #1a1a1a;
+    --sd-text-secondary: #3f3f46;
+    --sd-text-muted: #52525b;
+    --sd-text-inverse: #ffffff;
+
+    // Neo-brutalist Black Borders
+    --sd-border-width: 2px;
+    --sd-border-subtle: rgba(0, 0, 0, 0.25);
+    --sd-border-default: #000000;
+    --sd-border-strong: #000000;
+
+    // HardBlock Offset Shadows
+    --sd-shadow-sm: 2px 2px 0 #000000;
+    --sd-shadow-md: 4px 4px 0 #000000;
+    --sd-shadow-lg: 6px 6px 0 #000000;
+    --sd-shadow-xl: 8px 8px 0 #000000;
+
+    // Cartoon Pop Accents (Yellow #FFCC00 + Black Ink)
+    --sd-primary-color: #ffcc00;
+    --sd-accent: #ffcc00;
+    --sd-accent-default: #ffcc00;
+    --sd-accent-rgb: 255, 204, 0;
+    --sd-accent-strong: #000000;
+    --sd-accent-soft: rgba(255, 204, 0, 0.25);
+    --sd-accent-soft-bg: rgba(255, 204, 0, 0.35);
+    --sd-accent-border: #000000;
+    --sd-accent-fg: #000000;
+    --sd-accent-glow: transparent;
+    --sd-focus-ring: #000000;
+    --sd-highlight-color: rgba(255, 204, 0, 0.45);
+    --sd-ring-color: #000000;
+    --sd-glow-strength: 0;
+
+    // Comic Status Colors
+    --sd-status-info: #2563eb;
+    --sd-status-info-text: #1e40af;
+    --sd-status-info-bg: rgba(37, 99, 235, 0.12);
+    --sd-status-info-border: #000000;
+    --sd-status-info-glow: transparent;
+
+    --sd-status-success: #10b981;
+    --sd-status-success-text: #065f46;
+    --sd-status-success-bg: rgba(16, 185, 129, 0.16);
+    --sd-status-success-border: #000000;
+    --sd-status-success-glow: transparent;
+
+    --sd-status-warning: #f59e0b;
+    --sd-status-warning-text: #92400e;
+    --sd-status-warning-bg: rgba(245, 158, 11, 0.18);
+    --sd-status-warning-border: #000000;
+    --sd-status-warning-glow: transparent;
+
+    --sd-status-danger: #ff3333;
+    --sd-status-danger-text: #991b1b;
+    --sd-status-danger-bg: rgba(255, 51, 51, 0.14);
+    --sd-status-danger-border: #000000;
+    --sd-status-danger-glow: transparent;
+  }
+
   .sd-root--cartoon {
     background-color: #fbfaf3;
     color: #1a1a1a;

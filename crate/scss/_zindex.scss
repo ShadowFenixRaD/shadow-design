@@ -5,8 +5,15 @@
 
 $z-layers: (
   'base':              0,
+  'local':             1,
+  'local-raised':      2,
+  'local-overlay':     10,
   'sticky':            20,
+  'sidebar':           25,
   'header':            30,
+  'menubar':           40,
+  'marquee':           40,
+  'loading-overlay':   50,
   'speed-dial':        60,
   'affix':             60,
   'drawer-back':       65,
@@ -19,10 +26,12 @@ $z-layers: (
   'tooltip':           100,
   'popover-back':      989,
   'popover':           990,
+  'calendar':          990,
   'dropdown-back':     995,
   'context-menu-back': 995,
   'dropdown':          1000,
-  'context-menu':      1000
+  'context-menu':      1000,
+  'command-palette':   1050
 );
 
 @function z($layer) {
@@ -36,8 +45,15 @@ $z-layers: (
 // Classi di utilità corrispondenti (DS-24: racchiuse in @layer sd-utilities)
 @layer sd-utilities {
   .z-layer-base              { z-index: z('base'); }
+  .z-layer-local             { z-index: z('local'); }
+  .z-layer-local-raised      { z-index: z('local-raised'); }
+  .z-layer-local-overlay     { z-index: z('local-overlay'); }
   .z-layer-sticky            { z-index: z('sticky'); }
+  .z-layer-sidebar           { z-index: z('sidebar'); }
   .z-layer-header            { z-index: z('header'); }
+  .z-layer-menubar           { z-index: z('menubar'); }
+  .z-layer-marquee           { z-index: z('marquee'); }
+  .z-layer-loading-overlay   { z-index: z('loading-overlay'); }
   .z-layer-speed-dial        { z-index: z('speed-dial'); }
   .z-layer-affix             { z-index: z('affix'); }
   .z-layer-drawer-back       { z-index: z('drawer-back'); }
@@ -50,8 +66,10 @@ $z-layers: (
   .z-layer-tooltip           { z-index: z('tooltip'); }
   .z-layer-popover-back      { z-index: z('popover-back'); }
   .z-layer-popover           { z-index: z('popover'); }
+  .z-layer-calendar          { z-index: z('calendar'); }
   .z-layer-dropdown-back     { z-index: z('dropdown-back'); }
   .z-layer-context-menu-back { z-index: z('context-menu-back'); }
   .z-layer-dropdown          { z-index: z('dropdown'); }
   .z-layer-context-menu      { z-index: z('context-menu'); }
+  .z-layer-command-palette   { z-index: z('command-palette'); }
 }

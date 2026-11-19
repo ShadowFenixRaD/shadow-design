@@ -88,6 +88,7 @@
 @use 'components/code_highlight' as *;
 @use 'components/charts' as *;
 @use 'components/rich_text' as *;
+@use 'components/contact_card' as *;
 @use 'components/document_card' as *;
 @use 'components/masonry' as *;
 @use 'components/media_card' as *;
@@ -99,12 +100,12 @@
 
 @layer sd-base {
   :root {
-    --font-sans: #{$font-sans};
-    --font-mono: #{$font-mono};
-    --color-void: #{$color-void};
-    --color-surface-1: #{$color-surface-1};
-    --color-surface-2: #{$color-surface-2};
-    --color-surface-3: #{$color-surface-3};
+    --font-sans: var(--sd-font-sans);
+    --font-mono: var(--sd-font-mono);
+    --color-void: var(--sd-surface-void, #{$color-void});
+    --color-surface-1: var(--sd-surface-1, #{$color-surface-1});
+    --color-surface-2: var(--sd-surface-2, #{$color-surface-2});
+    --color-surface-3: var(--sd-surface-3, #{$color-surface-3});
 
     // Standard CSS scrollbars (DS-30)
     scrollbar-width: thin;
@@ -132,10 +133,10 @@
     background: $zinc-600;
   }
 
-  // Text Selection
+  // Text Selection (Theme-aware)
   ::selection {
-    background-color: rgba(168, 85, 247, 0.4);
-    color: #ffffff;
+    background-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
+    color: var(--sd-text-primary, #ffffff);
   }
 
   // Utilities Ottiche
@@ -144,7 +145,7 @@
   }
 
   .specular-top-accent {
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 20px $violet-glow;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 20px var(--sd-accent-glow, #{$violet-glow});
   }
 
   .hairline-border {

@@ -15,7 +15,7 @@ pub fn Layout() -> Element {
     let glow = theme().glow_mode;
     let color_scheme = theme().color_scheme;
 
-    // Scorciatoia globale nativa Ctrl+K (SC-24)
+    // Global native Ctrl+K shortcut (SC-24)
     use_hotkey("Ctrl+K", move || {
         is_search_open.set(true);
     });
@@ -29,7 +29,7 @@ pub fn Layout() -> Element {
         PrimaryColor::Obsidian => {
             "bg-zinc-800/80 text-zinc-100 border border-zinc-600/50 shadow-sm"
         }
-        _ => "bg-purple-950/80 text-purple-200 border border-purple-500/40 shadow-sm",
+        _ => "sd-accent-soft sd-text-accent sd-border-accent shadow-sm",
     };
 
     let seg_inactive_class = "bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] transition-colors";
@@ -38,9 +38,9 @@ pub fn Layout() -> Element {
         div { class: "{theme().root}",
             SearchPalette { is_open: is_search_open }
 
-            // Header Superiore con Mantine-Style Theme Toolbar
+            // Upper Header with Theme Toolbar
             header { class: "{theme().header} sticky top-0 z-30 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4",
-                // Brand e Sidebar Toggle
+                // Brand and Sidebar Toggle
                 div { class: "flex items-center gap-3",
                     Button {
                         variant: ButtonVariant::Ghost,
@@ -66,7 +66,7 @@ pub fn Layout() -> Element {
                             }
                         }
                         div { class: "flex flex-col leading-none",
-                            span { class: "text-base font-extrabold tracking-tight text-white group-hover:text-purple-200 transition-colors", "Shadow Design" }
+                            span { class: "text-base font-extrabold tracking-tight text-white sd-text-accent transition-colors", "Shadow Design" }
                             span { class: "text-[10px] font-mono tracking-widest text-zinc-400 uppercase", "by shadowfenix" }
                         }
                     }
@@ -77,7 +77,7 @@ pub fn Layout() -> Element {
                     }
                 }
 
-                // Toolbar e Search (VQA-01, VQA-08, SC-24)
+                // Toolbar and Search (VQA-01, VQA-08, SC-24)
                 div { class: "sd-toolbar flex items-center gap-2 flex-wrap max-w-full",
                     // Search Palette button
                     button {
@@ -85,11 +85,11 @@ pub fn Layout() -> Element {
                         class: "flex items-center gap-2 px-2.5 py-1 text-xs font-mono rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm",
                         onclick: move |_| is_search_open.set(true),
                         Icon { kind: IconKind::Search, size: 13 }
-                        span { class: "hidden sm:inline", "Cerca..." }
+                        span { class: "hidden sm:inline", "Search..." }
                         kbd { class: "hidden md:inline text-[9px] px-1 py-0.5 rounded bg-white/[0.08] text-zinc-400 font-mono", "Ctrl K" }
                     }
 
-                    // Swatches per Colore Primario
+                    // Primary Color Swatches
                     div { class: "flex items-center gap-1.5 pr-2 border-r border-white/[0.08]",
                         span { class: "text-[10px] font-mono text-zinc-400 uppercase mr-0.5 hidden md:inline", "Color:" }
                         ColorSwatchButton {
@@ -124,7 +124,7 @@ pub fn Layout() -> Element {
                         }
                     }
 
-                    // Selettore Raggio Globale (Border Radius)
+                    // Global Radius Selector (Border Radius)
                     div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
                         span { class: "text-[10px] font-mono text-zinc-400 uppercase mr-0.5 hidden lg:inline", "Radius:" }
                         button {
@@ -257,7 +257,7 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                 }
             }
 
-                        // Sezioni generate dinamicamente dal registry componenti unificato
+                        // Dynamically generated sections from the unified component registry
             {
                 CATEGORIES.iter().filter_map(|cat| {
                     let items: Vec<&'static ComponentItem> = COMPONENTS.iter().filter(|c| c.class == cat.name).collect();
@@ -272,7 +272,7 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                                     p {
                                         class: format!(
                                             "text-[11px] font-semibold {} uppercase tracking-wider mb-2 font-mono flex items-center gap-1.5",
-                                            if cat.is_accent { "text-purple-400" } else { "text-zinc-400" }
+                                                                                         if cat.is_accent { "sd-text-accent" } else { "text-zinc-400" }
                                         ),
                                         Icon { kind: cat.icon, size: 12 }
                                         "{cat.name}"
@@ -294,13 +294,13 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                 })
             }
 
-            // Telemetria Tema Attivo
+            // Active Theme Telemetry
             if collapsed {
                 div { class: "mt-auto p-2 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center",
                     Link {
                         to: Route::ThemeBuilderPage {},
                         class: "text-zinc-400 hover:text-white transition-colors cursor-pointer p-1",
-                        title: "Tema attivo: {theme().name} ({primary.name()})",
+                        title: "Active theme: {theme().name} ({primary.name()})",
                         Icon { kind: IconKind::Palette, size: 16 }
                     }
                 }
@@ -314,7 +314,7 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                         Link {
                             to: Route::ThemeBuilderPage {},
                             class: "text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-200 border border-white/[0.1] transition-colors cursor-pointer truncate max-w-[100px]",
-                            title: "Apri Theme Builder",
+                            title: "Open Theme Builder",
                             "{theme().name}"
                         }
                     }

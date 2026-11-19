@@ -16,14 +16,18 @@
   --sd-radius-lg: #{$radius-lg};
 }
 
+.sd-theme-wrapper {
+  display: contents;
+}
+
 .sd-radius-sharp {
   --sd-radius-xs: 2px;
   --sd-radius-sm: 2px;
   --sd-radius-md: 2px;
   --sd-radius-lg: 2px;
+  border-radius: 2px;
 }
 
-.sd-radius-md,
 .sd-radius-medium {
   --sd-radius-xs: 4px;
   --sd-radius-sm: 8px;
@@ -38,6 +42,10 @@
   --sd-radius-lg: 24px;
 }
 
+.sd-radius-sm { border-radius: var(--sd-radius-sm, 8px); }
+.sd-radius-md { border-radius: var(--sd-radius-md, 12px); }
+.sd-radius-lg { border-radius: var(--sd-radius-lg, 16px); }
+
 .rounded-\[2px\]  { border-radius: 2px; }
 .rounded-\[8px\]  { border-radius: 8px; }
 .rounded-\[14px\] { border-radius: 14px; }
@@ -49,77 +57,137 @@
 // 2. Dynamic Accent Properties & Preset Color Ramps (DS-02, DS-10)
 // ------------------------------------------------------------------------------
 :root {
+  --sd-primary-color: #a855f7;
   --sd-accent: #a855f7;
+  --sd-accent-default: #a855f7;
   --sd-accent-rgb: 168, 85, 247;
   --sd-accent-strong: #c084fc;
+  --sd-accent-soft: rgba(168, 85, 247, 0.16);
   --sd-accent-soft-bg: rgba(59, 7, 100, 0.4);
+  --sd-accent-border: rgba(168, 85, 247, 0.36);
   --sd-accent-fg: #ffffff;
   --sd-accent-glow: rgba(168, 85, 247, 0.4);
   --sd-focus-ring: #c084fc;
-  --sd-surface-0: #030305;
+  --sd-highlight-color: rgba(168, 85, 247, 0.28);
+  --sd-ring-color: #a855f7;
+  --sd-surface-void: #000000;
+  --sd-surface-0: var(--sd-surface-void);
   --sd-surface-1: #09090d;
   --sd-surface-2: #111118;
   --sd-surface-3: #181824;
-  --sd-glow-strength: 1;
+  --sd-glow-strength: 0.5;
 }
 
 .sd-theme-violet, [data-sd-theme="violet"] {
+  --sd-primary-color: #a855f7;
   --sd-accent: #a855f7;
+  --sd-accent-default: #a855f7;
   --sd-accent-rgb: 168, 85, 247;
   --sd-accent-strong: #c084fc;
+  --sd-accent-soft: rgba(168, 85, 247, 0.16);
   --sd-accent-soft-bg: rgba(59, 7, 100, 0.4);
+  --sd-accent-border: rgba(168, 85, 247, 0.36);
   --sd-accent-fg: #ffffff;
   --sd-accent-glow: rgba(168, 85, 247, 0.4);
   --sd-focus-ring: #c084fc;
+  --sd-highlight-color: rgba(168, 85, 247, 0.28);
+  --sd-ring-color: #a855f7;
 }
 
 .sd-theme-crimson, [data-sd-theme="crimson"] {
+  --sd-primary-color: #ff1744;
   --sd-accent: #ff1744;
+  --sd-accent-default: #ff1744;
   --sd-accent-rgb: 255, 23, 68;
   --sd-accent-strong: #ff5277;
+  --sd-accent-soft: rgba(255, 23, 68, 0.16);
   --sd-accent-soft-bg: rgba(76, 5, 25, 0.4);
+  --sd-accent-border: rgba(255, 23, 68, 0.36);
   --sd-accent-fg: #ffffff;
   --sd-accent-glow: rgba(255, 23, 68, 0.45);
   --sd-focus-ring: #ff5277;
+  --sd-highlight-color: rgba(255, 23, 68, 0.28);
+  --sd-ring-color: #ff1744;
 }
 
 .sd-theme-cyan, [data-sd-theme="cyan"] {
+  --sd-primary-color: #00f0ff;
   --sd-accent: #00f0ff;
+  --sd-accent-default: #00f0ff;
   --sd-accent-rgb: 0, 240, 255;
   --sd-accent-strong: #80f7ff;
+  --sd-accent-soft: rgba(0, 240, 255, 0.16);
   --sd-accent-soft-bg: rgba(8, 51, 68, 0.4);
+  --sd-accent-border: rgba(0, 240, 255, 0.36);
   --sd-accent-fg: #000000;
   --sd-accent-glow: rgba(0, 240, 255, 0.45);
   --sd-focus-ring: #80f7ff;
+  --sd-highlight-color: rgba(0, 240, 255, 0.28);
+  --sd-ring-color: #00f0ff;
 }
 
 .sd-theme-emerald, [data-sd-theme="emerald"] {
+  --sd-primary-color: #00ff9d;
   --sd-accent: #00ff9d;
+  --sd-accent-default: #00ff9d;
   --sd-accent-rgb: 0, 255, 157;
   --sd-accent-strong: #6ee7b7;
+  --sd-accent-soft: rgba(0, 255, 157, 0.16);
   --sd-accent-soft-bg: rgba(2, 44, 34, 0.4);
+  --sd-accent-border: rgba(0, 255, 157, 0.36);
   --sd-accent-fg: #000000;
   --sd-accent-glow: rgba(0, 255, 157, 0.45);
   --sd-focus-ring: #6ee7b7;
+  --sd-highlight-color: rgba(0, 255, 157, 0.28);
+  --sd-ring-color: #00ff9d;
 }
 
 .sd-theme-obsidian, [data-sd-theme="obsidian"] {
+  --sd-primary-color: #ffffff;
   --sd-accent: #ffffff;
+  --sd-accent-default: #ffffff;
   --sd-accent-rgb: 255, 255, 255;
   --sd-accent-strong: #ffffff;
+  --sd-accent-soft: rgba(255, 255, 255, 0.12);
   --sd-accent-soft-bg: rgba(255, 255, 255, 0.1);
+  --sd-accent-border: rgba(255, 255, 255, 0.28);
   --sd-accent-fg: #000000;
   --sd-accent-glow: rgba(255, 255, 255, 0.25);
   --sd-focus-ring: #ffffff;
+  --sd-highlight-color: rgba(255, 255, 255, 0.2);
+  --sd-ring-color: #ffffff;
+}
+
+.sd-scheme-light.sd-theme-obsidian,
+[data-sd-color-scheme="light"] .sd-theme-obsidian,
+[data-sd-color-scheme="light"][data-sd-theme="obsidian"] {
+  --sd-primary-color: #18181b;
+  --sd-accent: #18181b;
+  --sd-accent-default: #18181b;
+  --sd-accent-rgb: 24, 24, 27;
+  --sd-accent-strong: #09090b;
+  --sd-accent-soft: rgba(24, 24, 27, 0.10);
+  --sd-accent-soft-bg: rgba(24, 24, 27, 0.08);
+  --sd-accent-border: rgba(24, 24, 27, 0.28);
+  --sd-accent-fg: #ffffff;
+  --sd-accent-glow: rgba(24, 24, 27, 0.18);
+  --sd-focus-ring: #18181b;
+  --sd-highlight-color: rgba(24, 24, 27, 0.16);
+  --sd-ring-color: #18181b;
 }
 
 .sd-theme-custom, [data-sd-theme="custom"] {
   --sd-accent: var(--sd-primary-color, #a855f7);
-  --sd-accent-strong: var(--sd-primary-color, #a855f7);
+  --sd-accent-default: var(--sd-primary-color, #a855f7);
+  --sd-accent-strong: color-mix(in srgb, var(--sd-primary-color, #a855f7) 80%, white);
+  --sd-accent-soft: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.16);
   --sd-accent-soft-bg: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.2);
+  --sd-accent-border: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.4);
   --sd-accent-fg: #ffffff;
   --sd-accent-glow: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.4);
   --sd-focus-ring: var(--sd-primary-color, #c084fc);
+  --sd-highlight-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.28);
+  --sd-ring-color: var(--sd-primary-color, #a855f7);
 }
 
 // Glow Modes (DS-13)
@@ -177,6 +245,13 @@
 .glow-custom {
   box-shadow: 0 0 calc(25px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.4));
 }
+
+// Semantic Theme Utility Classes (DS-10)
+.sd-border { border-color: var(--sd-border-default); }
+.sd-border-subtle { border-color: var(--sd-border-subtle); }
+.sd-border-accent { border-color: var(--sd-accent-border, rgba(var(--sd-accent-rgb, 168, 85, 247), 0.4)); }
+.sd-text-accent { color: var(--sd-accent, #a855f7); }
+.sd-text-accent-bright { color: var(--sd-accent-strong, #c084fc); }
 
 // Custom Theme Tokens
 .border-custom { border-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.40); }
