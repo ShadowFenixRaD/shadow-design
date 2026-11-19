@@ -11,6 +11,12 @@
     display: inline-flex;
   }
 
+  .sd-popover-trigger {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
   .sd-popover-backdrop {
     position: fixed;
     inset: 0;
@@ -44,7 +50,7 @@
     &--glow {
       box-shadow:
         var(--sd-shadow-lg),
-        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.25));
+        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
 
     // Posizionamenti: Bottom (Center, Start, End)
@@ -153,7 +159,7 @@
     width: 10px;
     height: 10px;
     background: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--sd-border-default);
     transform: rotate(45deg);
     pointer-events: none;
 

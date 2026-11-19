@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 // Carousel interactive slider
@@ -8,7 +9,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--sd-radius-md);
   background-color: var(--sd-surface-void, #000000);
   user-select: none;
 
@@ -37,12 +38,12 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 10;
+    z-index: z('local-overlay');
     width: 36px;
     height: 36px;
     border-radius: 50%;
     background-color: rgba(9, 9, 11, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--sd-border-subtle);
     backdrop-filter: blur(4px);
     color: var(--sd-text-primary, #f4f4f5);
     display: flex;
@@ -55,9 +56,9 @@
     pointer-events: none;
 
     &:hover {
-      background-color: rgba(168, 85, 247, 0.3);
-      border-color: rgba(168, 85, 247, 0.5);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+      background-color: color-mix(in srgb, var(--sd-accent) 30%, transparent);
+      border-color: color-mix(in srgb, var(--sd-accent) 50%, transparent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 30%, transparent);
     }
 
     &--prev {
@@ -80,12 +81,12 @@
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 10;
+    z-index: z('local-overlay');
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 4px 8px;
-    border-radius: 20px;
+    border-radius: var(--sd-radius-lg);
     background-color: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(4px);
     transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -120,9 +121,9 @@
 
     &--active {
       width: 20px;
-      border-radius: 4px;
-      background-color: #a855f7;
-      box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+      border-radius: var(--sd-radius-xs);
+      background-color: var(--sd-accent);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--sd-accent) 60%, transparent);
     }
   }
 }

@@ -4,7 +4,7 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 
 ## Conventions
 
-1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `6-verify.nu`) by dependency and workflow stage.
+1. **Numbering (`<n>-<name>.nu`)**: Scripts are ordered sequentially (`1-lib.nu` .. `7-fix-scss-tokens.nu`) by dependency and workflow stage.
 2. **Required Header**: Every `.nu` script MUST begin with a short `#` comment block stating:
    - Purpose / description
    - Usage (CLI invocation and flags)
@@ -21,3 +21,4 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 | 4 | `4-audit-scss.nu` | Audits `crate/scss/components/*.scss` (violet leaks, overlay `z-index`, `font-family`, `border-radius`, neutral borders; `--strict`) | `1-lib.nu` |
 | 5 | `5-audit-docs-and-i18n.nu` | Audits Cargo feature docs/nav parity, version parity, `IconKind` count parity, `CHANGELOG.md` parity, and residual Italian text (`--strict`) | `1-lib.nu` |
 | 6 | `6-verify.nu` | Full verification runner: scripts `3`–`5`, `cargo check/clippy/test`, feature-isolation checks, optional `--update-graph` | `1-lib.nu`, `3`, `4`, `5` |
+| 7 | `7-fix-scss-tokens.nu` | Mechanically migrates `crate/scss/components/*.scss` onto `--sd-*` tokens and `z()` layers (`--dry-run`) | `1-lib.nu` |

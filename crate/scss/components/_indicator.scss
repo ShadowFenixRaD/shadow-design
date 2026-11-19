@@ -2,6 +2,7 @@
 // Shadow Design — Indicator Component
 // ==============================================================================
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -13,14 +14,14 @@
 
   .sd-indicator-badge {
     position: absolute;
-    z-index: 10;
+    z-index: z('local-overlay');
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
     pointer-events: none;
     user-select: none;
-    border-radius: 10000px;
+    border-radius: var(--sd-radius-full);
     border: 2px solid var(--sd-surface-void, #000000);
     line-height: 1;
     font-weight: 700;
@@ -130,7 +131,7 @@
   .sd-indicator-pulse {
     position: absolute;
     inset: -2px;
-    border-radius: 10000px;
+    border-radius: var(--sd-radius-full);
     background: inherit;
     opacity: 0.8;
     animation: sd-indicator-radar 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;

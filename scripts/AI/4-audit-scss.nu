@@ -40,12 +40,12 @@ def main [--strict, --samples: int = 5] {
                 continue
             }
 
-            # Track explicit --violet variant blocks (e.g. &--violet { ... } or .sd-indicator--violet { ... })
+            # Track explicit --violet variant blocks (e.g. &--violet { ... }, &--glow-violet { ... }, &--selected-violet { ... })
             let len = ($raw | str length)
             let opens = $len - ($raw | str replace -a "{" "" | str length)
             let closes = $len - ($raw | str replace -a "}" "" | str length)
 
-            if not $in_violet_variant and ($trimmed =~ '--violet\b') and ($opens > 0) {
+            if not $in_violet_variant and ($trimmed =~ '--([a-z]+-)*violet\b') and ($opens > 0) {
                 $in_violet_variant = true
                 $variant_depth = ($opens - $closes)
                 if $variant_depth <= 0 { $in_violet_variant = false; $variant_depth = 0 }
@@ -60,7 +60,7 @@ def main [--strict, --samples: int = 5] {
             let loc = $"($rel):($line_no)"
 
             # (1) Hardcoded purple/violet leaks
-            if not ($code =~ '--violet\b') and ($code =~ '(?i)(168,\s*85,\s*247|#a855f7|#c084fc|#d8b4fe|#3b0764|59,\s*7,\s*100|\$violet-)') {
+            if not ($code =~ '--([a-z]+-)*violet\b') and ($code =~ '(?i)(168,\s*85,\s*247|#a855f7|#c084fc|#d8b4fe|#3b0764|59,\s*7,\s*100|\$violet-)') {
                 $violet_leaks = ($violet_leaks | append $loc)
             }
 

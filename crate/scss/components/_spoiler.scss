@@ -37,14 +37,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--sd-accent-strong, #c084fc);
+    color: var(--sd-accent-strong);
     font-size: 0.8125rem;
     font-weight: 500;
     transition: color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
       color: #e9d5ff;
-      background-color: rgba(168, 85, 247, 0.1);
+      background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent);
     }
   }
 

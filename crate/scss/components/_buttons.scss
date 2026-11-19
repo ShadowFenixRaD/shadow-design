@@ -53,11 +53,23 @@
     pointer-events: none;
   }
 
+  &__text {
+    display: inline-flex;
+    align-items: center;
+  }
+
   &__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+
+    &--left,
+    &--right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   }
 
   &:disabled,
@@ -108,16 +120,16 @@
 
   // --- 1. Primary Variant (10% Accent CTA) ---
   &--primary {
-    background-color: var(--sd-accent, #a855f7);
+    background-color: var(--sd-accent);
     color: var(--sd-accent-fg, #ffffff);
-    border-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.65);
+    border-color: color-mix(in srgb, var(--sd-accent) 65%, transparent);
     box-shadow: var(--sd-shadow-sm);
 
     &:hover:not(:disabled):not([aria-disabled="true"]) {
       filter: brightness(1.08);
       box-shadow:
         var(--sd-shadow-md),
-        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.4));
+        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
   }
 
@@ -214,7 +226,13 @@
   &--glow:not(:disabled):not([aria-disabled="true"]) {
     box-shadow:
       var(--sd-shadow-md),
-      0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.4));
+      0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
+}
+
+.sd-spinner {
+  display: inline-block;
+  animation: sd-spin 0.8s linear infinite;
+  transform-origin: center;
 }
 }

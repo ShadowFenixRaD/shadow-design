@@ -94,7 +94,7 @@
     background-color: var(--sd-surface-secondary, $color-surface-2);
     box-shadow:
       var(--sd-shadow-md),
-      0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.35));
+      0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
 
   &--error {
@@ -113,7 +113,7 @@
   &--glow {
     box-shadow:
       var(--sd-shadow-md),
-      0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, $violet-glow);
+      0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
 }
 
@@ -205,7 +205,7 @@
   &--glow {
     box-shadow:
       var(--sd-shadow-lg),
-      0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, $violet-glow);
+      0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
 }
 
@@ -219,7 +219,7 @@
   padding: 8px 8px;
   margin-bottom: 8px;
   background-color: var(--sd-surface-primary, #08080d);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--sd-border-subtle);
   border-radius: $radius-sm;
   z-index: 2;
 }
@@ -235,7 +235,7 @@
   border: none;
   color: $zinc-100;
   font-size: 0.875rem;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans);
   outline: none;
 
   &::placeholder {
@@ -252,7 +252,7 @@
   color: $zinc-500;
   cursor: pointer;
   padding: 0;
-  border-radius: 2px;
+  border-radius: var(--sd-radius-xs);
 
   &:hover {
     color: $zinc-200;
@@ -268,7 +268,7 @@
   color: $zinc-500;
   padding: 8px 8px 4px 8px;
   user-select: none;
-  font-family: $font-mono;
+  font-family: var(--sd-font-mono);
 }
 
 // Items
@@ -298,16 +298,16 @@
   &--active {
     background-color: rgba(255, 255, 255, 0.12);
     color: #ffffff;
-    outline: 1px solid var(--sd-focus-ring, rgba(168, 85, 247, 0.4));
+    outline: 1px solid var(--sd-focus-ring);
   }
 
   &--selected {
-    background-color: var(--sd-accent-soft-bg, rgba(168, 85, 247, 0.16));
+    background-color: var(--sd-accent-soft-bg);
     color: var(--sd-accent-strong, #f3e8ff);
     font-weight: 500;
 
     &:hover {
-      background-color: var(--sd-accent-soft-bg, rgba(168, 85, 247, 0.24));
+      background-color: var(--sd-accent-soft-bg);
     }
   }
 
@@ -317,13 +317,13 @@
   }
 
   &--creatable {
-    color: var(--sd-accent-strong, #c084fc);
-    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    color: var(--sd-accent-strong);
+    border-top: 1px dashed var(--sd-border-subtle);
     margin-top: 4px;
     padding-top: 8px;
 
     &:hover {
-      background-color: var(--sd-accent-soft-bg, rgba(168, 85, 247, 0.12));
+      background-color: var(--sd-accent-soft-bg);
       color: var(--sd-accent-strong, #e9d5ff);
     }
   }
@@ -356,7 +356,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--sd-accent-strong, #c084fc);
+  color: var(--sd-accent-strong);
   margin-left: 8px;
   flex-shrink: 0;
 }
@@ -384,8 +384,8 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  background-color: var(--sd-accent-soft-bg, rgba(168, 85, 247, 0.18));
-  border: 1px solid rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
+  background-color: var(--sd-accent-soft-bg);
+  border: 1px solid color-mix(in srgb, var(--sd-accent) 35%, transparent);
   border-radius: var(--sd-radius-sm, $radius-sm);
   color: var(--sd-accent-strong, #f3e8ff);
   font-size: 0.75rem;
@@ -403,7 +403,7 @@
     cursor: pointer;
     padding: 0;
     margin-left: 2px;
-    border-radius: 2px;
+    border-radius: var(--sd-radius-xs);
     transition: color $duration-fast ease;
 
     &:hover {
@@ -417,11 +417,11 @@
   align-items: center;
   padding: 2px 8px;
   background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--sd-border-subtle);
   border-radius: $radius-sm;
   color: $zinc-400;
   font-size: 0.75rem;
-  font-family: $font-mono;
+  font-family: var(--sd-font-mono);
 }
 
 .sd-select-error {
@@ -437,7 +437,7 @@
   border: none;
   color: $zinc-100;
   font-size: 0.875rem;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans);
   outline: none;
   padding: 0;
 

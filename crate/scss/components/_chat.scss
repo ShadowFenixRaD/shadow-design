@@ -42,29 +42,29 @@
     max-width: 78%;
     min-width: 80px;
     padding: 12px 16px;
-    font-family: $font-sans;
+    font-family: var(--sd-font-sans);
     font-size: 13.5px;
     line-height: 1.5;
-    border-radius: 16px;
+    border-radius: var(--sd-radius-lg);
     box-sizing: border-box;
     transition: transform $duration-fast ease, box-shadow $duration-fast ease;
 
     &--incoming,
     &.sd-chat-bubble--incoming {
       background-color: #0e0e16;
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      border: 1px solid var(--sd-border-subtle);
       color: $zinc-100;
-      border-radius: 16px;
+      border-radius: var(--sd-radius-lg);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
       margin-right: auto;
     }
 
     &--outgoing,
     &.sd-chat-bubble--outgoing {
-      background: linear-gradient(135deg, rgba(59, 7, 100, 0.65) 0%, rgba(22, 9, 38, 0.92) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.35);
+      background: linear-gradient(135deg, var(--sd-accent-soft-bg) 0%, rgba(22, 9, 38, 0.92) 100%);
+      border: 1px solid color-mix(in srgb, var(--sd-accent) 35%, transparent);
       color: var(--sd-text-primary, #ffffff);
-      border-radius: 16px;
+      border-radius: var(--sd-radius-lg);
       box-shadow: 0 4px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(107, 33, 168, 0.22);
       margin-left: auto;
     }
@@ -72,7 +72,7 @@
     &__sender {
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--sd-accent-strong, #c084fc);
+      color: var(--sd-accent-strong);
       margin-bottom: 4px;
       letter-spacing: 0.02em;
     }
@@ -95,10 +95,10 @@
     &__badge {
       display: inline-flex;
       align-items: center;
-      background: rgba(168, 85, 247, 0.25);
-      border: 1px solid rgba(168, 85, 247, 0.4);
+      background: color-mix(in srgb, var(--sd-accent) 25%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sd-accent) 40%, transparent);
       color: #e9d5ff;
-      border-radius: 4px;
+      border-radius: var(--sd-radius-xs);
       padding: 1px 4px;
       font-size: 9px;
       font-weight: 700;

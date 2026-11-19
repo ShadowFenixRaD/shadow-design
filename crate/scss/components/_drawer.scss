@@ -54,7 +54,7 @@
   }
 
   &--glow {
-    box-shadow: 0 0 40px $violet-glow, 0 25px 50px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 40px var(--sd-accent-glow), 0 25px 50px rgba(0, 0, 0, 0.9);
   }
 }
 
@@ -79,7 +79,7 @@
   &__close {
     padding: 8px;
     color: $zinc-400;
-    border-radius: 8px;
+    border-radius: var(--sd-radius-sm);
     background: transparent;
     border: none;
     cursor: pointer;
@@ -95,7 +95,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring, #c084fc);
+      outline: 2px solid var(--sd-focus-ring);
       outline-offset: 2px;
     }
   }
@@ -108,4 +108,3 @@
   }
 }
 }
-

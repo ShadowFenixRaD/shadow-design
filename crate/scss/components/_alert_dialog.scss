@@ -27,8 +27,8 @@
     max-width: 28rem;
     padding: 1.5rem;
     background-color: #0c0c0e;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 1rem;
+    border: 1px solid var(--sd-border-default);
+    border-radius: var(--sd-radius-lg);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
     animation: sd-alert-dialog-scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     @include specular-top(0.08);
@@ -44,9 +44,9 @@
     justify-content: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 10000px;
+    border-radius: var(--sd-radius-full);
     margin-bottom: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--sd-border-subtle);
 
     &--destructive {
       background-color: rgba(239, 68, 68, 0.12);
@@ -56,10 +56,10 @@
     }
 
     &--primary {
-      background-color: rgba(168, 85, 247, 0.12);
-      color: var(--sd-accent-strong, #c084fc);
-      border-color: rgba(168, 85, 247, 0.3);
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.2);
+      background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+      color: var(--sd-accent-strong);
+      border-color: color-mix(in srgb, var(--sd-accent) 30%, transparent);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--sd-accent) 20%, transparent);
     }
   }
 

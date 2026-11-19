@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 // DatePicker & Calendar Styling
@@ -34,12 +35,12 @@
   }
 
   &:hover:not(&--disabled) {
-    border-color: var(--sd-accent-border, rgba(168, 85, 247, 0.4));
+    border-color: var(--sd-accent-border);
   }
 
   &:focus-within {
-    border-color: var(--sd-accent-default, #a855f7);
-    box-shadow: 0 0 0 2px var(--sd-accent-soft, rgba(168, 85, 247, 0.25));
+    border-color: var(--sd-accent-default);
+    box-shadow: 0 0 0 2px var(--sd-accent-soft);
   }
 
   &--disabled {
@@ -77,7 +78,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: var(--sd-radius-xs);
     transition: color 0.15s ease;
 
     &:hover {
@@ -86,16 +87,23 @@
   }
 }
 
+.sd-date-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: z('dropdown-back');
+  background: transparent;
+}
+
 .sd-date-picker-popup {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  z-index: 999;
+  z-index: z('calendar');
   background-color: var(--sd-surface-elevated, #09090b);
   border: 1px solid var(--sd-border-default, rgba(255, 255, 255, 0.14));
   border-radius: var(--sd-radius-lg, 12px);
   padding: 12px;
-  box-shadow: var(--sd-shadow-lg), 0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-soft, rgba(168, 85, 247, 0.1));
+  box-shadow: var(--sd-shadow-lg), 0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
   animation: sd-scale-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -137,13 +145,13 @@
     transition: all var(--sd-duration-fast, 150ms) var(--sd-ease-out);
 
     &:hover {
-      background: var(--sd-accent-soft, rgba(168, 85, 247, 0.15));
-      border-color: var(--sd-accent-border, rgba(168, 85, 247, 0.3));
+      background: var(--sd-accent-soft);
+      border-color: var(--sd-accent-border);
       color: var(--sd-text-primary, #ffffff);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-accent-default, #a855f7);
+      outline: 2px solid var(--sd-accent-default);
       outline-offset: 2px;
     }
   }
@@ -171,17 +179,17 @@
     transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
 
     &:hover {
-      background: rgba(168, 85, 247, 0.2);
-      border-color: rgba(168, 85, 247, 0.4);
+      background: color-mix(in srgb, var(--sd-accent) 20%, transparent);
+      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
       color: var(--sd-text-primary, #ffffff);
     }
 
     &--selected {
-      background: linear-gradient(135deg, #7e22ce, #9333ea) !important;
+      background: linear-gradient(135deg, var(--sd-accent), var(--sd-accent)) !important;
       color: #ffffff !important;
       font-weight: 600;
-      border-color: #a855f7 !important;
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+      border-color: var(--sd-accent) !important;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 40%, transparent);
     }
   }
 
@@ -204,7 +212,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-accent-default, #a855f7);
+      outline: 2px solid var(--sd-accent-default);
       outline-offset: 2px;
     }
   }
@@ -217,6 +225,13 @@
     font-weight: 500;
     color: var(--sd-text-muted, #71717a);
     padding-bottom: 4px;
+  }
+
+  &-weekday {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sd-space-1, 4px) 0;
   }
 
   &-grid {
@@ -240,13 +255,13 @@
     transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
 
     &:hover:not(&--disabled) {
-      background: var(--sd-accent-soft, rgba(168, 85, 247, 0.15));
-      border-color: var(--sd-accent-border, rgba(168, 85, 247, 0.3));
+      background: var(--sd-accent-soft);
+      border-color: var(--sd-accent-border);
       color: var(--sd-text-primary, #ffffff);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-accent-default, #a855f7);
+      outline: 2px solid var(--sd-accent-default);
       outline-offset: 1px;
     }
 
@@ -262,17 +277,17 @@
     }
 
     &--selected {
-      background: var(--sd-accent-default, #7e22ce) !important;
+      background: var(--sd-accent-default, var(--sd-accent)) !important;
       color: var(--sd-accent-fg, #ffffff) !important;
       font-weight: 600;
-      border-color: var(--sd-accent-border, #a855f7) !important;
-      box-shadow: 0 0 calc(12px * var(--sd-glow-strength, 1)) var(--sd-accent-soft, rgba(168, 85, 247, 0.4));
+      border-color: var(--sd-accent-border) !important;
+      box-shadow: 0 0 calc(12px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
     }
 
     &--in-range {
-      background: var(--sd-accent-soft, rgba(168, 85, 247, 0.2));
+      background: var(--sd-accent-soft);
       border-radius: 0;
-      color: var(--sd-accent-strong, #c084fc);
+      color: var(--sd-accent-strong);
     }
   }
 }

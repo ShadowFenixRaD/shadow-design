@@ -38,7 +38,7 @@
 
       &::-webkit-scrollbar-thumb {
         background: rgba(255, 255, 255, 0.28);
-        border-radius: 4px;
+        border-radius: var(--sd-radius-xs);
         border: 1px solid transparent;
         background-clip: padding-box;
         transition: background-color 0.2s ease;

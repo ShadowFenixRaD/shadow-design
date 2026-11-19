@@ -14,7 +14,7 @@
     gap: 0.75rem;
 
     &--open {
-      z-index: 56;
+      z-index: z('speed-dial');
     }
 
     &--fixed {
@@ -50,24 +50,24 @@
 
   .sd-fab {
     position: relative;
-    z-index: 10;
+    z-index: z('local-overlay');
     display: flex;
     align-items: center;
     justify-content: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 10000px;
-    background: linear-gradient(135deg, #9333ea, #6b21a8);
+    border-radius: var(--sd-radius-full);
+    background: linear-gradient(135deg, var(--sd-accent), #6b21a8);
     color: var(--sd-text-primary, #ffffff);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 20px rgba(168, 85, 247, 0.4);
+    border: 1px solid var(--sd-border-default);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 20px color-mix(in srgb, var(--sd-accent) 40%, transparent);
     cursor: pointer;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease;
     @include specular-top(0.12);
 
     &:hover {
       transform: scale(1.06);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 28px rgba(168, 85, 247, 0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 28px color-mix(in srgb, var(--sd-accent) 60%, transparent);
     }
 
     &:active {
@@ -93,7 +93,7 @@
 
   .sd-speed-dial-actions {
     position: relative;
-    z-index: 10;
+    z-index: z('local-overlay');
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -118,7 +118,7 @@
 
   .sd-speed-dial-action-item {
     position: relative;
-    z-index: 10;
+    z-index: z('local-overlay');
     display: flex;
     align-items: center;
     justify-content: center;
@@ -128,16 +128,16 @@
 
   .sd-speed-dial-btn {
     position: relative;
-    z-index: 10;
+    z-index: z('local-overlay');
     display: flex;
     align-items: center;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 10000px;
+    border-radius: var(--sd-radius-full);
     background: var(--sd-surface-tertiary, #18181b);
     color: var(--sd-text-primary, #e4e4e7);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--sd-border-default);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     cursor: pointer;
     transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
@@ -145,9 +145,9 @@
     &:hover {
       background: var(--sd-surface-tertiary, #27272a);
       color: var(--sd-text-primary, #ffffff);
-      border-color: rgba(168, 85, 247, 0.4);
+      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
       transform: scale(1.08);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px rgba(168, 85, 247, 0.3);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--sd-accent) 30%, transparent);
     }
   }
 
@@ -157,8 +157,8 @@
     font-weight: 500;
     color: var(--sd-text-primary, #e4e4e7);
     background: var(--sd-surface-tertiary, #18181b);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 0.5rem;
+    border: 1px solid var(--sd-border-subtle);
+    border-radius: var(--sd-radius-sm);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     white-space: nowrap;
     user-select: none;
@@ -168,7 +168,7 @@
     &:hover {
       background: var(--sd-surface-tertiary, #27272a);
       color: var(--sd-text-primary, #ffffff);
-      border-color: rgba(168, 85, 247, 0.4);
+      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
     }
 
     .sd-speed-dial--up &,

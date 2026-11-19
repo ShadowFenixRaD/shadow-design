@@ -3,6 +3,7 @@
 // ==============================================================================
 @use 'sass:color';
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -33,21 +34,21 @@
       gap: 1rem;
       margin-top: 0.75rem;
       font-size: 0.75rem;
-      font-family: $font-mono;
+      font-family: var(--sd-font-mono);
     }
 
     &__tooltip {
       pointer-events: none;
       position: absolute;
-      z-index: 100;
+      z-index: z('tooltip');
       padding: 0.5rem 0.75rem;
       border-radius: $radius-md;
       background-color: rgba(9, 9, 11, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.8), 0 0 15px rgba(168, 85, 247, 0.2);
+      border: 1px solid var(--sd-border-default);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.8), 0 0 15px color-mix(in srgb, var(--sd-accent) 20%, transparent);
       backdrop-filter: blur(16px);
       font-size: 0.75rem;
-      font-family: $font-mono;
+      font-family: var(--sd-font-mono);
       transition: transform 75ms ease;
     }
   }

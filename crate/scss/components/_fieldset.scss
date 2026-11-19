@@ -9,14 +9,14 @@
     display: block;
     margin: 0;
     padding: 1.25rem 1.5rem;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--sd-radius-md);
+    border: 1px solid var(--sd-border-subtle);
     background: transparent;
     transition: border-color 0.15s ease;
     @include specular-top(0.06);
 
     &:focus-within {
-      border-color: rgba(168, 85, 247, 0.4);
+      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
     }
 
     &:disabled {
@@ -26,7 +26,7 @@
 
     &--filled {
       background: $color-surface-1;
-      border-color: rgba(255, 255, 255, 0.14);
+      border-color: var(--sd-border-default);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
 

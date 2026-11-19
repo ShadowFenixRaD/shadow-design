@@ -100,18 +100,18 @@
           padding-left: 24px;
           padding-top: 0.5rem;
           padding-bottom: 1.25rem;
-          border-left: 2px solid rgba(255, 255, 255, 0.08);
+          border-left: 2px solid var(--sd-border-subtle);
           width: calc(100% - 23px);
           max-width: calc(100% - 23px);
           box-sizing: border-box;
         }
 
         &--active &__content {
-          border-left-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
+          border-left-color: color-mix(in srgb, var(--sd-accent) 35%, transparent);
         }
 
         &--completed &__content {
-          border-left-color: var(--sd-accent, #a855f7);
+          border-left-color: var(--sd-accent);
         }
       }
 
@@ -137,17 +137,17 @@
       background: none;
       border: none;
       padding: 0.375rem;
-      border-radius: 8px;
+      border-radius: var(--sd-radius-sm);
       cursor: default;
       user-select: none;
       text-align: left;
-      font-family: var(--font-sans, inherit);
+      font-family: var(--sd-font-sans);
       color: inherit;
       box-sizing: border-box;
       transition: background-color 0.15s ease, transform 0.12s ease;
 
       &:focus-visible {
-        outline: 2px solid var(--sd-focus-ring, rgba(168, 85, 247, 0.5));
+        outline: 2px solid var(--sd-focus-ring);
         outline-offset: 2px;
       }
     }
@@ -174,11 +174,16 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-family: var(--font-mono, monospace);
+      font-family: var(--sd-font-mono);
       font-weight: 600;
       font-size: 0.8125rem;
       box-sizing: border-box;
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &__number {
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
 
     &__label-container {
@@ -217,7 +222,7 @@
     &--upcoming {
       .sd-stepper-step__circle {
         background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid var(--sd-border-subtle);
         color: rgba(255, 255, 255, 0.4);
       }
 
@@ -228,10 +233,10 @@
 
     &--active {
       .sd-stepper-step__circle {
-        background: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.18);
-        border: 1.5px solid var(--sd-accent, #a855f7);
+        background: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+        border: 1.5px solid var(--sd-accent);
         color: #ffffff;
-        box-shadow: 0 0 16px var(--sd-accent-glow, rgba(168, 85, 247, 0.5)), inset 0 0 8px rgba(var(--sd-accent-rgb, 168, 85, 247), 0.3);
+        box-shadow: 0 0 16px var(--sd-accent-glow), inset 0 0 8px color-mix(in srgb, var(--sd-accent) 30%, transparent);
       }
 
       .sd-stepper-step__label {
@@ -242,10 +247,10 @@
 
     &--completed {
       .sd-stepper-step__circle {
-        background: var(--sd-accent, #a855f7);
-        border: 1.5px solid var(--sd-accent-strong, #c084fc);
+        background: var(--sd-accent);
+        border: 1.5px solid var(--sd-accent-strong);
         color: var(--sd-accent-fg, #ffffff);
-        box-shadow: 0 0 12px var(--sd-accent-glow, rgba(168, 85, 247, 0.4));
+        box-shadow: 0 0 12px var(--sd-accent-glow);
       }
 
       .sd-stepper-step__label {
@@ -253,8 +258,8 @@
       }
 
       .sd-stepper-step__line {
-        background: var(--sd-accent, #a855f7);
-        box-shadow: 0 0 8px var(--sd-accent-glow, rgba(168, 85, 247, 0.5));
+        background: var(--sd-accent);
+        box-shadow: 0 0 8px var(--sd-accent-glow);
       }
     }
 

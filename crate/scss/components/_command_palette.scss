@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 // CommandPalette (Spotlight) Universal Quick Search Modal
@@ -7,7 +8,7 @@
 .sd-command-palette-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1050;
+  z-index: z('command-palette');
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -21,9 +22,9 @@
   width: 100%;
   max-width: 620px;
   background-color: #08080b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 35px rgba(168, 85, 247, 0.15);
+  border: 1px solid var(--sd-border-subtle);
+  border-radius: var(--sd-radius-lg);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 35px color-mix(in srgb, var(--sd-accent) 15%, transparent);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -35,7 +36,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--sd-border-subtle);
   background-color: rgba(255, 255, 255, 0.02);
 
   .sd-command-palette-search-icon {
@@ -88,15 +89,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--sd-radius-sm);
   cursor: pointer;
   transition: all 0.12s ease;
   user-select: none;
 
   &:hover,
   &--active {
-    background-color: rgba(168, 85, 247, 0.12);
-    border: 1px solid rgba(168, 85, 247, 0.25);
+    background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sd-accent) 25%, transparent);
   }
 
   &-left {
@@ -107,7 +108,7 @@
   }
 
   &-icon {
-    color: var(--sd-accent-strong, #c084fc);
+    color: var(--sd-accent-strong);
     flex-shrink: 0;
   }
 
@@ -156,7 +157,7 @@
   justify-content: flex-end;
   gap: 16px;
   padding: 8px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--sd-border-subtle);
   background-color: rgba(0, 0, 0, 0.3);
   font-size: 0.75rem;
   color: var(--sd-text-muted, #71717a);

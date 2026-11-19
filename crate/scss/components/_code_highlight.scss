@@ -6,9 +6,9 @@
 @layer sd-components {
 .sd-code-block {
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--sd-radius-md);
   background-color: var(--sd-surface-void, #050508);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--sd-border-subtle);
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 
@@ -18,20 +18,27 @@
     justify-content: space-between;
     padding: 8px 16px;
     background-color: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--sd-border-subtle);
+  }
+
+  &-title-group {
+    display: flex;
+    align-items: center;
+    gap: var(--sd-space-2, 8px);
+    min-width: 0;
   }
 
   &-lang-badge {
     font-size: 0.75rem;
-    font-family: var(--font-mono, monospace);
+    font-family: var(--sd-font-mono);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--sd-text-secondary, #a1a1aa);
     padding: 2px 8px;
-    border-radius: 4px;
+    border-radius: var(--sd-radius-xs);
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--sd-border-subtle);
   }
 
   &-actions {
@@ -48,7 +55,7 @@
   .sd-code-pre {
     margin: 0;
     padding: 0;
-    font-family: var(--font-mono, monospace);
+    font-family: var(--sd-font-mono);
     font-size: 0.875rem;
     line-height: 1.6;
     background: transparent;
@@ -71,8 +78,8 @@
     }
 
     &--highlighted {
-      background-color: rgba(168, 85, 247, 0.12);
-      border-left: 3px solid #a855f7;
+      background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+      border-left: 3px solid var(--sd-accent);
       padding-left: 12px;
     }
 
@@ -96,7 +103,7 @@
 // Token color categories
 .sd-token {
   &-keyword {
-    color: var(--sd-accent-strong, #c084fc);
+    color: var(--sd-accent-strong);
     font-weight: 500;
   }
 

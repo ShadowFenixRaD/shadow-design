@@ -45,7 +45,7 @@
     align-items: center;
     justify-content: center;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--sd-border-default);
     border-radius: $radius-md;
     color: $zinc-200;
     padding: 8px;
@@ -54,12 +54,12 @@
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.25);
+      border-color: var(--sd-border-strong);
       color: var(--sd-text-primary, #ffffff);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring, rgba(168, 85, 247, 0.85));
+      outline: 2px solid var(--sd-focus-ring);
       outline-offset: 2px;
     }
   }
@@ -94,4 +94,3 @@
   }
 }
 }
-

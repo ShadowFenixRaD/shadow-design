@@ -18,5 +18,22 @@
         transform: scale(0.97);
       }
     }
+
+    &__more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sd-space-1, 4px);
+      border-radius: var(--sd-radius-sm);
+      color: var(--sd-text-secondary);
+      cursor: pointer;
+      transition:
+        color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
+        background-color var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+
+      &:hover {
+        color: var(--sd-text-primary);
+        background-color: var(--sd-surface-hover);
+      }
+    }
   }
 }

@@ -12,7 +12,7 @@
     }
     50% {
       transform: scale(1.15);
-      box-shadow: 0 0 14px rgba(139, 92, 246, 0.9);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--sd-accent) 90%, transparent);
     }
   }
 
@@ -25,7 +25,7 @@
     border: $border-hairline;
     background-color: $color-surface-1;
     color: var(--sd-text-primary, #ffffff);
-    font-family: $font-sans;
+    font-family: var(--sd-font-sans);
     font-weight: 600;
     user-select: none;
     flex-shrink: 0;
@@ -116,6 +116,14 @@
     &__initials {
       letter-spacing: 0.05em;
       text-transform: uppercase;
+    }
+
+    &__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--sd-text-secondary, $zinc-400);
     }
 
     &__fallback {

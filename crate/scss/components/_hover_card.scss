@@ -11,6 +11,12 @@
     display: inline-flex;
   }
 
+  .sd-hovercard-trigger {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
   .sd-hovercard-dropdown {
     position: absolute;
     z-index: z('tooltip');
@@ -39,7 +45,7 @@
     &--glow {
       box-shadow:
         var(--sd-shadow-lg),
-        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.25));
+        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
 
     &--bottom {

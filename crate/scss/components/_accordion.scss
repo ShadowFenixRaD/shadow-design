@@ -13,10 +13,10 @@
 
   // Variant: Default (clean borders between items)
   &--default {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--sd-border-subtle);
 
     .sd-accordion__item {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--sd-border-subtle);
     }
   }
 
@@ -51,10 +51,10 @@
       }
 
       &--expanded {
-        border-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.45);
+        border-color: color-mix(in srgb, var(--sd-accent) 45%, transparent);
         box-shadow:
           var(--sd-shadow-md),
-          0 0 calc(20px * var(--sd-glow-strength, 1)) rgba(var(--sd-accent-rgb, 168, 85, 247), 0.16);
+          0 0 calc(20px * var(--sd-glow-strength, 1)) color-mix(in srgb, var(--sd-accent) 16%, transparent);
       }
     }
   }
@@ -94,7 +94,7 @@
 
     &:focus-visible {
       outline: none;
-      box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.6);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sd-accent) 60%, transparent);
     }
 
     &--disabled {
@@ -107,7 +107,7 @@
     align-items: center;
     justify-content: center;
     margin-right: 12px;
-    color: var(--sd-accent, #a855f7);
+    color: var(--sd-accent);
     flex-shrink: 0;
   }
 

@@ -52,7 +52,7 @@
   &--glow {
     box-shadow:
       var(--sd-shadow-xl),
-      0 0 calc(40px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, $violet-glow);
+      0 0 calc(40px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
 
   &__header {
@@ -96,7 +96,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring, #c084fc);
+      outline: 2px solid var(--sd-focus-ring);
       outline-offset: 2px;
     }
   }
@@ -115,4 +115,3 @@
   }
 }
 }
-

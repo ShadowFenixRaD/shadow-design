@@ -2,6 +2,7 @@
 // Shadow Design — Unified Input Styles (Aligned Heights, 4px Grid, Dark/Light)
 // ==============================================================================
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -82,7 +83,7 @@
     background-color: var(--sd-surface-secondary, $color-surface-2);
     box-shadow:
       var(--sd-shadow-md),
-      0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow, rgba(168, 85, 247, 0.35));
+      0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring);
     outline-offset: 1px;
   }
@@ -131,7 +132,7 @@
   width: 16px;
   height: 16px;
   color: var(--sd-text-secondary);
-  z-index: 10;
+  z-index: z('local-overlay');
   line-height: 1;
   transition: color var(--sd-duration-micro, 120ms) var(--sd-ease-out);
 
