@@ -24,3 +24,9 @@ Follow these core principles strictly on every task, before and during code gene
 - Red-Green workflow:
   - First, write an automated test that reliably reproduces the bug (confirming it fails).
   - Second, write the minimal fix required to make that test pass without breaking existing tests.
+
+5. Commit Every Committable Change
+- Every verified, committable unit of work (passing relevant build/tests/checks) MUST be committed locally right away using `gemgit` (`gemgit add <exact-files> && gemgit commit -m "..."`) so progress cannot be lost or wiped.
+- Never use `gemgit add -A` or `gemgit add .` when concurrent agents may have in-flight edits; stage only the verified files for that milestone.
+- Never run destructive git commands (`restore`, `checkout`, `reset`, `stash`, `clean`) on concurrent/shared edits.
+- Never push to remote unless explicitly requested by the user.
