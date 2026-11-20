@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Tipo di lista HTML: non ordinata (`<ul>`) o ordinata (`<ol>`).
+/// HTML list type: unordered (`<ul>`) or ordered (`<ol>`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ListType {
@@ -9,7 +9,7 @@ pub enum ListType {
     Ordered,
 }
 
-/// Marcatore o stile del punto elenco.
+/// Bullet or marker style for list items.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ListMarker {
@@ -44,7 +44,7 @@ impl ListMarker {
     }
 }
 
-/// Spaziatura verticale o orizzontale tra gli elementi della lista.
+/// Vertical or horizontal spacing between list items.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ListSpacing {
@@ -69,7 +69,7 @@ impl ListSpacing {
     }
 }
 
-/// Scala dimensionale del testo della lista.
+/// Text size scale for the list.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ListSize {
@@ -94,7 +94,7 @@ impl ListSize {
     }
 }
 
-/// Orientamento della lista: verticale standard o orizzontale in riga (es. breadcrumb o tag-list).
+/// List orientation: standard vertical or horizontal inline (e.g., breadcrumbs or tag lists).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ListOrientation {
@@ -208,7 +208,7 @@ pub fn List(
     }
 }
 
-/// Singolo elemento di una lista (`<li>`), con supporto a icona personalizzata individuale o ereditata dalla lista padre.
+/// Single list item (`<li>`), supporting an individual custom icon or one inherited from the parent list.
 #[component]
 pub fn ListItem(
     #[props(default)] icon: Option<Element>,

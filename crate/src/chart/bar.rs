@@ -6,7 +6,7 @@ use super::primitives::{
     ChartSeries, ChartTooltip,
 };
 
-/// Modalità di calcolo e disposizione delle barre.
+/// Bar calculation and layout mode.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum BarChartType {
     #[default]
@@ -15,7 +15,7 @@ pub enum BarChartType {
     Percent,
 }
 
-/// Istogramma vettoriale SVG a barre verticali o orizzontali, raggruppate o impilate.
+/// SVG vector bar chart supporting vertical/horizontal and grouped/stacked layouts.
 #[component]
 pub fn BarChart(
     #[props(default)] data: Vec<ChartDataPoint>,
@@ -145,7 +145,7 @@ pub fn BarChart(
                         }
                     }
 
-                    // Render delle barre
+                    // Render bars
                     for (i, pt) in data.iter().enumerate() {
                         {
                             let is_hovered = hover_index() == Some(i);
@@ -225,7 +225,7 @@ pub fn BarChart(
                                         }
                                     }
 
-                                    // Etichetta asse X
+                                    // X-axis label
                                     text {
                                         x: "{group_x + group_inner_w / 2.0}",
                                         y: "{baseline_y + 20.0}",
@@ -237,7 +237,7 @@ pub fn BarChart(
                                         "{pt.label}"
                                     }
 
-                                    // Zona interattiva hover senza gap
+                                    // Gapless interactive hover zone
                                     {
                                         let (zone_x, zone_w) = if n <= 1 {
                                             (0.0, svg_w)

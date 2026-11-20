@@ -4,23 +4,23 @@ use dioxus::prelude::*;
 /// Props for the right side panel [`AppShellAside`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellAsideProps {
-    /// Larghezza da aperto (default: "280px").
+    /// Width when expanded (default: "280px").
     #[props(default)]
     pub width: Option<String>,
     /// Locally controlled collapse state (overrides the AppShell context when specified).
     #[props(default)]
     pub collapsed: Option<bool>,
-    /// Include il bordo separatore sinistro. Default: true.
+    /// Whether to include the left separator border (default: true).
     #[props(default = true)]
     pub border: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Elementi del pannello ausiliario (ispettore, chat P2P, dettagli nodo).
+    /// Auxiliary panel content (inspector, P2P chat, node details).
     pub children: Element,
 }
 
-/// Pannello laterale destro collassabile con z-index 25 per ispettori e chat.
+/// Collapsible right side panel with z-index 25 for inspectors and chat.
 #[component]
 pub fn AppShellAside(props: AppShellAsideProps) -> Element {
     let ctx = try_use_context::<AppShellCtx>();

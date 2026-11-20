@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
 use crate::icon::{Icon, IconKind};
 
-/// Scheda ricca per documenti e file con thumbnail preview, metadati autore e pulsanti azione.
+/// Rich card for documents and files with thumbnail preview, author metadata, and action buttons.
 #[component]
 pub fn DocumentCard(
     #[props(default)] file_name: String,
@@ -22,7 +22,7 @@ pub fn DocumentCard(
     let locale = crate::locale::use_locale();
     let ftype = file_type.to_uppercase();
 
-    // Stile cromatico badge per estensione/tipo di file
+    // Badge color style by file extension/type
     let type_badge_style = match ftype.as_str() {
         "PDF" => "color: #fca5a5; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4);",
         "DOCX" | "DOC" => "color: #93c5fd; background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.4);",
@@ -43,7 +43,7 @@ pub fn DocumentCard(
                 }
             },
 
-            // Area Thumbnail o Icona File
+            // Thumbnail or File Icon area
             div { class: "sd-doc-card__preview",
                 if let Some(url) = &preview_url {
                     img {
@@ -66,7 +66,7 @@ pub fn DocumentCard(
                     }
                 }
 
-                // Barra azioni rapide posizionata con precisione in alto a destra
+                // Quick actions bar positioned accurately at top right
                 if has_actions {
                     div {
                         class: "sd-doc-card__actions",
@@ -103,7 +103,7 @@ pub fn DocumentCard(
                 }
             }
 
-            // Metadati e dettagli documento
+            // Document metadata and details
             div { class: "sd-doc-card__body",
                 div { class: "sd-doc-card__title-row",
                     h4 {
@@ -113,7 +113,7 @@ pub fn DocumentCard(
                     }
                 }
 
-                // Autore, dimensione e data modifica
+                // Author, size, and modified date
                 div { class: "sd-doc-card__footer",
                     div { class: "sd-doc-card__author",
                         Avatar {

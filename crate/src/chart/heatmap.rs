@@ -37,7 +37,7 @@ impl HeatmapCell {
     }
 }
 
-/// Mappa di calore vettoriale a matrice per intensità di frequenza o carichi di lavoro.
+/// Matrix vector heatmap for frequency intensity or workloads.
 #[component]
 pub fn Heatmap(
     #[props(default)] data: Vec<HeatmapCell>,
@@ -53,17 +53,17 @@ pub fn Heatmap(
 ) -> Element {
     let mut hover_cell = use_signal(|| None::<usize>);
 
-    // Calcolo dimensioni griglia (max X e max Y)
+    // Compute grid dimensions (max X and max Y)
     let max_x = data.iter().map(|c| c.x).max().unwrap_or(0);
     let max_y = data.iter().map(|c| c.y).max().unwrap_or(0);
     let max_val = data.iter().map(|c| c.value).fold(1.0f64, f64::max);
 
     let default_palette = vec![
-        "#18181b".to_string(), // Zinc 900 (quasi spento)
-        "#3b0764".to_string(), // Viola scuro
-        "#6b21a8".to_string(), // Viola medio
-        "#a855f7".to_string(), // Viola neon
-        "#d8b4fe".to_string(), // Viola brillante
+        "#18181b".to_string(), // Zinc 900 (nearly off)
+        "#3b0764".to_string(), // Dark violet
+        "#6b21a8".to_string(), // Medium violet
+        "#a855f7".to_string(), // Neon violet
+        "#d8b4fe".to_string(), // Bright violet
     ];
 
     let palette = if color_scale.is_empty() {
@@ -221,7 +221,7 @@ pub fn Heatmap(
     }
 }
 
-/// Grafico calendario delle attività (in stile commit graph di Forgejo / GitHub).
+/// Activity calendar chart (Forgejo / GitHub commit graph style).
 #[component]
 pub fn CalendarHeatmap(
     #[props(default)] data: Vec<HeatmapCell>,

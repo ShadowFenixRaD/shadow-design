@@ -57,7 +57,7 @@ pub fn LineChart(
 
     let baseline_y = padding_top + plot_h;
 
-    // Segmenti di coordinate per ogni serie
+    // Coordinate segments for each series
     let series_lines: Vec<(usize, String, String, bool, Vec<Vec<(f64, f64)>>)> = active_series
         .iter()
         .map(|&(orig_idx, s)| {
@@ -228,7 +228,7 @@ pub fn LineChart(
                         }
                     }
 
-                    // Hover zone contigue in coordinate SVG native (copertura totale senza gap)
+                    // Contiguous hover zones in native SVG coordinates (gapless coverage)
                     for i in 0..n {
                         {
                             let (zone_x, zone_w) = if n <= 1 {

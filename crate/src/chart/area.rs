@@ -51,9 +51,9 @@ pub fn AreaChart(
         plot_w
     };
 
-    // Calcolo scale e coordinate (Stacked o Normal)
+    // Compute scales and coordinates (Stacked or Normal)
     let (series_renders, max_val_used) = if stacked {
-        // Modalità Stacked: calcolo della somma cumulativa ad ogni punto
+        // Stacked mode: compute cumulative sum at each point
         let mut max_sum = 1.0f64;
         for pt in &data {
             let sum: f64 = active_series.iter().filter_map(|(_, s)| pt.get(&s.name)).sum();
@@ -63,7 +63,7 @@ pub fn AreaChart(
         }
 
         let mut renders = Vec::new();
-        // Tracciamento dal basso verso l'alto
+        // Trace from bottom to top
         let mut prev_top_coords = vec![(0.0f64, baseline_y); n];
         for (i, _) in data.iter().enumerate() {
             let cx = padding_left + i as f64 * x_step;
@@ -95,7 +95,7 @@ pub fn AreaChart(
 
         (renders, max_sum)
     } else {
-        // Modalità Non-stacked classica
+        // Classic non-stacked mode
         let (min_val, max_val) = compute_min_max(&data, &series);
         let range = if (max_val - min_val).abs() < f64::EPSILON {
             1.0
@@ -299,7 +299,7 @@ pub fn AreaChart(
                         }
                     }
 
-                    // Etichette asse Y (massimo)
+                    // Y-axis labels (maximum)
                     text {
                         x: "{padding_left - 8.0}",
                         y: "{padding_top + 6.0}",
@@ -311,7 +311,7 @@ pub fn AreaChart(
                         "{max_val_used:.0}"
                     }
 
-                    // Zone interattive hover per ciascun punto dati (copertura totale senza gap)
+                    // Interactive hover zones for each data point (full coverage with no gaps)
                     for i in 0..n {
                         {
                             let (zone_x, zone_w) = if n <= 1 {

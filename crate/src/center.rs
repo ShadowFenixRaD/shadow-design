@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
-/// Contenitore utility per centrare istantaneamente il contenuto sia in orizzontale che in verticale,
-/// senza codice CSS boilerplate, con supporto per layout a blocco o inline.
+/// Utility container for instantly centering content both horizontally and vertically
+/// without boilerplate CSS, supporting block or inline layout.
 #[component]
 pub fn Center(
     #[props(default = false)] inline: bool,

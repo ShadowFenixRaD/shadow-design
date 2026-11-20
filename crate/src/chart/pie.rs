@@ -52,8 +52,8 @@ pub fn PieChart(
 
     let total: f64 = data.iter().map(|s| s.value).sum();
 
-    // Calcolo angoli di ciascuno spicchio
-    let mut current_angle = -PI / 2.0; // Inizio alle 12 in punto
+    // Compute angles for each slice
+    let mut current_angle = -PI / 2.0; // Start at 12 o'clock
     let mut slices = Vec::new();
 
     for (i, seg) in data.iter().enumerate() {

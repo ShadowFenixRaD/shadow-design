@@ -225,16 +225,16 @@ pub fn Card(
                 }
             }
 
-            // Corpo principale della card
+            // Main card body
             div {
                 class: "sd-card__body",
                 {children}
             }
 
-            // Sezione Progress Bar (avanzamento)
+            // Progress bar section
             {progress_element}
 
-            // Sezione Bottoni / Azioni dedicata in basso
+            // Bottom buttons / actions section
             if let Some(btns) = buttons {
                 div {
                     class: "sd-card__buttons",
@@ -242,7 +242,7 @@ pub fn Card(
                 }
             }
 
-            // Sezione Immagine in basso (occupa tutto il fondo seguendo i bordi)
+            // Bottom image section (fills the bottom edge following borders)
             if let Some(img_url) = image {
                 div {
                     class: "sd-card__image-container",
@@ -255,7 +255,7 @@ pub fn Card(
                 }
             }
 
-            // Footer a piè di pagina
+            // Card footer
             if let Some(f) = footer {
                 div {
                     class: "sd-card__footer",

@@ -5,7 +5,7 @@ use crate::icon::{IconKind, RenderSvgIcon, SvgIcon};
 /// Props for a single item or destination in [`BottomNavItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavItemProps {
-    /// Etichetta testuale della destinazione visualizzata sotto l'icona.
+    /// Text label of the destination displayed below the icon.
     #[props(default)]
     pub label: String,
     /// Contextual vector icon.
@@ -14,10 +14,10 @@ pub struct BottomNavItemProps {
     /// Indicates whether this destination is currently active.
     #[props(default)]
     pub active: bool,
-    /// Badge numerico o indicatore testuale posizionato sopra l'icona (es. "3", "•", "NEW").
+    /// Numeric badge or text indicator positioned over the icon (e.g., "3", "•", "NEW").
     #[props(default)]
     pub badge: Option<String>,
-    /// Variante cromatica del badge (default: `BadgeVariant::Default`).
+    /// Badge color variant (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
     /// Navigation URL (renders an `<a>` tag).
@@ -26,15 +26,15 @@ pub struct BottomNavItemProps {
     /// Callback invoked when the destination is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Disabilita la voce prevenendo interazioni.
+    /// Disables the item, preventing interactions.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
 }
 
-/// Singola destinazione all'interno della barra di navigazione inferiore.
+/// Single destination inside the bottom navigation bar.
 #[component]
 pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
     let (base_override, class_modifiers) =

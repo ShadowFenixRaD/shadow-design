@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use super::primitives::{generate_svg_area_path, generate_svg_path, CurveType};
 
-/// Direzione o tendenza del trend per colorazione automatica.
+/// Trend direction for automatic coloring.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum TrendDirection {
     #[default]
@@ -12,7 +12,7 @@ pub enum TrendDirection {
     Neutral,
 }
 
-/// Micro-grafico vettoriale compatto senza assi, ottimizzato per metric card e cruscotti finanziari.
+/// Compact axis-free vector micro-chart optimized for metric cards and financial dashboards.
 #[component]
 pub fn Sparkline(
     #[props(default)] data: Vec<f64>,

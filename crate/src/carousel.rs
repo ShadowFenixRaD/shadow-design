@@ -3,32 +3,32 @@ use crate::icon::{Icon, IconKind};
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Componente Carosello/Slider interattivo per schede, contenuti e immagini con navigazione,
-/// indicatori a punto (*dots*), loop ciclico e transizioni fluide.
+/// Interactive Carousel/Slider component for cards, content, and images with navigation,
+/// dot indicators, cyclic looping, and smooth transitions.
 #[component]
 pub fn Carousel(
-    /// Numero totale di slide presenti nel carosello.
+    /// Total number of slides in the carousel.
     #[props(default)]
     slide_count: usize,
-    /// Indice della slide attiva (opzionale se gestito esternamente).
+    /// Active slide index (optional when externally controlled).
     #[props(optional)]
     active_index: Option<Signal<usize>>,
-    /// Se consentire il ciclo continuo infinito tra prima e ultima slide. Defaults to true.
+    /// Whether to loop continuously between the first and last slide. Defaults to true.
     #[props(default = true)]
     r#loop: bool,
     /// Whether to show previous/next side navigation arrows. Defaults to true.
     #[props(default = true)]
     with_controls: bool,
-    /// Se mostrare gli indicatori a punto (*dots*) in basso. Defaults to true.
+    /// Whether to show the dot indicators at the bottom. Defaults to true.
     #[props(default = true)]
     with_indicators: bool,
-    /// Se applicare una spaziatura interna protetta tra il contenuto e i bordi/controlli del carosello. Defaults to false.
+    /// Whether to add padded inner spacing between content and the carousel edges/controls. Defaults to false.
     #[props(default = false)]
     padded: bool,
-    /// Elementi figli (istanze di [`CarouselSlide`]).
+    /// Child elements (instances of [`CarouselSlide`]).
     #[props(default)]
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -146,9 +146,9 @@ pub fn Carousel(
                 }
             },
             class: "sd-carousel {pad_class} {class}",
-            // Viewport con overflow nascosto
+            // Viewport with hidden overflow
             div { class: "sd-carousel-viewport",
-                // Track delle slide con trasformazione animata
+                // Animated slide track
                 div {
                     class: "sd-carousel-track",
                     style: "transform: {track_transform};",
@@ -156,7 +156,7 @@ pub fn Carousel(
                 }
             }
 
-            // Frecce di controllo
+            // Control arrows
             if with_controls && count > 1 {
                 button {
                     r#type: "button",
@@ -176,7 +176,7 @@ pub fn Carousel(
                 }
             }
 
-            // Indicatori a punto (Dots)
+            // Dot indicators
             if with_indicators && count > 1 {
                 div { class: "sd-carousel-indicators", role: "tablist",
                     for i in 0..count {
@@ -202,12 +202,12 @@ pub fn Carousel(
     }
 }
 
-/// Singola slide all'interno del [`Carousel`].
+/// Single slide inside a [`Carousel`].
 #[component]
 pub fn CarouselSlide(
     /// Inner content of the slide.
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

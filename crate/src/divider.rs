@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Orientamento della linea separatrice.
+/// Orientation of the divider line.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum Orientation {
     #[default]
@@ -18,8 +18,8 @@ impl Orientation {
     }
 }
 
-/// Componente Divider: separatore semitrasparente con orientamento e supporto a etichetta centrata.
-/// Ideale per date nella chat ("Oggi", "Ieri") o separatori di sezioni nelle impostazioni.
+/// Divider component: semi-transparent separator with orientation and centered label support.
+/// Ideal for chat date separators ("Today", "Yesterday") or section dividers in settings.
 #[component]
 pub fn Divider(
     #[props(default)] orientation: Orientation,

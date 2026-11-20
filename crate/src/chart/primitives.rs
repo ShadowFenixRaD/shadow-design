@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use std::collections::BTreeMap;
 
-/// Tipo di curva di interpolazione tra i punti dati.
+/// Interpolation curve type between data points.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum CurveType {
     #[default]
@@ -10,7 +10,7 @@ pub enum CurveType {
     Step,
 }
 
-/// Orientamento di un grafico cartesiano o a barre.
+/// Orientation of a cartesian or bar chart.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ChartOrientation {
     #[default]
@@ -18,7 +18,7 @@ pub enum ChartOrientation {
     Horizontal,
 }
 
-/// Singolo punto dati cartesiano con etichetta asse e valori per serie multiple.
+/// Single cartesian data point with axis label and values across multiple series.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct ChartDataPoint {
     pub label: String,
@@ -109,9 +109,9 @@ impl ChartSeries {
     }
 }
 
-/// Palette di colori di default per le serie dei grafici Shadow.
+/// Default color palette for Shadow chart series.
 pub const DEFAULT_CHART_COLORS: &[&str] = &[
-    "#a855f7", // Violet neon (primario ultraviolet)
+    "#a855f7", // Neon violet (ultraviolet primary)
     "#00f0ff", // Cyber cyan
     "#00ff9d", // Emerald matrix
     "#ff1744", // Crimson fire
@@ -130,7 +130,7 @@ pub fn get_series_color(index: usize, custom: Option<&str>) -> String {
     }
 }
 
-/// Calcola i limiti min e max di una serie di valori opzionali.
+/// Computes the min and max bounds of a series of optional values.
 #[must_use]
 pub fn compute_min_max(points: &[ChartDataPoint], series: &[ChartSeries]) -> (f64, f64) {
     let mut min_val = 0.0f64;
@@ -254,7 +254,7 @@ pub fn generate_stacked_area_band_path(
     format!("{top_path} {bottom_segment} Z")
 }
 
-/// Contenitore responsive SVG per i grafici vettoriali Shadow.
+/// Responsive SVG container for Shadow vector charts.
 #[component]
 pub fn ChartContainer(
     #[props(default = "0 0 600 300".to_string())] view_box: String,
@@ -299,7 +299,7 @@ pub fn ChartContainer(
     }
 }
 
-/// Griglia cartesiana con linee guida cartesiane a bassa opacità.
+/// Cartesian grid with low-opacity guidelines.
 #[component]
 pub fn ChartGrid(
     #[props(default)] x: f64,
@@ -355,7 +355,7 @@ pub fn ChartGrid(
     }
 }
 
-/// Legenda interattiva con toggle di visibilità delle serie.
+/// Interactive legend with series visibility toggles.
 #[component]
 pub fn ChartLegend(
     #[props(default)] series: Vec<ChartSeries>,
@@ -407,7 +407,7 @@ pub fn ChartLegend(
     }
 }
 
-/// Tooltip popover per grafico con visualizzazione coordinate e valori allineato alla posizione del mouse.
+/// Chart tooltip popover displaying coordinates and values aligned to the mouse position.
 #[component]
 pub fn ChartTooltip(
     #[props(default)] title: String,

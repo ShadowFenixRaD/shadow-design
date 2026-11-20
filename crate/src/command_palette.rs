@@ -4,27 +4,27 @@ use crate::theme::use_theme;
 use crate::typography::Kbd;
 use dioxus::prelude::*;
 
-/// Rappresenta una singola azione all'interno della [`CommandPalette`].
+/// Represents a single action inside [`CommandPalette`].
 #[derive(Clone, PartialEq, Debug)]
 pub struct CommandAction {
-    /// Identificativo univoco dell'azione.
+    /// Unique identifier for the action.
     pub id: String,
-    /// Titolo visibile dell'azione.
+    /// Visible title of the action.
     pub title: String,
-    /// Descrizione opzionale o contesto secondario.
+    /// Optional description or secondary context.
     pub description: Option<String>,
-    /// Categoria di raggruppamento (es. "Navigazione", "Sistema", "Temi").
+    /// Grouping category (e.g., "Navigation", "System", "Themes").
     pub category: Option<String>,
-    /// Scorciatoia da tastiera associata da visualizzare come badge Kbd (es. "Ctrl+P").
+    /// Associated keyboard shortcut displayed as a Kbd badge (e.g., "Ctrl+P").
     pub shortcut: Option<String>,
     /// Associated icon.
     pub icon: Option<IconKind>,
-    /// Parole chiave aggiuntive per la ricerca fuzzy.
+    /// Additional keywords for fuzzy search.
     pub keywords: Vec<String>,
 }
 
 impl CommandAction {
-    /// Crea una nuova azione con i parametri minimi obbligatori.
+    /// Creates a new action with the minimum required parameters.
     #[must_use]
     pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
         Self {
@@ -38,35 +38,35 @@ impl CommandAction {
         }
     }
 
-    /// Imposta la descrizione secondaria.
+    /// Sets the secondary description.
     #[must_use]
     pub fn with_description(mut self, desc: impl Into<String>) -> Self {
         self.description = Some(desc.into());
         self
     }
 
-    /// Imposta la categoria di appartenenza.
+    /// Sets the grouping category.
     #[must_use]
     pub fn with_category(mut self, cat: impl Into<String>) -> Self {
         self.category = Some(cat.into());
         self
     }
 
-    /// Imposta la scorciatoia da tastiera.
+    /// Sets the keyboard shortcut.
     #[must_use]
     pub fn with_shortcut(mut self, sc: impl Into<String>) -> Self {
         self.shortcut = Some(sc.into());
         self
     }
 
-    /// Imposta l'icona grafica.
+    /// Sets the graphic icon.
     #[must_use]
     pub fn with_icon(mut self, icon: IconKind) -> Self {
         self.icon = Some(icon);
         self
     }
 
-    /// Aggiunge parole chiave per la ricerca.
+    /// Adds keywords for search.
     #[must_use]
     pub fn with_keywords(mut self, keywords: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.keywords.extend(keywords.into_iter().map(Into::into));
@@ -74,11 +74,11 @@ impl CommandAction {
     }
 }
 
-/// Modal di ricerca e comando rapido universale (Spotlight) con filtro reattivo,
-/// raggruppamento per categoria e navigazione completa da tastiera.
+/// Universal quick-command and search modal (Spotlight-style) with reactive filtering,
+/// category grouping, and full keyboard navigation.
 #[component]
 pub fn CommandPalette(
-    /// Segnale di controllo dell'apertura del palette.
+    /// Signal controlling whether the palette is open.
     #[props(optional)]
     opened: Option<Signal<bool>>,
     /// List of all available actions.
@@ -87,10 +87,10 @@ pub fn CommandPalette(
     /// Search input placeholder text. Defaults to `locale.search_commands`.
     #[props(optional)]
     placeholder: Option<String>,
-    /// Callback invocato quando un'azione viene selezionata.
+    /// Callback invoked when an action is selected.
     #[props(default)]
     on_select: Option<EventHandler<CommandAction>>,
-    /// Se chiudere automaticamente il palette alla selezione di un'azione. Defaults to true.
+    /// Whether to automatically close the palette when an action is selected. Defaults to true.
     #[props(default = true)]
     close_on_select: bool,
     /// Additional CSS classes for the modal container.

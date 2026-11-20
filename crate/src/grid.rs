@@ -62,7 +62,7 @@ impl GridSpacing {
     }
 }
 
-/// Allineamento verticale degli elementi all'interno della griglia.
+/// Vertical alignment of items inside the grid.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GridAlign {
     Start,
@@ -86,7 +86,7 @@ impl GridAlign {
     }
 }
 
-/// Giustificazione orizzontale del contenuto della griglia.
+/// Horizontal justification of the grid content.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GridJustify {
     #[default]
@@ -110,7 +110,7 @@ impl GridJustify {
     }
 }
 
-/// Sistema a griglia responsive a 12 colonne ispirato a Mantine e MUI.
+/// 12-column responsive grid system inspired by Mantine and MUI.
 #[component]
 pub fn Grid(
     #[props(default)] gutter: GridSpacing,
@@ -137,7 +137,7 @@ pub fn Grid(
     }
 }
 
-/// Cella interna della griglia con span e offset configurabili, con supporto responsive.
+/// Inner grid cell with configurable span and offset, with responsive support.
 #[component]
 pub fn GridCol(
     #[props(default = 12)] span: u8,

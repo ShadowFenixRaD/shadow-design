@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
 use crate::icon::{Icon, IconKind};
 
-/// Cluster compatto di avatar di collaboratori con disposizione sovrapposta e badge "+N altri".
+/// Compact cluster of overlapping collaborator avatars with a "+N more" badge.
 #[component]
 pub fn Facepile(
     #[props(default)] personas: Vec<PersonaProps>,
@@ -28,7 +28,7 @@ pub fn Facepile(
 
     rsx! {
         div { class: "sd-facepile relative inline-flex items-center select-none {class}",
-            // Avatar visibili sovrapposti
+            // Overlapping visible avatars
             for (idx, p) in visible.into_iter().enumerate() {
                 {
                     let persona_clone = p.clone();
@@ -63,7 +63,7 @@ pub fn Facepile(
                 }
             }
 
-            // Pulsante "+N altri" se ci sono membri in eccesso
+            // "+N more" button when there are overflow members
             if overflow_count > 0 {
                 div { class: "relative", style: "margin-left: -10px;",
                     button {
@@ -78,7 +78,7 @@ pub fn Facepile(
                         "+{overflow_count}"
                     }
 
-                    // Tendina elenco membri in eccesso
+                    // Overflow members dropdown
                     if show_overflow_menu() {
                         div {
                             class: "fixed inset-0 z-[994]",
@@ -126,7 +126,7 @@ pub fn Facepile(
                 }
             }
 
-            // Pulsante circolare opzionale "+ Aggiungi"
+            // Optional circular "+ Add" button
             if let Some(add_handler) = on_add_click {
                 button {
                     r#type: "button",

@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{Icon, IconKind};
 
-/// Configurazione responsive delle colonne per la griglia Masonry.
+/// Responsive column configuration for the Masonry grid.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ResponsiveCols {
     pub base: u8,
@@ -42,7 +42,7 @@ impl ResponsiveCols {
     }
 }
 
-/// Spaziatura tokenizzata tra gli elementi della griglia.
+/// Tokenized spacing between grid items.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ComponentSpacing {
     None,
@@ -109,7 +109,7 @@ impl MasonryItem {
     }
 }
 
-/// Griglia a cascata in stile Pinterest con altezze eterogenee distribuite fluidamente.
+/// Pinterest-style waterfall grid distributing heterogeneous heights smoothly.
 #[component]
 pub fn MasonryGrid(
     #[props(default)] cols: ResponsiveCols,
@@ -223,7 +223,7 @@ pub fn ImageList(
                                     }
                                 }
 
-                                // Pulsanti navigazione
+                                // Navigation buttons
                                 button {
                                     r#type: "button",
                                     class: "sd-masonry__lightbox-nav absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all cursor-pointer z-10",

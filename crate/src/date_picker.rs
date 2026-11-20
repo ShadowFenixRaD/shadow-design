@@ -3,19 +3,19 @@ use crate::icon::{Icon, IconKind};
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Rappresentazione pura, leggera e priva di dipendenze esterne per date di calendario.
+/// Pure, lightweight, dependency-free representation for calendar dates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
-    /// Anno solare (es. 2026).
+    /// Calendar year (e.g., 2026).
     pub year: i32,
-    /// Mese (1..=12).
+    /// Month (1..=12).
     pub month: u32,
-    /// Giorno del mese (1..=31).
+    /// Day of the month (1..=31).
     pub day: u32,
 }
 
 impl Date {
-    /// Crea una nuova data validandone i limiti del mese.
+    /// Creates a new date, clamping the day to the valid limits of the month.
     #[must_use]
     pub fn new(year: i32, month: u32, day: u32) -> Self {
         let m = month.clamp(1, 12);
@@ -24,13 +24,13 @@ impl Date {
         Self { year, month: m, day: d }
     }
 
-    /// Ritorna true se l'anno è bisestile.
+    /// Returns `true` if the year is a leap year.
     #[must_use]
     pub const fn is_leap_year(year: i32) -> bool {
         (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
     }
 
-    /// Calcola i giorni totali di un dato mese e anno.
+    /// Computes the total number of days in a given month and year.
     #[must_use]
     pub const fn days_in_month(year: i32, month: u32) -> u32 {
         match month {
@@ -47,8 +47,8 @@ impl Date {
         }
     }
 
-    /// Calcola il giorno della settimana (0 = Lunedì, ..., 6 = Domenica).
-    /// Utilizza l'algoritmo congruente di Tomohiko Sakamoto.
+    /// Computes the day of the week (0 = Monday, ..., 6 = Sunday).
+    /// Uses Tomohiko Sakamoto's congruence algorithm.
     #[must_use]
     pub fn day_of_week(&self) -> u32 {
         let t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
@@ -63,19 +63,19 @@ impl Date {
         res as u32
     }
 
-    /// Formatta la data in stringa ISO `YYYY-MM-DD`.
+    /// Formats the date as an ISO string (`YYYY-MM-DD`).
     #[must_use]
     pub fn format_iso(&self) -> String {
         format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
     }
 
-    /// Formatta la data in standard italiano `DD/MM/YYYY`.
+    /// Formats the date in Italian standard (`DD/MM/YYYY`).
     #[must_use]
     pub fn format_it(&self) -> String {
         format!("{:02}/{:02}/{:04}", self.day, self.month, self.year)
     }
 
-    /// Prova a parsare una stringa ISO `YYYY-MM-DD`.
+    /// Attempts to parse an ISO string (`YYYY-MM-DD`).
     #[must_use]
     pub fn parse_iso(s: &str) -> Option<Self> {
         let parts: Vec<&str> = s.trim().split('-').collect();
@@ -92,7 +92,7 @@ impl Date {
         }
     }
 
-    /// Ritorna il mese precedente.
+    /// Returns the previous month.
     #[must_use]
     pub fn prev_month(&self) -> Self {
         if self.month == 1 {
@@ -102,7 +102,7 @@ impl Date {
         }
     }
 
-    /// Ritorna il mese successivo.
+    /// Returns the next month.
     #[must_use]
     pub fn next_month(&self) -> Self {
         if self.month == 12 {
@@ -132,7 +132,7 @@ impl Date {
         }
     }
 
-    /// Nome del mese in italiano.
+    /// Month name in Italian.
     #[must_use]
     pub const fn month_name_it(month: u32) -> &'static str {
         match month {
@@ -153,40 +153,40 @@ impl Date {
     }
 }
 
-/// Modalità di navigazione della vista del calendario.
+/// Navigation mode for the calendar view.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum CalendarViewMode {
-    /// Visualizzazione dei giorni del mese (predefinita).
+    /// Month days view (default).
     #[default]
     Day,
-    /// Visualizzazione e selezione dei 12 mesi dell'anno.
+    /// Year's 12-month selection view.
     Month,
-    /// Visualizzazione e selezione dell'anno in finestre da 12 anni.
+    /// 12-year window selection view.
     Year,
 }
 
-/// Griglia calendario mensile interattiva con navigazione e selezione data o range.
+/// Interactive monthly calendar grid with navigation and date or range selection.
 #[component]
 pub fn Calendar(
-    /// Mese e anno visualizzati (default: data selezionata o 2026-10-01).
+    /// Displayed month and year (default: selected date or 2026-10-01).
     #[props(default)]
     view_date: Option<Date>,
-    /// Data attualmente selezionata (modalità singola).
+    /// Currently selected date (single-date mode).
     #[props(default)]
     selected: Option<Date>,
-    /// Intervallo attualmente selezionato (modalità range: start, end).
+    /// Currently selected date range (range mode: start, end).
     #[props(default)]
     range: Option<(Date, Date)>,
     /// Callback invoked when a day is selected.
     #[props(default)]
     on_select: Option<EventHandler<Date>>,
-    /// Data minima selezionabile.
+    /// Minimum selectable date.
     #[props(default)]
     min_date: Option<Date>,
-    /// Data massima selezionabile.
+    /// Maximum selectable date.
     #[props(default)]
     max_date: Option<Date>,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -203,7 +203,7 @@ pub fn Calendar(
 
     let days_in_cur_month = Date::days_in_month(year, month);
     let first_day_of_month = Date::new(year, month, 1);
-    let start_dow = first_day_of_month.day_of_week(); // 0 = Lunedì
+    let start_dow = first_day_of_month.day_of_week(); // 0 = Monday
 
     let prev = view.prev_month();
     let days_in_prev_month = Date::days_in_month(prev.year, prev.month);
@@ -346,19 +346,19 @@ pub fn Calendar(
                 }
             }
 
-            // Corpo del calendario condizionale
+            // Conditional calendar body
             match *view_mode.read() {
                 CalendarViewMode::Day => rsx! {
-                    // Intestazione giorni della settimana
+                    // Weekday header
                     div { class: "sd-calendar-weekdays",
                         for dow in &["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] {
                             div { class: "sd-calendar-weekday", "{dow}" }
                         }
                     }
 
-                    // Griglia dei giorni
+                    // Days grid
                     div { class: "sd-calendar-grid",
-                        // Giorni del mese precedente (per allineamento)
+                        // Previous month days (for alignment)
                         for i in 0..start_dow {
                             {
                                 let day_num = days_in_prev_month - start_dow + i + 1;
@@ -459,10 +459,10 @@ pub fn Calendar(
     }
 }
 
-/// Campo di input con popup a calendario per la selezione di date singole.
+/// Input field with a calendar popup for single-date selection.
 #[component]
 pub fn DatePicker(
-    /// Binding reattivo al valore della data selezionata.
+    /// Reactive binding to the selected date value.
     #[props(optional)]
     value: Option<Signal<Option<Date>>>,
     /// Placeholder text for the input. Defaults to `locale.select_date`.
@@ -474,13 +474,13 @@ pub fn DatePicker(
     /// Whether the control is disabled. Defaults to false.
     #[props(default = false)]
     disabled: bool,
-    /// Data minima selezionabile.
+    /// Minimum selectable date.
     #[props(default)]
     min_date: Option<Date>,
-    /// Data massima selezionabile.
+    /// Maximum selectable date.
     #[props(default)]
     max_date: Option<Date>,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -559,13 +559,13 @@ pub fn DatePicker(
     }
 }
 
-/// Selettore interattivo per intervalli di date (Range Picker).
+/// Interactive date range picker.
 #[component]
 pub fn DateRangePicker(
-    /// Binding alla data di inizio intervallo.
+    /// Binding to the range start date.
     #[props(optional)]
     start_date: Option<Signal<Option<Date>>>,
-    /// Binding alla data di fine intervallo.
+    /// Binding to the range end date.
     #[props(optional)]
     end_date: Option<Signal<Option<Date>>>,
     /// Placeholder text. Defaults to `locale.select_range`.
@@ -574,7 +574,7 @@ pub fn DateRangePicker(
     /// Whether the control is disabled. Defaults to false.
     #[props(default = false)]
     disabled: bool,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

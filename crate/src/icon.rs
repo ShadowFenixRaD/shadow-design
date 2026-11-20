@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Tipo di icona vettoriale geometrica nitida a 1.5px stroke (zero dipendenze).
+/// Crisp 1.5px-stroke geometric vector icon kind (zero dependencies).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum IconKind {
     ChevronRight,
@@ -30,13 +30,13 @@ pub enum IconKind {
     Box,
     Menu,
     Spinner,
-    // Chat & Messaggi
+    // Chat & Messages
     Send,
     MessageSquare,
     Paperclip,
     CheckCheck,
     Clock,
-    // Sicurezza & Crittografia
+    // Security & Cryptography
     Lock,
     Unlock,
     Shield,
@@ -44,7 +44,7 @@ pub enum IconKind {
     Key,
     QrCode,
     Fingerprint,
-    // Connettività & Radio
+    // Connectivity & Radio
     Wifi,
     Bluetooth,
     Radio,
@@ -52,14 +52,14 @@ pub enum IconKind {
     SignalHigh,
     Server,
     Share2,
-    // Azioni Chat
+    // Chat Actions
     Trash2,
     Flame,
     Download,
     Upload,
-    // Azioni Generali & Floating Overlays
+    // General Actions & Floating Overlays
     Plus,
-    // Tooling & Estensioni
+    // Tooling & Extensions
     Calendar,
     GripVertical,
     MoreHorizontal,
@@ -230,24 +230,24 @@ impl IconKind {
     }
 }
 
-/// Rappresentazione unificata e fortemente tipizzata per icone SVG in Shadow Design.
-/// Consente di passare sia icone geometriche native (`IconKind`) sia elementi SVG personalizzati.
+/// Unified, strongly-typed representation for SVG icons in Shadow Design.
+/// Allows passing either native geometric icons (`IconKind`) or custom SVG elements.
 #[derive(Clone, PartialEq, Debug)]
 pub enum SvgIcon {
-    /// Icona predefinita dal set geometrico nativo ad alta precisione (1.5px stroke).
+    /// Default icon from the high-precision native geometric set (1.5px stroke).
     Kind(IconKind),
-    /// Elemento SVG o markup personalizzato Dioxus.
+    /// Custom Dioxus SVG element or markup.
     Custom(Element),
 }
 
 impl SvgIcon {
-    /// Crea un'icona dal set nativo `IconKind`.
+    /// Creates an icon from the native `IconKind` set.
     #[must_use]
     pub fn kind(kind: IconKind) -> Self {
         Self::Kind(kind)
     }
 
-    /// Crea un'icona da un elemento SVG personalizzato.
+    /// Creates an icon from a custom SVG element.
     pub fn custom(element: Element) -> Self {
         Self::Custom(element)
     }
@@ -265,7 +265,7 @@ impl From<Element> for SvgIcon {
     }
 }
 
-/// Componente per il rendering polimorfico di `SvgIcon`.
+/// Component for polymorphic rendering of `SvgIcon`.
 #[component]
 pub fn RenderSvgIcon(
     icon: SvgIcon,

@@ -47,7 +47,7 @@ pub fn CardActionArea(
     }
 }
 
-/// Scheda contenitore arricchita con testata multimediale immersiva (video o immagine ad aspect ratio fisso).
+/// Container card enriched with an immersive media header (video or fixed-aspect-ratio image).
 #[component]
 pub fn MediaCard(
     #[props(default)] image_url: String,

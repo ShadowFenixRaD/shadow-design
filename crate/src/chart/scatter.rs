@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use super::primitives::{get_series_color, ChartContainer, ChartGrid, ChartTooltip};
 
-/// Singolo punto o bolla cartesiana per grafici a dispersione.
+/// Single cartesian point or bubble for scatter plots.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ScatterPoint {
     pub x: f64,
@@ -300,7 +300,7 @@ pub fn ScatterChart(
     }
 }
 
-/// Grafico a bolle (variante con raggio variabile derivato dalla terza coordinata Z).
+/// Bubble chart (variant with variable radius derived from the Z coordinate).
 #[component]
 pub fn BubbleChart(
     #[props(default)] data: Vec<ScatterPoint>,
