@@ -43,7 +43,7 @@ pub fn AppShellAside(props: AppShellAsideProps) -> Element {
     rsx! {
         aside {
             role: "complementary",
-            "aria-label": "Pannello secondario ausiliario",
+            "aria-label": "Secondary aside panel",
             "aria-hidden": if is_collapsed { "true" } else { "false" },
             inert: is_collapsed,
             class: "sd-app-shell__aside {border_class} {collapsed_class} {props.class}",

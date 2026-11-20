@@ -51,7 +51,7 @@ pub fn Menubar(props: MenubarProps) -> Element {
     rsx! {
         div {
             role: "menubar",
-            "aria-label": "Barra dei menu principale",
+            "aria-label": "Main menu bar",
             class: "sd-menubar {border_class} {base_override} {class_modifiers} {props.class}",
             {props.children}
         }

@@ -91,7 +91,7 @@ pub fn Heatmap(
             .unwrap_or_else(|| format!("Cella ({}, {})", cell.x, cell.y));
 
         let entries = vec![
-            ("Valore".to_string(), format!("{:.1}", cell.value), "#a855f7".to_string()),
+            ("Value".to_string(), format!("{:.1}", cell.value), "#a855f7".to_string()),
         ];
         let cx = pad_left + cell.x as f64 * step + (cell_size as f64 / 2.0);
         let cy = pad_top + cell.y as f64 * step + (cell_size as f64 / 2.0);

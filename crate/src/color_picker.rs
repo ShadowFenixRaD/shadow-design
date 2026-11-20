@@ -567,7 +567,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                     r#type: "button",
                     class: "sd-color-picker__format-btn",
                     disabled: props.disabled,
-                    title: "Cambia formato colore (HEX, RGB, HSL)",
+                    title: "Switch color format (HEX, RGB, HSL)",
                     aria_label: "Format selector",
                     onclick: move |_| {
                         let next = match *active_format.read() {

@@ -43,7 +43,7 @@ pub fn AppShellNavbar(props: AppShellNavbarProps) -> Element {
     rsx! {
         aside {
             role: "navigation",
-            "aria-label": "Navigazione laterale dell'applicazione",
+            "aria-label": "Application side navigation",
             "aria-hidden": if is_collapsed { "true" } else { "false" },
             inert: is_collapsed,
             class: "sd-app-shell__navbar {border_class} {collapsed_class} {props.class}",
