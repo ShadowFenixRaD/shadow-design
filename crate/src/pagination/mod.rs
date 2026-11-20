@@ -10,39 +10,39 @@ use dioxus::prelude::*;
 /// Props for the [`Pagination`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct PaginationProps {
-    /// Signal reattivo per la pagina corrente (1-indexed).
+    /// Reactive signal for the current page (1-indexed).
     #[props(optional)]
     pub page: Option<Signal<usize>>,
-    /// Numero totale di pagine disponibili.
+    /// Total number of available pages.
     #[props(default = 1)]
     pub total: usize,
-    /// Numero di pagine adiacenti alla pagina attiva da visualizzare (default: 1).
+    /// Number of sibling pages displayed on each side of the active page (default: 1).
     #[props(default = 1)]
     pub siblings: usize,
-    /// Numero di pagine di inizio e fine da visualizzare sempre (default: 1).
+    /// Number of boundary pages always displayed at the start and end (default: 1).
     #[props(default = 1)]
     pub boundaries: usize,
-    /// Mostra i pulsanti Precedente e Successivo (default: true).
+    /// Shows the Previous and Next buttons (default: true).
     #[props(default = true)]
     pub show_controls: bool,
-    /// Mostra i pulsanti Prima Pagina e Ultima Pagina (default: false).
+    /// Shows the First Page and Last Page buttons (default: false).
     #[props(default)]
     pub show_edges: bool,
     /// Tactile control size (default: `ControlSize::Md`).
     #[props(default)]
     pub size: ControlSize,
-    /// Disabilita l'intera barra di paginazione.
+    /// Disables the entire pagination bar.
     #[props(default)]
     pub disabled: bool,
-    /// Evento emesso ad ogni cambio pagina.
+    /// Event emitted on every page change.
     #[props(default)]
     pub on_change: Option<EventHandler<usize>>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
 }
 
-/// Componente Pagination: barra di navigazione numerata per liste e tabelle.
+/// Pagination component: numbered navigation bar for lists and tables.
 #[component]
 pub fn Pagination(props: PaginationProps) -> Element {
     let page_sig = crate::util::use_controllable_signal(props.page, || 1);
@@ -82,7 +82,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
             class: "sd-pagination {size_class} {base_override} {class_modifiers} {props.class}",
             "aria-label": "Pagination",
             ul { class: "sd-pagination__list",
-                // Pulsante Prima Pagina (se abilitato)
+                // First Page button (if enabled)
                 if props.show_edges {
                     li { class: "sd-pagination__item",
                         PaginationControl {
@@ -98,7 +98,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                     }
                 }
 
-                // Pulsante Pagina Precedente
+                // Previous Page button
                 if props.show_controls {
                     li { class: "sd-pagination__item",
                         PaginationControl {
@@ -111,7 +111,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                     }
                 }
 
-                // Elementi numerati ed ellissi
+                // Numbered items and ellipses
                 for (idx, item) in items.iter().enumerate() {
                     match item {
                         PaginationItem::Page(p) => {
@@ -139,7 +139,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                     }
                 }
 
-                // Pulsante Pagina Successiva
+                // Next Page button
                 if props.show_controls {
                     li { class: "sd-pagination__item",
                         PaginationControl {
@@ -152,7 +152,7 @@ pub fn Pagination(props: PaginationProps) -> Element {
                     }
                 }
 
-                // Pulsante Ultima Pagina (se abilitato)
+                // Last Page button (if enabled)
                 if props.show_edges {
                     li { class: "sd-pagination__item",
                         PaginationControl {

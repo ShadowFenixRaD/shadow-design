@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use crate::tooltip::{Tooltip, TooltipPosition};
 
-/// Tacca o punto di riferimento graduato su uno `Slider` o `RangeSlider`.
+/// Graduated tick or reference mark on a `Slider` or `RangeSlider`.
 #[derive(Clone, PartialEq, Debug)]
 pub struct SliderMark {
     pub value: f64,
@@ -23,7 +23,7 @@ impl SliderMark {
     }
 }
 
-/// Helper per calcolare la percentuale normalizzata [0.0, 100.0] di un valore tra min e max.
+/// Helper to compute the normalized percentage [0.0, 100.0] of a value between min and max.
 #[must_use]
 pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
     if (max - min).abs() < 1e-9 {
@@ -32,7 +32,7 @@ pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
     ((val - min) / (max - min) * 100.0).clamp(0.0, 100.0)
 }
 
-/// Helper per allineare un valore allo step specificato.
+/// Helper to snap a value to the specified step.
 #[must_use]
 pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
     if step <= 0.0 {
@@ -43,7 +43,7 @@ pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
     snapped.clamp(min, max)
 }
 
-/// Cursore graduato singolo `Slider` con traccia evidenziata, tacche e tooltip fluttuante.
+/// Single graduated `Slider` with highlighted track, ticks, and floating tooltip.
 #[component]
 pub fn Slider(
     #[props(optional)] value: Option<Signal<f64>>,

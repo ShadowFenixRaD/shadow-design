@@ -3,28 +3,28 @@ use crate::icon::{Icon, IconKind};
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Direzione di divisione e ridimensionamento dei pannelli.
+/// Split and resize direction for panels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ResizableDirection {
-    /// Disposizione orizzontale (pannelli affiancati da sinistra a destra).
+    /// Horizontal layout (panels placed side by side from left to right).
     #[default]
     Horizontal,
-    /// Disposizione verticale (pannelli incolonnati dall'alto in basso).
+    /// Vertical layout (panels stacked from top to bottom).
     Vertical,
 }
 
-/// Contenitore per pannelli ridimensionabili con maniglie di separazione trascinabili.
+/// Container for resizable panels with draggable divider handles.
 #[component]
 pub fn ResizablePanelGroup(
-    /// Direzione di divisione dei pannelli. Defaults to `Horizontal`.
+    /// Panel split direction. Defaults to `Horizontal`.
     #[props(default)]
     direction: ResizableDirection,
-    /// Callback invocato in tempo reale durante il ridimensionamento con la percentuale del primo pannello.
+    /// Callback invoked in real time during resizing with the first panel's percentage.
     #[props(default)]
     on_resize: Option<EventHandler<f64>>,
-    /// Elementi figli (pannelli [`ResizablePanel`] e maniglie [`ResizableHandle`]).
+    /// Child elements ([`ResizablePanel`] panels and [`ResizableHandle`] handles).
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -56,7 +56,7 @@ pub fn ResizablePanelGroup(
                     const isH = {is_horiz_val};
                     group.setAttribute("data-direction", isH ? "true" : "false");
 
-                    // Reimposta le dimensioni dei pannelli al cambio di direzione
+                    // Reset panel sizes when direction changes
                     const panels = group.querySelectorAll(".sd-resizable-panel");
                     panels.forEach(function(p) {{
                         const def = p.getAttribute("data-default-size");
@@ -212,7 +212,7 @@ pub fn ResizablePanelGroup(
     }
 }
 
-/// Singolo pannello all'interno di un [`ResizablePanelGroup`] con dimensione percentuale e vincoli min/max.
+/// Single panel inside a [`ResizablePanelGroup`] with percentage size and min/max constraints.
 #[component]
 pub fn ResizablePanel(
     /// Initial or current percentage size (0.0..=100.0). Defaults to 50.0.
@@ -226,7 +226,7 @@ pub fn ResizablePanel(
     max_size: f64,
     /// Inner content of the panel.
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -248,19 +248,19 @@ pub fn ResizablePanel(
     }
 }
 
-/// Maniglia divisoria interattiva trascinabile posizionata tra due [`ResizablePanel`].
+/// Interactive draggable divider handle placed between two [`ResizablePanel`]s.
 #[component]
 pub fn ResizableHandle(
-    /// Se mostrare l'icona centrale con indicatore di presa tattile. Defaults to true.
+    /// Whether to show the center icon with a tactile grip indicator. Defaults to true.
     #[props(default = true)]
     with_handle: bool,
     /// Whether to disable handle resizing. Defaults to false.
     #[props(default = false)]
     disabled: bool,
-    /// Callback invocato durante il trascinamento con delta pixel o percentuale.
+    /// Callback invoked during dragging with the pixel or percentage delta.
     #[props(default)]
     on_drag: Option<EventHandler<f64>>,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

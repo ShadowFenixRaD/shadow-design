@@ -4,20 +4,20 @@ use crate::stepper::StepperCtx;
 /// Props for the [`StepperCompleted`] completion component.
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperCompletedProps {
-    /// Mostra forzatamente il completamento (override).
+    /// Forces the completion state to be shown (override).
     #[props(default)]
     pub show: Option<bool>,
-    /// Indice minimo dello step attivo affinché il completamento sia visibile.
+    /// Minimum active step index at which the completion state becomes visible.
     #[props(default)]
     pub completed_step: Option<usize>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto renderizzato alla conclusione di tutti gli step del wizard.
+    /// Content rendered when all wizard steps are completed.
     pub children: Element,
 }
 
-/// Contenitore per lo stato conclusivo di uno [`Stepper`].
+/// Container for the completion state of a [`Stepper`].
 #[component]
 pub fn StepperCompleted(props: StepperCompletedProps) -> Element {
     let ctx = try_use_context::<Signal<StepperCtx>>();

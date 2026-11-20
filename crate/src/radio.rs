@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind};
 
-/// Orientamento per il layout del gruppo radio.
+/// Orientation for the radio group layout.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum RadioOrientation {
     #[default]
@@ -21,7 +21,7 @@ impl RadioOrientation {
     }
 }
 
-/// Contesto condiviso fornito da `RadioGroup` ai componenti `Radio` e `RadioCard` figli.
+/// Shared context provided by `RadioGroup` to child `Radio` and `RadioCard` components.
 #[derive(Clone, PartialEq)]
 pub struct RadioContext {
     pub value: Signal<String>,
@@ -29,7 +29,7 @@ pub struct RadioContext {
     pub disabled: bool,
 }
 
-/// Raggruppamento semantico per pulsanti radio mutualmente esclusivi.
+/// Semantic grouping for mutually exclusive radio buttons.
 #[component]
 pub fn RadioGroup(
     #[props(optional)] value: Option<Signal<String>>,
@@ -93,7 +93,7 @@ pub fn RadioGroup(
     }
 }
 
-/// Pulsante radio classico circolare con dot centrale animato ed etichetta/descrizione.
+/// Classic circular radio button with an animated center dot and label/description.
 #[component]
 pub fn Radio(
     value: String,
@@ -189,7 +189,7 @@ pub fn Radio(
     }
 }
 
-/// Scheda di selezione radio ricca con icona, titolo, descrizione, badge opzionale e glow attivo.
+/// Rich radio selection card with icon, title, description, optional badge, and active glow.
 #[component]
 pub fn RadioCard(
     value: String,

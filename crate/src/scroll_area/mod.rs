@@ -1,17 +1,17 @@
 use dioxus::prelude::*;
 
-/// Modalità di visualizzazione e comportamento delle barre di scorrimento.
+/// Display mode and behavior for scrollbars.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ScrollType {
-    /// Le barre di scorrimento sono sempre visibili.
+    /// Scrollbars are always visible.
     Always,
-    /// Le barre di scorrimento appaiono solo quando l'area è in stato hover o attiva.
+    /// Scrollbars appear only when the area is hovered or active.
     #[default]
     Hover,
-    /// Comportamento nativo del browser (visibile solo se il contenuto eccede).
+    /// Native browser behavior (visible only when content overflows).
     Auto,
-    /// Le barre di scorrimento sono completamente invisibili, ma il contenuto resta scrollabile.
+    /// Scrollbars are completely hidden, while content remains scrollable.
     Never,
 }
 
@@ -30,44 +30,44 @@ impl ScrollType {
 /// Props for the [`ScrollArea`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ScrollAreaProps {
-    /// Modalità di visualizzazione della scrollbar (default: `ScrollType::Hover`).
+    /// Scrollbar display mode (default: `ScrollType::Hover`).
     #[props(default)]
     pub scroll_type: ScrollType,
-    /// Se abilitato, aggiunge padding per distanziare il contenuto dalla scrollbar.
+    /// When enabled, adds padding to separate content from the scrollbar.
     #[props(default)]
     pub offset_scrollbars: bool,
-    /// Aggiunge una maschera a sfumatura sui bordi per indicare visivamente la presenza di contenuto oltre i limiti visibili.
+    /// Adds a fade gradient mask on edges to visually indicate overflowing content.
     #[props(default)]
     pub fade_edges: bool,
-    /// Abilita lo scorrimento orizzontale (default: false).
+    /// Enables horizontal scrolling (default: false).
     #[props(default)]
     pub scroll_x: bool,
-    /// Abilita lo scorrimento verticale (default: true).
+    /// Enables vertical scrolling (default: true).
     #[props(default = true)]
     pub scroll_y: bool,
-    /// Altezza fissa dell'area di scorrimento (es. "300px", "100%").
+    /// Fixed height of the scroll area (e.g., "300px", "100%").
     #[props(default)]
     pub height: Option<String>,
-    /// Altezza massima dell'area di scorrimento (es. "450px").
+    /// Maximum height of the scroll area (e.g., "450px").
     #[props(default)]
     pub max_height: Option<String>,
-    /// Larghezza fissa dell'area di scorrimento (es. "100%", "500px").
+    /// Fixed width of the scroll area (e.g., "100%", "500px").
     #[props(default)]
     pub width: Option<String>,
-    /// Larghezza massima dell'area di scorrimento.
+    /// Maximum width of the scroll area.
     #[props(default)]
     pub max_width: Option<String>,
-    /// Classi CSS addizionali applicate al contenitore esterno.
+    /// Additional CSS classes applied to the outer container.
     #[props(default)]
     pub class: String,
-    /// Classi CSS addizionali applicate al viewport interno.
+    /// Additional CSS classes applied to the inner viewport.
     #[props(default)]
     pub viewport_class: String,
-    /// Contenuto da scorrere.
+    /// Scrollable content.
     pub children: Element,
 }
 
-/// Componente ScrollArea con micro-scrollbar Shadow Design, fade edges e supporto hover/always/never.
+/// ScrollArea component with Shadow Design micro-scrollbars, fade edges, and hover/always/never support.
 #[component]
 pub fn ScrollArea(props: ScrollAreaProps) -> Element {
     let type_class = props.scroll_type.scss_class();

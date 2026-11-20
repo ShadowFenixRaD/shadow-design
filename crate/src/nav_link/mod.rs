@@ -8,10 +8,10 @@ use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 /// Props for the [`NavLink`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct NavLinkProps {
-    /// Etichetta testuale principale del link.
+    /// Primary text label for the link.
     #[props(default)]
     pub label: String,
-    /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
+    /// Optional secondary description positioned below the label.
     #[props(default)]
     pub description: Option<String>,
     /// Contextual vector icon positioned on the left.
@@ -23,13 +23,13 @@ pub struct NavLinkProps {
     /// Navigation URL (renders an `<a>` tag).
     #[props(default)]
     pub href: Option<String>,
-    /// Callback invocata al click sul link.
+    /// Callback invoked when the link is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Etichetta badge o contatore numerico a destra (es. "3", "NEW", "PRO").
+    /// Badge label or numeric counter on the right (e.g., "3", "NEW", "PRO").
     #[props(default)]
     pub badge: Option<String>,
-    /// Variante cromatica del badge a destra (default: `BadgeVariant::Default`).
+    /// Color variant for the right badge (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
     /// Externally controlled open state for submenus.
@@ -38,18 +38,18 @@ pub struct NavLinkProps {
     /// Initial open state for child submenus (default: false).
     #[props(default)]
     pub default_opened: bool,
-    /// Disabilita il link prevenendo interazioni.
+    /// Disables the link, preventing interactions.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Sottomenu annidati (altri [`NavLink`] o elementi figli).
+    /// Nested submenus (other [`NavLink`] or child elements).
     #[props(default)]
     pub children: Option<Element>,
 }
 
-/// Componente NavLink per barre laterali di navigazione con indicatore neon attivo, icone e sottomenu collassabili.
+/// NavLink component for navigation sidebars with an active neon indicator, icons, and collapsible submenus.
 #[component]
 pub fn NavLink(props: NavLinkProps) -> Element {
     let mut local_opened = use_signal(|| props.default_opened);

@@ -12,27 +12,27 @@ pub struct MenubarItemProps {
     /// Left-side vector icon.
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Scorciatoia da tastiera visualizzata a destra (es. "Ctrl+S", "⌘N").
+    /// Keyboard shortcut displayed on the right (e.g., "Ctrl+S", "⌘N").
     #[props(default)]
     pub shortcut: Option<String>,
-    /// Stato di spunta opzionale (None = voce normale, Some(bool) = checkbox item).
+    /// Optional check state (None = regular item, Some(bool) = checkbox item).
     #[props(default)]
     pub checked: Option<bool>,
-    /// Disabilita la voce prevenendo interazioni.
+    /// Disables the item, preventing interactions.
     #[props(default)]
     pub disabled: bool,
     /// Callback invoked when the item is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto personalizzato alternativo a `label`.
+    /// Custom content alternative to `label`.
     #[props(default)]
     pub children: Option<Element>,
 }
 
-/// Singola voce interattiva all'interno di [`MenubarContent`].
+/// Single interactive item inside [`MenubarContent`].
 #[component]
 pub fn MenubarItem(props: MenubarItemProps) -> Element {
     let ctx = try_use_context::<MenubarCtx>();

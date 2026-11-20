@@ -5,7 +5,7 @@ use crate::icon::{Icon, IconKind};
 
 /// Expandable container component that clamps excessive vertical content
 /// behind a customizable max-height threshold, featuring a bottom surface-fade gradient
-/// and a toggle control button ("Mostra di più" / "Mostra meno").
+/// and a toggle control button ("Show more" / "Show less").
 #[component]
 pub fn Spoiler(
     /// Maximum visible height in pixels when collapsed. Defaults to `120`.

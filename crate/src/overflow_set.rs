@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::dropdown::{Dropdown, DropdownItem, DropdownPlacement};
 use crate::icon::{Icon, IconKind};
 
-/// Singola azione o pulsante per la barra degli strumenti.
+/// Single action or button for the toolbar.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ToolbarAction {
     pub id: String,
@@ -52,7 +52,7 @@ impl ToolbarAction {
     }
 }
 
-/// Barra degli strumenti responsive che sposta automaticamente le azioni in eccesso in un dropdown.
+/// Responsive toolbar that automatically moves excess actions into a dropdown.
 #[component]
 pub fn OverflowSet(
     #[props(default)] items: Vec<ToolbarAction>,
@@ -166,7 +166,7 @@ pub fn OverflowSet(
     }
 }
 
-/// Alias per barra degli strumenti responsive (Microsoft Fluent UI pattern).
+/// Alias for a responsive toolbar (Microsoft Fluent UI pattern).
 #[component]
 pub fn ResponsiveToolbar(
     #[props(default)] items: Vec<ToolbarAction>,

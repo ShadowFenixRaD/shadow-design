@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{Icon, IconKind};
 
-/// Link o voce di navigazione all'interno di un pannello Mega-Menu.
+/// Navigation link or item inside a mega-menu panel.
 #[derive(Clone, PartialEq, Debug)]
 pub struct NavigationLinkItem {
     pub title: String,
@@ -49,14 +49,14 @@ impl NavigationLinkItem {
     }
 }
 
-/// Sezione o colonna di link per il pannello MegaMenu.
+/// Link section or column for the mega-menu panel.
 #[derive(Clone, PartialEq, Debug)]
 pub struct NavigationMenuSection {
     pub heading: Option<String>,
     pub links: Vec<NavigationLinkItem>,
 }
 
-/// Scheda in evidenza opzionale all'interno del MegaMenu.
+/// Optional featured preview card inside the mega-menu.
 #[derive(Clone, PartialEq, Debug)]
 pub struct NavigationPreviewCard {
     pub title: String,
@@ -66,7 +66,7 @@ pub struct NavigationPreviewCard {
     pub on_cta_click: Option<EventHandler<()>>,
 }
 
-/// Singola voce di navigazione a livello principale con Mega-Menu a discesa.
+/// Top-level navigation item with a dropdown mega-menu.
 #[derive(Clone, PartialEq, Debug)]
 pub struct NavigationMenuItem {
     pub label: String,
@@ -91,7 +91,7 @@ impl NavigationMenuItem {
     }
 }
 
-/// Barra di navigazione avanzata Mega-Menu per applicazioni complesse in stile shadcn/ui.
+/// Advanced mega-menu navigation bar for complex applications in the style of shadcn/ui.
 #[component]
 pub fn NavigationMenu(
     #[props(default)] items: Vec<NavigationMenuItem>,
@@ -104,7 +104,7 @@ pub fn NavigationMenu(
 
     rsx! {
         div { class: "sd-nav-menu relative w-full {class}",
-            // Backdrop di chiusura quando un menu è aperto
+            // Closing backdrop when a menu is open
             if active_index().is_some() {
                 div {
                     class: "fixed inset-0 z-[985] bg-black/40 backdrop-blur-[2px] transition-opacity",
@@ -112,7 +112,7 @@ pub fn NavigationMenu(
                 }
             }
 
-            // Barra dei trigger orizzontale
+            // Horizontal trigger bar
             nav { class: "relative z-[989] flex items-center gap-1 p-1 rounded-xl bg-zinc-950/80 border border-white/[0.08] backdrop-blur-md shadow-lg",
                 for (idx, item) in items.iter().enumerate() {
                     {
@@ -153,14 +153,14 @@ pub fn NavigationMenu(
                 }
             }
 
-            // Pannello Mega-Menu fluttuante (viewport)
+            // Floating mega-menu panel (viewport)
             if let Some(idx) = active_index() {
                 if let Some(item) = items.get(idx) {
                     div {
                         class: "sd-nav-menu__viewport absolute left-0 top-full mt-2 z-[990] w-full max-w-4xl p-6 rounded-2xl border border-white/[0.14] bg-zinc-950/95 shadow-2xl backdrop-blur-2xl animate-scale-in flex flex-col md:flex-row gap-6",
                         onclick: move |e| e.stop_propagation(),
 
-                            // Colonne sezioni link
+                            // Link section columns
                             div { class: "flex-1 grid grid-cols-1 sm:grid-cols-2 gap-6",
                                 for (sec_idx, sec) in item.sections.iter().enumerate() {
                                     div { key: "sec-{sec_idx}", class: "flex flex-col gap-2",
@@ -226,7 +226,7 @@ pub fn NavigationMenu(
                                 }
                             }
 
-                            // Scheda di anteprima opzionale
+                            // Optional preview card
                             if let Some(prev) = &item.preview {
                                 div { class: "w-full md:w-64 p-4 rounded-xl border border-white/[0.08] bg-gradient-to-br from-purple-950/40 via-zinc-900 to-zinc-950 flex flex-col justify-between shrink-0",
                                     if let Some(img_url) = &prev.image_url {

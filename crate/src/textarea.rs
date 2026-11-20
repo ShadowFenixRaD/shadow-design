@@ -3,14 +3,14 @@ use crate::locale::use_locale;
 use dioxus::prelude::*;
 use crate::icon::{Icon, IconKind};
 
-/// Componente `Textarea` multilinea con supporto ad autosize reattivo, conteggio caratteri,
-/// cancellazione rapida (clearable) e integrazione con il tema Shadow.
+/// Multiline `Textarea` component with reactive autosize, character count,
+/// quick clear (clearable), and Shadow theme integration.
 #[component]
 pub fn Textarea(
-    /// Signal reattivo per il contenuto testuale multilinea.
+    /// Reactive signal for the multiline text content.
     #[props(optional)]
     value: Option<Signal<String>>,
-    /// Etichetta descrittiva posizionata sopra al campo.
+    /// Descriptive label positioned above the field.
     #[props(default)]
     label: Option<String>,
     /// Informative placeholder text shown when the field is empty.
@@ -19,43 +19,43 @@ pub fn Textarea(
     /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
-    /// Messaggio di errore che evidenzia il bordo in rosso fenice e mostra il messaggio.
+    /// Error message that highlights the border in crimson/error and shows the message.
     #[props(default)]
     error: Option<String>,
-    /// Disabilita il campo impedendo l'interazione.
+    /// Disables the field, preventing interaction.
     #[props(default)]
     disabled: bool,
-    /// Rende il campo in sola lettura.
+    /// Makes the field read-only.
     #[props(default)]
     readonly: bool,
-    /// Numero minimo di righe visualizzate (default: 3).
+    /// Minimum number of visible rows (default: 3).
     #[props(default = 3)]
     min_rows: usize,
-    /// Numero massimo di righe per espansione autosize (default: None, illimitato).
+    /// Maximum number of rows for autosize expansion (default: None, unlimited).
     #[props(default)]
     max_rows: Option<usize>,
-    /// Abilita l'espansione verticale automatica in proporzione alle righe digitate.
+    /// Enables automatic vertical expansion proportional to typed lines.
     #[props(default)]
     autosize: bool,
-    /// Mostra il conteggio dei caratteri in basso a destra.
+    /// Shows the character count in the bottom right.
     #[props(default)]
     show_count: bool,
-    /// Limite massimo di caratteri consentiti.
+    /// Maximum number of characters allowed.
     #[props(default)]
     max_length: Option<usize>,
-    /// Mostra un pulsante rapido (X) per cancellare il contenuto.
+    /// Shows a quick (X) button to clear the content.
     #[props(default)]
     clearable: bool,
-    /// Permette di ridimensionare manualmente la larghezza in basso a destra (resize orizzontale o both).
+    /// Allows manually resizing the width at the bottom right (horizontal or both resize).
     #[props(default)]
     resize_width: bool,
-    /// Permette di ridimensionare manualmente l'altezza in basso a destra (resize verticale o both).
+    /// Allows manually resizing the height at the bottom right (vertical or both resize).
     #[props(default)]
     resize_height: bool,
-    /// Alone ottico perimetrale coordinato con il tema attivo.
+    /// Perimeter optical glow coordinated with the active theme.
     #[props(default)]
     glow: Option<bool>,
-    /// Classi CSS o SCSS addizionali.
+    /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
     /// Callback invoked on every text change.
@@ -206,13 +206,13 @@ pub fn Textarea(
     }
 }
 
-/// Variante con espansione verticale dinamica proporzionale al contenuto abilitata per impostazione predefinita.
+/// Variant with dynamic vertical expansion proportional to content enabled by default.
 #[component]
 pub fn AutoResizeTextarea(
-    /// Signal reattivo per il contenuto testuale multilinea.
+    /// Reactive signal for the multiline text content.
     #[props(optional)]
     value: Option<Signal<String>>,
-    /// Etichetta descrittiva superiore.
+    /// Upper descriptive label.
     #[props(default)]
     label: Option<String>,
     /// Informative placeholder text shown when the field is empty.
@@ -221,40 +221,40 @@ pub fn AutoResizeTextarea(
     /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
-    /// Messaggio di errore.
+    /// Error message.
     #[props(default)]
     error: Option<String>,
-    /// Disabilita il campo.
+    /// Disables the field.
     #[props(default)]
     disabled: bool,
-    /// Rende il campo in sola lettura.
+    /// Makes the field read-only.
     #[props(default)]
     readonly: bool,
-    /// Numero minimo di righe visualizzate (default: 2).
+    /// Minimum number of visible rows (default: 2).
     #[props(default = 2)]
     min_rows: usize,
-    /// Numero massimo di righe per espansione autosize (default: None).
+    /// Maximum number of rows for autosize expansion (default: None).
     #[props(default)]
     max_rows: Option<usize>,
-    /// Mostra il conteggio dei caratteri in basso a destra.
+    /// Shows the character count in the bottom right.
     #[props(default)]
     show_count: bool,
-    /// Limite massimo di caratteri consentiti.
+    /// Maximum number of characters allowed.
     #[props(default)]
     max_length: Option<usize>,
-    /// Mostra un pulsante rapido per cancellare il testo.
+    /// Shows a quick button to clear the text.
     #[props(default)]
     clearable: bool,
-    /// Permette di ridimensionare manualmente la larghezza in basso a destra (resize orizzontale o both).
+    /// Allows manually resizing the width at the bottom right (horizontal or both resize).
     #[props(default)]
     resize_width: bool,
-    /// Permette di ridimensionare manualmente l'altezza in basso a destra (resize verticale o both).
+    /// Allows manually resizing the height at the bottom right (vertical or both resize).
     #[props(default)]
     resize_height: bool,
-    /// Alone ottico perimetrale coordinato con il tema attivo.
+    /// Perimeter optical glow coordinated with the active theme.
     #[props(default)]
     glow: Option<bool>,
-    /// Classi CSS o SCSS addizionali.
+    /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
     /// Callback invoked on every text change.

@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Struttura dati per un singolo nodo della gerarchia ad albero.
+/// Data structure for a single node in the tree hierarchy.
 #[derive(Clone, PartialEq, Debug)]
 pub struct TreeNode {
     pub id: String,
@@ -62,7 +62,7 @@ impl TreeNode {
     }
 }
 
-/// Componente ricorsivo per il rendering di un nodo dell'albero.
+/// Recursive component for rendering a tree node.
 #[component]
 fn TreeNodeRow(
     node: TreeNode,
@@ -177,7 +177,7 @@ fn TreeNodeRow(
     }
 }
 
-/// Componente TreeView per rappresentare topologie di rete mesh, alberi di directory e gerarchie complesse.
+/// TreeView component for representing mesh network topologies, directory trees, and complex hierarchies.
 #[component]
 pub fn TreeView(
     #[props(default)] nodes: Vec<TreeNode>,

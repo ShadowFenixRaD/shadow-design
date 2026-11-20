@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Dimensioni disponibili per la barra di avanzamento.
+/// Available sizes for the progress bar.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ProgressSize {
     Sm,
@@ -20,7 +20,7 @@ impl ProgressSize {
     }
 }
 
-/// Varianti cromatiche semantiche per `Progress`.
+/// Semantic color variants for `Progress`.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ProgressVariant {
     #[default]
@@ -42,7 +42,7 @@ impl ProgressVariant {
     }
 }
 
-/// Componente ProgressBar / Progress per visualizzare avanzamento upload, transfer chunk e scansioni beacon.
+/// ProgressBar / Progress component for displaying upload progress, chunk transfers, and beacon scans.
 #[component]
 pub fn ProgressBar(
     #[props(default = 0.0)] value: f32,

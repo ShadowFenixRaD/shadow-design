@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Forma geometrica del placeholder Skeleton.
+/// Geometric shape of the Skeleton placeholder.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum SkeletonShape {
     Circle,
@@ -20,7 +20,7 @@ impl SkeletonShape {
     }
 }
 
-/// Componente Skeleton per mostrare placeholder animati durante il caricamento di dati, messaggi o peer.
+/// Skeleton component for showing animated placeholders while loading data, messages, or peers.
 #[component]
 pub fn Skeleton(
     #[props(default)] width: Option<String>,

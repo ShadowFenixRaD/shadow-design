@@ -8,7 +8,7 @@ pub use menu::{MenubarMenu, MenubarMenuProps, MenubarTrigger, MenubarTriggerProp
 
 use dioxus::prelude::*;
 
-/// Contesto di coordinamento per la barra dei menu.
+/// Coordination context for the menubar.
 #[derive(Clone, Copy, PartialEq)]
 pub struct MenubarCtx {
     pub active_menu: Signal<Option<String>>,
@@ -17,22 +17,22 @@ pub struct MenubarCtx {
 /// Props for the menubar [`Menubar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarProps {
-    /// Segnale reattivo per controllare o monitorare l'id del menu correntemente aperto.
+    /// Reactive signal to control or observe the currently open menu ID.
     #[props(default)]
     pub active_menu: Option<Signal<Option<String>>>,
-    /// Mostra la linea di separazione inferiore con Specular Hairline. Default: true.
+    /// Shows the bottom divider line with Specular Hairline. Default: true.
     #[props(default = true)]
     pub border: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Elenco dei menu ([`MenubarMenu`]) o azioni.
+    /// List of menus ([`MenubarMenu`]) or actions.
     pub children: Element,
 }
 
-/// Barra orizzontale dei menu in stile app desktop / IDE (File, Modifica, Visualizza, ecc.).
-/// Supporta apertura al click e transizione rapida su hover se un menu è già aperto,
-/// shortcut da tastiera visive e scala z-index standard.
+/// Horizontal desktop / IDE-style menubar (File, Edit, View, etc.).
+/// Supports click-to-open and quick hover switching when a menu is already open,
+/// visual keyboard shortcuts, and the standard z-index scale.
 #[component]
 pub fn Menubar(props: MenubarProps) -> Element {
     let internal_active = use_signal(|| None::<String>);
@@ -61,18 +61,18 @@ pub fn Menubar(props: MenubarProps) -> Element {
 /// Props for the [`CommandBar`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct CommandBarProps {
-    /// Barra dei menu integrata a sinistra ([`Menubar`]).
+    /// Integrated menubar on the left ([`Menubar`]).
     #[props(default)]
     pub menubar: Option<Element>,
-    /// Slot per widget di stato, palette shortcut o ricerca a destra.
+    /// Slot for status widgets, shortcut palette, or search on the right.
     #[props(default)]
     pub action: Option<Element>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
 }
 
-/// Barra di comando completa che combina una [`Menubar`] a sinistra e azioni/ricerca a destra.
+/// Complete command bar combining a [`Menubar`] on the left with actions/search on the right.
 #[component]
 pub fn CommandBar(props: CommandBarProps) -> Element {
     rsx! {

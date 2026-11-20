@@ -136,7 +136,7 @@ pub(crate) fn cx<'a>(parts: impl IntoIterator<Item = &'a str>) -> String {
     seen.join(" ")
 }
 
-/// Verifica se una stringa è un colore esadecimale CSS valido (#rgb, #rgba, #rrggbb, #rrggbbaa).
+/// Checks whether a string is a valid CSS hexadecimal color (#rgb, #rgba, #rrggbb, #rrggbbaa).
 #[must_use]
 pub fn is_valid_hex_color(hex: &str) -> bool {
     let s = hex.trim();
@@ -148,7 +148,7 @@ pub fn is_valid_hex_color(hex: &str) -> bool {
         && body.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-/// Converte un colore hex valido in tuple (r, g, b, alpha_0_to_1).
+/// Converts a valid hex color into an `(r, g, b, alpha_0_to_1)` tuple.
 #[must_use]
 pub fn parse_hex_rgba(input: &str) -> Option<(u8, u8, u8, f32)> {
     let clean = input.trim().trim_start_matches('#');
@@ -186,7 +186,7 @@ pub fn parse_hex_rgba(input: &str) -> Option<(u8, u8, u8, f32)> {
     }
 }
 
-/// Converte un colore hex valido in tuple (r, g, b). Se non valido, restituisce None.
+/// Converts a valid hex color into an `(r, g, b)` tuple. Returns `None` if invalid.
 #[must_use]
 pub fn hex_to_rgb(hex: &str) -> Option<(u8, u8, u8)> {
     let (r, g, b, _) = parse_hex_rgba(hex)?;

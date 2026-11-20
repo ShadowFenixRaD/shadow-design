@@ -30,7 +30,7 @@ fn sanitize_css_prefix(raw: &str) -> String {
     }
 }
 
-/// Palette di colori primari in stile Mantine / Material-UI, con supporto a colori Custom estendibili.
+/// Primary color palette in the style of Mantine / Material-UI, with extensible Custom color support.
 #[derive(Clone, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PrimaryColor {
@@ -60,13 +60,13 @@ impl PrimaryColor {
         }
     }
 
-    /// Restituisce il valore hex primario. Per Violet restituisce l'accento vivido #a855f7 (VQA-22).
+    /// Returns the primary hex value. For Violet, returns the vivid accent #a855f7 (VQA-22).
     #[must_use]
     pub fn hex(&self) -> &str {
         self.accent_hex()
     }
 
-    /// Restituisce il colore vivido di accento per swatch e variabili CSS (VQA-22).
+    /// Returns the vivid accent color for swatches and CSS variables (VQA-22).
     #[must_use]
     pub fn accent_hex(&self) -> &str {
         match self {
@@ -79,7 +79,7 @@ impl PrimaryColor {
         }
     }
 
-    /// Restituisce il colore d'ombra o tonalità profonda (VQA-22).
+    /// Returns the shadow color or deep shade (VQA-22).
     #[must_use]
     pub fn shadow_hex(&self) -> &str {
         match self {
@@ -92,8 +92,8 @@ impl PrimaryColor {
         }
     }
 
-    /// Ricava automaticamente il prefisso o slug per le classi CSS (es. "custom", "cartoon").
-    /// Se css_prefix è None, mappa a "custom" (RS-02). Se Some(p), sanitizza a caratteri alfanumerici e trattini.
+    /// Automatically derives the prefix or slug for CSS classes (e.g., "custom", "cartoon").
+    /// If css_prefix is None, maps to "custom" (RS-02). If Some(p), sanitizes to alphanumeric characters and hyphens.
     #[must_use]
     pub fn css_prefix(&self) -> String {
         match self {
@@ -223,7 +223,7 @@ impl ColorScheme {
     }
 }
 
-/// Intensità del micro-glow ottico radiale.
+/// Intensity of the radial optical micro-glow.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum GlowMode {
@@ -233,31 +233,31 @@ pub enum GlowMode {
     Off,
 }
 
-/// Stile di elevazione delle ombre (Livello 1): Neon Glow, Hard Block cartoon, Soft o Flat.
+/// Shadow elevation style (Level 1): Neon Glow, Cartoon Hard Block, Soft, or Flat.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ElevationStyle {
     #[default]
-    NeonGlow,     // Specular neon glow sfumato (Cyberpunk / Ultraviolet)
-    HardBlock,    // Ombre piene offset senza blur (Cartoon / Manga Pop / Neo-brutalist)
-    SoftElevated, // Ombre material soft
-    Flat,         // Senza ombre
+    NeonGlow,     // Soft specular neon glow (Cyberpunk / Ultraviolet)
+    HardBlock,    // Solid offset shadows without blur (Cartoon / Manga Pop / Neo-brutalist)
+    SoftElevated, // Soft material shadows
+    Flat,         // No shadows
 }
 
-/// Personalizzazione specifica per un componente (Livello 2 - Component Level).
+/// Component-specific customization (Level 2 - Component Level).
 #[derive(Clone, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default))]
 pub struct ComponentOverride {
-    /// Classe base aggiuntiva o sostitutiva
+    /// Additional or replacement base class
     pub base_class: Option<String>,
-    /// Mappa delle varianti (es. "primary" -> "my-primary-btn", "danger" -> "my-danger-btn")
+    /// Variant map (e.g., "primary" -> "my-primary-btn", "danger" -> "my-danger-btn")
     pub variant_classes: HashMap<String, String>,
-    /// Mappa delle taglie (es. "sm" -> "my-sm-btn")
+    /// Size map (e.g., "sm" -> "my-sm-btn")
     pub size_classes: HashMap<String, String>,
-    /// Override dell'ombra o elevazione per questo componente
+    /// Shadow or elevation override for this component
     pub shadow_class: Option<String>,
-    /// Modificatori condizionali per classi specifiche
+    /// Conditional modifiers for specific classes
     pub class_modifiers: HashMap<String, String>,
 }
 
@@ -332,8 +332,8 @@ struct ColorTokens {
     banner: String,
 }
 
-/// Struttura centrale del tema per Shadow Design ispirata a Mantine e Material-UI.
-/// Supporta personalizzazione gerarchica su 3 livelli.
+/// Core theme structure for Shadow Design inspired by Mantine and Material-UI.
+/// Supports 3-level hierarchical customization.
 #[derive(Clone, PartialEq, Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default))]
@@ -345,13 +345,13 @@ pub struct Theme {
     pub elevation_style: ElevationStyle,
     pub glow_mode: GlowMode,
 
-    // Token di Superficie a 4 Livelli (Void, Base, Elevated, Overlay)
+    // 4-Level Surface Tokens (Void, Base, Elevated, Overlay)
     pub surface_0: String,
     pub surface_1: String,
     pub surface_2: String,
     pub surface_3: String,
 
-    // Layout e Struttura
+    // Layout & Structure
     pub root: String,
     pub header: String,
     pub sidebar: String,
@@ -362,7 +362,7 @@ pub struct Theme {
     pub panel: String,
     pub banner: String,
 
-    // Accenti e Bordi
+    // Accents & Borders
     pub border: String,
     pub border_subtle: String,
     pub border_accent: String,
@@ -370,7 +370,7 @@ pub struct Theme {
     pub text_accent_bright: String,
     pub glow: String,
 
-    // Glow specifici per componente (Livello 1 fallback)
+    // Component-specific glows (Level 1 fallback)
     pub glow_button: String,
     pub glow_card: String,
     pub glow_input: String,
@@ -385,7 +385,7 @@ pub struct Theme {
     pub glow_tooltip: String,
     pub glow_drawer: String,
 
-    // Classi dei componenti (Livello 1 fallback)
+    // Component classes (Level 1 fallback)
     pub button_primary: String,
     pub button_secondary: String,
     pub button_ghost: String,
@@ -427,7 +427,7 @@ pub struct Theme {
     pub alert_title_warning: String,
     pub alert_title_danger: String,
 
-    // Livello 2: Registro di personalizzazione per componente e per classe
+    // Level 2: Per-component and per-class customization registry
     pub components: HashMap<String, ComponentOverride>,
     pub class_overrides: HashMap<String, String>,
 }
@@ -439,14 +439,14 @@ impl Default for Theme {
 }
 
 impl Theme {
-    /// Inizia la costruzione di un tema personalizzato con builder fluido.
+    /// Starts building a custom theme with a fluent builder.
     #[must_use]
     pub fn builder() -> ThemeBuilder {
         ThemeBuilder::default()
     }
 
-    /// Risolve la classe variante tenendo conto della gerarchia:
-    /// Livello 2 (Component Override) -> Livello 1 (Global Theme Fallback).
+    /// Resolves the variant class according to the hierarchy:
+    /// Level 2 (Component Override) -> Level 1 (Global Theme Fallback).
     #[must_use]
     pub fn resolve_variant_class(
         &self,
@@ -462,7 +462,7 @@ impl Theme {
         fallback_class.to_string()
     }
 
-    /// Risolve la classe taglia per un componente tenendo conto di Livello 2 -> Livello 1.
+    /// Resolves the size class for a component using Level 2 -> Level 1.
     #[must_use]
     pub fn resolve_size_class(&self, component: &str, size: &str, fallback_class: &str) -> String {
         if let Some(comp_override) = self.components.get(component) {
@@ -473,7 +473,7 @@ impl Theme {
         fallback_class.to_string()
     }
 
-    /// Restituisce la classe base opzionale definita per il componente (Livello 2).
+    /// Returns the optional base class defined for the component (Level 2).
     #[must_use]
     pub fn resolve_component_base(&self, component: &str) -> Option<&str> {
         self.components
@@ -481,12 +481,12 @@ impl Theme {
             .and_then(|c| c.base_class.as_deref())
     }
 
-    /// Risolve modificatori condizionali per classi specifiche (Livello 2 per classi).
+    /// Resolves conditional modifiers for specific classes (Level 2 per-class).
     #[must_use]
     pub fn resolve_class_modifiers(&self, component: &str, instance_classes: &str) -> String {
         let mut modifiers = Vec::new();
 
-        // Controllo sui modificatori del componente specifico
+        // Check component-specific modifiers
         if let Some(comp) = self.components.get(component) {
             for word in instance_classes.split_whitespace() {
                 if let Some(m) = comp.class_modifiers.get(word) {
@@ -495,7 +495,7 @@ impl Theme {
             }
         }
 
-        // Controllo sugli override globali per classe
+        // Check global per-class overrides
         for word in instance_classes.split_whitespace() {
             if let Some(m) = self.class_overrides.get(word) {
                 modifiers.push(m.as_str());
@@ -505,14 +505,14 @@ impl Theme {
         modifiers.join(" ")
     }
 
-    /// Risolve la classe di ombra / glow in base all'ElevationStyle e alla configurazione del componente.
+    /// Resolves the shadow / glow class based on ElevationStyle and component configuration.
     #[must_use]
     pub fn resolve_elevation_class(&self, component: &str, override_glow: Option<bool>) -> String {
         if override_glow == Some(false) {
             return String::new();
         }
 
-        // Se il componente ha un override esplicito di ombra/glow a Livello 2
+        // If the component has an explicit Level 2 shadow/glow override
         if let Some(comp) = self.components.get(component) {
             if let Some(custom_shadow) = &comp.shadow_class {
                 return custom_shadow.clone();
@@ -713,20 +713,20 @@ impl Theme {
         )
     }
 
-    /// Genera la stringa di CSS Custom Properties da iniettare dinamicamente a runtime (DS-10, SC-15).
+    /// Generates the CSS Custom Properties string to inject dynamically at runtime (DS-10, SC-15).
     #[must_use]
     pub fn to_css_variables(&self) -> String {
         let vars = self.css_variable_declarations();
         format!("@layer sd-theme {{ :root {{ {vars} }} }}")
     }
 
-    /// Restituisce le sole variabili CSS come stili inline per il wrapping scoped.
+    /// Returns only the CSS variables as inline styles for scoped wrapping.
     #[must_use]
     pub fn to_inline_css_variables(&self) -> String {
         self.css_variable_declarations()
     }
 
-    /// Calcola i valori di glow per ogni componente in base al colore primario e alla modalità (DS-13, DS-12, DS-02).
+    /// Computes glow values for each component based on primary color and mode (DS-13, DS-12, DS-02).
     fn calculate_glows(color: &PrimaryColor, mode: GlowMode) -> GlowTokens {
         if mode == GlowMode::Off {
             return GlowTokens::default();
@@ -1228,7 +1228,7 @@ impl Theme {
         t
     }
 
-    /// Nuovo Preset Nativo: Cartoon Pop / Manga Neo-Brutalist (DS-09).
+    /// Native Preset: Cartoon Pop / Manga Neo-Brutalist (DS-09).
     #[must_use]
     pub fn cartoon() -> Self {
         let mut t = Self::shadow();
@@ -1279,8 +1279,8 @@ impl Theme {
         t
     }
 
-    /// Applica un colore primario aggiornando solo i token cromatici senza distruggere
-    /// nome, superfici, componenti e configurazioni esistenti (RS-06).
+    /// Applies a primary color by updating only color tokens without destroying
+    /// existing name, surfaces, components, and configurations (RS-06).
     pub fn apply_primary_color(&mut self, color: PrimaryColor) {
         let tokens = Self::color_tokens(&color);
         self.primary_color = color;
@@ -1294,17 +1294,17 @@ impl Theme {
         self.apply_glow_mode(self.glow_mode);
     }
 
-    /// Applica una scala globale del raggio di curvatura.
+    /// Applies a global border-radius scale.
     pub fn apply_radius_scale(&mut self, radius: RadiusScale) {
         self.radius_scale = radius;
     }
 
-    /// Applica uno stile di elevazione globale.
+    /// Applies a global elevation style.
     pub fn apply_elevation_style(&mut self, elevation: ElevationStyle) {
         self.elevation_style = elevation;
     }
 
-    /// Applica una modalità di intensità per il micro-glow, ricalcolando tutti i componenti.
+    /// Applies a micro-glow intensity mode, recalculating all components.
     pub fn apply_glow_mode(&mut self, glow: GlowMode) {
         self.glow_mode = glow;
         let glows = Self::calculate_glows(&self.primary_color, glow);
@@ -1324,7 +1324,7 @@ impl Theme {
         self.glow_drawer = glows.drawer;
     }
 
-    /// Restituisce la classe di glow configurata per un dato componente (DS-12).
+    /// Returns the configured glow class for a given component (DS-12).
     #[must_use]
     pub fn component_glow(&self, component: &str) -> &str {
         match component {
@@ -1345,7 +1345,7 @@ impl Theme {
         }
     }
 
-    /// Risolve se il glow è attivo per un componente tenendo conto dell'override opzionale.
+    /// Resolves whether glow is active for a component, taking the optional override into account.
     #[must_use]
     pub fn is_component_glow_enabled(&self, component: &str, override_glow: Option<bool>) -> bool {
         match override_glow {
@@ -1354,7 +1354,7 @@ impl Theme {
         }
     }
 
-    // Builder methods fluenti retrocompatibili
+    // Backward-compatible fluent builder methods
     #[must_use]
     pub fn with_name(mut self, name: impl Into<String>) -> Self {
         self.name = name.into();
@@ -1553,7 +1553,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// Personalizzazione Livello 2 per uno specifico componente.
+    /// Level 2 customization for a specific component.
     #[must_use]
     pub fn override_component(
         mut self,
@@ -1567,7 +1567,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// Personalizzazione Livello 2 per una specifica classe target.
+    /// Level 2 customization for a specific target class.
     #[must_use]
     pub fn override_class(
         mut self,

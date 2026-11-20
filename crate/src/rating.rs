@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{Icon, IconKind};
 
-/// Helper per calcolare il valore clampato e arrotondato in base al conteggio e alle frazioni.
+/// Helper to compute the clamped and rounded value based on count and fractions.
 #[must_use]
 pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     let step = if fractions == 2 { 0.5 } else { 1.0 };
@@ -11,8 +11,8 @@ pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     steps * step
 }
 
-/// Componente di valutazione `Rating` a stelle o icone vettoriali con supporto per
-/// mezze valutazioni (frazioni 0.5), anteprima hover dinamica e accessibilità da tastiera.
+/// Star or vector-icon `Rating` component supporting half-ratings (0.5 fractions),
+/// dynamic hover preview, and keyboard accessibility.
 #[component]
 pub fn Rating(
     #[props(optional)] value: Option<Signal<f64>>,

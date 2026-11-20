@@ -22,7 +22,7 @@ impl SegmentedControlSize {
     }
 }
 
-/// Opzione per il componente `SegmentedControl`.
+/// Option for the `SegmentedControl` component.
 #[derive(Clone, PartialEq, Debug)]
 pub struct SegmentOption {
     pub value: String,

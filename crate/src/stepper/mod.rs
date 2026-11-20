@@ -6,13 +6,13 @@ pub use completed::{StepperCompleted, StepperCompletedProps};
 
 use dioxus::prelude::*;
 
-/// Orientamento visivo del componente Stepper.
+/// Visual orientation of the Stepper component.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum StepperOrientation {
-    /// Disposizione orizzontale classica con nodi in riga e linee di connessione trasversali.
+    /// Classic horizontal layout with nodes in a row and connecting lines across.
     #[default]
     Horizontal,
-    /// Disposizione verticale per wizard procedurali e flussi complessi.
+    /// Vertical layout for procedural wizards and complex flows.
     Vertical,
 }
 
@@ -39,7 +39,7 @@ impl StepperOrientation {
     }
 }
 
-/// Contesto condiviso tra il genitore [`Stepper`] e i singoli [`StepperStep`].
+/// Shared context between the parent [`Stepper`] and individual [`StepperStep`]s.
 #[derive(Clone, PartialEq)]
 pub struct StepperCtx {
     pub active: usize,
@@ -51,28 +51,28 @@ pub struct StepperCtx {
 /// Props for the [`Stepper`] container component.
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperProps {
-    /// Indice numerico dello step correntemente attivo (0-based).
+    /// Numeric index of the currently active step (0-based).
     #[props(default)]
     pub active: usize,
-    /// Orientamento dei passi (Horizontal o Vertical). Default: `Horizontal`.
+    /// Step orientation (Horizontal or Vertical). Default: `Horizontal`.
     #[props(default)]
     pub orientation: Option<StepperOrientation>,
-    /// Consente all'utente di cliccare sugli step già completati per tornare indietro. Default: true.
+    /// Allows the user to click on already completed steps to navigate back. Default: true.
     #[props(default = true)]
     pub allow_click_completed: bool,
-    /// Callback invocata quando l'utente clicca su uno step abilitato.
+    /// Callback invoked when the user clicks an enabled step.
     #[props(default)]
     pub on_change: Option<EventHandler<usize>>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Elenco dei passi ([`StepperStep`]) ed eventuale stato conclusivo ([`StepperCompleted`]).
+    /// List of steps ([`StepperStep`]) and optional completion state ([`StepperCompleted`]).
     pub children: Element,
 }
 
-/// Componente Stepper per guidare l'utente attraverso flussi multi-step o wizard.
-/// Supporta orientamento orizzontale e verticale, nodi numerati o con icone SVG,
-/// linee connettive reattive allo stato attivo, gestione errori e completamento.
+/// Stepper component for guiding users through multi-step flows or wizards.
+/// Supports horizontal and vertical orientations, numbered or SVG-icon nodes,
+/// state-reactive connecting lines, error handling, and completion state.
 #[component]
 pub fn Stepper(props: StepperProps) -> Element {
     let orientation = props.orientation.unwrap_or_default();

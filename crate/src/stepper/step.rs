@@ -2,17 +2,17 @@ use dioxus::prelude::*;
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::stepper::{StepperCtx, StepperOrientation};
 
-/// Stato di avanzamento di un singolo step.
+/// Progress state of an individual step.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum StepState {
-    /// Step futuro non ancora raggiunto.
+    /// Future step not yet reached.
     #[default]
     Upcoming,
-    /// Step corrente in corso di completamento.
+    /// Current step in progress.
     Active,
-    /// Step completato con successo.
+    /// Step completed successfully.
     Completed,
-    /// Step che presenta un errore di validazione o blocco.
+    /// Step with a validation or blocking error.
     Error,
 }
 
@@ -31,36 +31,36 @@ impl StepState {
 /// Props for a single step in [`StepperStep`].
 #[derive(Props, Clone, PartialEq)]
 pub struct StepperStepProps {
-    /// Indice numerico dello step (0-based).
+    /// Numeric index of the step (0-based).
     #[props(default)]
     pub step: usize,
     /// Primary text label for the step.
     #[props(default)]
     pub label: String,
-    /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
+    /// Optional secondary description positioned below the label.
     #[props(default)]
     pub description: Option<String>,
-    /// Icona personalizzata per lo step. Se assente, visualizza il numero d'ordine (step + 1).
+    /// Custom icon for the step. When omitted, displays the step number (step + 1).
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Icona personalizzata quando lo step è completato (default: Check).
+    /// Custom icon when the step is completed (default: Check).
     #[props(default)]
     pub completed_icon: Option<SvgIcon>,
-    /// Stato esplicito (override del calcolo automatico basato su active index).
+    /// Explicit state (overrides automatic computation based on the active index).
     #[props(default)]
     pub state: Option<StepState>,
-    /// Disabilita il click o l'interazione su questo step.
+    /// Disables clicking or interaction on this step.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto associato a questo step (renderizzato quando lo step è attivo).
+    /// Content associated with this step (rendered when the step is active).
     #[props(default)]
     pub children: Option<Element>,
 }
 
-/// Singolo step all'interno del componente [`Stepper`].
+/// Single step inside the [`Stepper`] component.
 #[component]
 pub fn StepperStep(props: StepperStepProps) -> Element {
     let ctx_sig = try_use_context::<Signal<StepperCtx>>();
@@ -89,7 +89,7 @@ pub fn StepperStep(props: StepperStepProps) -> Element {
     let clickable_class = if is_clickable { "sd-stepper-step--clickable" } else { "" };
     let disabled_class = if props.disabled { "sd-stepper-step--disabled" } else { "" };
 
-    // Rendering dell'icona o del numero nel cerchio
+    // Render the icon or number inside the circle
     let circle_content = match current_state {
         StepState::Completed => {
             if let Some(ref c_icon) = props.completed_icon {
@@ -141,10 +141,10 @@ pub fn StepperStep(props: StepperStepProps) -> Element {
                     }
                 }
             }
-            // Linea connettiva tra step
+            // Connecting line between steps
             div { class: "sd-stepper-step__line", "aria-hidden": "true" }
 
-            // Contenuto dello step (mostrato quando attivo)
+            // Step content (shown when active)
             if is_active {
                 if let Some(ref content) = props.children {
                     div { class: "sd-stepper-step__content",

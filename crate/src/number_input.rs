@@ -36,8 +36,8 @@ pub fn format_number_string(val: f64, precision: usize) -> String {
     }
 }
 
-/// Controllo numerico `NumberInput` / `SpinButton` con pulsanti stepper, precisione decimale,
-/// limiti min/max, supporto per prefisso/suffisso e navigazione da tastiera.
+/// Numeric `NumberInput` / `SpinButton` control with stepper buttons, decimal precision,
+/// min/max bounds, prefix/suffix support, and keyboard navigation.
 #[component]
 pub fn NumberInput(
     #[props(optional)] value: Option<Signal<f64>>,

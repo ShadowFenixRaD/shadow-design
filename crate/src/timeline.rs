@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Allineamento del contenuto rispetto alla linea temporale.
+/// Content alignment relative to the timeline axis.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineAlign {
@@ -19,7 +19,7 @@ impl TimelineAlign {
     }
 }
 
-/// Variante stilistica della linea di connessione.
+/// Visual style variant for the connecting line.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineLineVariant {
@@ -38,7 +38,7 @@ impl TimelineLineVariant {
     }
 }
 
-/// Stato operativo del marcatore temporale (bullet).
+/// Operational state of the timeline marker (bullet).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineBulletState {
@@ -63,7 +63,7 @@ impl TimelineBulletState {
     }
 }
 
-/// Contesto condiviso della timeline fornito dal componente padre.
+/// Shared timeline context provided by the parent component.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct TimelineContext {
     pub active: usize,
@@ -85,7 +85,7 @@ impl Default for TimelineContext {
     }
 }
 
-/// Componente Timeline: linea guida temporale per tracciamento eventi, storico transazioni o stati di consegna.
+/// Timeline component: visual timeline for tracking events, transaction history, or delivery statuses.
 #[component]
 pub fn Timeline(
     #[props(default)] active: usize,

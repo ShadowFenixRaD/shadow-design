@@ -1,16 +1,16 @@
 use crate::a11y::ControlSize;
 use dioxus::prelude::*;
 
-/// Elemento del range di paginazione calcolato.
+/// Element of the calculated pagination range.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PaginationItem {
-    /// Pagina numerata selezionabile.
+    /// Selectable numbered page.
     Page(usize),
-    /// Salto ellittico non cliccabile o con salto rapido.
+    /// Non-clickable or quick-jump ellipsis separator.
     Ellipsis,
 }
 
-/// Calcola la sequenza di pagine ed ellissi in base ai parametri impostati.
+/// Computes the sequence of pages and ellipses based on the given parameters.
 #[must_use]
 pub fn calculate_pagination_range(
     total: usize,
@@ -37,12 +37,12 @@ pub fn calculate_pagination_range(
 
     let mut items = Vec::new();
 
-    // Bound sinistro
+    // Left boundary
     for p in 1..=boundaries {
         items.push(PaginationItem::Page(p));
     }
 
-    // Ellissi sinistra o pagine di riempimento
+    // Left ellipsis or filler pages
     if should_show_left_ellipsis {
         items.push(PaginationItem::Ellipsis);
     } else {
@@ -51,12 +51,12 @@ pub fn calculate_pagination_range(
         }
     }
 
-    // Pagine intorno alla pagina corrente (siblings)
+    // Pages around the current page (siblings)
     for p in left_sibling_index..=right_sibling_index {
         items.push(PaginationItem::Page(p));
     }
 
-    // Ellissi destra o pagine di riempimento
+    // Right ellipsis or filler pages
     if should_show_right_ellipsis {
         items.push(PaginationItem::Ellipsis);
     } else {
@@ -65,7 +65,7 @@ pub fn calculate_pagination_range(
         }
     }
 
-    // Bound destro
+    // Right boundary
     for p in (total - boundaries + 1)..=total {
         items.push(PaginationItem::Page(p));
     }
@@ -91,7 +91,7 @@ pub struct PaginationControlProps {
     pub children: Element,
 }
 
-/// Singolo pulsante o casella di controllo numerica o freccia nella barra di paginazione.
+/// Single numeric or arrow control button in the pagination bar.
 #[component]
 pub fn PaginationControl(props: PaginationControlProps) -> Element {
     let size_class = match props.size {
