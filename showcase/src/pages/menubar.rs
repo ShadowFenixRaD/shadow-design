@@ -34,7 +34,7 @@ pub fn MenubarPage() -> Element {
             MenubarItem {
                 label: Some("New File".to_string()),
                 shortcut: Some("Ctrl+N".to_string()),
-                icon: Some(SvgIcon::Kind(IconKind::Code)),
+                icon: Some(crate::phosphor::phosphor(IconKind::Code)),
                 on_click: move |_| println!("New file!"),
             }
             MenubarItem {
@@ -103,13 +103,13 @@ pub fn MenubarPage() -> Element {
                                         MenubarItem {
                                             label: Some("New Mesh Node".to_string()),
                                             shortcut: Some("Ctrl+N".to_string()),
-                                            icon: Some(SvgIcon::Kind(IconKind::Radio)),
+                                            icon: Some(crate::phosphor::phosphor(IconKind::Radio)),
                                             on_click: move |_| last_action.set("File -> New Mesh Node".to_string()),
                                         }
                                         MenubarItem {
                                             label: Some("Open Crypto Vault".to_string()),
                                             shortcut: Some("Ctrl+O".to_string()),
-                                            icon: Some(SvgIcon::Kind(IconKind::Lock)),
+                                            icon: Some(crate::phosphor::phosphor(IconKind::Lock)),
                                             on_click: move |_| last_action.set("File -> Open Crypto Vault".to_string()),
                                         }
                                         MenubarItem {
@@ -208,12 +208,12 @@ pub fn MenubarPage() -> Element {
                                     MenubarContent {
                                         MenubarItem {
                                             label: Some("Generate ML-KEM Keypair".to_string()),
-                                            icon: Some(SvgIcon::Kind(IconKind::Key)),
+                                            icon: Some(crate::phosphor::phosphor(IconKind::Key)),
                                             on_click: move |_| last_action.set("Security -> Generate ML-KEM Keys".to_string()),
                                         }
                                         MenubarItem {
                                             label: Some("Verify HSM Integrity".to_string()),
-                                            icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
+                                            icon: Some(crate::phosphor::phosphor(IconKind::ShieldCheck)),
                                             on_click: move |_| last_action.set("Security -> Verify HSM".to_string()),
                                         }
                                         MenubarSeparator {}
@@ -229,7 +229,7 @@ pub fn MenubarPage() -> Element {
                             // Command search bar positioned immediately below
                             div { class: "px-4 py-2 bg-black/60 border-b border-white/[0.06] flex items-center justify-between",
                                 div { class: "px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-zinc-400 flex items-center space-x-2 cursor-pointer hover:bg-white/[0.06] transition-colors",
-                                    Icon { kind: IconKind::Search, size: 12 }
+                                    RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Search), size: 12 }
                                     span { "Search Commands..." }
                                     span { class: "px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-zinc-300", "Ctrl+K" }
                                 }

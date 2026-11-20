@@ -92,20 +92,20 @@ AlertDialog {
                         div { class: "flex items-center gap-4 flex-wrap justify-center",
                             Button {
                                 variant: ButtonVariant::Destructive,
-                                left_icon: rsx! { Icon { kind: IconKind::Trash2, size: 15 } },
+                                left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Trash2), size: 15 } },
                                 onclick: move |_| is_danger_open.set(true),
                                 "Destructive Action (Danger)"
                             }
                             Button {
                                 variant: ButtonVariant::Primary,
-                                left_icon: rsx! { Icon { kind: IconKind::CheckCircle, size: 15 } },
+                                left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), size: 15 } },
                                 onclick: move |_| is_info_open.set(true),
                                 "Standard Action (Confirm)"
                             }
                         }
 
                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
-                            Icon { kind: IconKind::Info, size: 14 }
+                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Info), size: 14 }
                             span { "Feedback: " }
                             span { class: "text-zinc-200 font-semibold", "{feedback}" }
                         }

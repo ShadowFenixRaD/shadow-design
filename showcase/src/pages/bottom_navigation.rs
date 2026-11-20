@@ -53,19 +53,19 @@ pub fn BottomNavigationPage() -> Element {
     blur: true,
     BottomNavItem {
         label: "Home".to_string(),
-        icon: SvgIcon::Kind(IconKind::Box),
+        icon: crate::phosphor::phosphor(IconKind::Box),
         active: active_tab() == "home",
         on_click: move |_| active_tab.set("home".to_string()),
     }
     BottomNavItem {
         label: "Radio".to_string(),
-        icon: SvgIcon::Kind(IconKind::Radio),
+        icon: crate::phosphor::phosphor(IconKind::Radio),
         active: active_tab() == "radio",
         on_click: move |_| active_tab.set("radio".to_string()),
     }
     BottomNavItem {
         label: "Chat".to_string(),
-        icon: SvgIcon::Kind(IconKind::MessageSquare),
+        icon: crate::phosphor::phosphor(IconKind::MessageSquare),
         active: active_tab() == "chat",
         badge: Some("3".to_string()),
         badge_variant: Some(BadgeVariant::Danger),
@@ -73,7 +73,7 @@ pub fn BottomNavigationPage() -> Element {
     }
     BottomNavItem {
         label: "Vault".to_string(),
-        icon: SvgIcon::Kind(IconKind::Lock),
+        icon: crate::phosphor::phosphor(IconKind::Lock),
         active: active_tab() == "vault",
         on_click: move |_| active_tab.set("vault".to_string()),
     }
@@ -225,8 +225,8 @@ pub fn BottomNavigationPage() -> Element {
                                         span { "09:41" }
                                         div { class: "w-16 h-3.5 bg-zinc-900 rounded-full" }
                                         div { class: "flex items-center space-x-2",
-                                            Icon { kind: IconKind::Wifi, size: 11 }
-                                            Icon { kind: IconKind::SignalHigh, size: 11 }
+                                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Wifi), size: 11 }
+                                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::SignalHigh), size: 11 }
                                         }
                                     }
 
@@ -258,19 +258,19 @@ pub fn BottomNavigationPage() -> Element {
                                         blur: with_blur(),
                                         BottomNavItem {
                                             label: "Home".to_string(),
-                                            icon: SvgIcon::Kind(IconKind::Box),
+                                            icon: crate::phosphor::phosphor(IconKind::Box),
                                             active: active_tab() == "home",
                                             on_click: move |_| active_tab.set("home".to_string()),
                                         }
                                         BottomNavItem {
                                             label: "Radio".to_string(),
-                                            icon: SvgIcon::Kind(IconKind::Radio),
+                                            icon: crate::phosphor::phosphor(IconKind::Radio),
                                             active: active_tab() == "radio",
                                             on_click: move |_| active_tab.set("radio".to_string()),
                                         }
                                         BottomNavItem {
                                             label: "Chat".to_string(),
-                                            icon: SvgIcon::Kind(IconKind::MessageSquare),
+                                            icon: crate::phosphor::phosphor(IconKind::MessageSquare),
                                             active: active_tab() == "chat",
                                             badge: if with_badges() { Some("3".to_string()) } else { None },
                                             badge_variant: Some(BadgeVariant::Danger),
@@ -279,7 +279,7 @@ pub fn BottomNavigationPage() -> Element {
                                         if tab_count() >= 4 {
                                             BottomNavItem {
                                                 label: "Vault".to_string(),
-                                                icon: SvgIcon::Kind(IconKind::Lock),
+                                                icon: crate::phosphor::phosphor(IconKind::Lock),
                                                 active: active_tab() == "vault",
                                                 disabled: is_vault_disabled(),
                                                 badge: if with_badges() { Some("•".to_string()) } else { None },
@@ -290,7 +290,7 @@ pub fn BottomNavigationPage() -> Element {
                                         if tab_count() >= 5 {
                                             BottomNavItem {
                                                 label: "Setup".to_string(),
-                                                icon: SvgIcon::Kind(IconKind::Settings),
+                                                icon: crate::phosphor::phosphor(IconKind::Settings),
                                                 active: active_tab() == "setup",
                                                 on_click: move |_| active_tab.set("setup".to_string()),
                                             }

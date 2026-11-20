@@ -154,7 +154,7 @@ pub fn IndicatorPage() -> Element {
                                 processing: *processing.read(),
                                 Button {
                                     variant: ButtonVariant::Primary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Info, size: 16 } },
+                                    left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Info), size: 16 } },
                                     "Notifiche"
                                 }
                             }

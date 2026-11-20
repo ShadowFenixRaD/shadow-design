@@ -78,7 +78,7 @@ pub fn ListsPage() -> Element {
     marker: Some(ListMarker::Custom),
     spacing: ListSpacing::Sm,
     size: ListSize::Md,
-    icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" } },
+    icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), class: "w-4 h-4 sd-text-accent" } },
     ListItem { "Post-quantum end-to-end encryption" }
     ListItem { "Zero-trust P2P mesh routing protocol" }
     ListItem { "Decentralized node synchronization" }
@@ -108,7 +108,7 @@ pub fn ListsPage() -> Element {
                                 center: center(),
                                 icon: if use_custom_icons() {
                                     Some(rsx! {
-                                        Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" }
+                                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), class: "w-4 h-4 sd-text-accent" }
                                     })
                                 } else {
                                     None
@@ -276,19 +276,19 @@ pub fn ListsPage() -> Element {
                         List {
                             spacing: ListSpacing::Md,
                             ListItem {
-                                icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-emerald-400" } },
+                                icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), class: "w-4 h-4 text-emerald-400" } },
                                 "Connection established successfully (TLS 1.3)"
                             }
                             ListItem {
-                                icon: rsx! { Icon { kind: IconKind::AlertTriangle, class: "w-4 h-4 text-amber-400" } },
+                                icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::AlertTriangle), class: "w-4 h-4 text-amber-400" } },
                                 "Detected latency exceeding 45ms"
                             }
                             ListItem {
-                                icon: rsx! { Icon { kind: IconKind::Flame, class: "w-4 h-4 text-rose-400" } },
+                                icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Flame), class: "w-4 h-4 text-rose-400" } },
                                 "Node flagged for thermal overload"
                             }
                             ListItem {
-                                icon: rsx! { Icon { kind: IconKind::Shield, class: "w-4 h-4 text-cyan-400" } },
+                                icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Shield), class: "w-4 h-4 text-cyan-400" } },
                                 "Biometric signature validated by ShadowID"
                             }
                         }

@@ -17,8 +17,7 @@ pub fn IconsPage() -> Element {
         .filter(|k| k.name().to_lowercase().contains(&search_term))
         .collect();
 
-    let code_snippet = r#"Icon {
-    kind: IconKind::Sparkles,
+    let code_snippet = r#"RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles),
     size: 20,
 }"#;
 
@@ -51,7 +50,7 @@ pub fn IconsPage() -> Element {
                     TextInput {
                         value: search,
                         placeholder: "Search icon (e.g. Check, Chevron, User)...".to_string(),
-                        left_icon: SvgIcon::Kind(IconKind::Search),
+                        left_icon: crate::phosphor::phosphor(IconKind::Search),
                     }
                 }
                 div { class: "flex items-center gap-3 text-xs text-zinc-300 font-mono",
@@ -111,13 +110,13 @@ pub fn IconsPage() -> Element {
                 }
                 div { class: "flex items-center gap-4 mt-2",
                     span { class: "sd-text-accent",
-                        Icon { kind: IconKind::Sparkles, size: 24 }
+                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 24 }
                     }
                     span { class: "text-emerald-400",
-                        Icon { kind: IconKind::CheckCircle, size: 24 }
+                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), size: 24 }
                     }
                     span { class: "text-cyan-400",
-                        Icon { kind: IconKind::Code, size: 24 }
+                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Code), size: 24 }
                     }
                 }
             }

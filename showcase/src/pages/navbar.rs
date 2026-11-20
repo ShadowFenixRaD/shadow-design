@@ -47,7 +47,7 @@ pub fn NavbarDemoPage() -> Element {
     let code_snippet = r#"Navbar {
     brand: rsx! {
         div { class: "flex items-center gap-2",
-            Icon { kind: IconKind::Terminal, size: 18 }
+            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Terminal), size: 18 }
             span { class: "font-bold text-white tracking-tight", "AppStudio" }
         }
     },
@@ -79,7 +79,7 @@ pub fn NavbarDemoPage() -> Element {
                             brand: rsx! {
                                 div { class: "flex items-center gap-2.5",
                                     div { class: "w-7 h-7 rounded-lg bg-white/[0.08] border sd-border-accent flex items-center justify-center sd-text-accent-bright",
-                                        Icon { kind: IconKind::Layers, size: 16 }
+                                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Layers), size: 16 }
                                     }
                                     div { class: "flex flex-col leading-none",
                                         span { class: "font-bold text-white text-sm tracking-tight", "ShadowOS" }
@@ -94,7 +94,7 @@ pub fn NavbarDemoPage() -> Element {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Primary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 13 } },
+                                    left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 13 } },
                                     "Sign In"
                                 }
                             }

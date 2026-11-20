@@ -58,7 +58,7 @@ Dropdown {
     trigger: rsx! {
         Button {
             variant: ButtonVariant::Primary,
-            right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
+            right_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronDown), size: 14 } },
             "Actions Menu"
         }
     },
@@ -76,7 +76,7 @@ Dropdown {
     trigger: rsx! {
         Button {
             variant: ButtonVariant::Secondary,
-            right_icon: rsx! { Icon { kind: IconKind::ChevronUp, size: 14 } },
+            right_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronUp), size: 14 } },
             "Top Menu"
         }
     },
@@ -109,7 +109,7 @@ Dropdown {
                                     trigger: rsx! {
                                         Button {
                                             variant: ButtonVariant::Primary,
-                                            right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
+                                            right_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronDown), size: 14 } },
                                             "Quick Actions (Down)"
                                         }
                                     },
@@ -159,7 +159,7 @@ Dropdown {
                                     trigger: rsx! {
                                         Button {
                                             variant: ButtonVariant::Secondary,
-                                            right_icon: rsx! { Icon { kind: IconKind::ChevronUp, size: 14 } },
+                                            right_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronUp), size: 14 } },
                                             "Bottom Options (Up)"
                                         }
                                     },

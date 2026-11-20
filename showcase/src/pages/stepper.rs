@@ -57,7 +57,7 @@ pub fn StepperPage() -> Element {
         step: 0,
         label: "Identity".to_string(),
         description: Some("HSM Keys & ID".to_string()),
-        icon: Some(SvgIcon::Kind(IconKind::Key)),
+        icon: Some(crate::phosphor::phosphor(IconKind::Key)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
             "Step 1 content..."
         }
@@ -66,7 +66,7 @@ pub fn StepperPage() -> Element {
         step: 1,
         label: "Mesh Network".to_string(),
         description: Some("P2P Topology".to_string()),
-        icon: Some(SvgIcon::Kind(IconKind::Radio)),
+        icon: Some(crate::phosphor::phosphor(IconKind::Radio)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
             "Step 2 content..."
         }
@@ -75,7 +75,7 @@ pub fn StepperPage() -> Element {
         step: 2,
         label: "Security".to_string(),
         description: Some("Post-Quantum ML-KEM".to_string()),
-        icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
+        icon: Some(crate::phosphor::phosphor(IconKind::ShieldCheck)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
             "Step 3 content..."
         }
@@ -191,7 +191,7 @@ pub fn StepperPage() -> Element {
                                     step: 0,
                                     label: "Identity".to_string(),
                                     description: Some("HSM Keys & ID".to_string()),
-                                    icon: Some(SvgIcon::Kind(IconKind::Key)),
+                                    icon: Some(crate::phosphor::phosphor(IconKind::Key)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
                                         div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 1: Node Identity Definition" }
                                         div { class: "max-w-md space-y-3",
@@ -210,7 +210,7 @@ pub fn StepperPage() -> Element {
                                     step: 1,
                                     label: "Mesh Network".to_string(),
                                     description: Some("P2P Topology".to_string()),
-                                    icon: Some(SvgIcon::Kind(IconKind::Radio)),
+                                    icon: Some(crate::phosphor::phosphor(IconKind::Radio)),
                                     state: if simulate_error() && active_step() == 1 { Some(StepState::Error) } else { None },
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
                                         div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 2: Radio Channel Configuration" }
@@ -240,7 +240,7 @@ pub fn StepperPage() -> Element {
                                     step: 2,
                                     label: "Security".to_string(),
                                     description: Some("Post-Quantum ML-KEM".to_string()),
-                                    icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
+                                    icon: Some(crate::phosphor::phosphor(IconKind::ShieldCheck)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
                                         div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 3: Quantum Cryptography Parameters" }
                                         div { class: "space-y-3",
@@ -260,7 +260,7 @@ pub fn StepperPage() -> Element {
                                             div {
                                                 class: "w-12 h-12 rounded-full bg-white/[0.08] border sd-border-accent sd-text-accent-bright flex items-center justify-center mx-auto shadow-lg",
                                                 style: "box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);",
-                                                Icon { kind: IconKind::Check, size: 24 }
+                                                RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Check), size: 24 }
                                             }
                                             div {
                                                 Heading { order: HeadingOrder::H3, "Provisioning Complete!" }

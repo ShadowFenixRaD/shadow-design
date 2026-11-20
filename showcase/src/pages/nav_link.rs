@@ -80,7 +80,7 @@ pub fn NavLinkPage() -> Element {
     NavLink {
         label: "P2P Mesh Nodes".to_string(),
         description: Some("12 router topology".to_string()),
-        icon: SvgIcon::Kind(IconKind::Server),
+        icon: crate::phosphor::phosphor(IconKind::Server),
         active: true,
         badge: Some("12".to_string()),
         badge_variant: Some(BadgeVariant::Default),
@@ -195,14 +195,14 @@ pub fn NavLinkPage() -> Element {
                                         NavLink {
                                             label: "Dashboard".to_string(),
                                             description: if with_desc() { Some("Node & cluster overview".to_string()) } else { None },
-                                            icon: SvgIcon::Kind(IconKind::Box),
+                                            icon: crate::phosphor::phosphor(IconKind::Box),
                                             active: active_id() == "dashboard",
                                             on_click: move |_| active_id.set("dashboard".to_string()),
                                         }
                                         NavLink {
                                             label: "Network Analytics".to_string(),
                                             description: if with_desc() { Some("Live latency & throughput".to_string()) } else { None },
-                                            icon: SvgIcon::Kind(IconKind::SignalHigh),
+                                            icon: crate::phosphor::phosphor(IconKind::SignalHigh),
                                             active: active_id() == "analytics",
                                             badge: if with_badge() { Some("LIVE".to_string()) } else { None },
                                             badge_variant: Some(BadgeVariant::Success),
@@ -217,7 +217,7 @@ pub fn NavLinkPage() -> Element {
                                         NavLink {
                                             label: "P2P Mesh Nodes".to_string(),
                                             description: if with_desc() { Some("12 router topology".to_string()) } else { None },
-                                            icon: SvgIcon::Kind(IconKind::Server),
+                                            icon: crate::phosphor::phosphor(IconKind::Server),
                                             active: active_id() == "mesh",
                                             badge: if with_badge() { Some("12".to_string()) } else { None },
                                             badge_variant: Some(BadgeVariant::Default),
@@ -240,7 +240,7 @@ pub fn NavLinkPage() -> Element {
                                         }
                                         NavLink {
                                             label: "P2P Radio Channels".to_string(),
-                                            icon: SvgIcon::Kind(IconKind::Radio),
+                                            icon: crate::phosphor::phosphor(IconKind::Radio),
                                             badge: if with_badge() { Some("NEW".to_string()) } else { None },
                                             badge_variant: Some(BadgeVariant::Warning),
                                         }
@@ -253,14 +253,14 @@ pub fn NavLinkPage() -> Element {
                                         NavLink {
                                             label: "HSM Encryption".to_string(),
                                             description: if with_desc() { Some("Post-Quantum ML-KEM".to_string()) } else { None },
-                                            icon: SvgIcon::Kind(IconKind::Lock),
+                                            icon: crate::phosphor::phosphor(IconKind::Lock),
                                             active: active_id() == "security",
                                             disabled: is_disabled(),
                                             on_click: move |_| active_id.set("security".to_string()),
                                         }
                                         NavLink {
                                             label: "Audit Log & Events".to_string(),
-                                            icon: SvgIcon::Kind(IconKind::Terminal),
+                                            icon: crate::phosphor::phosphor(IconKind::Terminal),
                                         }
                                     }
                                 }
@@ -310,7 +310,7 @@ pub fn NavLinkPage() -> Element {
                         NavLink {
                             label: "Hardware Encryption".to_string(),
                             description: Some("FIPS 140-3 HSM Module".to_string()),
-                            icon: SvgIcon::Kind(IconKind::Lock),
+                            icon: crate::phosphor::phosphor(IconKind::Lock),
                         }
                     }
 
@@ -318,7 +318,7 @@ pub fn NavLinkPage() -> Element {
                         span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "With Counter Badge" }
                         NavLink {
                             label: "System Notifications".to_string(),
-                            icon: SvgIcon::Kind(IconKind::AlertCircle),
+                            icon: crate::phosphor::phosphor(IconKind::AlertCircle),
                             badge: Some("8 NEW".to_string()),
                             badge_variant: Some(BadgeVariant::Danger),
                         }
@@ -329,7 +329,7 @@ pub fn NavLinkPage() -> Element {
                         NavLink {
                             label: "Limited Root Access".to_string(),
                             description: Some("Administrative privileges required".to_string()),
-                            icon: SvgIcon::Kind(IconKind::Shield),
+                            icon: crate::phosphor::phosphor(IconKind::Shield),
                             disabled: true,
                         }
                     }

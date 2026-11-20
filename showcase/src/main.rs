@@ -4,6 +4,7 @@ pub use shadow_design::VERSION;
 
 mod components;
 mod pages;
+pub mod phosphor;
 
 use components::Layout;
 use pages::{

@@ -13,17 +13,17 @@ pub fn BreadcrumbsPage() -> Element {
     let items_data = vec![
         BreadcrumbData::new("Root")
             .with_href("#/dashboard")
-            .with_icon(SvgIcon::Kind(IconKind::Box)),
+            .with_icon(crate::phosphor::phosphor(IconKind::Box)),
         BreadcrumbData::new("Infrastructure")
             .with_href("#/infrastructure")
-            .with_icon(SvgIcon::Kind(IconKind::Server)),
+            .with_icon(crate::phosphor::phosphor(IconKind::Server)),
         BreadcrumbData::new("P2P Mesh Nodes")
             .with_href("#/mesh-nodes")
-            .with_icon(SvgIcon::Kind(IconKind::Wifi)),
+            .with_icon(crate::phosphor::phosphor(IconKind::Wifi)),
         BreadcrumbData::new("Security & Encryption")
             .with_href("#/security")
-            .with_icon(SvgIcon::Kind(IconKind::ShieldCheck)),
-        BreadcrumbData::new("Audit Log #42").with_icon(SvgIcon::Kind(IconKind::Lock)),
+            .with_icon(crate::phosphor::phosphor(IconKind::ShieldCheck)),
+        BreadcrumbData::new("Audit Log #42").with_icon(crate::phosphor::phosphor(IconKind::Lock)),
     ];
 
     let items_without_icons = items_data
