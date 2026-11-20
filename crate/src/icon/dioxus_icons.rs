@@ -1,0 +1,55 @@
+use dioxus::prelude::*;
+
+use super::IconKind;
+
+/// Translates an `IconKind` into a `dioxus_icons` component element when available.
+pub fn translate(kind: IconKind) -> Option<Element> {
+    let elem = match kind {
+        IconKind::ChevronRight => rsx! { ::dioxus_icons::lucide::ChevronRight {} },
+        IconKind::ChevronDown => rsx! { ::dioxus_icons::lucide::ChevronDown {} },
+        IconKind::ChevronLeft => rsx! { ::dioxus_icons::lucide::ChevronLeft {} },
+        IconKind::ChevronUp => rsx! { ::dioxus_icons::lucide::ChevronUp {} },
+        IconKind::Check => rsx! { ::dioxus_icons::lucide::Check {} },
+        IconKind::Copy => rsx! { ::dioxus_icons::lucide::Copy {} },
+        IconKind::X => rsx! { ::dioxus_icons::lucide::X {} },
+        IconKind::AlertTriangle => rsx! { ::dioxus_icons::lucide::TriangleAlert {} },
+        IconKind::AlertCircle => rsx! { ::dioxus_icons::lucide::CircleAlert {} },
+        IconKind::Info => rsx! { ::dioxus_icons::lucide::Info {} },
+        IconKind::CheckCircle => rsx! { ::dioxus_icons::lucide::CircleCheck {} },
+        IconKind::XCircle => rsx! { ::dioxus_icons::lucide::CircleX {} },
+        IconKind::Search => rsx! { ::dioxus_icons::lucide::Search {} },
+        IconKind::Sparkles => rsx! { ::dioxus_icons::lucide::Sparkles {} },
+        IconKind::Settings => rsx! { ::dioxus_icons::lucide::Settings {} },
+        IconKind::Code => rsx! { ::dioxus_icons::lucide::Code {} },
+        IconKind::Layers => rsx! { ::dioxus_icons::lucide::Layers {} },
+        IconKind::Terminal => rsx! { ::dioxus_icons::lucide::Terminal {} },
+        IconKind::Palette => rsx! { ::dioxus_icons::lucide::Palette {} },
+        IconKind::Eye => rsx! { ::dioxus_icons::lucide::Eye {} },
+        IconKind::EyeOff => rsx! { ::dioxus_icons::lucide::EyeOff {} },
+        IconKind::ExternalLink => rsx! { ::dioxus_icons::lucide::ExternalLink {} },
+        IconKind::Sun => rsx! { ::dioxus_icons::lucide::Sun {} },
+        IconKind::Moon => rsx! { ::dioxus_icons::lucide::Moon {} },
+        IconKind::Box => rsx! { ::dioxus_icons::lucide::Box {} },
+        IconKind::Menu => rsx! { ::dioxus_icons::lucide::Menu {} },
+        IconKind::Send => rsx! { ::dioxus_icons::lucide::Send {} },
+        IconKind::MessageSquare => rsx! { ::dioxus_icons::lucide::MessageSquare {} },
+        IconKind::Paperclip => rsx! { ::dioxus_icons::lucide::Paperclip {} },
+        IconKind::CheckCheck => rsx! { ::dioxus_icons::lucide::CheckCheck {} },
+        IconKind::Clock => rsx! { ::dioxus_icons::lucide::Clock {} },
+        IconKind::Lock => rsx! { ::dioxus_icons::lucide::Lock {} },
+        IconKind::Shield => rsx! { ::dioxus_icons::lucide::Shield {} },
+        IconKind::ShieldCheck => rsx! { ::dioxus_icons::lucide::ShieldCheck {} },
+        IconKind::Key => rsx! { ::dioxus_icons::lucide::Key {} },
+        IconKind::Plus => rsx! { ::dioxus_icons::lucide::Plus {} },
+        IconKind::Trash2 => rsx! { ::dioxus_icons::lucide::Trash2 {} },
+        IconKind::Calendar => rsx! { ::dioxus_icons::lucide::Calendar {} },
+        IconKind::Upload => rsx! { ::dioxus_icons::lucide::Upload {} },
+        IconKind::Download => rsx! { ::dioxus_icons::lucide::Download {} },
+        IconKind::Table => rsx! { ::dioxus_icons::lucide::Table {} },
+        IconKind::Wifi => rsx! { ::dioxus_icons::lucide::Wifi {} },
+        IconKind::Bluetooth => rsx! { ::dioxus_icons::lucide::Bluetooth {} },
+        IconKind::Radio => rsx! { ::dioxus_icons::lucide::Radio {} },
+        _ => return None,
+    };
+    Some(elem)
+}
