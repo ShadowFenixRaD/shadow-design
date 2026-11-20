@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
-## [Unreleased]
+## [0.6.0] — 2026-11-20
 
 ### Added & Improved
 - **RichTextEditor Overhaul (`rich_text`)**: Rebuilt with WYSIWYG, raw Markdown, and Split modes (`RichTextMode`), modular toolbar primitives (`RichTextToolbar`, `RichTextControlsGroup`, `RichTextControl`, `RichTextCommand`), active formatting detection, cursor-preserving Markdown edits, safe URL validation, and `Locale` integration.
