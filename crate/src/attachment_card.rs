@@ -2,17 +2,17 @@ use dioxus::prelude::*;
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Scheda allegato file specializzata costruita sul motore unificato `Card`.
-/// Offre una API pulita, focalizzata e potente per visualizzare allegati e documenti in chat:
-/// - `title`: Nome del file o documento
-/// - `avatar`: Elemento avatar o icona (fallback a thumbnail `avatar_src`, icona o paperclip)
-/// - `subtitle`: Sottotitolo con tipo e dimensione del file (es. "PDF • 2.4 MB")
-/// - `image`: Immagine facoltativa a tutta larghezza in basso con ritaglio ai bordi
-/// - `progress`: Avanzamento di trasferimento facoltativo (0.0 .. 100.0)
-/// - `description`: Descrizione o testo opzionale
-/// - `on_download`: Callback per generare il bottone di download
-/// - `on_share`: Callback per generare il bottone di condivisione
-/// - `buttons`: Slot aggiuntivo per azioni o pulsanti personalizzati
+/// Specialized file attachment card built on top of the unified `Card` engine.
+/// Provides a clean, focused API for displaying attachments and documents in chat:
+/// - `title`: Name of the file or document
+/// - `avatar`: Avatar or icon element (falls back to `avatar_src` thumbnail, icon, or paperclip)
+/// - `subtitle`: Subtitle with file type and size (e.g. "PDF • 2.4 MB")
+/// - `image`: Optional full-width bottom image clipped to the card edges
+/// - `progress`: Optional transfer progress (`0.0 .. 100.0`)
+/// - `description`: Optional description or text
+/// - `on_download`: Callback that renders the download button
+/// - `on_share`: Callback that renders the share button
+/// - `buttons`: Additional slot for custom actions or buttons
 #[component]
 pub fn AttachmentCard(
     #[props(default)] title: String,

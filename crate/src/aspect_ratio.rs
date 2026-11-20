@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
-/// Contenitore per vincolare il rapporto di forma (Aspect Ratio) di media, video, canvas o iframe,
-/// prevenendo il Cumulative Layout Shift (CLS) e garantendo scalabilità responsive.
+/// Container that enforces the aspect ratio of media, video, canvas, or iframe elements,
+/// preventing Cumulative Layout Shift (CLS) and ensuring responsive scaling.
 #[component]
 pub fn AspectRatio(
     #[props(default = 16.0 / 9.0)] ratio: f64,

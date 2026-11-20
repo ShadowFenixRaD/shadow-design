@@ -69,13 +69,15 @@
 //! ### What [`STYLES`] Includes
 //!
 //! - **CSS Preflight Reset**: Normalizes browser default styles (`button`, `input`, `select`, etc.) to eliminate native browser artifacts.
+//! - **Pure-Black Void & `--sd-*` Design Tokens**: Anchored on a `#000000` pure-black void (`--sd-surface-void`) with layered optical depth (`--sd-surface-primary..tertiary`) and self-contained `--sd-*` CSS custom properties for accents, text, borders, shadows, and status ramps.
 //! - **Elevation Layers & Z-Index Stack**: Mathematically sound z-index scale (`_zindex.scss`) preventing dropdown, modal, drawer, or tooltip clipping.
-//! - **Built-in Theme Presets**: Design tokens for 5 core presets:
-//!   - `Ultraviolet Shadow` (Default): Deep black (`#000000`) with purple accents and specular highlights.
-//!   - `Obsidian Titanium`: Strict monochrome silver and titanium finish.
-//!   - `Crimson Phoenix`: Deep black with vibrant phoenix crimson glow.
-//!   - `Cyber Cyan`: High-contrast electric cyan aesthetic.
-//!   - `Emerald Matrix`: Crisp emerald green telemetry style.
+//! - **6 Built-in Theme Presets**: Design tokens and runtime presets via `Theme`:
+//!   - `Theme::shadow()` (`Ultraviolet Shadow`, Default): Pure-black `#000000` void (`--sd-surface-void`) with ultraviolet purple accents and specular highlights.
+//!   - `Theme::obsidian()` (`Obsidian Titanium`): Strict monochrome silver and titanium finish.
+//!   - `Theme::crimson()` (`Crimson Phoenix`): Deep black with vibrant phoenix crimson glow.
+//!   - `Theme::cyan()` (`Cyber Cyan`): High-contrast electric cyan aesthetic.
+//!   - `Theme::emerald()` (`Emerald Matrix`): Crisp emerald green telemetry style.
+//!   - `Theme::cartoon()` (`Cartoon`): High-contrast neo-brutalist aesthetic with crisp borders and hard block shadows.
 //! - **Micro-Interactions**: Tactile button press feedback, smooth hover states, and ambient glow matrix.
 //! - **Keyframe Animations**: Smooth slide-in toast notifications, dialog zoom scaling, accordion unrolls, and indeterminate loaders.
 //!
@@ -144,6 +146,50 @@
 //! | `coachmark` | `coachmark` | Step-by-step user onboarding guide bubble with step indicators |
 //! | `speed_dial` | `speed_dial` | Floating action button (FAB) with radial/linear expandable action items |
 //! | `affix` | `affix` | Fixed screen-coordinate overlay containers and BackToTop scroll trigger |
+//! | `serde` | `theme`, `select` | Optional JSON serialization/deserialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
+//! | `list` | `list` | Styled ordered and unordered lists with custom icon markers |
+//! | `timeline` | `timeline` | Chronological event timelines with active progress and custom bullets |
+//! | `table` | `table` | Sortable, paginated data tables with selection and loading overlay support |
+//! | `layout_primitives` | `group`, `stack` | Convenience feature re-exporting layout primitives (`group` and `stack`) |
+//! | `burger` | `burger` | Animated hamburger menu toggle button |
+//! | `close_button` | `close_button` | Accessible icon close button for modals, alerts, and inputs |
+//! | `copy_button` | `copy_button` | One-click clipboard copy button with confirmation feedback |
+//! | `indicator` | `indicator` | Corner status dots, badges, and live pulse indicators |
+//! | `highlight` | `highlight` | Substring text highlighter for search results and matches |
+//! | `loading_overlay` | `loading_overlay` | Translucent blur/dimmer overlay with centered spinner |
+//! | `fieldset` | `fieldset` | Accessible form fieldset container with legend and disabled propagation |
+//! | `marquee_selection` | `marquee_selection` | Drag-box multi-item marquee selection surface |
+//! | `keytip` | `keytip` | Keyboard shortcut badge overlay (`Alt` / access key hints) |
+//! | `form` | `form` | Structured form state, validation, and submission helpers |
+//! | `hooks` | `hooks` | Utility Dioxus hooks (`use_disclosure`, `use_clipboard`, `use_media_query`, etc.) |
+//! | `command_palette` | `command_palette` | Keyboard-driven `Ctrl+K` command launcher and search modal |
+//! | `date_picker` | `date_picker` | Calendar date picker and date input with range and locale support |
+//! | `dropzone` | `dropzone` | Drag-and-drop file upload zone with MIME type and size validation |
+//! | `resizable` | `resizable` | Resizable split panes and panel groups with drag handles |
+//! | `carousel` | `carousel` | Multi-slide media/content carousel with indicators and navigation |
+//! | `virtual_list` | `virtual_list` | Windowed virtualized list for high-volume datasets |
+//! | `code_highlight` | `code_highlight` | Syntax-highlighted code blocks with line numbers and copy action |
+//! | `charts` | `chart` | Umbrella feature enabling the complete SVG data visualization chart suite |
+//! | `chart_core` | `chart` | Core chart scales, axes, legends, tooltips, and theme palettes |
+//! | `chart_primitives` | `chart` | Shared SVG chart canvas, gridlines, and geometric primitives |
+//! | `chart_area` | `chart::area` | Stacked and smooth SVG area charts |
+//! | `chart_bar` | `chart::bar` | Vertical, horizontal, grouped, and stacked SVG bar charts |
+//! | `chart_line` | `chart::line` | Multi-series SVG line charts with curves and point markers |
+//! | `chart_pie` | `chart::pie` | SVG pie and donut charts with interactive slices |
+//! | `chart_radar` | `chart::radar` | Multi-axis SVG radar / spider charts |
+//! | `chart_scatter` | `chart::scatter` | SVG scatter and bubble plots |
+//! | `chart_sparkline` | `chart::sparkline` | Compact inline SVG sparkline trend charts |
+//! | `chart_gauge` | `chart::gauge` | Radial arc gauge and progress meter charts |
+//! | `chart_heatmap` | `chart::heatmap` | Matrix SVG heatmap charts with color scales |
+//! | `rich_text` | `rich_text` | Rich text editor with formatting toolbar and block controls |
+//! | `document_card` | `document_card` | Document preview card with metadata, author avatar, and actions |
+//! | `masonry` | `masonry` | Responsive multi-column masonry layout grid |
+//! | `media_card` | `media_card` | Media card combining aspect-ratio previews, metadata, and actions |
+//! | `navigation_menu` | `navigation_menu` | Multi-level horizontal navigation menu with mega-panel dropdowns |
+//! | `overflow_set` | `overflow_set` | Responsive toolbar that collapses overflowing items into a menu |
+//! | `transfer_list` | `transfer_list` | Dual-list item transfer picker with search and bulk actions |
+//! | `facepile` | `facepile` | Overlapping collaborator avatar stack with overflow popover |
+//! | `activity_feed` | `activity_feed` | Chronological activity stream with reactions and reply composer |
 //!
 //! ## 🎨 Reactive Theming vs. Zero-Cost Static Fallback
 //!
@@ -156,12 +202,16 @@
 
 use dioxus::prelude::*;
 
+/// Current version of `shadow-design` defined in `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// Master SCSS stylesheet asset provided by the Shadow Design library.
 ///
 /// This asset points to `/scss/main.scss` packaged inside the crate and is processed
 /// natively by Dioxus 0.7's [`asset!`] macro. It contains the complete styling engine:
-/// preflight reset, typography, theme color variables, surface elevation layers,
-/// component classes (`.sd-btn`, `.sd-card`, `.sd-input`, etc.), and keyframe animations.
+/// preflight reset, typography, `--sd-*` theme color variables (including the `#000000`
+/// `--sd-surface-void` foundation), surface elevation layers, component classes
+/// (`.sd-btn`, `.sd-card`, `.sd-input`, etc.), and keyframe animations.
 ///
 /// ### Usage in Dioxus
 ///
@@ -188,9 +238,6 @@ use dioxus::prelude::*;
 ///
 /// Downstream projects do not need Node.js, npm, or Tailwind CLI; Dioxus bundles
 /// the SCSS stylesheet automatically.
-/// Current version of `shadow-design` defined in Cargo.toml.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
 pub const STYLES: Asset = asset!("/scss/main.scss");
 
 pub mod a11y;

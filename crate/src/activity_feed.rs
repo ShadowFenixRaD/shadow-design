@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
 use crate::icon::{Icon, IconKind};
 
-/// Singolo commento o risposta all'interno di un evento di attività.
+/// Single comment or reply within an activity event.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ActivityComment {
     pub author: PersonaProps,
@@ -22,7 +22,7 @@ impl ActivityComment {
     }
 }
 
-/// Singolo evento di attività collaborativa per timeline o feed.
+/// Single collaborative activity event for timelines or feeds.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ActivityEvent {
     pub id: String,
@@ -88,7 +88,7 @@ impl ActivityEvent {
     }
 }
 
-/// Singola riga di attività con connettore, icona evento e commenti inline.
+/// Single activity row with connector, event icon, and inline comments.
 #[component]
 pub fn ActivityItem(
     event: ActivityEvent,
@@ -224,7 +224,7 @@ pub fn ActivityItem(
     }
 }
 
-/// Feed completo di attività collaborative per audit log, timeline notifiche e workspace feed.
+/// Full collaborative activity feed for audit logs, notification timelines, and workspace feeds.
 #[component]
 pub fn ActivityFeed(
     #[props(default)] items: Vec<ActivityEvent>,
