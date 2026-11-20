@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind};
 
-/// Orientamento per il layout del gruppo radio.
+/// Orientation for the radio group layout.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum RadioOrientation {
     #[default]
@@ -21,7 +21,7 @@ impl RadioOrientation {
     }
 }
 
-/// Contesto condiviso fornito da `RadioGroup` ai componenti `Radio` e `RadioCard` figli.
+/// Shared context provided by `RadioGroup` to child `Radio` and `RadioCard` components.
 #[derive(Clone, PartialEq)]
 pub struct RadioContext {
     pub value: Signal<String>,
@@ -29,10 +29,10 @@ pub struct RadioContext {
     pub disabled: bool,
 }
 
-/// Raggruppamento semantico per pulsanti radio mutualmente esclusivi.
+/// Semantic grouping for mutually exclusive radio buttons.
 #[component]
 pub fn RadioGroup(
-    value: Signal<String>,
+    #[props(optional)] value: Option<Signal<String>>,
     #[props(default)] name: Option<String>,
     #[props(default)] orientation: RadioOrientation,
     #[props(default)] label: Option<String>,
@@ -41,8 +41,9 @@ pub fn RadioGroup(
     #[props(default)] disabled: bool,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
+    let value = crate::util::use_controllable_signal(value, String::new);
     let group_id = crate::a11y::use_unique_id("sd-radio-group", id);
     let name_str = name.clone().unwrap_or_else(|| group_id.clone());
 
@@ -54,19 +55,7 @@ pub fn RadioGroup(
 
     let orient_class = orientation.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("radio_group").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("radio_group", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("radio_group", &class);
 
     let is_err = error.is_some();
 
@@ -91,7 +80,12 @@ pub fn RadioGroup(
             }
 
             if let Some(err) = &error {
-                p { class: "sd-radio-group-error", "{err}" }
+                p {
+                    class: "sd-radio-group-error",
+                    role: "alert",
+                    crate::icon::Icon { kind: crate::icon::IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
+                }
             } else if let Some(help) = &help_text {
                 p { class: "sd-radio-group-help", "{help}" }
             }
@@ -99,7 +93,7 @@ pub fn RadioGroup(
     }
 }
 
-/// Pulsante radio classico circolare con dot centrale animato ed etichetta/descrizione.
+/// Classic circular radio button with an animated center dot and label/description.
 #[component]
 pub fn Radio(
     value: String,
@@ -195,7 +189,7 @@ pub fn Radio(
     }
 }
 
-/// Scheda di selezione radio ricca con icona, titolo, descrizione, badge opzionale e glow attivo.
+/// Rich radio selection card with icon, title, description, optional badge, and active glow.
 #[component]
 pub fn RadioCard(
     value: String,

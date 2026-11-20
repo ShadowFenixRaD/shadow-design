@@ -16,31 +16,31 @@ pub fn ProgressPage() -> Element {
             name: "value",
             r#type: "f32",
             default: "0.0",
-            description: "Percentuale di avanzamento da 0.0 a 100.0",
+            description: "Progress percentage from 0.0 to 100.0",
         },
         PropRow {
             name: "size",
             r#type: "ProgressSize",
             default: "ProgressSize::Md",
-            description: "Spessore della barra: Sm (4px), Md (8px), Lg (12px)",
+            description: "Bar thickness: Sm (4px), Md (8px), Lg (12px)",
         },
         PropRow {
             name: "variant",
             r#type: "ProgressVariant",
             default: "ProgressVariant::Primary",
-            description: "Variante cromatica: Primary (neon accent), Success, Warning, Danger",
+            description: "Color variant: Primary (neon accent), Success, Warning, Danger",
         },
         PropRow {
             name: "indeterminate",
             r#type: "bool",
             default: "false",
-            description: "Attiva l'animazione shimmer continua per caricamenti infiniti o scansioni beacon",
+            description: "Activates continuous shimmer animation for infinite loading or beacon scans",
         },
         PropRow {
             name: "show_label",
             r#type: "bool",
             default: "false",
-            description: "Mostra automaticamente l'etichetta percentuale (es. '68%')",
+            description: "Automatically displays percentage label (e.g. '68%')",
         },
     ];
 
@@ -55,8 +55,8 @@ pub fn ProgressPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Progress & Barra di Avanzamento" }
-                Text { dimmed: true, size: TextSize::Sm, "Barra di progressione fluida per upload chunked, trasferimento file P2P, benchmarking latenza e scansioni radio." }
+                Heading { order: HeadingOrder::H2, "Progress & Progress Bar" }
+                Text { dimmed: true, size: TextSize::Sm, "Smooth progress bar for chunked uploads, P2P file transfers, latency benchmarking, and radio scans." }
             }
 
             FeatureBanner { feature_name: "progress" }
@@ -64,8 +64,7 @@ pub fn ProgressPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
-                        // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col justify-center min-h-[160px] shadow-inner space-y-4",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col justify-center min-h-[160px] shadow-inner space-y-4",
                             ProgressBar {
                                 value: progress_val(),
                                 size: selected_size(),
@@ -75,16 +74,15 @@ pub fn ProgressPage() -> Element {
                             }
                         }
 
-                        // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Spessore Barra (Size):" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Bar Thickness (Size):" }
                                 div { class: "flex gap-2",
                                     for s in [ProgressSize::Sm, ProgressSize::Md, ProgressSize::Lg] {
                                         button {
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -100,53 +98,54 @@ pub fn ProgressPage() -> Element {
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Variante Cromatica:" }
-                                div { class: "flex flex-wrap gap-1.5",
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Color Variant:" }
+                                div { class: "flex flex-wrap gap-2",
                                     for v in [ProgressVariant::Primary, ProgressVariant::Success, ProgressVariant::Warning, ProgressVariant::Danger] {
                                         button {
                                             r#type: "button",
                                             class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
                                             onclick: move |_| selected_variant.set(v),
-                                            "{v:?}"
+                                            match v {
+                                                ProgressVariant::Primary => "Primary",
+                                                ProgressVariant::Success => "Success",
+                                                ProgressVariant::Warning => "Warning",
+                                                ProgressVariant::Danger => "Danger",
+                                            }
                                         }
                                     }
                                 }
                             }
 
-                            div { class: "pt-2 border-t border-white/[0.06] space-y-3",
-                                div { class: "space-y-1.5",
-                                    div { class: "flex justify-between text-zinc-400 text-[10px]",
-                                        span { "VALORE:" }
-                                        span { "{progress_val():.0}%" }
-                                    }
-                                    input {
-                                        r#type: "range",
-                                        min: "0",
-                                        max: "100",
-                                        step: "1",
-                                        class: "w-full accent-purple-500 cursor-pointer",
-                                        value: "{progress_val}",
-                                        oninput: move |e| {
-                                            if let Ok(v) = e.value().parse::<f32>() {
-                                                progress_val.set(v);
-                                            }
-                                        },
-                                    }
+                            div {
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Progress Value: {progress_val() as i32}%" }
+                                input {
+                                    r#type: "range",
+                                    min: "0",
+                                    max: "100",
+                                    value: "{progress_val()}",
+                                    class: "w-full accent-purple-500 cursor-pointer",
+                                    oninput: move |e| {
+                                        if let Ok(v) = e.value().parse::<f32>() {
+                                            progress_val.set(v);
+                                        }
+                                    },
                                 }
+                            }
 
-                                div { class: "flex flex-col gap-2 pt-1",
-                                    Checkbox {
-                                        checked: is_indeterminate,
-                                        label: Some("Indeterminato (Scan Shimmer)".to_string()),
-                                    }
-                                    Checkbox {
-                                        checked: show_label,
-                                        label: Some("Mostra Etichetta %".to_string()),
-                                    }
+                            div { class: "pt-2 flex flex-col gap-2 border-t border-white/[0.06]",
+                                Checkbox {
+                                    checked: is_indeterminate,
+                                    label: "Indeterminate Shimmer".to_string(),
+                                    size: CheckboxSize::Sm,
+                                }
+                                Checkbox {
+                                    checked: show_label,
+                                    label: "Show Percentage Label".to_string(),
+                                    size: CheckboxSize::Sm,
                                 }
                             }
                         }

@@ -77,7 +77,8 @@ pub struct ChipProps {
 #[derive(Props, Clone, PartialEq)]
 pub struct ChipGroupProps {
     /// Reactive signal containing the list of currently selected chip values.
-    pub value: Signal<Vec<String>>,
+    #[props(optional)]
+    pub value: Option<Signal<Vec<String>>>,
     /// Whether multiple chips can be selected simultaneously. If false, single-select mode.
     #[props(default = false)]
     pub multiple: bool,
@@ -91,6 +92,7 @@ pub struct ChipGroupProps {
     #[props(default)]
     pub class: Option<String>,
     /// Group children containing [`Chip`] items.
+    #[props(default)]
     pub children: Element,
     /// Callback triggered whenever the selection changes.
     #[props(default)]
@@ -100,8 +102,9 @@ pub struct ChipGroupProps {
 /// Group container managing single or multi-selection across child [`Chip`] items.
 #[component]
 pub fn ChipGroup(props: ChipGroupProps) -> Element {
+    let values = crate::util::use_controllable_signal(props.value, Vec::new);
     use_context_provider(|| ChipGroupContext {
-        values: props.value,
+        values,
         multiple: props.multiple,
         size: props.size,
         variant: props.variant,

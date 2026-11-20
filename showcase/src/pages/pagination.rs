@@ -20,51 +20,51 @@ pub fn PaginationPage() -> Element {
             r#type: "Signal<usize>",
             default: "use_signal(|| 1)",
             description:
-                "Signal reattivo collegato bidirezionalmente alla pagina corrente (1-indexed)",
+                "Bidirectional reactive signal linked to the current page (1-indexed)",
         },
         PropRow {
             name: "total",
             r#type: "usize",
             default: "-",
             description:
-                "Numero totale di pagine calcolato (es. totale_elementi / elementi_per_pagina)",
+                "Total number of calculated pages (e.g., total_items / items_per_page)",
         },
         PropRow {
             name: "siblings",
             r#type: "usize",
             default: "1",
             description:
-                "Numero di pagine adiacenti alla pagina attiva mostrate prima dell'ellissi",
+                "Number of adjacent pages shown before and after the active page before ellipses",
         },
         PropRow {
             name: "boundaries",
             r#type: "usize",
             default: "1",
-            description: "Numero di pagine sempre visibili all'inizio e alla fine del range",
+            description: "Number of always visible pages at the start and end of the range",
         },
         PropRow {
             name: "show_edges",
             r#type: "bool",
             default: "false",
-            description: "Mostra i pulsanti rapidi Prima Pagina («) e Ultima Pagina (»)",
+            description: "Shows First Page («) and Last Page (») jump buttons",
         },
         PropRow {
             name: "show_controls",
             r#type: "bool",
             default: "true",
-            description: "Mostra i pulsanti di navigazione Precedente (‹) e Successivo (›)",
+            description: "Shows Previous (‹) and Next (›) navigation buttons",
         },
         PropRow {
             name: "size",
             r#type: "ControlSize",
             default: "ControlSize::Md",
-            description: "Dimensione dei controlli tattili: ControlSize::Sm, Md o Lg",
+            description: "Control size: ControlSize::Sm, Md, or Lg",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<usize>>",
             default: "None",
-            description: "Callback emessa ad ogni transizione di pagina",
+            description: "Callback emitted on every page transition",
         },
     ];
 
@@ -80,7 +80,6 @@ Pagination {
 }"#
     .to_string();
 
-    // Dati fittizi per la demo interattiva basata sulla pagina attiva
     let current_p = page();
     let records = (1..=4)
         .map(|i| {
@@ -98,7 +97,7 @@ Pagination {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Pagination" }
-                Text { dimmed: true, size: TextSize::Sm, "Barra di navigazione a pagine numerata con calcolo dei salti ellittici, controlli direzionali, salto rapido agli estremi e supporto responsive." }
+                Text { dimmed: true, size: TextSize::Sm, "Numbered pagination navigation bar with elliptic jump calculation, directional controls, quick edge jumps, and responsive support." }
             }
 
             FeatureBanner { feature_name: "pagination" }
@@ -106,51 +105,50 @@ Pagination {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        // Toolbar di configurazione
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Totale Pagine:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Total Pages:" }
                                 div { class: "flex gap-2",
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 8 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| total_pages.set(8),
-                                        "8 Pagine"
+                                        "8 Pages"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 15 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| total_pages.set(15),
-                                        "15 Pagine"
+                                        "15 Pages"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if total_pages() == 30 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| total_pages.set(30),
-                                        "30 Pagine"
+                                        "30 Pages"
                                     }
                                 }
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Taglia Controlli (ControlSize):" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Control Size:" }
                                 div { class: "flex gap-2",
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Sm {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -160,7 +158,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Md {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -170,7 +168,7 @@ Pagination {
                                     button {
                                         r#type: "button",
                                         class: if size() == ControlSize::Lg {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -183,37 +181,35 @@ Pagination {
                             div { class: "flex flex-col justify-center space-y-2 pt-2 md:pt-0 border-t md:border-t-0 md:border-l border-white/[0.06] md:pl-4",
                                 Checkbox {
                                     checked: show_edges,
-                                    label: Some("Mostra Estremi (« / »)".to_string()),
+                                    label: Some("Show Edges (« / »)".to_string()),
                                 }
                                 Checkbox {
                                     checked: show_controls,
-                                    label: Some("Mostra Frecce Precedente/Successivo".to_string()),
+                                    label: Some("Show Prev/Next Controls".to_string()),
                                 }
                                 Checkbox {
                                     checked: is_disabled,
-                                    label: Some("Disabilita Barra".to_string()),
+                                    label: Some("Disable Bar".to_string()),
                                 }
                             }
                         }
 
-                        // Preview box interattiva con Tabella Mockup collegata al segnale
                         div { class: "p-6 rounded-xl bg-zinc-950 border border-white/[0.08] shadow-2xl space-y-6",
                             div { class: "flex items-center justify-between text-xs font-mono text-zinc-400 pb-3 border-b border-white/[0.06]",
-                                span { "TABELLA AUDIT PAGINATA (RECORD REAL-TIME)" }
-                                span { class: "text-purple-400 font-bold", "Pagina {page()} di {total_pages()}" }
+                                span { "PAGINATED AUDIT TABLE (REAL-TIME RECORDS)" }
+                                span { class: "sd-text-accent font-bold", "Page {page()} of {total_pages()}" }
                             }
 
-                            // Mock table rows
                             div { class: "space-y-2",
                                 for (id, name, hash, verified) in records {
                                     div {
                                         key: "{id}",
                                         class: "p-3 rounded-lg bg-zinc-950/60 border border-white/[0.04] flex items-center justify-between hover:border-white/[0.1] transition-colors",
                                         div { class: "flex items-center gap-3",
-                                            span { class: "text-xs font-mono text-purple-400 font-bold w-12", "#{id:03}" }
+                                            span { class: "text-xs font-mono sd-text-accent font-bold w-12", "#{id:03}" }
                                             div {
                                                 div { class: "text-xs font-medium text-zinc-200", "{name}" }
-                                                div { class: "text-[10px] font-mono text-zinc-500", "Digest crittografico: {hash}" }
+                                                div { class: "text-[10px] font-mono text-zinc-500", "Cryptographic digest: {hash}" }
                                             }
                                         }
                                         Badge {
@@ -224,10 +220,9 @@ Pagination {
                                 }
                             }
 
-                            // Barra di paginazione centrata
                             div { class: "pt-4 border-t border-white/[0.06] flex items-center justify-between flex-wrap gap-4",
                                 div { class: "text-[11px] font-mono text-zinc-500",
-                                    "Visualizzazione di 4 elementi per pagina"
+                                    "Displaying 4 items per page"
                                 }
                                 Pagination {
                                     page: page,

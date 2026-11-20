@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Struttura dati per un singolo nodo della gerarchia ad albero.
+/// Data structure for a single node in the tree hierarchy.
 #[derive(Clone, PartialEq, Debug)]
 pub struct TreeNode {
     pub id: String,
@@ -62,7 +62,7 @@ impl TreeNode {
     }
 }
 
-/// Componente ricorsivo per il rendering di un nodo dell'albero.
+/// Recursive component for rendering a tree node.
 #[component]
 fn TreeNodeRow(
     node: TreeNode,
@@ -109,7 +109,7 @@ fn TreeNodeRow(
                     }
                 },
 
-                // Pulsante chevron per espansione se ha figli
+                // Chevron button to expand if it has children
                 if has_children {
                     button {
                         r#type: "button",
@@ -134,7 +134,7 @@ fn TreeNodeRow(
                     span { class: "sd-tree-node__toggle-spacer" }
                 }
 
-                // Icona del nodo
+                // Node icon
                 if let Some(custom_icon) = &node.icon {
                     RenderSvgIcon {
                         icon: custom_icon.clone(),
@@ -143,7 +143,7 @@ fn TreeNodeRow(
                     }
                 }
 
-                // Testo principale e sublabel
+                // Primary text and sublabel
                 div {
                     class: "sd-tree-node__content",
                     span { class: "sd-tree-node__label", "{node.label}" }
@@ -177,27 +177,21 @@ fn TreeNodeRow(
     }
 }
 
-/// Componente TreeView per rappresentare topologie di rete mesh, alberi di directory e gerarchie complesse.
+/// TreeView component for representing mesh network topologies, directory trees, and complex hierarchies.
 #[component]
 pub fn TreeView(
-    nodes: Vec<TreeNode>,
+    #[props(default)] nodes: Vec<TreeNode>,
     #[props(default)] selected_id: Option<Signal<Option<String>>>,
     #[props(default)] on_select: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tree_view").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tree_view", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("tree_view", &class);
     #[cfg(feature = "theme")]
     let radius = theme_val.radius_scale.sm();
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

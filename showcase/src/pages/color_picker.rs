@@ -19,45 +19,45 @@ pub fn ColorPickerPage() -> Element {
     let props = vec![
         PropRow {
             name: "value",
-            r#type: "Signal<String>",
-            default: "-",
-            description: "Signal reattivo che governa e riflette il valore cromatico in formato stringa",
+            r#type: "Option<Signal<String>>",
+            default: "None",
+            description: "Optional reactive signal governing and reflecting the color string value (uncontrolled if omitted)",
         },
         PropRow {
             name: "format",
             r#type: "ColorFormat",
             default: "ColorFormat::Hex",
-            description: "Formato di serializzazione e visualizzazione del colore: Hex, Rgb o Hsl",
+            description: "Color serialization and display format: Hex, Rgb, or Hsl",
         },
         PropRow {
             name: "with_alpha",
             r#type: "bool",
             default: "false",
-            description: "Abilita il canale di trasparenza (slider alpha e formati rgba/hsla)",
+            description: "Enables the transparency channel (alpha slider and rgba/hsla formats)",
         },
         PropRow {
             name: "swatches",
             r#type: "Vec<String>",
             default: "default_color_swatches()",
-            description: "Lista di campioni colore per la selezione rapida posizionati sotto al picker",
+            description: "List of quick-pick color swatches displayed beneath the picker",
         },
         PropRow {
             name: "size",
             r#type: "ControlSize",
             default: "ControlSize::Md",
-            description: "Scala dimensionale del picker (Sm, Md, Lg)",
+            description: "Size scale of the picker (Sm, Md, Lg)",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita tutti i controlli slider e la palette di selezione",
+            description: "Disables all slider controls and the selection palette",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<String>>",
             default: "None",
-            description: "Callback invocato ad ogni variazione del colore selezionato",
+            description: "Callback invoked whenever the selected color changes",
         },
     ];
 
@@ -70,11 +70,11 @@ ColorPicker {
     with_alpha: true,
 }
 
-// Form Control ColorInput con Popover
+// ColorInput Form Control with Popover
 ColorInput {
     value: primary_color,
-    label: "Colore Accento Brand".to_string(),
-    description: "Definisce il glow e i riflessi dell'interfaccia utente".to_string(),
+    label: "Brand Accent Color".to_string(),
+    description: "Defines the UI glow and specular highlights".to_string(),
     with_alpha: true,
     clearable: true,
 }"##
@@ -87,9 +87,9 @@ ColorInput {
             div {
                 Heading { order: HeadingOrder::H2, "ColorPicker & ColorInput" }
                 Text { dimmed: true, size: TextSize::Sm,
-                    "Strumenti avanzati per la selezione e regolazione cromatica. Includono slider hue arcobaleno a 360°, "
-                    "slider saturazione e luminosità HSL, canale alpha per la trasparenza, palette swatch tematica e "
-                    "form control ColorInput con popup popover ancorato."
+                    "Advanced tools for color selection and adjustment. Includes a 360° rainbow hue slider, "
+                    "HSL saturation and brightness sliders, alpha channel for transparency, theme swatch palette, and "
+                    "ColorInput form control with an anchored popover."
                 }
             }
 
@@ -107,7 +107,7 @@ ColorInput {
 
                                 div { class: "flex flex-wrap gap-4 items-center p-4 bg-zinc-950/60 rounded-lg border border-white/5",
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Formato:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Format:" }
                                         for (fmt, name) in [
                                             (ColorFormat::Hex, "HEX"),
                                             (ColorFormat::Rgb, "RGB"),
@@ -116,7 +116,7 @@ ColorInput {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_format.read() == fmt { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_format.read() == fmt { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_format.set(fmt),
                                                 "{name}"
                                             }
@@ -125,13 +125,13 @@ ColorInput {
 
                                     Checkbox {
                                         checked: play_alpha,
-                                        label: "Canale Alpha (Trasparenza)".to_string(),
+                                        label: "Alpha Channel (Transparency)".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
 
                                     Checkbox {
                                         checked: play_disabled,
-                                        label: "Disabilitato".to_string(),
+                                        label: "Disabled".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
                                 }
@@ -153,7 +153,7 @@ ColorInput {
                                             }
                                         }
                                         div { class: "text-xs text-zinc-400 font-mono text-center",
-                                            "Aggiornamento live in tempo reale"
+                                            "Real-time live update"
                                         }
                                     }
                                 }
@@ -166,13 +166,13 @@ ColorInput {
                                 div { class: "p-6 space-y-4",
                                     Heading { order: HeadingOrder::H4, "ColorInput Form Control" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Campo di testo sincronizzato con un pulsante swatch che apre il selettore colore in overlay."
+                                        "Text field synchronized with a swatch button that opens the color picker in an overlay."
                                     }
                                     div { class: "py-2",
                                         ColorInput {
                                             value: input_color,
-                                            label: "Colore Primario".to_string(),
-                                            description: "Fai click sul riquadro colore per modificare il valore".to_string(),
+                                            label: "Primary Color".to_string(),
+                                            description: "Click the color swatch to change the value".to_string(),
                                             clearable: true,
                                         }
                                     }
@@ -181,14 +181,14 @@ ColorInput {
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "ColorInput con Trasparenza Alpha" }
+                                    Heading { order: HeadingOrder::H4, "ColorInput with Alpha Transparency" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Supporta valori RGBA con cursore di opacità e rendering a scacchiera."
+                                        "Supports RGBA values with opacity slider and checkerboard rendering."
                                     }
                                     div { class: "py-2",
                                         ColorInput {
                                             value: alpha_color,
-                                            label: "Sfondo Overlay".to_string(),
+                                            label: "Overlay Background".to_string(),
                                             with_alpha: true,
                                             format: ColorFormat::Rgb,
                                         }
@@ -198,15 +198,15 @@ ColorInput {
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Stato di Errore" }
+                                    Heading { order: HeadingOrder::H4, "Error State" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Evidenziazione perimetrale di validazione per palette e contrasti non conformi."
+                                        "Validation border highlight for non-compliant palettes and contrast ratios."
                                     }
                                     div { class: "py-2",
                                         ColorInput {
                                             value: brand_color,
-                                            label: "Colore Non Conforme".to_string(),
-                                            error: Some("Il contrasto con lo sfondo è inferiore a 4.5:1 (WCAG AA)".to_string()),
+                                            label: "Non-Compliant Color".to_string(),
+                                            error: Some("Contrast with background is below 4.5:1 (WCAG AA)".to_string()),
                                         }
                                     }
                                 }
@@ -214,9 +214,9 @@ ColorInput {
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Standalone ColorPicker Hex" }
+                                    Heading { order: HeadingOrder::H4, "Standalone Hex ColorPicker" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Utilizzabile inline in barre degli strumenti, editor grafici e dashboard."
+                                        "Usable inline inside toolbars, graphic editors, and dashboards."
                                     }
                                     div { class: "flex justify-center py-2",
                                         ColorPicker {

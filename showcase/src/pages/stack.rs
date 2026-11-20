@@ -16,7 +16,7 @@ pub fn StackPage() -> Element {
             name: "gap",
             r#type: "SpacingToken",
             default: "SpacingToken::Md",
-            description: "Spaziatura verticale uniforme tra tutti i figli dello Stack (None, Xs, Sm, Md, Lg, Xl).",
+            description: "Uniform vertical spacing across all Stack children (None, Xs, Sm, Md, Lg, Xl).",
         },
         PropRow {
             name: "align",
@@ -55,7 +55,7 @@ pub fn StackPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Stack" }
-                Text { dimmed: true, size: TextSize::Sm, "Primitiva Flexbox verticale a colonna per impilare componenti con spaziatura tokenizzata rigorosa, allineamento calibrato e zero margini esterni dispersivi." }
+                Text { dimmed: true, size: TextSize::Sm, "Vertical column Flexbox primitive for stacking components with strict tokenized spacing, calibrated alignment, and zero stray margins." }
             }
 
             FeatureBanner { feature_name: "stack" }
@@ -70,8 +70,8 @@ pub fn StackPage() -> Element {
                                 align: selected_align(),
                                 justify: selected_justify(),
                                 class: "w-full",
-                                div { class: "p-3.5 rounded-xl bg-purple-950/40 border border-purple-800/40 flex items-center justify-between",
-                                    span { class: "text-xs font-mono text-purple-200 font-semibold", "Modulo Alpha (Security Core)" }
+                                div { class: "p-3.5 rounded-xl bg-white/[0.04] border sd-border-accent flex items-center justify-between",
+                                    span { class: "text-xs font-mono sd-text-accent-bright font-semibold", "Modulo Alpha (Security Core)" }
                                     Badge { label: "99.98% SLA".to_string(), variant: BadgeVariant::Success, dot: true }
                                 }
                                 div { class: "p-3.5 rounded-xl bg-zinc-900/70 border border-white/10 flex items-center justify-between",
@@ -95,7 +95,7 @@ pub fn StackPage() -> Element {
                                         for s in [SpacingToken::None, SpacingToken::Xs, SpacingToken::Sm, SpacingToken::Md, SpacingToken::Lg, SpacingToken::Xl] {
                                             button {
                                                 class: if selected_gap() == s {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },
@@ -112,7 +112,7 @@ pub fn StackPage() -> Element {
                                         for a in [AlignItems::Start, AlignItems::Center, AlignItems::End, AlignItems::Stretch] {
                                             button {
                                                 class: if selected_align() == a {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },
@@ -129,7 +129,7 @@ pub fn StackPage() -> Element {
                                         for j in [JustifyContent::Start, JustifyContent::Center, JustifyContent::End, JustifyContent::SpaceBetween] {
                                             button {
                                                 class: if selected_justify() == j {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },

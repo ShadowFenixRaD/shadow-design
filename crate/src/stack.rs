@@ -14,17 +14,7 @@ pub fn Stack(
     let align_class = align.scss_stack_class();
     let justify_class = justify.scss_stack_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("stack").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("stack", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("stack", &class);
 
     rsx! {
         div {

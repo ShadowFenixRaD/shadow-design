@@ -132,14 +132,12 @@ pub fn Card(
         rsx! {}
     };
 
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("card", &class);
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
     #[cfg(feature = "theme")]
     let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("card").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("card", &class);
     #[cfg(feature = "theme")]
     let glow_class = match glow {
         Some(true) => format!("sd-card--glow-{}", theme_val.primary_color.css_prefix()),
@@ -156,10 +154,6 @@ pub fn Card(
         }
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius_class = "";
     #[cfg(not(feature = "theme"))]
@@ -231,16 +225,16 @@ pub fn Card(
                 }
             }
 
-            // Corpo principale della card
+            // Main card body
             div {
                 class: "sd-card__body",
                 {children}
             }
 
-            // Sezione Progress Bar (avanzamento)
+            // Progress bar section
             {progress_element}
 
-            // Sezione Bottoni / Azioni dedicata in basso
+            // Bottom buttons / actions section
             if let Some(btns) = buttons {
                 div {
                     class: "sd-card__buttons",
@@ -248,7 +242,7 @@ pub fn Card(
                 }
             }
 
-            // Sezione Immagine in basso (occupa tutto il fondo seguendo i bordi)
+            // Bottom image section (fills the bottom edge following borders)
             if let Some(img_url) = image {
                 div {
                     class: "sd-card__image-container",
@@ -261,7 +255,7 @@ pub fn Card(
                 }
             }
 
-            // Footer a piè di pagina
+            // Card footer
             if let Some(f) = footer {
                 div {
                     class: "sd-card__footer",

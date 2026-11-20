@@ -12,31 +12,31 @@ pub fn CopyButtonPage() -> Element {
             name: "value",
             r#type: "String",
             default: "-",
-            description: "Testo da copiare negli appunti di sistema",
+            description: "Text to copy to the system clipboard",
         },
         PropRow {
             name: "timeout_ms",
             r#type: "u32",
             default: "2000",
-            description: "Durata in millisecondi dello stato di conferma 'Copiato!'",
+            description: "Duration in milliseconds of the 'Copied' confirmation state",
         },
         PropRow {
             name: "label",
             r#type: "Option<String>",
             default: "None",
-            description: "Etichetta testuale opzionale affiancata all'icona di copia",
+            description: "Optional text label displayed next to the copy icon",
         },
         PropRow {
             name: "copied_label",
             r#type: "String",
-            default: "\"Copiato!\"",
+            default: "\"Copied\"",
             description: "Etichetta di conferma visualizzata dopo la copia avvenuta",
         },
         PropRow {
             name: "icon_only",
             r#type: "bool",
             default: "false",
-            description: "Mostra esclusivamente l'icona compatta senza etichetta",
+            description: "Shows only the compact icon without a label",
         },
     ];
 
@@ -51,17 +51,17 @@ pub fn CopyButtonPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CopyButton" }
-                Text { dimmed: true, size: TextSize::Sm, "Pulsante di interazione con la clipboard di sistema, con feedback visivo temporizzato 'Copiato!' e transizione fluida all'icona di spunta." }
+                Text { dimmed: true, size: TextSize::Sm, "System clipboard button with timed 'Copied' visual feedback and smooth transition to a check icon." }
             }
 
             FeatureBanner { feature_name: "copy_button" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 py-16 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
+                    div { class: "p-12 py-16 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
                         div { class: "p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-4 max-w-md w-full shadow-lg",
                             div { class: "flex items-center gap-2 text-xs font-mono text-zinc-300",
-                                span { class: "text-purple-400 select-none", "$" }
+                                span { class: "sd-text-accent select-none", "$" }
                                 span { "{sample_code}" }
                             }
                             CopyButton {

@@ -1,23 +1,23 @@
 use dioxus::prelude::*;
 use crate::menubar::MenubarCtx;
 
-/// Proprietà del menu a discesa [`MenubarMenu`].
+/// Props for the dropdown menu [`MenubarMenu`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarMenuProps {
-    /// Identificatore univoco del menu (es. "file", "edit", "view"). Se omesso, viene generato automaticamente.
+    /// Unique menu identifier (e.g., "file", "edit", "view"). Generated automatically if omitted.
     #[props(default)]
     pub id: Option<String>,
-    /// Trigger e contenuto del menu ([`MenubarTrigger`] e [`MenubarContent`]).
+    /// Menu trigger and content ([`MenubarTrigger`] and [`MenubarContent`]).
     pub children: Element,
 }
 
-/// Contesto condiviso per il singolo menu.
+/// Shared context for a single menu.
 #[derive(Clone, PartialEq)]
 pub struct SingleMenuCtx {
     pub menu_id: String,
 }
 
-/// Contenitore per un singolo menu a tendina all'interno della [`Menubar`].
+/// Container for a single dropdown menu inside [`Menubar`].
 #[component]
 pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
     let menu_id = crate::a11y::use_unique_id("sd-menu", props.id);
@@ -33,20 +33,20 @@ pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
     }
 }
 
-/// Proprietà del pulsante di attivazione [`MenubarTrigger`].
+/// Props for the trigger button [`MenubarTrigger`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarTriggerProps {
-    /// Disabilita il trigger.
+    /// Disables the trigger.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Etichetta o contenuto del trigger.
+    /// Label or content of the trigger.
     pub children: Element,
 }
 
-/// Pulsante visibile nella barra orizzontale che controlla l'apertura del menu.
+/// Visible button in the horizontal bar that controls opening the menu.
 #[component]
 pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     let menubar_ctx = try_use_context::<MenubarCtx>();
@@ -105,17 +105,17 @@ pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     }
 }
 
-/// Proprietà del pannello a comparsa [`MenubarContent`].
+/// Props for the popup panel [`MenubarContent`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarContentProps {
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Voci del menu ([`MenubarItem`], [`MenubarSeparator`]).
+    /// Menu items ([`MenubarItem`], [`MenubarSeparator`]).
     pub children: Element,
 }
 
-/// Finestra a tendina fluttuante aperta da [`MenubarTrigger`].
+/// Floating dropdown panel opened by [`MenubarTrigger`].
 #[component]
 pub fn MenubarContent(props: MenubarContentProps) -> Element {
     let menubar_ctx = try_use_context::<MenubarCtx>();
@@ -127,7 +127,7 @@ pub fn MenubarContent(props: MenubarContentProps) -> Element {
     if is_open {
         let close_ctx = menubar_ctx;
         rsx! {
-            // Backdrop invisibile a z-[995] per catturare click esterni e chiudere il menu
+            // Invisible backdrop at z-[995] to capture outside clicks and close the menu
             div {
                 class: "sd-menubar__backdrop",
                 onclick: move |_| {
@@ -137,7 +137,7 @@ pub fn MenubarContent(props: MenubarContentProps) -> Element {
                     }
                 },
             }
-            // Pannello menu a comparsa
+            // Popup menu panel
             div {
                 role: "menu",
                 class: "sd-menubar__content {props.class}",

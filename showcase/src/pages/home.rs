@@ -13,10 +13,10 @@ pub fn Home() -> Element {
 
     let install_code = format!(
         r#"[dependencies]
-# Importa solo i moduli desiderati con default-features = false (zero bloat):
+# Import only the desired modules with default-features = false (zero bloat):
 shadow-design = {{ version = "{VERSION}", default-features = false, features = ["button", "card", "theme", "icon"] }}
 
-# Oppure include l'intera suite:
+# Or include the full suite:
 # shadow-design = {{ version = "{VERSION}", features = ["all"] }}"#
     );
 
@@ -26,18 +26,18 @@ use shadow_design::prelude::*;
 #[component]
 pub fn App() -> Element {
     rsx! {
-        // Includi il foglio di stile SCSS nativo
+        // Include the native SCSS stylesheet
         document::Link { rel: "stylesheet", href: shadow_design::STYLES }
 
         Card {
-            title: "Pannello Operativo".to_string(),
+            title: "Operations Panel".to_string(),
             variant: CardVariant::Interactive,
             hover_glow: true,
-            p { "Interfaccia tactile dark mode pronta all'uso." }
+            p { "Tactile dark mode interface ready for production." }
             Button {
                 variant: ButtonVariant::Primary,
                 left_icon: rsx! { Icon { kind: IconKind::Check, size: 15 } },
-                "Salva Modifiche"
+                "Save Changes"
             }
         }
     }
@@ -47,7 +47,7 @@ pub fn App() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-10",
             // Hero Section: Cyber-Industrial Tactile Craft
-            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#07070b] p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
+            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
                 div { class: "relative z-10 space-y-5",
                     div { class: "flex items-center gap-3",
                         Badge {
@@ -61,7 +61,7 @@ pub fn App() -> Element {
                     div { class: "space-y-2",
                         Heading { order: HeadingOrder::H1, "Shadow Design" }
                         Text { size: TextSize::Lg, dimmed: true,
-                            "Libreria di componenti UI modulare ad alte prestazioni per Dioxus 0.7. Architettura del tema in stile Mantine, gerarchia a 4 livelli di superficie scura, finiture hairline a 1px con top specular highlights e zero dipendenze esterne."
+                            "High-performance modular UI component library for Dioxus 0.7. Mantine-style theme architecture, 4-level dark surface hierarchy, 1px hairline borders with top specular highlights, and zero external dependencies."
                         }
                     }
                     div { class: "flex flex-wrap items-center gap-3 pt-2",
@@ -69,13 +69,13 @@ pub fn App() -> Element {
                             variant: ButtonVariant::Primary,
                             left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 15 } },
                             onclick: move |_| { nav.push(crate::Route::ButtonsPage {}); },
-                            "Esplora Componenti"
+                            "Explore Components"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
                             left_icon: rsx! { Icon { kind: IconKind::Code, size: 15 } },
                             onclick: move |_| { nav.push(crate::Route::TypographyPage {}); },
-                            "Tipografia Geist"
+                            "Geist Typography"
                         }
                     }
                 }
@@ -84,21 +84,21 @@ pub fn App() -> Element {
             // Mantine-Style Theme Showcase Card
             Card {
                 title: "Mantine-Style Theme Engine".to_string(),
-                subtitle: "Controllo centralizzato di tonalità colore, raggio di curvatura e micro-glow".to_string(),
+                subtitle: "Centralized control over color hue, border radius, and optical glow".to_string(),
                 shadow: CardShadow::Lg,
                 div { class: "space-y-6",
                     Text { size: TextSize::Sm,
-                        "Il motore del tema permette di commutare palette primarie ad alta leggibilità, scalare il raggio di curvatura (Sharp, Medium, Soft) e regolare l'intensità del bagliore ottico su tutti i componenti con architettura pura SCSS nativa."
+                        "The theme engine allows switching primary high-contrast palettes, scaling border radius (Sharp, Medium, Soft), and adjusting optical glow intensity across all components with pure native SCSS architecture."
                     }
 
-                    // Selettore Rapido Preset
-                    div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.14] space-y-4 shadow-inner",
+                    // Quick Preset Selector
+                    div { class: "p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
                         div { class: "flex flex-wrap items-center justify-between gap-2",
                             span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5",
                                 Icon { kind: IconKind::Palette, size: 14 }
-                                "Collaudo Reattività Tema (Live Preview)"
+                                "Live Theme Reactivity Collaudo (Live Preview)"
                             }
-                            span { class: "text-xs font-mono px-2 py-0.5 rounded bg-purple-950/60 text-purple-200 border border-purple-500/30",
+                            span { class: "text-xs font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent",
                                 "Attivo: {theme().name}"
                             }
                         }
@@ -107,7 +107,7 @@ pub fn App() -> Element {
                             Button {
                                 size: ButtonSize::Sm,
                                 variant: if theme().primary_color == PrimaryColor::Violet { ButtonVariant::Primary } else { ButtonVariant::Secondary },
-                                left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #a855f7; box-shadow: 0 0 6px #a855f7;" } },
+                                left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #a855f7; box-shadow: 0 0 6px var(--sd-accent);" } },
                                 onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
                                 "Violet (Default)"
                             }
@@ -141,7 +141,7 @@ pub fn App() -> Element {
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: ButtonVariant::Outline,
+                                variant: ButtonVariant::Secondary,
                                 left_icon: rsx! { Icon { kind: IconKind::Settings, size: 13 } },
                                 onclick: move |_| { nav.push(crate::Route::ThemeBuilderPage {}); },
                                 "Theme Builder Studio"
@@ -154,11 +154,11 @@ pub fn App() -> Element {
             // Architecture Grid
             div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
                 Card {
-                    title: "Libreria (crate/shadow-design)".to_string(),
-                    subtitle: "Zero bloat: architettura cargo modulare".to_string(),
+                    title: "Library Crate (crate/shadow-design)".to_string(),
+                    subtitle: "Zero bloat: modular cargo feature architecture".to_string(),
                     shadow: CardShadow::Md,
                     p { class: "text-xs text-zinc-300 mb-3 leading-relaxed",
-                        "Ogni componente è racchiuso dietro una feature flag Cargo indipendente. Compila esclusivamente il codice che la tua applicazione utilizza."
+                        "Every component is enclosed behind an independent Cargo feature flag. Compile exclusively the code your application utilizes."
                     }
                     div { class: "flex flex-wrap gap-1.5",
                         for feat in &cargo_features {
@@ -168,11 +168,11 @@ pub fn App() -> Element {
                 }
 
                 Card {
-                    title: "Showcase (showcase)".to_string(),
-                    subtitle: "Ambiente di collaudo interattivo".to_string(),
+                    title: "Showcase App (showcase)".to_string(),
+                    subtitle: "Interactive testing and documentation suite".to_string(),
                     shadow: CardShadow::Md,
                     p { class: "text-xs text-zinc-300 mb-3 leading-relaxed",
-                        "Ogni componente include schede interattive per il collaudo in tempo reale, visualizzatore di codice RSX copiabile con un click e tabella reference dei parametri API."
+                        "Each component includes interactive tabs for real-time testing, copyable RSX code snippet viewer, and API parameter reference tables."
                     }
                     div { class: "flex flex-wrap gap-2",
                         Badge { label: "Dioxus 0.7".to_string(), variant: BadgeVariant::Success, dot: true }
@@ -185,16 +185,16 @@ pub fn App() -> Element {
 
             // Installation & Quick Start
             Card {
-                title: "Guida Rapida all'Integrazione".to_string(),
-                subtitle: "Come aggiungere Shadow Design ai tuoi progetti Rust Dioxus".to_string(),
+                title: "Quick Start & Integration Guide".to_string(),
+                subtitle: "How to add Shadow Design to your Rust Dioxus projects".to_string(),
                 shadow: CardShadow::Lg,
                 div { class: "space-y-4",
                     div { class: "space-y-2",
-                        span { class: "text-xs font-semibold text-zinc-300", "1. Configura Cargo.toml:" }
+                        span { class: "text-xs font-semibold text-zinc-300", "1. Configure Cargo.toml:" }
                         CodeBlock { code: install_code, language: "toml" }
                     }
                     div { class: "space-y-2 pt-2",
-                        span { class: "text-xs font-semibold text-zinc-300", "2. Utilizza i componenti nel tuo codice RSX:" }
+                        span { class: "text-xs font-semibold text-zinc-300", "2. Use components in your RSX code:" }
                         CodeBlock { code: rust_example, language: "rust" }
                     }
                 }

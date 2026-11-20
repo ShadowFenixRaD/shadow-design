@@ -1,88 +1,79 @@
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::locale::use_locale;
 use dioxus::prelude::*;
+use crate::icon::{Icon, IconKind};
 
-/// Componente `Textarea` multilinea con supporto ad autosize reattivo, conteggio caratteri,
-/// cancellazione rapida (clearable) e integrazione con il tema Shadow.
+/// Multiline `Textarea` component with reactive autosize, character count,
+/// quick clear (clearable), and Shadow theme integration.
 #[component]
 pub fn Textarea(
-    /// Signal reattivo per il contenuto testuale multilinea.
-    value: Signal<String>,
-    /// Etichetta descrittiva posizionata sopra al campo.
+    /// Reactive signal for the multiline text content.
+    #[props(optional)]
+    value: Option<Signal<String>>,
+    /// Descriptive label positioned above the field.
     #[props(default)]
     label: Option<String>,
-    /// Testo segnaposto informativo visibile quando il campo è vuoto.
+    /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Testo di aiuto o istruzione secondaria sotto al campo.
+    /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
-    /// Messaggio di errore che evidenzia il bordo in rosso fenice e mostra il messaggio.
+    /// Error message that highlights the border in crimson/error and shows the message.
     #[props(default)]
     error: Option<String>,
-    /// Disabilita il campo impedendo l'interazione.
+    /// Disables the field, preventing interaction.
     #[props(default)]
     disabled: bool,
-    /// Rende il campo in sola lettura.
+    /// Makes the field read-only.
     #[props(default)]
     readonly: bool,
-    /// Numero minimo di righe visualizzate (default: 3).
+    /// Minimum number of visible rows (default: 3).
     #[props(default = 3)]
     min_rows: usize,
-    /// Numero massimo di righe per espansione autosize (default: None, illimitato).
+    /// Maximum number of rows for autosize expansion (default: None, unlimited).
     #[props(default)]
     max_rows: Option<usize>,
-    /// Abilita l'espansione verticale automatica in proporzione alle righe digitate.
+    /// Enables automatic vertical expansion proportional to typed lines.
     #[props(default)]
     autosize: bool,
-    /// Mostra il conteggio dei caratteri in basso a destra.
+    /// Shows the character count in the bottom right.
     #[props(default)]
     show_count: bool,
-    /// Limite massimo di caratteri consentiti.
+    /// Maximum number of characters allowed.
     #[props(default)]
     max_length: Option<usize>,
-    /// Mostra un pulsante rapido (X) per cancellare il contenuto.
+    /// Shows a quick (X) button to clear the content.
     #[props(default)]
     clearable: bool,
-    /// Permette di ridimensionare manualmente la larghezza in basso a destra (resize orizzontale o both).
+    /// Allows manually resizing the width at the bottom right (horizontal or both resize).
     #[props(default)]
     resize_width: bool,
-    /// Permette di ridimensionare manualmente l'altezza in basso a destra (resize verticale o both).
+    /// Allows manually resizing the height at the bottom right (vertical or both resize).
     #[props(default)]
     resize_height: bool,
-    /// Alone ottico perimetrale coordinato con il tema attivo.
+    /// Perimeter optical glow coordinated with the active theme.
     #[props(default)]
     glow: Option<bool>,
-    /// Classi CSS o SCSS addizionali.
+    /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
-    /// Callback invocata ad ogni variazione del testo.
+    /// Callback invoked on every text change.
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("textarea").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("textarea", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("textarea", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-textarea--glow".to_string()
-    } else {
-        String::new()
-    };
+    let mut value = crate::util::use_controllable_signal(value, String::new);
+    let resolved = crate::util::resolve_component_theme(
+        "textarea",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-textarea--glow",
+    );
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let radius_class = resolved.radius_class;
+    let glow_class = resolved.glow_class;
 
     let text_val = value();
     let locale = use_locale();
@@ -186,7 +177,13 @@ pub fn Textarea(
                 div {
                     class: "sd-textarea-footer",
                     if let Some(ref err) = error {
-                        span { id: err_id.as_deref(), class: "sd-textarea-error", "{err}" }
+                        span {
+                            id: err_id.as_deref(),
+                            class: "sd-textarea-error",
+                            role: "alert",
+                            Icon { kind: IconKind::AlertCircle, size: 14 }
+                            span { "{err}" }
+                        }
                     } else if let Some(help) = help_text {
                         span { id: help_id.as_deref(), class: "sd-textarea-help", "{help}" }
                     } else {
@@ -199,7 +196,7 @@ pub fn Textarea(
                             if let Some(max) = max_length {
                                 "{char_count} / {max}"
                             } else {
-                                "{char_count} caratteri"
+                                "{char_count} characters"
                             }
                         }
                     }
@@ -209,60 +206,62 @@ pub fn Textarea(
     }
 }
 
-/// Variante con espansione verticale dinamica proporzionale al contenuto abilitata per impostazione predefinita.
+/// Variant with dynamic vertical expansion proportional to content enabled by default.
 #[component]
 pub fn AutoResizeTextarea(
-    /// Signal reattivo per il contenuto testuale multilinea.
-    value: Signal<String>,
-    /// Etichetta descrittiva superiore.
+    /// Reactive signal for the multiline text content.
+    #[props(optional)]
+    value: Option<Signal<String>>,
+    /// Upper descriptive label.
     #[props(default)]
     label: Option<String>,
-    /// Testo segnaposto informativo visibile a campo vuoto.
+    /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Testo di aiuto o istruzione secondaria sotto al campo.
+    /// Helper text or secondary instruction below the field.
     #[props(default)]
     help_text: Option<String>,
-    /// Messaggio di errore.
+    /// Error message.
     #[props(default)]
     error: Option<String>,
-    /// Disabilita il campo.
+    /// Disables the field.
     #[props(default)]
     disabled: bool,
-    /// Rende il campo in sola lettura.
+    /// Makes the field read-only.
     #[props(default)]
     readonly: bool,
-    /// Numero minimo di righe visualizzate (default: 2).
+    /// Minimum number of visible rows (default: 2).
     #[props(default = 2)]
     min_rows: usize,
-    /// Numero massimo di righe per espansione autosize (default: None).
+    /// Maximum number of rows for autosize expansion (default: None).
     #[props(default)]
     max_rows: Option<usize>,
-    /// Mostra il conteggio dei caratteri in basso a destra.
+    /// Shows the character count in the bottom right.
     #[props(default)]
     show_count: bool,
-    /// Limite massimo di caratteri consentiti.
+    /// Maximum number of characters allowed.
     #[props(default)]
     max_length: Option<usize>,
-    /// Mostra un pulsante rapido per cancellare il testo.
+    /// Shows a quick button to clear the text.
     #[props(default)]
     clearable: bool,
-    /// Permette di ridimensionare manualmente la larghezza in basso a destra (resize orizzontale o both).
+    /// Allows manually resizing the width at the bottom right (horizontal or both resize).
     #[props(default)]
     resize_width: bool,
-    /// Permette di ridimensionare manualmente l'altezza in basso a destra (resize verticale o both).
+    /// Allows manually resizing the height at the bottom right (vertical or both resize).
     #[props(default)]
     resize_height: bool,
-    /// Alone ottico perimetrale coordinato con il tema attivo.
+    /// Perimeter optical glow coordinated with the active theme.
     #[props(default)]
     glow: Option<bool>,
-    /// Classi CSS o SCSS addizionali.
+    /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
-    /// Callback invocata ad ogni variazione del testo.
+    /// Callback invoked on every text change.
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
+    let value = crate::util::use_controllable_signal(value, String::new);
     rsx! {
         Textarea {
             value,

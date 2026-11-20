@@ -27,50 +27,49 @@ pub fn ListsPage() -> Element {
             name: "list_type",
             r#type: "ListType",
             default: "ListType::Unordered",
-            description: "Tipo di lista: Unordered (<ul>) o Ordered (<ol>)",
+            description: "List type: Unordered (<ul>) or Ordered (<ol>)",
         },
         PropRow {
             name: "marker",
             r#type: "Option<ListMarker>",
-            default: "None (Disc per <ul>, Decimal per <ol>)",
-            description:
-                "Marcatore: Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, None, Custom",
+            default: "None (Disc for <ul>, Decimal for <ol>)",
+            description: "Marker style: Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, None, Custom",
         },
         PropRow {
             name: "spacing",
             r#type: "ListSpacing",
             default: "ListSpacing::Sm",
-            description: "Spaziatura verticale/orizzontale tra gli elementi: Xs, Sm, Md, Lg, Xl",
+            description: "Vertical/horizontal item spacing: Xs, Sm, Md, Lg, Xl",
         },
         PropRow {
             name: "size",
             r#type: "ListSize",
             default: "ListSize::Md",
-            description: "Scala dimensionale tipografica e icone: Xs, Sm, Md, Lg, Xl",
+            description: "Typography and icon scale: Xs, Sm, Md, Lg, Xl",
         },
         PropRow {
             name: "orientation",
             r#type: "ListOrientation",
             default: "ListOrientation::Vertical",
-            description: "Orientamento degli elementi: Vertical o Horizontal",
+            description: "Item orientation: Vertical or Horizontal",
         },
         PropRow {
             name: "center",
             r#type: "bool",
             default: "false",
-            description: "Allinea verticalmente al centro icone e marcatori rispetto al testo",
+            description: "Vertically center icons and markers relative to text",
         },
         PropRow {
             name: "icon",
             r#type: "Option<Element>",
             default: "None",
-            description: "Icona globale ereditata da tutti i ListItem (quando marker = Custom)",
+            description: "Global icon inherited by all ListItems (when marker = Custom)",
         },
         PropRow {
             name: "with_padding",
             r#type: "Option<bool>",
-            default: "None (true per default, false per Custom/Horizontal)",
-            description: "Controlla il rientro sinistro standard della lista",
+            default: "None (true by default, false for Custom/Horizontal)",
+            description: "Controls standard left indentation of the list",
         },
     ];
 
@@ -79,10 +78,10 @@ pub fn ListsPage() -> Element {
     marker: Some(ListMarker::Custom),
     spacing: ListSpacing::Sm,
     size: ListSize::Md,
-    icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-purple-400" } },
-    ListItem { "Crittografia End-to-End post-quantica" }
-    ListItem { "Protocollo di routing mesh p2p zero-trust" }
-    ListItem { "Sincronizzazione decentralizzata dei nodi" }
+    icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" } },
+    ListItem { "Post-quantum end-to-end encryption" }
+    ListItem { "Zero-trust P2P mesh routing protocol" }
+    ListItem { "Decentralized node synchronization" }
 }"#
     .to_string();
 
@@ -90,7 +89,7 @@ pub fn ListsPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "List & ListItem" }
-                Text { dimmed: true, size: TextSize::Sm, "Elenchi ordinati, non ordinati e con icone vettoriali personalizzate, spaziatura flessibile e supporto a sub-liste annidate." }
+                Text { dimmed: true, size: TextSize::Sm, "Ordered, unordered, and custom icon lists with flexible spacing and nested sub-list support." }
             }
 
             FeatureBanner { feature_name: "list" }
@@ -99,7 +98,7 @@ pub fn ListsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview Panel
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] min-h-[300px] shadow-inner flex flex-col justify-center",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] min-h-[300px] shadow-inner flex flex-col justify-center",
                             List {
                                 list_type: list_type(),
                                 marker: Some(marker()),
@@ -109,29 +108,29 @@ pub fn ListsPage() -> Element {
                                 center: center(),
                                 icon: if use_custom_icons() {
                                     Some(rsx! {
-                                        Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-purple-400" }
+                                        Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 sd-text-accent" }
                                     })
                                 } else {
                                     None
                                 },
-                                ListItem { "Architettura Zero-Trust distribuita" }
-                                ListItem { "Verifica crittografica delle firme ED25519" }
-                                ListItem { "Routing a maglia dinamica a bassa latenza" }
-                                ListItem { "Canali temporanei P2P con cancellazione a zero residui" }
+                                ListItem { "Distributed Zero-Trust architecture" }
+                                ListItem { "Cryptographic verification of Ed25519 signatures" }
+                                ListItem { "Low-latency dynamic mesh routing" }
+                                ListItem { "Temporary P2P channels with zero-residual erasure" }
                             }
                         }
 
                         // Controls Panel
                         div { class: "p-6 rounded-xl bg-zinc-950/60 border border-white/[0.08] space-y-5 text-sm",
-                            div { class: "font-semibold text-zinc-200 border-b border-white/[0.06] pb-2", "Configurazione Live" }
+                            div { class: "font-semibold text-zinc-200 border-b border-white/[0.06] pb-2", "Live Configuration" }
 
                             // List Type
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Tipo di Lista" }
+                                label { class: "text-xs font-mono text-zinc-400", "List Type" }
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Unordered { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if list_type() == ListType::Unordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| {
                                             list_type.set(ListType::Unordered);
                                             marker.set(ListMarker::Disc);
@@ -140,7 +139,7 @@ pub fn ListsPage() -> Element {
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Ordered { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            if list_type() == ListType::Ordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| {
                                             list_type.set(ListType::Ordered);
                                             marker.set(ListMarker::Decimal);
@@ -152,7 +151,7 @@ pub fn ListsPage() -> Element {
 
                             // Marker Type
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Stile Marcatore" }
+                                label { class: "text-xs font-mono text-zinc-400", "Marker Style" }
                                 div { class: "grid grid-cols-3 gap-1.5",
                                     for (m, lbl) in [
                                         (ListMarker::Disc, "Disc"),
@@ -161,12 +160,12 @@ pub fn ListsPage() -> Element {
                                         (ListMarker::Decimal, "Decimal"),
                                         (ListMarker::LowerAlpha, "Lower Alpha"),
                                         (ListMarker::LowerRoman, "Lower Roman"),
-                                        (ListMarker::None, "Nessuno"),
+                                        (ListMarker::None, "None"),
                                         (ListMarker::Custom, "Custom"),
                                     ] {
                                         button {
                                             class: format!("px-2 py-1 rounded text-xs border transition-colors {}",
-                                                if marker() == m { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if marker() == m { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| marker.set(m),
                                             "{lbl}"
                                         }
@@ -176,12 +175,12 @@ pub fn ListsPage() -> Element {
 
                             // Spacing
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Spaziatura" }
+                                label { class: "text-xs font-mono text-zinc-400", "Spacing" }
                                 div { class: "flex gap-2",
                                     for (sp, lbl) in [(ListSpacing::Xs, "Xs"), (ListSpacing::Sm, "Sm"), (ListSpacing::Md, "Md"), (ListSpacing::Lg, "Lg"), (ListSpacing::Xl, "Xl")] {
                                         button {
                                             class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if spacing() == sp { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if spacing() == sp { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| spacing.set(sp),
                                             "{lbl}"
                                         }
@@ -191,12 +190,12 @@ pub fn ListsPage() -> Element {
 
                             // Size
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Dimensione Testo" }
+                                label { class: "text-xs font-mono text-zinc-400", "Text Size" }
                                 div { class: "flex gap-2",
                                     for (sz, lbl) in [(ListSize::Xs, "Xs"), (ListSize::Sm, "Sm"), (ListSize::Md, "Md"), (ListSize::Lg, "Lg"), (ListSize::Xl, "Xl")] {
                                         button {
                                             class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if size() == sz { "bg-purple-950/60 border-purple-500/50 text-purple-200 font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                                if size() == sz { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                             onclick: move |_| size.set(sz),
                                             "{lbl}"
                                         }
@@ -208,19 +207,19 @@ pub fn ListsPage() -> Element {
                             div { class: "flex gap-4 pt-2 border-t border-white/[0.06]",
                                 Checkbox {
                                     checked: is_horizontal,
-                                    label: "Orizzontale".to_string(),
+                                    label: "Horizontal".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
 
                                 Checkbox {
                                     checked: center,
-                                    label: "Allinea al Centro".to_string(),
+                                    label: "Center Align".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
 
                                 Checkbox {
                                     checked: use_custom_icons,
-                                    label: "Icone SVG Custom".to_string(),
+                                    label: "Custom SVG Icons".to_string(),
                                     size: CheckboxSize::Sm,
                                     on_change: move |c| {
                                         if c {
@@ -236,61 +235,61 @@ pub fn ListsPage() -> Element {
                 props: props,
             }
 
-            // Sezione Sub-liste annidate e Varianti d'uso
+            // Nested Sub-lists & Use Cases Section
             div { class: "space-y-4 pt-4 border-t border-white/[0.06]",
-                Heading { order: HeadingOrder::H3, "Sub-liste Annidate & Casi d'Uso" }
-                Text { dimmed: true, size: TextSize::Sm, "Le liste supportano la nidificazione automatica con indentazione nativa." }
+                Heading { order: HeadingOrder::H3, "Nested Sub-lists & Use Cases" }
+                Text { dimmed: true, size: TextSize::Sm, "Lists support automatic nesting with native indentation." }
 
                 div { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
                     // Sub-list example
-                    div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
-                        div { class: "text-xs font-semibold text-purple-400 font-mono uppercase tracking-wider", "Gerarchia ad Albero" }
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] space-y-3",
+                        div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Tree Hierarchy" }
                         List {
                             list_type: ListType::Unordered,
                             marker: Some(ListMarker::Disc),
-                            ListItem { "Nodo Coordinatore Rete" }
+                            ListItem { "Network Coordinator Node" }
                             ListItem {
-                                "Nodi Mesh Periferici"
+                                "Peripheral Mesh Nodes"
                                 List {
                                     list_type: ListType::Unordered,
                                     marker: Some(ListMarker::Circle),
-                                    ListItem { "Peer Alpha (Canale 12)" }
-                                    ListItem { "Peer Beta (Canale 14)" }
+                                    ListItem { "Peer Alpha (Channel 12)" }
+                                    ListItem { "Peer Beta (Channel 14)" }
                                     ListItem {
-                                        "Sub-cluster IoT"
+                                        "IoT Sub-cluster"
                                         List {
                                             list_type: ListType::Unordered,
                                             marker: Some(ListMarker::Square),
-                                            ListItem { "Sensore Mesh #1" }
-                                            ListItem { "Sensore Mesh #2" }
+                                            ListItem { "Mesh Sensor #1" }
+                                            ListItem { "Mesh Sensor #2" }
                                         }
                                     }
                                 }
                             }
-                            ListItem { "Relay Gateway Criptato" }
+                            ListItem { "Encrypted Relay Gateway" }
                         }
                     }
 
                     // Individual Custom Item Icons
-                    div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
-                        div { class: "text-xs font-semibold text-purple-400 font-mono uppercase tracking-wider", "Icone Individuali per Item" }
+                    div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] space-y-3",
+                        div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Individual Item Icons" }
                         List {
                             spacing: ListSpacing::Md,
                             ListItem {
                                 icon: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-4 h-4 text-emerald-400" } },
-                                "Connessione stabilita con successo (TLS 1.3)"
+                                "Connection established successfully (TLS 1.3)"
                             }
                             ListItem {
                                 icon: rsx! { Icon { kind: IconKind::AlertTriangle, class: "w-4 h-4 text-amber-400" } },
-                                "Latenza rilevata superiore a 45ms"
+                                "Detected latency exceeding 45ms"
                             }
                             ListItem {
                                 icon: rsx! { Icon { kind: IconKind::Flame, class: "w-4 h-4 text-rose-400" } },
-                                "Nodo segnalato per sovraccarico termico"
+                                "Node flagged for thermal overload"
                             }
                             ListItem {
                                 icon: rsx! { Icon { kind: IconKind::Shield, class: "w-4 h-4 text-cyan-400" } },
-                                "Firma biometrica convalidata da ShadowID"
+                                "Biometric signature validated by ShadowID"
                             }
                         }
                     }

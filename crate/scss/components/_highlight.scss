@@ -10,15 +10,15 @@
   }
 
   .sd-highlight {
-    --sd-highlight-color: rgba(168, 85, 247, 0.28);
+    --sd-highlight-color: color-mix(in srgb, var(--sd-accent) 28%, transparent);
     background-color: var(--sd-highlight-color);
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     font-weight: 600;
     padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    border-radius: var(--sd-radius-xs);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--sd-accent) 30%, transparent);
     transition: background-color 0.15s ease;
   }
 }

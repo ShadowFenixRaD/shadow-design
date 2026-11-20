@@ -1,25 +1,25 @@
 use dioxus::prelude::*;
 
-/// Proprietà dell'intestazione [`AppShellHeader`].
+/// Properties for the [`AppShellHeader`] top bar.
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellHeaderProps {
-    /// Altezza esplicita dell'header (default: "60px").
+    /// Explicit header height (default: "60px").
     #[props(default)]
     pub height: Option<String>,
-    /// Rende l'header ancorato/sticky in cima allo shell (default: true).
+    /// Keeps the header anchored/sticky at the top of the shell (default: true).
     #[props(default = true)]
     pub sticky: bool,
-    /// Include la sottile linea inferiore semi-trasparente con top specular hairline. Default: true.
+    /// Includes the subtle bottom border with top specular hairline (default: true).
     #[props(default = true)]
     pub border: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto dell'header (branding, logo, toolbar, toggle collasso).
+    /// Header content (branding, logo, toolbar, collapse toggle).
     pub children: Element,
 }
 
-/// Zona superiore dell'AppShell a tutta larghezza con z-index 30.
+/// Full-width top area of `AppShell` with z-index 30.
 #[component]
 pub fn AppShellHeader(props: AppShellHeaderProps) -> Element {
     let height_val = props.height.unwrap_or_else(|| "60px".to_string());

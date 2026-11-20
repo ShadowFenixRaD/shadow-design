@@ -64,7 +64,7 @@ pub fn AppShellPage() -> Element {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS/SCSS addizionali applicate alla radice del layout master",
+            description: "Additional CSS/SCSS classes applied to the master layout root",
         },
     ];
 
@@ -102,7 +102,7 @@ AppShell {
         AppShellNavbar {
             width: "240px",
             div { class: "p-4 space-y-2",
-                div { class: "text-xs font-semibold text-zinc-400 uppercase", "Navigazione" }
+                div { class: "text-xs font-semibold text-zinc-400 uppercase", "Navigation" }
                 div { class: "p-2 rounded bg-white/10 text-white text-sm cursor-pointer", "Dashboard" }
                 div { class: "p-2 rounded hover:bg-white/[0.06] text-zinc-400 hover:text-white text-sm cursor-pointer", "Progetti" }
                 div { class: "p-2 rounded hover:bg-white/[0.06] text-zinc-400 hover:text-white text-sm cursor-pointer", "Impostazioni" }
@@ -114,7 +114,7 @@ AppShell {
             width: "260px",
             div { class: "p-4 space-y-3",
                 div { class: "text-xs font-semibold text-zinc-400 uppercase", "Ispettore Attivo" }
-                div { class: "text-xs text-zinc-500", "Nessun nodo selezionato" }
+                div { class: "text-xs text-zinc-500", "No node selected" }
             }
         }
     },
@@ -148,18 +148,18 @@ AppShell {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "flex flex-col gap-4 w-full",
-                        div { class: "flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-[#060608] border border-white/[0.08]",
+                        div { class: "flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg sd-surface border border-white/[0.08]",
                             div { class: "flex items-center gap-2",
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if nav_collapsed() { ButtonVariant::Outline } else { ButtonVariant::Primary },
+                                    variant: if nav_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| nav_collapsed.set(!nav_collapsed()),
                                     left_icon: rsx! { Icon { kind: IconKind::Menu, size: 14 } },
                                     if nav_collapsed() { "Espandi Navbar" } else { "Comprimi Navbar" }
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
-                                    variant: if aside_collapsed() { ButtonVariant::Outline } else { ButtonVariant::Primary },
+                                    variant: if aside_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| aside_collapsed.set(!aside_collapsed()),
                                     left_icon: rsx! { Icon { kind: IconKind::Settings, size: 14 } },
                                     if aside_collapsed() { "Espandi Aside" } else { "Comprimi Aside" }
@@ -191,7 +191,7 @@ AppShell {
                                                     Icon { kind: IconKind::Menu, size: 16 }
                                                 }
                                                 div { class: "flex items-center gap-2",
-                                                    div { class: "w-7 h-7 rounded-lg bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300",
+                                                    div { class: "w-7 h-7 rounded-lg bg-white/[0.08] border sd-border-accent flex items-center justify-center sd-text-accent-bright",
                                                         Icon { kind: IconKind::Layers, size: 16 }
                                                     }
                                                     span { class: "font-bold text-white text-sm tracking-tight", "ShadowStudio" }
@@ -199,10 +199,10 @@ AppShell {
                                             }
                                             div { class: "flex items-center gap-2",
                                                 Button {
-                                                    size: ButtonSize::Xs,
+                                                    size: ButtonSize::Sm,
                                                     variant: ButtonVariant::Ghost,
                                                     left_icon: rsx! { Icon { kind: IconKind::Search, size: 13 } },
-                                                    "Cerca"
+                                                    "Search"
                                                 }
                                                 Button {
                                                     size: ButtonSize::Sm,
@@ -248,11 +248,11 @@ AppShell {
                                                 span { class: "text-xs font-semibold text-zinc-400 uppercase tracking-wider", "Ispettore Nodo" }
                                                 Badge { label: "Online".to_string(), variant: BadgeVariant::Success, dot: true }
                                             }
-                                            div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-2",
+                                            div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "text-xs text-zinc-400", "Nodo ID" }
-                                                div { class: "text-xs font-mono text-purple-300", "node-cluster-07x" }
+                                                div { class: "text-xs font-mono sd-text-accent-bright", "node-cluster-07x" }
                                             }
-                                            div { class: "p-3 rounded-lg bg-[#060608] border border-white/[0.08] space-y-2",
+                                            div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "text-xs text-zinc-400", "Memoria Allocata" }
                                                 div { class: "text-xs font-mono text-zinc-200", "4.2 GB / 16.0 GB" }
                                             }
@@ -265,7 +265,7 @@ AppShell {
                                         div { class: "flex items-center justify-between w-full h-full text-xs text-zinc-500 font-mono",
                                             div { class: "flex items-center gap-2",
                                                 span { class: "w-1.5 h-1.5 rounded-full bg-emerald-400" }
-                                                span { "Tutti i sistemi operativi" }
+                                                span { "All systems operational" }
                                             }
                                             span { "Shadow Design v{VERSION}" }
                                         }
@@ -282,12 +282,12 @@ AppShell {
                                                 size: ButtonSize::Sm,
                                                 variant: ButtonVariant::Primary,
                                                 left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 14 } },
-                                                "Nuovo Deploy"
+                                                "New Deploy"
                                             }
                                         }
 
                                         div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
-                                            div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-2",
+                                            div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "flex items-center justify-between",
                                                     span { class: "text-xs text-zinc-400", "Rete Peer-to-Peer" }
                                                     Icon { kind: IconKind::Server, size: 16 }
@@ -295,22 +295,22 @@ AppShell {
                                                 div { class: "text-2xl font-bold text-white", "128 Nodi" }
                                                 div { class: "text-xs text-emerald-400", "+14% rispetto a ieri" }
                                             }
-                                            div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-2",
+                                            div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "flex items-center justify-between",
                                                     span { class: "text-xs text-zinc-400", "Throughput Rete" }
                                                     Icon { kind: IconKind::Wifi, size: 16 }
                                                 }
                                                 div { class: "text-2xl font-bold text-white", "1.42 GB/s" }
-                                                div { class: "text-xs text-purple-400", "Latenza media: 4.8ms" }
+                                                div { class: "text-xs sd-text-accent", "Latenza media: 4.8ms" }
                                             }
                                         }
 
-                                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3",
+                                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                             h4 { class: "text-sm font-semibold text-white", "Eventi di Sistema Recenti" }
                                             for i in 1..=6 {
                                                 div { key: "{i}", class: "flex items-center justify-between py-2 border-b border-white/[0.08] text-xs",
                                                     div { class: "flex items-center gap-2",
-                                                        span { class: "w-2 h-2 rounded-full bg-purple-500" }
+                                                        span { class: "w-2 h-2 rounded-full sd-btn--primary-custom" }
                                                         span { class: "text-zinc-200", "Sincronizzazione snapshot cluster #{i}" }
                                                     }
                                                     span { class: "font-mono text-zinc-500", "15:4{i}:02" }

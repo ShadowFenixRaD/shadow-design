@@ -1,29 +1,29 @@
 use dioxus::prelude::*;
 use crate::icon::{Icon, IconKind};
 
-/// Proprietà del contenitore o sezione di raggruppamento per voci di navigazione laterale.
+/// Props for the grouping container or section for sidebar navigation items.
 #[derive(Props, Clone, PartialEq)]
 pub struct SidebarMenuProps {
-    /// Titolo della sezione (es. "GESTIONE SISTEMA", "WORKSPACE").
+    /// Section title (e.g., "SYSTEM MANAGEMENT", "WORKSPACE").
     #[props(default)]
     pub title: Option<String>,
-    /// Se true, l'intera sezione può essere aperta/collassata.
+    /// If true, the entire section can be expanded/collapsed.
     #[props(default)]
     pub collapsible: bool,
-    /// Stato di apertura controllato esternamente.
+    /// Externally controlled open state.
     #[props(default)]
     pub opened: Option<Signal<bool>>,
-    /// Stato di apertura iniziale se non controllato (default: true).
+    /// Initial open state when uncontrolled (default: true).
     #[props(default = true)]
     pub default_opened: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Voci di navigazione figlie ([`NavLink`]).
+    /// Child navigation items ([`NavLink`]).
     pub children: Element,
 }
 
-/// Raggruppamento semantico per barre laterali con intestazione opzionale e collasso.
+/// Semantic grouping for sidebars with an optional header and collapsible behavior.
 #[component]
 pub fn SidebarMenu(props: SidebarMenuProps) -> Element {
     let mut local_opened = use_signal(|| props.default_opened);

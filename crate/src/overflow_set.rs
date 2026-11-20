@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::dropdown::{Dropdown, DropdownItem, DropdownPlacement};
 use crate::icon::{Icon, IconKind};
 
-/// Singola azione o pulsante per la barra degli strumenti.
+/// Single action or button for the toolbar.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ToolbarAction {
     pub id: String,
@@ -52,13 +52,13 @@ impl ToolbarAction {
     }
 }
 
-/// Barra degli strumenti responsive che sposta automaticamente le azioni in eccesso in un dropdown.
+/// Responsive toolbar that automatically moves excess actions into a dropdown.
 #[component]
 pub fn OverflowSet(
-    items: Vec<ToolbarAction>,
+    #[props(default)] items: Vec<ToolbarAction>,
     #[props(default)] overflow_items: Vec<ToolbarAction>,
     #[props(default)] max_visible: Option<usize>,
-    #[props(default = "Altre azioni".to_string())] overflow_button_label: String,
+    #[props(default = "More actions".to_string())] overflow_button_label: String,
     #[props(default)] on_action: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
@@ -166,13 +166,13 @@ pub fn OverflowSet(
     }
 }
 
-/// Alias per barra degli strumenti responsive (Microsoft Fluent UI pattern).
+/// Alias for a responsive toolbar (Microsoft Fluent UI pattern).
 #[component]
 pub fn ResponsiveToolbar(
-    items: Vec<ToolbarAction>,
+    #[props(default)] items: Vec<ToolbarAction>,
     #[props(default)] overflow_items: Vec<ToolbarAction>,
     #[props(default)] max_visible: Option<usize>,
-    #[props(default = "Altre azioni".to_string())] overflow_button_label: String,
+    #[props(default = "More actions".to_string())] overflow_button_label: String,
     #[props(default)] on_action: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {

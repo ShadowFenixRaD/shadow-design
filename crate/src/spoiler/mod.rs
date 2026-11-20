@@ -5,18 +5,18 @@ use crate::icon::{Icon, IconKind};
 
 /// Expandable container component that clamps excessive vertical content
 /// behind a customizable max-height threshold, featuring a bottom surface-fade gradient
-/// and a toggle control button ("Mostra di più" / "Mostra meno").
+/// and a toggle control button ("Show more" / "Show less").
 #[component]
 pub fn Spoiler(
     /// Maximum visible height in pixels when collapsed. Defaults to `120`.
     #[props(default = 120)]
     max_height: u32,
-    /// Label for the toggle button when collapsed. Defaults to `"Mostra di più"`.
-    #[props(default = "Mostra di più".to_string())]
-    show_label: String,
-    /// Label for the toggle button when expanded. Defaults to `"Mostra meno"`.
-    #[props(default = "Mostra meno".to_string())]
-    hide_label: String,
+    /// Label for the toggle button when collapsed. Defaults to `locale.show_more`.
+    #[props(optional)]
+    show_label: Option<String>,
+    /// Label for the toggle button when expanded. Defaults to `locale.show_less`.
+    #[props(optional)]
+    hide_label: Option<String>,
     /// Externally managed reactive signal for expanded state.
     #[props(default)]
     expanded: Option<Signal<bool>>,
@@ -30,10 +30,13 @@ pub fn Spoiler(
     #[props(default)]
     class: String,
     /// Content displayed inside the spoiler.
+    #[props(default)]
     children: Element,
 ) -> Element {
-    let fallback_expanded = use_signal(|| default_expanded);
-    let mut is_expanded_sig = expanded.unwrap_or(fallback_expanded);
+    let locale = crate::locale::use_locale();
+    let show_text = show_label.unwrap_or(locale.show_more);
+    let hide_text = hide_label.unwrap_or(locale.show_less);
+    let mut is_expanded_sig = crate::util::use_controllable_signal(expanded, || default_expanded);
     let is_expanded = *is_expanded_sig.read();
 
     let content_id = crate::a11y::use_unique_id("sd-spoiler-content", None);
@@ -74,17 +77,7 @@ pub fn Spoiler(
         format!("max-height: {}px;", max_height)
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("spoiler").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("spoiler", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("spoiler", &class);
 
     let state_class = if is_expanded {
         "sd-spoiler--expanded"
@@ -92,7 +85,7 @@ pub fn Spoiler(
         "sd-spoiler--collapsed"
     };
 
-    let label_text = if is_expanded { hide_label } else { show_label };
+    let label_text = if is_expanded { hide_text } else { show_text };
 
     rsx! {
         div {

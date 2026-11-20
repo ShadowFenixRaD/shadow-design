@@ -16,7 +16,7 @@ pub fn HoverCardPage() -> Element {
             name: "close_delay",
             r#type: "u32",
             default: "200",
-            description: "Ritardo in millisecondi prima della chiusura quando il cursore esce dall'area",
+            description: "Delay in milliseconds before closing when the cursor leaves the area",
         },
         PropRow {
             name: "width",
@@ -36,7 +36,7 @@ pub fn HoverCardPage() -> Element {
     open_delay: 150,
     close_delay: 200,
     HoverCardTrigger {
-        span { class: "text-purple-400 font-semibold cursor-pointer underline underline-offset-4",
+        span { class: "sd-text-accent font-semibold cursor-pointer underline underline-offset-4",
             "@shadowfenix"
         }
     }
@@ -51,7 +51,7 @@ pub fn HoverCardPage() -> Element {
                     h4 { class: "font-bold text-sm text-white", "Shadowfenix RaD" }
                     Badge { label: "Core Team".to_string(), variant: BadgeVariant::Primary, pill: true }
                 }
-                p { class: "text-xs text-zinc-400", "Ecosistema di componenti ad alte prestazioni per Dioxus 0.7." }
+                p { class: "text-xs text-zinc-400", "High-performance component ecosystem for Dioxus 0.7." }
             }
         }
     }
@@ -62,16 +62,16 @@ pub fn HoverCardPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "HoverCard" }
-                Text { dimmed: true, size: TextSize::Sm, "Scheda di preview contestuale ricca attivata al passaggio del cursore (hover) con ritardi configurabili e persistenza su interazione." }
+                Text { dimmed: true, size: TextSize::Sm, "Rich contextual preview card triggered on hover with configurable delays and interaction persistence." }
             }
 
             FeatureBanner { feature_name: "hover_card" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 py-20 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner min-h-[400px]",
+                    div { class: "p-8 py-20 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner min-h-[400px]",
                         p { class: "text-xs text-zinc-400 max-w-md",
-                            "Passa il cursore sulla menzione sottostante per visualizzare l'anteprima del profilo. Il card rimane interattivo consentendo di cliccare pulsanti o link al suo interno."
+                            "Hover over the mention below to view the profile preview. The card remains interactive so you can click buttons or links inside."
                         }
 
                         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-sm text-zinc-300",
@@ -80,7 +80,7 @@ pub fn HoverCardPage() -> Element {
                                 open_delay: 100,
                                 close_delay: 200,
                                 HoverCardTrigger {
-                                    span { class: "text-purple-400 font-bold hover:text-purple-300 underline underline-offset-4 decoration-purple-500/50 cursor-pointer transition-colors",
+                                    span { class: "sd-text-accent font-bold hover:sd-text-accent-bright underline underline-offset-4 cursor-pointer transition-colors",
                                         "@shadowfenix"
                                     }
                                 }
@@ -96,10 +96,10 @@ pub fn HoverCardPage() -> Element {
                                                 Badge { label: "Verified".to_string(), variant: BadgeVariant::Primary, pill: true }
                                             }
                                             p { class: "text-xs text-zinc-400 leading-relaxed",
-                                                "Laboratorio di ricerca e sviluppo specializzato in architetture Rust & Dioxus web/desktop."
+                                                "Research and development lab specializing in Rust & Dioxus web/desktop architectures."
                                             }
                                             div { class: "pt-2 flex items-center gap-3 text-[11px] font-mono text-zinc-500",
-                                                span { strong { class: "text-zinc-200", "50+" } " componenti" }
+                                                span { strong { class: "text-zinc-200", "50+" } " components" }
                                                 span { "•" }
                                                 span { strong { class: "text-zinc-200", "100%" } " pure SCSS" }
                                             }

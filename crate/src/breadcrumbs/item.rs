@@ -1,29 +1,29 @@
 use crate::icon::{RenderSvgIcon, SvgIcon};
 use dioxus::prelude::*;
 
-/// Singolo elemento di navigazione all'interno di [`Breadcrumbs`].
+/// Single navigation item inside [`Breadcrumbs`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BreadcrumbItemProps {
-    /// URL di destinazione. Se non specificato e privo di handler `on_click`, è renderizzato come testo passivo.
+    /// Destination URL. If unspecified and without an `on_click` handler, it renders as static text.
     #[props(default)]
     pub href: Option<String>,
-    /// Indica se questo è l'elemento corrente attivo della pagina (applica `aria-current="page"`).
+    /// Whether this is the currently active page item (applies `aria-current="page"`).
     #[props(default)]
     pub is_current: bool,
-    /// Icona opzionale visualizzata a sinistra dell'etichetta.
+    /// Optional icon displayed to the left of the label.
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Callback invocata al click dell'elemento.
+    /// Callback invoked when the item is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Classi CSS addizionali per il tag item.
+    /// Additional CSS classes for the item tag.
     #[props(default)]
     pub class: String,
-    /// Contenuto o etichetta dell'elemento.
+    /// Item content or label.
     pub children: Element,
 }
 
-/// Componente BreadcrumbItem per ciascuna tappa del percorso di navigazione.
+/// BreadcrumbItem component for each step of the navigation path.
 #[component]
 pub fn BreadcrumbItem(props: BreadcrumbItemProps) -> Element {
     let current_class = if props.is_current {

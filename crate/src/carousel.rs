@@ -3,34 +3,36 @@ use crate::icon::{Icon, IconKind};
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Componente Carosello/Slider interattivo per schede, contenuti e immagini con navigazione,
-/// indicatori a punto (*dots*), loop ciclico e transizioni fluide.
+/// Interactive Carousel/Slider component for cards, content, and images with navigation,
+/// dot indicators, cyclic looping, and smooth transitions.
 #[component]
 pub fn Carousel(
-    /// Numero totale di slide presenti nel carosello.
+    /// Total number of slides in the carousel.
+    #[props(default)]
     slide_count: usize,
-    /// Indice della slide attiva (opzionale se gestito esternamente).
+    /// Active slide index (optional when externally controlled).
+    #[props(optional)]
     active_index: Option<Signal<usize>>,
-    /// Se consentire il ciclo continuo infinito tra prima e ultima slide. Defaults to true.
+    /// Whether to loop continuously between the first and last slide. Defaults to true.
     #[props(default = true)]
     r#loop: bool,
-    /// Se mostrare le frecce laterali di navigazione precedente/successiva. Defaults to true.
+    /// Whether to show previous/next side navigation arrows. Defaults to true.
     #[props(default = true)]
     with_controls: bool,
-    /// Se mostrare gli indicatori a punto (*dots*) in basso. Defaults to true.
+    /// Whether to show the dot indicators at the bottom. Defaults to true.
     #[props(default = true)]
     with_indicators: bool,
-    /// Se applicare una spaziatura interna protetta tra il contenuto e i bordi/controlli del carosello. Defaults to false.
+    /// Whether to add padded inner spacing between content and the carousel edges/controls. Defaults to false.
     #[props(default = false)]
     padded: bool,
-    /// Elementi figli (istanze di [`CarouselSlide`]).
+    /// Child elements (instances of [`CarouselSlide`]).
+    #[props(default)]
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
-    let internal_index = use_signal(|| 0usize);
-    let mut current_idx = active_index.unwrap_or(internal_index);
+    let mut current_idx = crate::util::use_controllable_signal(active_index, || 0usize);
 
     let count = slide_count.max(1);
     let idx = *current_idx.read();
@@ -129,7 +131,7 @@ pub fn Carousel(
             tabindex: "0",
             role: "region",
             "aria-roledescription": "carousel",
-            "aria-label": "Carosello di contenuti",
+            "aria-label": "Content carousel",
             onkeydown: move |e: KeyboardEvent| {
                 match e.key() {
                     Key::ArrowLeft => {
@@ -144,9 +146,9 @@ pub fn Carousel(
                 }
             },
             class: "sd-carousel {pad_class} {class}",
-            // Viewport con overflow nascosto
+            // Viewport with hidden overflow
             div { class: "sd-carousel-viewport",
-                // Track delle slide con trasformazione animata
+                // Animated slide track
                 div {
                     class: "sd-carousel-track",
                     style: "transform: {track_transform};",
@@ -154,14 +156,14 @@ pub fn Carousel(
                 }
             }
 
-            // Frecce di controllo
+            // Control arrows
             if with_controls && count > 1 {
                 button {
                     r#type: "button",
                     disabled: !can_go_prev,
                     class: format!("sd-carousel-control sd-carousel-control--prev {}", if !can_go_prev { "sd-carousel-control--disabled" } else { "" }),
                     onclick: on_prev_click,
-                    "aria-label": "Slide precedente",
+                    "aria-label": "Previous slide",
                     Icon { kind: IconKind::ChevronLeft, size: 18 }
                 }
                 button {
@@ -169,12 +171,12 @@ pub fn Carousel(
                     disabled: !can_go_next,
                     class: format!("sd-carousel-control sd-carousel-control--next {}", if !can_go_next { "sd-carousel-control--disabled" } else { "" }),
                     onclick: on_next_click,
-                    "aria-label": "Slide successiva",
+                    "aria-label": "Next slide",
                     Icon { kind: IconKind::ChevronRight, size: 18 }
                 }
             }
 
-            // Indicatori a punto (Dots)
+            // Dot indicators
             if with_indicators && count > 1 {
                 div { class: "sd-carousel-indicators", role: "tablist",
                     for i in 0..count {
@@ -188,7 +190,7 @@ pub fn Carousel(
                                     role: "tab",
                                     "aria-selected": if is_active { "true" } else { "false" },
                                     class: "{dot_class}",
-                                    "aria-label": "Vai alla slide {i + 1}",
+                                    "aria-label": "Go to slide {i + 1}",
                                     onclick: move |_| current_idx.set(i),
                                 }
                             }
@@ -200,12 +202,12 @@ pub fn Carousel(
     }
 }
 
-/// Singola slide all'interno del [`Carousel`].
+/// Single slide inside a [`Carousel`].
 #[component]
 pub fn CarouselSlide(
-    /// Contenuto interno della slide.
+    /// Inner content of the slide.
     children: Element,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

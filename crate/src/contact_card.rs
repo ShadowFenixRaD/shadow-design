@@ -1,16 +1,16 @@
 use dioxus::prelude::*;
 
-/// Scheda contatto specializzata costruita sul motore `Card`.
-/// Offre una API focalizzata e minimale per visualizzare profili, utenti o nodi di rete:
-/// - `name`: Nome del contatto o nodo (titolo della card)
-/// - `avatar`: Elemento avatar opzionale (con fallback automatico ad `Avatar` con iniziali su HSL hash)
-/// - `subtitle`: Sottotitolo opzionale (ruolo, handle, presenza o metadati di rete)
-/// - `description`: Descrizione testuale opzionale
-/// - `children`: Corpo RSX opzionale per ulteriori informazioni o badge
-/// - `on_click`: Callback di interazione al click
+/// Specialized contact card built on top of the `Card` engine.
+/// Provides a focused, minimal API for displaying profiles, users, or network nodes:
+/// - `name`: Contact or node name (card title)
+/// - `avatar`: Optional avatar element (automatically falls back to `Avatar` with HSL-hashed initials)
+/// - `subtitle`: Optional subtitle (role, handle, presence, or network metadata)
+/// - `description`: Optional text description
+/// - `children`: Optional RSX body for additional info or badges
+/// - `on_click`: Click interaction callback
 #[component]
 pub fn ContactCard(
-    name: String,
+    #[props(default)] name: String,
     #[props(default)] avatar: Option<Element>,
     #[props(default)] subtitle: Option<String>,
     #[props(default)] description: Option<String>,

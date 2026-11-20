@@ -19,64 +19,64 @@ pub fn RatingPage() -> Element {
             name: "value",
             r#type: "Signal<f64>",
             default: "-",
-            description: "Signal reattivo bidirezionale collegato al punteggio di valutazione corrente",
+            description: "Bidirectional reactive signal connected to the current rating score",
         },
         PropRow {
             name: "count",
             r#type: "usize",
             default: "5",
-            description: "Numero totale di stelle o icone visualizzate nella scala",
+            description: "Total number of stars or vector icons displayed in the scale",
         },
         PropRow {
             name: "fractions",
             r#type: "usize",
             default: "1",
-            description: "Frazioni consentite: 1 per stelle intere (1, 2, 3), 2 per mezze stelle (0.5, 1.0, 1.5)",
+            description: "Allowed fractions: 1 for whole stars (1, 2, 3), 2 for half stars (0.5, 1.0, 1.5)",
         },
         PropRow {
             name: "readonly",
             r#type: "bool",
             default: "false",
-            description: "Impedisce le modifiche dell'utente visualizzando la valutazione in sola lettura",
+            description: "Prevents user edits displaying the rating in read-only mode",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita le interazioni opacizzando il componente",
+            description: "Disables interactions by opacifying the component",
         },
         PropRow {
             name: "icon",
             r#type: "Option<IconKind>",
             default: "None",
-            description: "Icona vettoriale personalizzata da utilizzare al posto della classica stella a 5 punte",
+            description: "Custom vector icon to use instead of the classic 5-pointed star",
         },
         PropRow {
             name: "size",
             r#type: "u32",
             default: "22",
-            description: "Dimensione in pixel di ciascuna stella o icona",
+            description: "Size in pixels of each star or icon",
         },
     ];
 
     let code_snippet = r#"let mut score = use_signal(|| 4.0);
 let mut half_score = use_signal(|| 3.5);
 
-// Stelle Intere Standard
+// Standard Whole Stars
 Rating {
     value: score,
     count: 5,
     fractions: 1,
 }
 
-// Mezze Stelle (Precisione 0.5)
+// Half Stars (0.5 Precision)
 Rating {
     value: half_score,
     count: 5,
     fractions: 2,
 }
 
-// Icona Personalizzata (Flame)
+// Custom Icon (Flame)
 Rating {
     value: score,
     icon: Some(IconKind::Flame),
@@ -88,7 +88,7 @@ Rating {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Rating" }
-                Text { dimmed: true, size: TextSize::Sm, "Componente di valutazione a stelle o icone vettoriali con supporto per mezze valutazioni (precisione 0.5), anteprima hover dinamica e navigazione da tastiera (ArrowLeft / ArrowRight)." }
+                Text { dimmed: true, size: TextSize::Sm, "Star or vector icon rating component with support for half ratings (0.5 precision), dynamic hover preview, and keyboard navigation (ArrowLeft / ArrowRight)." }
             }
 
             FeatureBanner { feature_name: "rating" }
@@ -96,10 +96,9 @@ Rating {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
-                        // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                             div { class: "flex flex-col gap-2",
-                                span { class: "text-xs font-mono text-zinc-400", "Valutazione Standard: [{score}]" }
+                                span { class: "text-xs font-mono text-zinc-400", "Standard Rating: [{score}]" }
                                 Rating {
                                     value: score,
                                     count: star_count(),
@@ -110,7 +109,7 @@ Rating {
                             }
 
                             div { class: "pt-4 border-t border-white/[0.06] flex flex-col gap-2",
-                                span { class: "text-xs font-mono text-zinc-400", "Mezze Stelle (Frazioni 0.5): [{half_score}]" }
+                                span { class: "text-xs font-mono text-zinc-400", "Half Stars (Fractions 0.5): [{half_score}]" }
                                 Rating {
                                     value: half_score,
                                     count: 5,
@@ -121,7 +120,7 @@ Rating {
                             }
 
                             div { class: "pt-4 border-t border-white/[0.06] flex flex-col gap-2",
-                                span { class: "text-xs font-mono text-zinc-400", "Icone Custom (Flame): [{flame_score}]" }
+                                span { class: "text-xs font-mono text-zinc-400", "Custom Icon (Flame): [{flame_score}]" }
                                 Rating {
                                     value: flame_score,
                                     count: 5,
@@ -133,48 +132,47 @@ Rating {
                             }
                         }
 
-                        // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Numero Stelle:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Star Count:" }
                                 div { class: "flex gap-2",
                                     for c in [5, 7, 10] {
                                         button {
                                             r#type: "button",
                                             class: if star_count() == c {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
                                             onclick: move |_| star_count.set(c),
-                                            "{c} stelle"
+                                            "{c} stars"
                                         }
                                     }
                                 }
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Frazioni:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Fractions:" }
                                 div { class: "flex gap-2",
                                     button {
                                         r#type: "button",
                                         class: if fractions_val() == 1 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| fractions_val.set(1),
-                                        "Intere (1.0)"
+                                        "Whole (1.0)"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if fractions_val() == 2 {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| fractions_val.set(2),
-                                        "Mezze (0.5)"
+                                        "Half (0.5)"
                                     }
                                 }
                             }
@@ -182,12 +180,12 @@ Rating {
                             div { class: "pt-2 flex flex-col gap-2 border-t border-white/[0.06]",
                                 Checkbox {
                                     checked: is_readonly,
-                                    label: "Sola Lettura (Readonly)".to_string(),
+                                    label: "Readonly".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                                 Checkbox {
                                     checked: is_disabled,
-                                    label: "Disabilitato".to_string(),
+                                    label: "Disabled".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                             }

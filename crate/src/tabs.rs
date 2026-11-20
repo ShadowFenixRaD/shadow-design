@@ -1,15 +1,22 @@
 use crate::icon::{Icon, IconKind};
 use dioxus::prelude::*;
 
-/// Shared context providing base IDs for coordinating `Tab` and `TabPanel` associations.
+/// Shared context providing base IDs and active state for coordinating `Tab` and `TabPanel` associations.
 #[derive(Clone, PartialEq)]
 pub struct TabListCtx {
     pub base_id: String,
+    pub active: Signal<String>,
 }
 
 /// Root wrapper for coordinating a [`TabList`] and its corresponding [`TabPanel`] components.
 #[component]
 pub fn Tabs(
+    /// Optional externally controlled signal holding the currently active tab value.
+    #[props(optional)]
+    active: Option<Signal<String>>,
+    /// Default active tab value when unmanaged.
+    #[props(default)]
+    default_value: Option<String>,
     /// Optional base ID used for all contained tabs and panels.
     #[props(default)]
     id: Option<String>,
@@ -17,10 +24,15 @@ pub fn Tabs(
     #[props(default)]
     class: String,
     /// Children containing [`TabList`] and [`TabPanel`] elements.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let base_id = crate::a11y::use_unique_id("sd-tabs", id);
-    use_context_provider(|| TabListCtx { base_id: base_id.clone() });
+    let active_sig = crate::util::use_controllable_signal(active, || default_value.unwrap_or_default());
+    use_context_provider(|| TabListCtx {
+        base_id: base_id.clone(),
+        active: active_sig,
+    });
 
     rsx! {
         div {
@@ -33,6 +45,12 @@ pub fn Tabs(
 /// Container list for horizontal tab navigation adhering to the APG Tabs pattern.
 #[component]
 pub fn TabList(
+    /// Optional externally controlled signal holding the currently active tab value.
+    #[props(optional)]
+    active: Option<Signal<String>>,
+    /// Default active tab value when unmanaged and not inside [`Tabs`].
+    #[props(default)]
+    default_value: Option<String>,
     /// Optional unique identifier for the tab list.
     #[props(default)]
     id: Option<String>,
@@ -43,27 +61,27 @@ pub fn TabList(
     #[props(default)]
     class: String,
     /// Child [`Tab`] elements.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let parent_ctx = try_use_context::<TabListCtx>();
+    let fallback_active = crate::util::use_controllable_signal(active, || default_value.unwrap_or_default());
+    let active_sig = match (active, &parent_ctx) {
+        (Some(sig), _) => sig,
+        (None, Some(ctx)) => ctx.active,
+        (None, None) => fallback_active,
+    };
     let base_id = if let Some(ctx) = parent_ctx {
         ctx.base_id
     } else {
         id.unwrap_or_else(|| "sd-tabs".to_string())
     };
-    use_context_provider(|| TabListCtx { base_id: base_id.clone() });
+    use_context_provider(|| TabListCtx {
+        base_id: base_id.clone(),
+        active: active_sig,
+    });
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tabs").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tabs", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("tabs", &class);
 
     rsx! {
         div {
@@ -82,8 +100,10 @@ pub fn TabList(
 pub fn Tab(
     /// Identifier matching the corresponding [`TabPanel`].
     value: String,
-    /// Reactive signal holding the currently active tab value.
-    active: Signal<String>,
+    /// Optional reactive signal holding the currently active tab value.
+    /// Falls back to the nearest [`Tabs`] or [`TabList`] context when omitted.
+    #[props(optional)]
+    active: Option<Signal<String>>,
     /// Optional leading icon.
     #[props(default)]
     icon: Option<IconKind>,
@@ -97,9 +117,14 @@ pub fn Tab(
     #[props(default)]
     class: String,
     /// Tab label contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let ctx = try_use_context::<TabListCtx>();
+    let fallback_active = use_signal(String::new);
+    let mut active = active
+        .or_else(|| ctx.as_ref().map(|c| c.active))
+        .unwrap_or(fallback_active);
     let base_id = ctx.map(|c| c.base_id).unwrap_or_else(|| "sd-tabs".to_string());
     let val_sanitized = value.replace(' ', "-").to_lowercase();
     let tab_id = format!("{base_id}-tab-{val_sanitized}");
@@ -110,17 +135,7 @@ pub fn Tab(
     let active_class = if is_active { "sd-tab--active" } else { "" };
     let disabled_class = if disabled { "sd-tab--disabled" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tab").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tab", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("tab", &class);
 
     let handle_keydown = move |e: KeyboardEvent| {
         let navigate_tab = |dir: &'static str| {
@@ -210,8 +225,10 @@ pub fn Tab(
 pub fn TabPanel(
     /// Identifier matching the parent [`Tab`].
     value: String,
-    /// Reactive signal holding the currently active tab value.
-    active: Signal<String>,
+    /// Optional reactive signal holding the currently active tab value.
+    /// Falls back to the nearest [`Tabs`] or [`TabList`] context when omitted.
+    #[props(optional)]
+    active: Option<Signal<String>>,
     /// Optional base ID if used outside of [`Tabs`].
     #[props(default)]
     id: Option<String>,
@@ -222,32 +239,28 @@ pub fn TabPanel(
     #[props(default)]
     class: String,
     /// Panel body contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-
+    let ctx = try_use_context::<TabListCtx>();
+    let fallback_active = use_signal(String::new);
+    let active = active
+        .or_else(|| ctx.as_ref().map(|c| c.active))
+        .unwrap_or(fallback_active);
     let is_active = *active.read() == value;
 
     if !is_active && !keep_mounted {
         return rsx! {};
     }
 
-    let ctx = try_use_context::<TabListCtx>();
     let base_id = id.or_else(|| ctx.map(|c| c.base_id)).unwrap_or_else(|| "sd-tabs".to_string());
     let val_sanitized = value.replace(' ', "-").to_lowercase();
     let tab_id = format!("{base_id}-tab-{val_sanitized}");
     let panel_id = format!("{base_id}-panel-{val_sanitized}");
 
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tab-panel").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tab-panel", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("tab-panel", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     rsx! {
         div {

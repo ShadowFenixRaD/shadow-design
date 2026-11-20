@@ -3,15 +3,15 @@ pub use item::{BottomNavItem, BottomNavItemProps};
 
 use dioxus::prelude::*;
 
-/// Modalità di posizionamento della barra di navigazione inferiore.
+/// Positioning mode for the bottom navigation bar.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum BottomNavPosition {
-    /// Posizione fissa in basso sullo schermo (`fixed bottom-0 left-0 right-0`).
+    /// Fixed at the bottom of the screen (`fixed bottom-0 left-0 right-0`).
     #[default]
     Fixed,
-    /// Posizione assoluta all'interno di un contenitore relativo (ottimo per preview/mockup).
+    /// Positioned absolutely inside a relative container (ideal for previews/mockups).
     Absolute,
-    /// Flusso relativo standard all'interno del layout.
+    /// Standard relative flow inside the layout.
     Relative,
 }
 
@@ -41,44 +41,37 @@ impl BottomNavPosition {
     }
 }
 
-/// Proprietà del componente contenitore [`BottomNavigation`].
+/// Props for the [`BottomNavigation`] container component.
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavigationProps {
-    /// Modalità di posizionamento (default: `BottomNavPosition::Fixed`).
+    /// Positioning mode (default: `BottomNavPosition::Fixed`).
     #[props(default)]
     pub position: Option<BottomNavPosition>,
-    /// Aggiunge padding inferiore automatico per la safe area dei dispositivi mobili (`env(safe-area-inset-bottom)`). Default: true.
+    /// Adds automatic bottom padding for mobile device safe areas (`env(safe-area-inset-bottom)`). Defaults to true.
     #[props(default = true)]
     pub safe_area: bool,
-    /// Mostra la sottile linea superiore semi-trasparente (Specular Hairline `border-t border-white/10`). Default: true.
+    /// Shows the thin semi-transparent top border (Specular Hairline `border-t border-white/10`). Defaults to true.
     #[props(default = true)]
     pub border: bool,
-    /// Attiva l'effetto di sfocatura dello sfondo (glassmorphism backdrop blur). Default: true.
+    /// Enables the background blur effect (glassmorphism backdrop blur). Defaults to true.
     #[props(default = true)]
     pub blur: bool,
-    /// Classi CSS addizionali applicate al contenitore.
+    /// Additional CSS classes applied to the container.
     #[props(default)]
     pub class: String,
-    /// Voci o destinazioni figlie ([`BottomNavItem`]).
+    /// Child items or destinations ([`BottomNavItem`]).
+    #[props(default)]
     pub children: Element,
 }
 
-/// Barra di navigazione fissa inferiore progettata per dispositivi mobili e schermate compatte.
-/// Supporta da 3 a 5 destinazioni, transizioni fluide su icone ed etichette, badge di notifica
-/// e gestione safe area integrata.
+/// Fixed bottom navigation bar designed for mobile devices and compact screens.
+/// Supports 3 to 5 destinations, smooth icon and label transitions, notification badges,
+/// and built-in safe area handling.
 #[component]
 pub fn BottomNavigation(props: BottomNavigationProps) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("bottom_navigation").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("bottom_navigation", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("bottom_navigation", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let pos = props.position.unwrap_or_default();
     let pos_class = pos.as_class();
@@ -89,7 +82,7 @@ pub fn BottomNavigation(props: BottomNavigationProps) -> Element {
     rsx! {
         nav {
             role: "navigation",
-            "aria-label": "Navigazione inferiore principale",
+            "aria-label": "Primary bottom navigation",
             class: "sd-bottom-nav {pos_class} {safe_area_class} {border_class} {blur_class} {base_override} {class_modifiers} {props.class}",
             div { class: "sd-bottom-nav__container",
                 {props.children}
@@ -117,4 +110,3 @@ mod tests {
         assert_eq!(BottomNavPosition::ALL.len(), 3);
     }
 }
-

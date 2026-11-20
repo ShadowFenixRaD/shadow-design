@@ -3,7 +3,7 @@
 // ==============================================================================
 
 // --- Void & Surface System (4-Level Optical Depth) ---
-$color-void: #030305;
+$color-void: #000000;
 $color-surface-1: #09090d;
 $color-surface-2: #111118;
 $color-surface-3: #181824;
@@ -47,66 +47,71 @@ $obsidian-highlight: #ffffff;
 
 // --- Semantic Accents & Ramps (DS-27) ---
 $color-info:    #a855f7;
-$color-success: #00ff9d;
-$color-warning: #fbbf24;
-$color-danger:  #ff1744;
+$color-success: #10b981;
+$color-warning: #f59e0b;
+$color-danger:  #f43f5e;
 
 $success: (
-  solid:  #00ff9d,
-  text:   #5dfcc3,
-  border: rgba(0, 255, 157, 0.35),
-  bg:     rgba(0, 255, 157, 0.10),
-  glow:   rgba(0, 255, 157, 0.28)
+  solid:  #10b981,
+  text:   #6ee7b7,
+  border: rgba(16, 185, 129, 0.36),
+  bg:     rgba(16, 185, 129, 0.12),
+  glow:   rgba(16, 185, 129, 0.32)
 );
 
 $danger: (
-  solid:  #ff1744,
-  text:   #ff859b,
-  border: rgba(255, 23, 68, 0.35),
-  bg:     rgba(255, 23, 68, 0.10),
-  glow:   rgba(255, 23, 68, 0.28)
+  solid:  #f43f5e,
+  text:   #fda4af,
+  border: rgba(244, 63, 94, 0.36),
+  bg:     rgba(244, 63, 94, 0.12),
+  glow:   rgba(244, 63, 94, 0.32)
 );
 
 $warning: (
-  solid:  #fbbf24,
+  solid:  #f59e0b,
   text:   #fde68a,
-  border: rgba(251, 191, 36, 0.35),
-  bg:     rgba(251, 191, 36, 0.10),
-  glow:   rgba(251, 191, 36, 0.28)
+  border: rgba(245, 158, 11, 0.36),
+  bg:     rgba(245, 158, 11, 0.12),
+  glow:   rgba(245, 158, 11, 0.32)
 );
 
 $info: (
   solid:  #a855f7,
-  text:   #c084fc,
-  border: rgba(168, 85, 247, 0.35),
-  bg:     rgba(168, 85, 247, 0.10),
-  glow:   rgba(168, 85, 247, 0.28)
+  text:   #d8b4fe,
+  border: rgba(168, 85, 247, 0.36),
+  bg:     rgba(168, 85, 247, 0.12),
+  glow:   rgba(168, 85, 247, 0.32)
 );
 
-// --- Control Sizing Scale (DS-15) ---
+// --- Control Sizing Scale (4px aligned: sm 32px, md 40px, lg 48px) ---
 $control-h: (
-  xs: 26px,
   sm: 32px,
   md: 40px,
-  lg: 48px,
-  xl: 54px
+  lg: 48px
 );
 
 // --- Typography ---
 $font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 $font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-// Type Scale Unified Map (DS-29)
+// Closed Type Scale (1.2x Headings, 1.5x Body)
 $type-scale: (
-  'xs':   (size: 0.75rem, line-height: 1rem),
-  'sm':   (size: 0.875rem, line-height: 1.25rem),
-  'base': (size: 1rem, line-height: 1.5rem),
-  'md':   (size: 1rem, line-height: 1.5rem),
-  'lg':   (size: 1.125rem, line-height: 1.75rem),
-  'xl':   (size: 1.25rem, line-height: 1.75rem),
-  '2xl':  (size: 1.5rem, line-height: 2rem),
-  '3xl':  (size: 1.875rem, line-height: 2.25rem),
-  '4xl':  (size: 2.25rem, line-height: 2.5rem)
+  'display':  (size: 2.5rem,   line-height: 1.2),
+  'h1':       (size: 2rem,     line-height: 1.2),
+  'h2':       (size: 1.5rem,   line-height: 1.2),
+  'h3':       (size: 1.25rem,  line-height: 1.2),
+  'body-lg':  (size: 1.125rem, line-height: 1.5),
+  'base':     (size: 0.875rem, line-height: 1.5),
+  'md':       (size: 0.875rem, line-height: 1.5),
+  'sm':       (size: 0.875rem, line-height: 1.5),
+  'xs':       (size: 0.75rem,  line-height: 1.5),
+  'caption':  (size: 0.75rem,  line-height: 1.5),
+  'overline': (size: 0.75rem,  line-height: 1.2),
+  'lg':       (size: 1.125rem, line-height: 1.5),
+  'xl':       (size: 1.25rem,  line-height: 1.2),
+  '2xl':      (size: 1.5rem,   line-height: 1.2),
+  '3xl':      (size: 2rem,     line-height: 1.2),
+  '4xl':      (size: 2.5rem,   line-height: 1.2)
 );
 
 $weight-title: 600;
@@ -222,21 +227,22 @@ $palette: (
 
 $alphas: (4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90);
 
-// --- Corner Radii ---
+// --- Corner Radii (4px grid) ---
 $radius-sharp:  2px;
-$radius-xs:     3px;
-$radius-sm:     6px;
-$radius-md:     10px;
-$radius-lg:     14px;
+$radius-xs:     4px;
+$radius-sm:     8px;
+$radius-md:     12px;
+$radius-lg:     16px;
 $radius-full:   9999px;
 
 // --- Hairlines & Optical Borders ---
-$border-hairline:        1px solid rgba(255, 255, 255, 0.16);
-$border-hairline-subtle: 1px solid rgba(255, 255, 255, 0.10);
-$border-hairline-strong: 1px solid rgba(255, 255, 255, 0.25);
+$border-hairline:        1px solid var(--sd-border-default, rgba(255, 255, 255, 0.18));
+$border-hairline-subtle: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.10));
+$border-hairline-strong: 1px solid var(--sd-border-strong, rgba(255, 255, 255, 0.32));
 
-// --- Motion & Transitions ---
+// --- Motion & Transitions (<= 400ms, natural curves) ---
 $ease-tactile: cubic-bezier(0.16, 1, 0.3, 1);
-$duration-fast: 150ms;
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+$duration-fast: 120ms;
 $duration-normal: 220ms;
-$duration-slow: 350ms;
+$duration-slow: 320ms;

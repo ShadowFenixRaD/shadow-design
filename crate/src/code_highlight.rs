@@ -174,7 +174,7 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             continue;
         }
 
-        // Spazi o altri caratteri
+        // Spaces or other characters
         tokens.push(SyntaxToken {
             kind: SyntaxTokenKind::Plain,
             text: ch.to_string(),
@@ -185,28 +185,29 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
     tokens
 }
 
-/// Blocco di visualizzazione codice sorgente con syntax highlighting multilinguaggio,
-/// numerazione delle righe, badge del linguaggio e pulsante di copia negli appunti.
+/// Source code display block with multi-language syntax highlighting,
+/// line numbering, language badge, and clipboard copy button.
 #[component]
 pub fn CodeBlock(
-    /// Codice sorgente da visualizzare ed evidenziare.
+    /// Source code to display and highlight.
+    #[props(default)]
     code: String,
-    /// Linguaggio di programmazione per il tokenizer (es. "rust", "rsx", "javascript", "python", "json", "bash").
+    /// Programming language for the tokenizer (e.g., "rust", "rsx", "javascript", "python", "json", "bash").
     #[props(default = "rust".to_string(), into)]
     language: String,
-    /// Nome del file opzionale visualizzato nella barra superiore (es. "main.rs").
+    /// Optional filename displayed in the top bar (e.g., "main.rs").
     #[props(default)]
     filename: Option<String>,
-    /// Se mostrare la numerazione delle righe sul margine sinistro. Defaults to true.
+    /// Whether to show line numbers along the left margin. Defaults to true.
     #[props(default = true)]
     with_line_numbers: bool,
-    /// Se includere il pulsante rapido di copia negli appunti. Defaults to true.
+    /// Whether to include the quick copy-to-clipboard button. Defaults to true.
     #[props(default = true)]
     with_copy_button: bool,
-    /// Numeri di riga (1-indexed) da evidenziare visivamente con accento luminoso.
+    /// Line numbers (1-indexed) to visually highlight with a luminous accent.
     #[props(default)]
     highlight_lines: Vec<usize>,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -228,8 +229,7 @@ pub fn CodeBlock(
                     div { class: "sd-code-block-actions",
                         CopyButton {
                             value: code.clone(),
-                            label: Some("Copia".to_string()),
-                            copied_label: "Copiato!".to_string(),
+                            label: Some("Copy".to_string()),
                         }
                     }
                 }
@@ -275,27 +275,28 @@ pub fn CodeBlock(
     }
 }
 
-/// Componente equivalente a [`CodeBlock`].
+/// Component equivalent to [`CodeBlock`].
 #[component]
 pub fn CodeHighlight(
-    /// Codice sorgente da visualizzare ed evidenziare.
+    /// Source code to display and highlight.
+    #[props(default)]
     code: String,
-    /// Linguaggio di programmazione per il tokenizer. Defaults to "rust".
+    /// Programming language for the tokenizer. Defaults to "rust".
     #[props(default = "rust".to_string(), into)]
     language: String,
-    /// Nome del file opzionale visualizzato nella barra superiore.
+    /// Optional filename displayed in the top bar.
     #[props(default)]
     filename: Option<String>,
-    /// Se mostrare la numerazione delle righe sul margine sinistro. Defaults to true.
+    /// Whether to show line numbers along the left margin. Defaults to true.
     #[props(default = true)]
     with_line_numbers: bool,
-    /// Se includere il pulsante rapido di copia negli appunti. Defaults to true.
+    /// Whether to include the quick copy-to-clipboard button. Defaults to true.
     #[props(default = true)]
     with_copy_button: bool,
-    /// Numeri di riga (1-indexed) da evidenziare visivamente con accento luminoso.
+    /// Line numbers (1-indexed) to visually highlight with a luminous accent.
     #[props(default)]
     highlight_lines: Vec<usize>,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

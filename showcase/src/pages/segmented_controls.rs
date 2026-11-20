@@ -16,19 +16,19 @@ pub fn SegmentedControlsPage() -> Element {
             name: "options",
             r#type: "Vec<SegmentOption>",
             default: "-",
-            description: "Elenco delle opzioni selezionabili con chiave, etichetta e icona opzionale",
+            description: "List of selectable options with key, label, and optional icon",
         },
         PropRow {
             name: "value",
             r#type: "Signal<String>",
             default: "-",
-            description: "Signal reattivo bidirezionale collegato al valore dell'opzione selezionata",
+            description: "Two-way reactive signal bound to the selected option value",
         },
         PropRow {
             name: "size",
             r#type: "SegmentedControlSize",
             default: "SegmentedControlSize::Md",
-            description: "Dimensione del controllo (Sm, Md, Lg)",
+            description: "Control size (Sm, Md, Lg)",
         },
         PropRow {
             name: "full_width",
@@ -40,7 +40,7 @@ pub fn SegmentedControlsPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita tutte le interazioni sul selettore",
+            description: "Disables all interactions on the selector",
         },
     ];
 
@@ -82,9 +82,9 @@ SegmentedControl {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[200px] shadow-inner max-w-full overflow-hidden",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 min-h-[200px] shadow-inner max-w-full overflow-hidden",
                             div { class: "w-full max-w-full flex flex-col items-center gap-2 overflow-x-auto py-1",
-                                span { class: "text-[11px] font-mono text-zinc-400", "Modalità Storage: [{storage_val}]" }
+                                span { class: "text-[11px] font-mono text-zinc-400", "Storage Mode: [{storage_val}]" }
                                 SegmentedControl {
                                     options: storage_options,
                                     value: storage_val,
@@ -109,13 +109,13 @@ SegmentedControl {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Dimensione SegmentedControl:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "SegmentedControl Size:" }
                                 div { class: "flex gap-2",
                                     for s in [SegmentedControlSize::Sm, SegmentedControlSize::Md, SegmentedControlSize::Lg] {
                                         button {
                                             r#type: "button",
                                             class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },

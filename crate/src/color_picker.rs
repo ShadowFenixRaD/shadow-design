@@ -343,7 +343,8 @@ pub fn default_color_swatches() -> Vec<String> {
 #[derive(Props, Clone, PartialEq)]
 pub struct ColorPickerProps {
     /// Reactive string signal holding the current color value.
-    pub value: Signal<String>,
+    #[props(optional)]
+    pub value: Option<Signal<String>>,
     /// Format used to write and parse the color value (Hex, Rgb, Hsl).
     #[props(default = ColorFormat::Hex)]
     pub format: ColorFormat,
@@ -372,7 +373,8 @@ pub struct ColorPickerProps {
 /// alpha slider, and quick theme palette swatches.
 #[component]
 pub fn ColorPicker(props: ColorPickerProps) -> Element {
-    let current_str = props.value.read().clone();
+    let value = crate::util::use_controllable_signal(props.value, || "#a855f7".to_string());
+    let current_str = value.read().clone();
     let rgba = parse_color(&current_str);
     let hsla = rgba_to_hsl(&rgba);
     let (hsv_h, hsv_s, hsv_v) = rgba_to_hsv(&rgba);
@@ -419,46 +421,46 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
         hex_val.clone()
     };
 
-    let mut val_hue = props.value;
+    let mut val_hue = value;
     let on_change_hue = props.on_change;
     let alpha_hue = props.with_alpha;
 
-    let mut val_sat = props.value;
+    let mut val_sat = value;
     let on_change_sat = props.on_change;
     let alpha_sat = props.with_alpha;
 
-    let mut val_light = props.value;
+    let mut val_light = value;
     let on_change_light = props.on_change;
     let alpha_light = props.with_alpha;
 
-    let mut val_alpha = props.value;
+    let mut val_alpha = value;
     let on_change_alpha = props.on_change;
     let alpha_alpha = props.with_alpha;
 
-    let mut val_hex_input = props.value;
+    let mut val_hex_input = value;
     let on_change_hex = props.on_change;
     let alpha_hex_input = props.with_alpha;
 
-    let mut val_r = props.value;
+    let mut val_r = value;
     let on_change_r = props.on_change;
-    let mut val_g = props.value;
+    let mut val_g = value;
     let on_change_g = props.on_change;
-    let mut val_b = props.value;
+    let mut val_b = value;
     let on_change_b = props.on_change;
 
-    let mut val_num_r = props.value;
+    let mut val_num_r = value;
     let on_change_num_r = props.on_change;
-    let mut val_num_g = props.value;
+    let mut val_num_g = value;
     let on_change_num_g = props.on_change;
-    let mut val_num_b = props.value;
+    let mut val_num_b = value;
     let on_change_num_b = props.on_change;
 
-    let mut val_area = props.value;
+    let mut val_area = value;
     let on_change_area = props.on_change;
     let cur_alpha = rgba.a;
     let with_alpha_area = props.with_alpha;
 
-    let mut val_format_btn = props.value;
+    let mut val_format_btn = value;
     let on_change_format_btn = props.on_change;
     let alpha_format_btn = props.with_alpha;
 
@@ -565,7 +567,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                     r#type: "button",
                     class: "sd-color-picker__format-btn",
                     disabled: props.disabled,
-                    title: "Cambia formato colore (HEX, RGB, HSL)",
+                    title: "Switch color format (HEX, RGB, HSL)",
                     aria_label: "Format selector",
                     onclick: move |_| {
                         let next = match *active_format.read() {
@@ -862,7 +864,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                             let sw = swatch.clone();
                             let is_active = current_str.eq_ignore_ascii_case(&sw);
                             let active_class = if is_active { "sd-color-picker__swatch--active" } else { "" };
-                            let mut val_sw = props.value;
+                            let mut val_sw = value;
                             let on_change_sw = props.on_change;
                             let active_fmt = *active_format.read();
                             let alpha_sw = props.with_alpha;
@@ -902,7 +904,8 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
 #[derive(Props, Clone, PartialEq)]
 pub struct ColorInputProps {
     /// Reactive string signal holding the current color value.
-    pub value: Signal<String>,
+    #[props(optional)]
+    pub value: Option<Signal<String>>,
     /// Format used for displaying and parsing the color (Hex, Rgb, Hsl).
     #[props(default = ColorFormat::Hex)]
     pub format: ColorFormat,
@@ -942,6 +945,7 @@ pub struct ColorInputProps {
 /// popover dropdown [`ColorPicker`].
 #[component]
 pub fn ColorInput(props: ColorInputProps) -> Element {
+    let value = crate::util::use_controllable_signal(props.value, || "#a855f7".to_string());
     let mut is_open = use_signal(|| false);
     let input_id = use_unique_id("color-input", None);
 
@@ -952,7 +956,7 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
     #[cfg(not(feature = "theme"))]
     let radius_class = "rounded-lg";
 
-    let current_str = props.value.read().clone();
+    let current_str = value.read().clone();
     let rgba = parse_color(&current_str);
     let swatch_color = if props.with_alpha {
         format!("rgba({}, {}, {}, {:.2})", rgba.r, rgba.g, rgba.b, rgba.a)
@@ -977,12 +981,12 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
         if has_error { "sd-color-input__field--error" } else { "" },
     ]);
 
-    let mut val_text = props.value;
+    let mut val_text = value;
     let on_change_text = props.on_change;
     let format_text = props.format;
     let alpha_text = props.with_alpha;
 
-    let mut val_clear = props.value;
+    let mut val_clear = value;
     let on_change_clear = props.on_change;
 
     rsx! {
@@ -1067,7 +1071,7 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
                 }
                 div { class: "sd-color-input__popover",
                     ColorPicker {
-                        value: props.value,
+                        value: value,
                         format: props.format,
                         with_alpha: props.with_alpha,
                         swatches: props.swatches.clone(),

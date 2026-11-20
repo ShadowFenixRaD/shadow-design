@@ -32,7 +32,8 @@ impl DrawerSize {
 #[component]
 pub fn Drawer(
     /// Controls whether the drawer is currently open.
-    is_open: Signal<bool>,
+    #[props(optional)]
+    is_open: Option<Signal<bool>>,
     /// Optional unique identifier for the drawer.
     #[props(default)]
     id: Option<String>,
@@ -64,10 +65,17 @@ pub fn Drawer(
     #[props(default)]
     class: String,
     /// Drawer body contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
+    let mut is_open = crate::util::use_controllable_signal(is_open, || false);
+    let resolved = crate::util::resolve_component_theme(
+        "drawer",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-drawer-panel--glow",
+    );
 
     let open = *is_open.read();
     let locale = use_locale();
@@ -80,23 +88,9 @@ pub fn Drawer(
         return rsx! {};
     }
 
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("drawer").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("drawer", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("drawer", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-drawer-panel--glow".to_string()
-    } else {
-        String::new()
-    };
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     #[cfg(feature = "animation")]
     let anim_class = match position {

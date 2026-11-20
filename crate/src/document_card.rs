@@ -3,25 +3,26 @@ use dioxus::prelude::*;
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
 use crate::icon::{Icon, IconKind};
 
-/// Scheda ricca per documenti e file con thumbnail preview, metadati autore e pulsanti azione.
+/// Rich card for documents and files with thumbnail preview, author metadata, and action buttons.
 #[component]
 pub fn DocumentCard(
-    file_name: String,
-    file_type: String,
+    #[props(default)] file_name: String,
+    #[props(default)] file_type: String,
     #[props(default)] file_size: Option<String>,
     #[props(default)] preview_url: Option<String>,
-    author: PersonaProps,
+    #[props(default)] author: PersonaProps,
     #[props(default)] views: Option<usize>,
-    modified_at: String,
+    #[props(default)] modified_at: String,
     #[props(default)] on_download: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_share: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_delete: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(default)] class: String,
 ) -> Element {
+    let locale = crate::locale::use_locale();
     let ftype = file_type.to_uppercase();
 
-    // Stile cromatico badge per estensione/tipo di file
+    // Badge color style by file extension/type
     let type_badge_style = match ftype.as_str() {
         "PDF" => "color: #fca5a5; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4);",
         "DOCX" | "DOC" => "color: #93c5fd; background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.4);",
@@ -42,7 +43,7 @@ pub fn DocumentCard(
                 }
             },
 
-            // Area Thumbnail o Icona File
+            // Thumbnail or File Icon area
             div { class: "sd-doc-card__preview",
                 if let Some(url) = &preview_url {
                     img {
@@ -65,7 +66,7 @@ pub fn DocumentCard(
                     }
                 }
 
-                // Barra azioni rapide posizionata con precisione in alto a destra
+                // Quick actions bar positioned accurately at top right
                 if has_actions {
                     div {
                         class: "sd-doc-card__actions",
@@ -84,7 +85,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn",
-                                title: "Condividi",
+                                title: "Share",
                                 onclick: move |evt| s_h.call(evt),
                                 Icon { kind: IconKind::Share2, size: 14 }
                             }
@@ -93,7 +94,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn sd-doc-card__action-btn--delete",
-                                title: "Elimina",
+                                title: "{locale.delete}",
                                 onclick: move |evt| del_h.call(evt),
                                 Icon { kind: IconKind::Trash2, size: 14 }
                             }
@@ -102,7 +103,7 @@ pub fn DocumentCard(
                 }
             }
 
-            // Metadati e dettagli documento
+            // Document metadata and details
             div { class: "sd-doc-card__body",
                 div { class: "sd-doc-card__title-row",
                     h4 {
@@ -112,7 +113,7 @@ pub fn DocumentCard(
                     }
                 }
 
-                // Autore, dimensione e data modifica
+                // Author, size, and modified date
                 div { class: "sd-doc-card__footer",
                     div { class: "sd-doc-card__author",
                         Avatar {

@@ -1,51 +1,45 @@
 use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
-use crate::icon::{RenderSvgIcon, SvgIcon};
+use crate::icon::{IconKind, RenderSvgIcon, SvgIcon};
 
-/// Proprietà della singola voce o destinazione [`BottomNavItem`].
+/// Props for a single item or destination in [`BottomNavItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BottomNavItemProps {
-    /// Etichetta testuale della destinazione visualizzata sotto l'icona.
+    /// Text label of the destination displayed below the icon.
+    #[props(default)]
     pub label: String,
-    /// Icona vettoriale di contesto.
+    /// Contextual vector icon.
+    #[props(default = SvgIcon::Kind(IconKind::Layers))]
     pub icon: SvgIcon,
-    /// Indica se questa destinazione è attualmente attiva.
+    /// Indicates whether this destination is currently active.
     #[props(default)]
     pub active: bool,
-    /// Badge numerico o indicatore testuale posizionato sopra l'icona (es. "3", "•", "NEW").
+    /// Numeric badge or text indicator positioned over the icon (e.g., "3", "•", "NEW").
     #[props(default)]
     pub badge: Option<String>,
-    /// Variante cromatica del badge (default: `BadgeVariant::Default`).
+    /// Badge color variant (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
-    /// URL di navigazione (renderizza un tag `<a>`).
+    /// Navigation URL (renders an `<a>` tag).
     #[props(default)]
     pub href: Option<String>,
-    /// Callback invocata al click sulla destinazione.
+    /// Callback invoked when the destination is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Disabilita la voce prevenendo interazioni.
+    /// Disables the item, preventing interactions.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
 }
 
-/// Singola destinazione all'interno della barra di navigazione inferiore.
+/// Single destination inside the bottom navigation bar.
 #[component]
 pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("bottom_nav_item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("bottom_nav_item", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("bottom_nav_item", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let active_class = if props.active { "sd-bottom-nav-item--active" } else { "" };
     let disabled_class = if props.disabled { "sd-bottom-nav-item--disabled" } else { "" };

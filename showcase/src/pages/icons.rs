@@ -27,30 +27,30 @@ pub fn IconsPage() -> Element {
             name: "kind",
             r#type: "IconKind",
             default: "-",
-            description: "Variante geometrica vettoriale nitida da 1.5px stroke (50 icone integrate a zero dipendenze).",
+            description: "Sharp 1.5px stroke vector geometric variant (69 icons, zero external dependencies).",
         },
         PropRow {
             name: "size",
             r#type: "usize",
             default: "16",
-            description: "Dimensione in pixel (larghezza e altezza) del viewport SVG.",
+            description: "Pixel size (width and height) of the SVG viewport.",
         },
         PropRow {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS aggiuntive applicate all'elemento <svg>.",
+            description: "Additional CSS classes applied to the <svg> element.",
         },
     ];
 
     let preview = rsx! {
         div { class: "flex flex-col gap-6",
             // Controls
-            div { class: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] bg-[#0c0c12]/80",
+            div { class: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] sd-panel",
                 div { class: "flex-1 max-w-sm",
                     TextInput {
                         value: search,
-                        placeholder: "Cerca icona (es. Check, Chevron, User)...".to_string(),
+                        placeholder: "Search icon (e.g. Check, Chevron, User)...".to_string(),
                         left_icon: SvgIcon::Kind(IconKind::Search),
                     }
                 }
@@ -77,7 +77,7 @@ pub fn IconsPage() -> Element {
                     button {
                         key: "{icon.name()}",
                         r#type: "button",
-                        class: "flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] hover:border-purple-500/30 transition-all cursor-pointer group text-center active:scale-95",
+                        class: "flex flex-col items-center justify-center p-3 gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] transition-all cursor-pointer group text-center active:scale-95",
                         onclick: move |_| {
                             let name = icon.name();
                             let s = icon_size();
@@ -86,14 +86,14 @@ pub fn IconsPage() -> Element {
                                 let ok = copy_text(&snippet).await;
                                 if ok {
                                     toast.show_with_title(
-                                        format!("Copiato IconKind::{name}"),
-                                        "Snippet RSX copiato negli appunti",
+                                        format!("Copied IconKind::{name}"),
+                                        "RSX snippet copied to clipboard",
                                         NotificationVariant::Success,
                                     );
                                 }
                             });
                         },
-                        div { class: "text-zinc-200 group-hover:text-purple-300 transition-colors",
+                        div { class: "text-zinc-200 group-hover:sd-text-accent-bright transition-colors",
                             Icon { kind: icon, size: icon_size() as u32 }
                         }
                         span { class: "text-[11px] font-mono text-zinc-400 group-hover:text-zinc-200 truncate w-full",
@@ -104,13 +104,13 @@ pub fn IconsPage() -> Element {
             }
 
             // Custom SVG Icon Example
-            div { class: "mt-4 p-5 rounded-xl border border-white/[0.08] bg-[#0c0c12]/80 flex flex-col gap-3",
+            div { class: "mt-4 p-5 rounded-xl border border-white/[0.08] sd-panel flex flex-col gap-3",
                 Heading { order: HeadingOrder::H3, "SvgIcon::Custom Example" }
                 Text { size: TextSize::Sm, class: "text-zinc-400",
-                    "Shadow Design supporta anche icone SVG customizzate con il tipo polimorfico SvgIcon."
+                    "Shadow Design also supports custom SVG icons via the polymorphic SvgIcon type."
                 }
                 div { class: "flex items-center gap-4 mt-2",
-                    span { class: "text-purple-400",
+                    span { class: "sd-text-accent",
                         Icon { kind: IconKind::Sparkles, size: 24 }
                     }
                     span { class: "text-emerald-400",
@@ -129,7 +129,7 @@ pub fn IconsPage() -> Element {
             div { class: "flex flex-col gap-2",
                 Heading { order: HeadingOrder::H1, "Icon" }
                 Text { size: TextSize::Md, class: "text-zinc-400",
-                    "Suite completa di 50 icone geometriche native vettoriali con stroke a 1.5px e zero dipendenze esterne."
+                    "Complete suite of 69 icons with 1.5px stroke native vectors and zero external dependencies."
                 }
             }
             ShowcaseTabs {

@@ -81,8 +81,10 @@ fn split_highlight(text: &str, query: &str, case_sensitive: bool) -> Vec<Chunk> 
 #[component]
 pub fn Highlight(
     /// Source text content to display.
+    #[props(default)]
     text: String,
     /// Substring query to highlight within the text.
+    #[props(default)]
     query: String,
     /// Whether query matching should be case-sensitive. Defaults to false.
     #[props(default = false)]

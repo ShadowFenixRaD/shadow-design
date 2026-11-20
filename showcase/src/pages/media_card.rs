@@ -12,31 +12,31 @@ pub fn MediaCardPage() -> Element {
             name: "image_url",
             r#type: "String",
             default: "-",
-            description: "URL dell'immagine immersiva per la testata della card",
+            description: "Immersive header image URL for the card header",
         },
         PropRow {
             name: "aspect_ratio",
             r#type: "f64",
             default: "16.0 / 9.0",
-            description: "Rapporto di forma fisso della testata per prevenire il Cumulative Layout Shift (CLS)",
+            description: "Fixed header aspect ratio to prevent Cumulative Layout Shift (CLS)",
         },
         PropRow {
             name: "title",
             r#type: "Option<String>",
             default: "None",
-            description: "Titolo principale della card con evidenziazione in hover",
+            description: "Primary card title with hover highlight",
         },
         PropRow {
             name: "badge",
             r#type: "Option<String>",
             default: "None",
-            description: "Etichetta in sovrimpressione nell'angolo superiore della testata",
+            description: "Overlay badge in the upper corner of the header",
         },
         PropRow {
             name: "footer",
             r#type: "Option<Element>",
             default: "None",
-            description: "Slot personalizzato per azioni e pulsanti a piè di card",
+            description: "Custom slot for actions and buttons at the card footer",
         },
     ];
 
@@ -44,9 +44,9 @@ pub fn MediaCardPage() -> Element {
     image_url: "https://picsum.photos/seed/cyber/800/450".to_string(),
     aspect_ratio: 16.0 / 9.0,
     title: Some("Quantum Computing Lab".to_string()),
-    subtitle: Some("Simulazione avanzata di nodi mesh".to_string()),
+    subtitle: Some("Advanced mesh node simulation".to_string()),
     badge: Some("LIVE".to_string()),
-    on_click: move |_| println!("Card cliccata!"),
+    on_click: move |_| println!("Card clicked!"),
 }"#
     .to_string();
 
@@ -54,7 +54,7 @@ pub fn MediaCardPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "MediaCard & CardActionArea" }
-                Text { dimmed: true, size: TextSize::Sm, "Scheda contenitore arricchita con testata multimediale a rapporto d'aspetto fisso ed effetto cliccabile tattile esteso a tutta la superficie." }
+                Text { dimmed: true, size: TextSize::Sm, "Container card enriched with fixed aspect ratio media header and tactile surface-wide click effect." }
             }
 
             FeatureBanner { feature_name: "media_card" }
@@ -64,24 +64,24 @@ pub fn MediaCardPage() -> Element {
                     div { class: "grid grid-cols-1 sm:grid-cols-2 gap-6 w-full p-4",
                         MediaCard {
                             image_url: "https://picsum.photos/seed/cyber/800/450".to_string(),
-                            title: Some("Stazione Radio Mesh".to_string()),
-                            subtitle: Some("Canale crittografato P2P ad alta frequenza".to_string()),
-                            badge: Some("ATTIVO".to_string()),
+                            title: Some("Mesh Radio Station".to_string()),
+                            subtitle: Some("High frequency P2P encrypted channel".to_string()),
+                            badge: Some("ACTIVE".to_string()),
                             on_click: move |_| click_count += 1,
                             footer: rsx! {
-                                span { class: "font-mono text-purple-400 font-bold", "Click: {click_count()}" }
-                                span { "Visualizza dettagli →" }
+                                span { class: "font-mono sd-text-accent font-bold", "Click: {click_count()}" }
+                                span { "View details →" }
                             },
                         }
 
                         MediaCard {
                             image_url: "https://picsum.photos/seed/matrix/800/450".to_string(),
                             title: Some("Telemetry Matrix".to_string()),
-                            subtitle: Some("Analisi vettoriale SVG e streaming live".to_string()),
+                            subtitle: Some("SVG vector analysis & live streaming".to_string()),
                             badge: Some("PROD".to_string()),
                             on_click: move |_| click_count += 1,
                             footer: rsx! {
-                                span { class: "text-zinc-500", "Latenza: 12ms" }
+                                span { class: "text-zinc-500", "Latency: 12ms" }
                                 span { class: "text-emerald-400 font-mono", "Online" }
                             },
                         }

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use crate::tooltip::{Tooltip, TooltipPosition};
 
-/// Tacca o punto di riferimento graduato su uno `Slider` o `RangeSlider`.
+/// Graduated tick or reference mark on a `Slider` or `RangeSlider`.
 #[derive(Clone, PartialEq, Debug)]
 pub struct SliderMark {
     pub value: f64,
@@ -23,7 +23,7 @@ impl SliderMark {
     }
 }
 
-/// Helper per calcolare la percentuale normalizzata [0.0, 100.0] di un valore tra min e max.
+/// Helper to compute the normalized percentage [0.0, 100.0] of a value between min and max.
 #[must_use]
 pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
     if (max - min).abs() < 1e-9 {
@@ -32,7 +32,7 @@ pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
     ((val - min) / (max - min) * 100.0).clamp(0.0, 100.0)
 }
 
-/// Helper per allineare un valore allo step specificato.
+/// Helper to snap a value to the specified step.
 #[must_use]
 pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
     if step <= 0.0 {
@@ -43,10 +43,10 @@ pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
     snapped.clamp(min, max)
 }
 
-/// Cursore graduato singolo `Slider` con traccia evidenziata, tacche e tooltip fluttuante.
+/// Single graduated `Slider` with highlighted track, ticks, and floating tooltip.
 #[component]
 pub fn Slider(
-    value: Signal<f64>,
+    #[props(optional)] value: Option<Signal<f64>>,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 1.0)] step: f64,
@@ -59,6 +59,7 @@ pub fn Slider(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || min);
     let slider_id = crate::a11y::use_unique_id("sd-slider", id);
     let mut is_hovered = use_signal(|| false);
 
@@ -69,10 +70,8 @@ pub fn Slider(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("slider").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("slider", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("slider", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("slider", glow);
     #[cfg(feature = "theme")]
@@ -85,10 +84,6 @@ pub fn Slider(
         _ => "sd-slider__bar--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
     #[cfg(not(feature = "theme"))]
@@ -196,7 +191,7 @@ pub fn Slider(
 /// Cursore a doppio cursore `RangeSlider` (intervallo min..max).
 #[component]
 pub fn RangeSlider(
-    value: Signal<(f64, f64)>,
+    #[props(optional)] value: Option<Signal<(f64, f64)>>,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 1.0)] step: f64,
@@ -209,6 +204,7 @@ pub fn RangeSlider(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<(f64, f64)>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || (min, max));
     let slider_id = crate::a11y::use_unique_id("sd-range-slider", id);
     let mut is_hovered = use_signal(|| false);
 
@@ -221,10 +217,8 @@ pub fn RangeSlider(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("slider").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("slider", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("slider", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("slider", glow);
     #[cfg(feature = "theme")]
@@ -237,10 +231,6 @@ pub fn RangeSlider(
         _ => "sd-slider__bar--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
     #[cfg(not(feature = "theme"))]
@@ -297,7 +287,7 @@ pub fn RangeSlider(
                     max: "{max}",
                     step: "{step}",
                     value: "{val_min}",
-                    "aria-label": label.as_deref().map(|l| format!("{l} (Min)")).unwrap_or_else(|| "Minimo".to_string()),
+                    "aria-label": label.as_deref().map(|l| format!("{l} (Min)")).unwrap_or_else(|| "Minimum".to_string()),
                     "aria-valuemin": "{min}",
                     "aria-valuemax": "{val_max}",
                     "aria-valuenow": "{val_min}",
@@ -316,7 +306,7 @@ pub fn RangeSlider(
                     max: "{max}",
                     step: "{step}",
                     value: "{val_max}",
-                    "aria-label": label.as_deref().map(|l| format!("{l} (Max)")).unwrap_or_else(|| "Massimo".to_string()),
+                    "aria-label": label.as_deref().map(|l| format!("{l} (Max)")).unwrap_or_else(|| "Maximum".to_string()),
                     "aria-valuemin": "{val_min}",
                     "aria-valuemax": "{max}",
                     "aria-valuenow": "{val_max}",

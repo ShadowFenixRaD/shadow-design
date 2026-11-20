@@ -6,7 +6,7 @@ use super::primitives::ChartContainer;
 /// Grafico a tachimetro (Gauge) ad arco o barra radiale circolare per metriche di completamento.
 #[component]
 pub fn GaugeChart(
-    value: f64,
+    #[props(default)] value: f64,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 14)] thickness: u32,
@@ -28,14 +28,14 @@ pub fn GaugeChart(
     let center_y = 135.0;
     let radius = 85.0;
 
-    // Arco da 150° a 390° (sweep di 240 gradi)
+    // Arc from 150° to 390° (240-degree sweep)
     let start_angle = 150.0 * (PI / 180.0);
     let total_sweep = 240.0 * (PI / 180.0);
     let current_sweep = fraction * total_sweep;
     let end_angle = start_angle + total_sweep;
     let value_angle = start_angle + current_sweep;
 
-    // Colore attivo basato sulle soglie o di default
+    // Active color based on thresholds or default
     let resolved_color = if let Some(c) = color {
         c
     } else if !thresholds.is_empty() {
@@ -50,7 +50,7 @@ pub fn GaugeChart(
         "#a855f7".to_string()
     };
 
-    // Coordinate arco di sfondo
+    // Background arc coordinates
     let bg_x1 = center_x + radius * start_angle.cos();
     let bg_y1 = center_y + radius * start_angle.sin();
     let bg_x2 = center_x + radius * end_angle.cos();
@@ -61,7 +61,7 @@ pub fn GaugeChart(
         bg_x1, bg_y1, radius, radius, bg_x2, bg_y2
     );
 
-    // Coordinate arco di valore
+    // Value arc coordinates
     let val_x2 = center_x + radius * value_angle.cos();
     let val_y2 = center_y + radius * value_angle.sin();
     let large_arc = if current_sweep > PI { 1 } else { 0 };
@@ -77,7 +77,7 @@ pub fn GaugeChart(
                 view_box: "0 0 {svg_w} {svg_h}",
                 height: height,
 
-                // Arco di sfondo neutro
+                // Neutral background arc
                 path {
                     d: "{bg_arc_d}",
                     fill: "none",
@@ -86,7 +86,7 @@ pub fn GaugeChart(
                     stroke_linecap: "round",
                 }
 
-                // Arco di progresso colorato
+                // Colored progress arc
                 if fraction > 0.001 {
                     path {
                         d: "{val_arc_d}",
@@ -98,7 +98,7 @@ pub fn GaugeChart(
                     }
                 }
 
-                // Valore e testo centrale
+                // Center value and text
                 text {
                     x: "{center_x}",
                     y: "{center_y - 8.0}",
@@ -134,7 +134,7 @@ pub fn GaugeChart(
                     }
                 }
 
-                // Min e Max agli estremi
+                // Min and Max at endpoints
                 text {
                     x: "{bg_x1 - 4.0}",
                     y: "{bg_y1 + 16.0}",
@@ -161,7 +161,7 @@ pub fn GaugeChart(
 /// Barra di progresso circolare radiale (RadialBar a 360°).
 #[component]
 pub fn RadialBar(
-    value: f64,
+    #[props(default)] value: f64,
     #[props(default = 0.0)] min: f64,
     #[props(default = 100.0)] max: f64,
     #[props(default = 10)] thickness: u32,
@@ -214,7 +214,7 @@ pub fn RadialBar(
                     style: "filter: drop-shadow(0 0 6px {resolved_color}aa); transition: stroke-dashoffset 0.3s ease;",
                 }
 
-                // Testo percentuale interno
+                // Inner percentage text
                 text {
                     x: "{center}",
                     y: if label.is_some() { "{center - 2.0}" } else { "{center + 5.0}" },

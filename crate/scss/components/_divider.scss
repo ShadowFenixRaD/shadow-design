@@ -7,13 +7,13 @@
 @layer sd-components {
   .sd-divider {
     border: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--sd-border-subtle);
     margin: 12px 0;
     width: 100%;
 
     &.sd-divider--vertical {
       border-top: none;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 1px solid var(--sd-border-subtle);
       margin: 0 12px;
       height: 100%;
       min-height: 20px;
@@ -56,8 +56,8 @@
     }
 
     .sd-divider__label {
-      font-size: 11px;
-      font-family: $font-mono;
+      font-size: 0.75rem;
+      font-family: var(--sd-font-mono);
       color: $zinc-400;
       text-transform: uppercase;
       letter-spacing: 0.08em;

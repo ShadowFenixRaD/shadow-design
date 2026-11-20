@@ -6,17 +6,20 @@ use dioxus::prelude::*;
 #[component]
 pub fn AlertDialog(
     /// Signal controlling the visibility of the dialog.
-    opened: Signal<bool>,
+    #[props(optional)]
+    opened: Option<Signal<bool>>,
     /// Dialog title.
+    #[props(default)]
     title: String,
     /// Detailed description or confirmation message.
+    #[props(default)]
     description: String,
-    /// Label for the confirmation button. Defaults to "Conferma".
-    #[props(default = "Conferma".to_string())]
-    confirm_label: String,
-    /// Label for the cancellation button. Defaults to "Annulla".
-    #[props(default = "Annulla".to_string())]
-    cancel_label: String,
+    /// Label for the confirmation button. Defaults to `locale.confirm`.
+    #[props(optional)]
+    confirm_label: Option<String>,
+    /// Label for the cancellation button. Defaults to `locale.cancel`.
+    #[props(optional)]
+    cancel_label: Option<String>,
     /// Whether the action is destructive (renders danger styling and crimson glow). Defaults to true.
     #[props(default = true)]
     is_destructive: bool,
@@ -39,6 +42,10 @@ pub fn AlertDialog(
     #[props(default)]
     children: Option<Element>,
 ) -> Element {
+    let mut opened = crate::util::use_controllable_signal(opened, || false);
+    let locale = crate::locale::use_locale();
+    let confirm_text = confirm_label.unwrap_or(locale.confirm);
+    let cancel_text = cancel_label.unwrap_or(locale.cancel);
     let is_open = *opened.read();
 
     if !is_open {
@@ -73,12 +80,8 @@ pub fn AlertDialog(
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("alert_dialog").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("alert_dialog", "");
 
     rsx! {
         div {
@@ -104,13 +107,13 @@ pub fn AlertDialog(
                         variant: ButtonVariant::Ghost,
                         size: ButtonSize::Sm,
                         onclick: handle_cancel,
-                        "{cancel_label}"
+                        "{cancel_text}"
                     }
                     Button {
-                        variant: if is_destructive { ButtonVariant::Danger } else { ButtonVariant::Primary },
+                        variant: if is_destructive { ButtonVariant::Destructive } else { ButtonVariant::Primary },
                         size: ButtonSize::Sm,
                         onclick: handle_confirm,
-                        "{confirm_label}"
+                        "{confirm_text}"
                     }
                 }
             }
@@ -121,11 +124,11 @@ pub fn AlertDialog(
 /// Convenience alias for [`AlertDialog`].
 #[component]
 pub fn ConfirmDialog(
-    opened: Signal<bool>,
-    title: String,
-    description: String,
-    #[props(default = "Conferma".to_string())] confirm_label: String,
-    #[props(default = "Annulla".to_string())] cancel_label: String,
+    #[props(optional)] opened: Option<Signal<bool>>,
+    #[props(default)] title: String,
+    #[props(default)] description: String,
+    #[props(optional)] confirm_label: Option<String>,
+    #[props(optional)] cancel_label: Option<String>,
     #[props(default = false)] is_destructive: bool,
     #[props(default)] icon: Option<IconKind>,
     #[props(default)] on_confirm: Option<EventHandler<()>>,

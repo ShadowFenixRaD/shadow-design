@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Proprietà del piè di pagina [`AppShellFooter`].
+/// Props for the footer [`AppShellFooter`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellFooterProps {
     /// Altezza esplicita del footer (default: "40px").

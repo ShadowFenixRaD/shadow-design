@@ -2,6 +2,7 @@
 // Shadow Design — MarqueeSelection Component
 // ==============================================================================
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -13,11 +14,11 @@
 
   .sd-marquee-box {
     position: absolute;
-    z-index: 40;
+    z-index: z('marquee');
     pointer-events: none;
-    background: rgba(168, 85, 247, 0.18);
-    border: 1px dashed #c084fc;
-    border-radius: 4px;
-    box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+    background: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    border: 1px dashed var(--sd-accent-strong);
+    border-radius: var(--sd-radius-xs);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--sd-accent) 25%, transparent);
   }
 }

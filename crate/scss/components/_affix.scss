@@ -53,20 +53,20 @@
     padding: 0.625rem 1rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #ffffff;
-    background: #18181b;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 9999px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(168, 85, 247, 0.2);
+    color: var(--sd-text-primary, #ffffff);
+    background: var(--sd-surface-tertiary, #18181b);
+    border: 1px solid var(--sd-border-default);
+    border-radius: var(--sd-radius-full);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 16px color-mix(in srgb, var(--sd-accent) 20%, transparent);
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     @include specular-top(0.08);
 
     &:hover {
-      background: #27272a;
-      border-color: rgba(168, 85, 247, 0.5);
+      background: var(--sd-surface-tertiary, #27272a);
+      border-color: color-mix(in srgb, var(--sd-accent) 50%, transparent);
       transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 24px rgba(168, 85, 247, 0.4);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 24px color-mix(in srgb, var(--sd-accent) 40%, transparent);
     }
 
     &:active {

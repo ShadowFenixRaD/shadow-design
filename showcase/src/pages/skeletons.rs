@@ -20,7 +20,7 @@ pub fn SkeletonsPage() -> Element {
             name: "count",
             r#type: "usize",
             default: "1",
-            description: "Numero di righe di testo da simulare (l'ultima riga è resa leggermente più corta)",
+            description: "Number of text lines to simulate (the last line is slightly shorter)",
         },
         PropRow {
             name: "animate",
@@ -42,7 +42,7 @@ pub fn SkeletonsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Placeholder Card profilo durante caricamento:
+    let code_snippet = r#"// Profile card placeholder while loading:
 div { class: "flex items-center gap-4",
     Skeleton { shape: SkeletonShape::Circle }
     div { class: "space-y-2 flex-1",
@@ -55,7 +55,7 @@ div { class: "flex items-center gap-4",
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Skeleton & Placeholder" }
-                Text { dimmed: true, size: TextSize::Sm, "Placeholder di caricamento asincrono con animazione shimmer wave per profili, messaggi e schede prima della ricezione dei dati." }
+                Text { dimmed: true, size: TextSize::Sm, "Async loading placeholder with shimmer wave animation for profiles, messages, and cards before data arrives." }
             }
 
             FeatureBanner { feature_name: "skeleton" }
@@ -64,7 +64,7 @@ div { class: "flex items-center gap-4",
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col justify-center min-h-[180px] shadow-inner space-y-6",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col justify-center min-h-[180px] shadow-inner space-y-6",
                             // Controllo interattivo
                             div { class: "w-full",
                                 Skeleton {
@@ -76,7 +76,7 @@ div { class: "flex items-center gap-4",
 
                             // Mock Card composita
                             div { class: "pt-4 border-t border-white/[0.06] space-y-2",
-                                span { class: "text-[10px] text-zinc-500 font-mono uppercase block", "Esempio Card Caricamento:" }
+                                span { class: "text-[10px] text-zinc-500 font-mono uppercase block", "Loading Card Example:" }
                                 div { class: "flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]",
                                     Skeleton { shape: SkeletonShape::Circle, animate: is_animated() }
                                     div { class: "space-y-2 flex-1",
@@ -95,7 +95,7 @@ div { class: "flex items-center gap-4",
                                         button {
                                             r#type: "button",
                                             class: if selected_shape() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -118,7 +118,7 @@ div { class: "flex items-center gap-4",
                                             button {
                                                 r#type: "button",
                                                 class: if text_count() == c {
-                                                    "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                    "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                                 } else {
                                                     "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                                 },

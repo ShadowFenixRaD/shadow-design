@@ -120,17 +120,7 @@ pub fn Accordion(
     };
     provide_context(ctx);
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("accordion").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("accordion", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("accordion", &class);
 
     let variant_class = variant.as_str();
 
@@ -149,28 +139,21 @@ pub fn Accordion(
 #[component]
 pub fn Collapsible(
     /// Reactive signal controlling whether the collapsible content is open.
-    open: Signal<bool>,
+    #[props(optional)]
+    open: Option<Signal<bool>>,
     /// Additional CSS or SCSS classes.
     #[props(default)]
     class: String,
     /// Content inside the collapsible container.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let open = crate::util::use_controllable_signal(open, || false);
     let is_open = *open.read();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("collapsible")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("collapsible", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("collapsible", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let state_class = if is_open {
         "sd-collapsible--open"

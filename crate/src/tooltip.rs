@@ -25,6 +25,7 @@ impl TooltipPosition {
 #[component]
 pub fn Tooltip(
     /// Text content displayed in the tooltip bubble.
+    #[props(default)]
     content: String,
     /// Optional unique identifier for the tooltip.
     #[props(default)]
@@ -45,6 +46,7 @@ pub fn Tooltip(
     #[props(default)]
     opened: Option<bool>,
     /// Interactive element wrapped by the tooltip.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let mut is_visible = use_signal(|| false);
@@ -52,25 +54,16 @@ pub fn Tooltip(
 
     let position_class = position.bubble_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("tooltip").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("tooltip", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("tooltip", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) {
-        "sd-tooltip__bubble--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "tooltip",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-tooltip__bubble--glow",
+    );
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     let tip_id = crate::a11y::use_unique_id("sd-tooltip", id);
     let describedby_id = describes_id.unwrap_or_else(|| tip_id.clone());

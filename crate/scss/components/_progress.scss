@@ -28,8 +28,8 @@
   }
 
   .sd-progress__label {
-    font-size: 11px;
-    font-family: $font-mono;
+    font-size: 0.75rem;
+    font-family: var(--sd-font-mono);
     color: $zinc-400;
   }
 
@@ -37,7 +37,7 @@
     position: relative;
     width: 100%;
     background-color: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--sd-border-subtle);
     border-radius: $radius-full;
     overflow: hidden;
 
@@ -61,8 +61,8 @@
 
     // Varianti Cromatiche
     &--primary &__bar {
-      background: linear-gradient(90deg, #7e22ce, #a855f7);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+      background: linear-gradient(90deg, var(--sd-accent), var(--sd-accent));
+      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 55%, transparent);
     }
 
     &--success &__bar {

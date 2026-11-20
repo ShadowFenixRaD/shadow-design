@@ -13,44 +13,48 @@
 
   // Variant: Default (clean borders between items)
   &--default {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--sd-border-subtle);
 
     .sd-accordion__item {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--sd-border-subtle);
     }
   }
 
   // Variant: Contained (enclosed inside a unified rounded panel)
   &--contained {
-    background-color: var(--color-surface-1, #0a0a0c);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--sd-radius-md, #{-md});
+    background-color: var(--sd-surface-primary, $color-surface-1);
+    border: var(--sd-border-width, 1px) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-md, #{$radius-md});
     overflow: hidden;
 
     .sd-accordion__item + .sd-accordion__item {
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
     }
   }
 
   // Variant: Separated (independent tactile cards with spacing)
   &--separated {
-    gap: 8px;
+    gap: var(--sd-space-2, 8px);
 
     .sd-accordion__item {
-      background-color: var(--color-surface-1, #0a0a0c);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--sd-radius-md, #{-md});
-      transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                  box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                  background-color 0.2s ease;
+      background-color: var(--sd-surface-primary, $color-surface-1);
+      border: var(--sd-border-width, 1px) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-md, #{$radius-md});
+      box-shadow: var(--sd-shadow-sm);
+      transition:
+        border-color var(--sd-duration-overlay, 220ms) var(--sd-ease-out),
+        box-shadow var(--sd-duration-overlay, 220ms) var(--sd-ease-out),
+        background-color var(--sd-duration-overlay, 220ms) var(--sd-ease-out);
 
       &:hover:not(&--disabled) {
-        border-color: rgba(255, 255, 255, 0.16);
+        border-color: var(--sd-border-strong);
       }
 
       &--expanded {
-        border-color: rgba(168, 85, 247, 0.45);
-        box-shadow: 0 0 20px rgba(168, 85, 247, 0.15);
+        border-color: color-mix(in srgb, var(--sd-accent) 45%, transparent);
+        box-shadow:
+          var(--sd-shadow-md),
+          0 0 calc(20px * var(--sd-glow-strength, 1)) color-mix(in srgb, var(--sd-accent) 16%, transparent);
       }
     }
   }
@@ -72,25 +76,25 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px;
+    padding: 16px 16px;
     background: transparent;
     border: none;
     font-family: inherit;
     font-size: 0.9375rem;
     font-weight: 500;
-    color: #e4e4e7;
+    color: var(--sd-text-primary, #e4e4e7);
     cursor: pointer;
     text-align: left;
     transition: background-color 0.18s ease, color 0.18s ease;
 
     &:hover:not(:disabled) {
       background-color: rgba(255, 255, 255, 0.035);
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
     }
 
     &:focus-visible {
       outline: none;
-      box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.6);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sd-accent) 60%, transparent);
     }
 
     &--disabled {
@@ -103,7 +107,7 @@
     align-items: center;
     justify-content: center;
     margin-right: 12px;
-    color: #a855f7;
+    color: var(--sd-accent);
     flex-shrink: 0;
   }
 
@@ -117,13 +121,13 @@
     align-items: center;
     justify-content: center;
     margin-left: 12px;
-    color: #71717a;
+    color: var(--sd-text-muted, #71717a);
     flex-shrink: 0;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
 
     &--expanded {
       transform: rotate(180deg);
-      color: #e4e4e7;
+      color: var(--sd-text-primary, #e4e4e7);
     }
   }
 
@@ -150,7 +154,7 @@
     padding: 4px 16px 16px 16px;
     font-size: 0.875rem;
     line-height: 1.6;
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
   }
 }
 

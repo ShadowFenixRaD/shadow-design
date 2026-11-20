@@ -24,7 +24,8 @@ impl BurgerSize {
 #[component]
 pub fn Burger(
     /// Whether the burger is currently in the open / close-cross state.
-    opened: Signal<bool>,
+    #[props(optional)]
+    opened: Option<Signal<bool>>,
     /// Size of the burger toggle. Defaults to [`BurgerSize::Md`].
     #[props(default)]
     size: BurgerSize,
@@ -41,6 +42,7 @@ pub fn Burger(
     #[props(default)]
     class: String,
 ) -> Element {
+    let opened = crate::util::use_controllable_signal(opened, || false);
     let is_open = *opened.read();
     let size_class = size.class_name();
     let open_class = if is_open { "sd-burger--open" } else { "" };

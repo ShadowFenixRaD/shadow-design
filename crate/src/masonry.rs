@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{Icon, IconKind};
 
-/// Configurazione responsive delle colonne per la griglia Masonry.
+/// Responsive column configuration for the Masonry grid.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ResponsiveCols {
     pub base: u8,
@@ -42,7 +42,7 @@ impl ResponsiveCols {
     }
 }
 
-/// Spaziatura tokenizzata tra gli elementi della griglia.
+/// Tokenized spacing between grid items.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ComponentSpacing {
     None,
@@ -109,7 +109,7 @@ impl MasonryItem {
     }
 }
 
-/// Griglia a cascata in stile Pinterest con altezze eterogenee distribuite fluidamente.
+/// Pinterest-style waterfall grid distributing heterogeneous heights smoothly.
 #[component]
 pub fn MasonryGrid(
     #[props(default)] cols: ResponsiveCols,
@@ -157,7 +157,8 @@ pub fn ImageList(
                         rsx! {
                             div {
                                 key: "{item.id}",
-                                class: "break-inside-avoid mb-[{gap_px}px] group relative rounded-xl overflow-hidden border border-white/[0.08] bg-zinc-900 cursor-pointer shadow-md hover:border-purple-500/40 transition-all",
+                                class: "sd-masonry__item break-inside-avoid group relative overflow-hidden cursor-pointer transition-all",
+                                style: "margin-bottom: {gap_px}px;",
                                 onclick: move |_| {
                                     if with_lightbox {
                                         selected_index.set(Some(idx));
@@ -174,10 +175,10 @@ pub fn ImageList(
                                 if title.is_some() || sub.is_some() {
                                     div { class: "absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end",
                                         if let Some(t) = &title {
-                                            span { class: "text-sm font-semibold text-white truncate", "{t}" }
+                                            span { class: "sd-masonry__title text-sm font-semibold truncate", "{t}" }
                                         }
                                         if let Some(s) = &sub {
-                                            span { class: "text-xs text-zinc-300 truncate", "{s}" }
+                                            span { class: "sd-masonry__subtitle text-xs truncate", "{s}" }
                                         }
                                     }
                                 }
@@ -197,12 +198,12 @@ pub fn ImageList(
 
                         rsx! {
                             div {
-                                class: "fixed inset-0 z-[1000] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 select-none",
+                                class: "fixed inset-0 z-layer-modal bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 select-none",
                                 onclick: move |_| selected_index.set(None),
 
                                 // Barra superiore
                                 div {
-                                    class: "absolute top-4 inset-x-4 flex items-center justify-between text-zinc-300 z-10",
+                                    class: "sd-masonry__lightbox-bar absolute top-4 inset-x-4 flex items-center justify-between z-10",
                                     onclick: move |e| e.stop_propagation(),
 
                                     div { class: "flex items-center gap-2",
@@ -222,10 +223,10 @@ pub fn ImageList(
                                     }
                                 }
 
-                                // Pulsanti navigazione
+                                // Navigation buttons
                                 button {
                                     r#type: "button",
-                                    class: "absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-purple-600/80 text-white transition-all cursor-pointer z-10",
+                                    class: "sd-masonry__lightbox-nav absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all cursor-pointer z-10",
                                     onclick: move |e| {
                                         e.stop_propagation();
                                         if let Some(i) = selected_index() {
@@ -241,7 +242,7 @@ pub fn ImageList(
 
                                 button {
                                     r#type: "button",
-                                    class: "absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-purple-600/80 text-white transition-all cursor-pointer z-10",
+                                    class: "sd-masonry__lightbox-nav absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all cursor-pointer z-10",
                                     onclick: move |e| {
                                         e.stop_propagation();
                                         if let Some(i) = selected_index() {
@@ -257,7 +258,7 @@ pub fn ImageList(
 
                                 // Immagine principale
                                 div {
-                                    class: "max-w-5xl max-h-[80vh] flex flex-col items-center justify-center overflow-hidden rounded-xl border border-white/10 shadow-2xl",
+                                    class: "sd-masonry__lightbox-frame max-w-5xl max-h-[80vh] flex flex-col items-center justify-center overflow-hidden",
                                     onclick: move |e| e.stop_propagation(),
 
                                     img {
@@ -267,7 +268,7 @@ pub fn ImageList(
                                     }
 
                                     if let Some(sub_text) = cur_sub {
-                                        div { class: "w-full p-3 bg-zinc-950 text-center text-xs text-zinc-300 font-mono border-t border-white/10",
+                                        div { class: "sd-masonry__lightbox-caption w-full p-3 text-center text-xs",
                                             "{sub_text}"
                                         }
                                     }

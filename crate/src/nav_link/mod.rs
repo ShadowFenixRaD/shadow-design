@@ -5,50 +5,51 @@ use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Proprietà del componente [`NavLink`].
+/// Props for the [`NavLink`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct NavLinkProps {
-    /// Etichetta testuale principale del link.
+    /// Primary text label for the link.
+    #[props(default)]
     pub label: String,
-    /// Descrizione secondaria opzionale posizionata sotto l'etichetta.
+    /// Optional secondary description positioned below the label.
     #[props(default)]
     pub description: Option<String>,
-    /// Icona vettoriale di contesto posizionata a sinistra.
+    /// Contextual vector icon positioned on the left.
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Indica se questo link rappresenta la pagina o destinazione attualmente attiva.
+    /// Indicates whether this link represents the currently active page or destination.
     #[props(default)]
     pub active: bool,
-    /// URL di navigazione (renderizza un tag `<a>`).
+    /// Navigation URL (renders an `<a>` tag).
     #[props(default)]
     pub href: Option<String>,
-    /// Callback invocata al click sul link.
+    /// Callback invoked when the link is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Etichetta badge o contatore numerico a destra (es. "3", "NEW", "PRO").
+    /// Badge label or numeric counter on the right (e.g., "3", "NEW", "PRO").
     #[props(default)]
     pub badge: Option<String>,
-    /// Variante cromatica del badge a destra (default: `BadgeVariant::Default`).
+    /// Color variant for the right badge (default: `BadgeVariant::Default`).
     #[props(default)]
     pub badge_variant: Option<BadgeVariant>,
-    /// Stato di apertura controllato esternamente per i sottomenu.
+    /// Externally controlled open state for submenus.
     #[props(default)]
     pub opened: Option<Signal<bool>>,
-    /// Stato iniziale di apertura per i sottomenu figli (default: false).
+    /// Initial open state for child submenus (default: false).
     #[props(default)]
     pub default_opened: bool,
-    /// Disabilita il link prevenendo interazioni.
+    /// Disables the link, preventing interactions.
     #[props(default)]
     pub disabled: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Sottomenu annidati (altri [`NavLink`] o elementi figli).
+    /// Nested submenus (other [`NavLink`] or child elements).
     #[props(default)]
     pub children: Option<Element>,
 }
 
-/// Componente NavLink per barre laterali di navigazione con indicatore neon attivo, icone e sottomenu collassabili.
+/// NavLink component for navigation sidebars with an active neon indicator, icons, and collapsible submenus.
 #[component]
 pub fn NavLink(props: NavLinkProps) -> Element {
     let mut local_opened = use_signal(|| props.default_opened);
@@ -64,17 +65,9 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("nav_link").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("nav_link", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("nav_link", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let active_class = if props.active { "sd-nav-link--active" } else { "" };
     let disabled_class = if props.disabled { "sd-nav-link--disabled" } else { "" };

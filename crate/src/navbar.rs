@@ -3,10 +3,10 @@ use dioxus::prelude::*;
 /// Responsive navigation header landmark with brand branding, actions container, and accessible menu toggle.
 #[component]
 pub fn Navbar(
-    brand: Element,
-    /// Accessible landmark label for screen readers. Defaults to "Principale".
-    #[props(default = "Principale".to_string())]
-    aria_label: String,
+    #[props(optional)] brand: Option<Element>,
+    /// Accessible landmark label for screen readers. Defaults to `locale.navbar_landmark`.
+    #[props(optional)]
+    aria_label: Option<String>,
     /// If true, renders a mobile disclosure button below 640px viewport width.
     #[props(default)]
     collapsible: bool,
@@ -15,9 +15,11 @@ pub fn Navbar(
     toggle_aria_label: Option<String>,
     #[props(default)]
     class: String,
+    #[props(default)]
     children: Element,
 ) -> Element {
     let mut is_open = use_signal(|| false);
+    let locale = crate::locale::use_locale();
 
     let nav_id = crate::a11y::use_unique_id("navbar", None);
     let actions_id = format!("{nav_id}-actions");
@@ -26,25 +28,16 @@ pub fn Navbar(
     let collapsible_class = if collapsible { "sd-navbar--collapsible" } else { "" };
     let open_class = if collapsible && *is_open.read() { "sd-navbar--open" } else { "" };
 
+    let nav_aria_label = aria_label.unwrap_or_else(|| locale.navbar_landmark.clone());
     let effective_toggle_aria = toggle_aria_label.unwrap_or_else(|| {
         if *is_open.read() {
-            "Chiudi menu di navigazione".to_string()
+            locale.navbar_close_menu.clone()
         } else {
-            "Apri menu di navigazione".to_string()
+            locale.navbar_open_menu.clone()
         }
     });
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("navbar").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("navbar", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("navbar", &class);
 
     let toggle_icon = {
         #[cfg(feature = "icon")]
@@ -67,11 +60,15 @@ pub fn Navbar(
 
     rsx! {
         nav {
-            "aria-label": "{aria_label}",
+            "aria-label": "{nav_aria_label}",
             class: "sd-navbar {base_override} {collapsible_class} {open_class} {class_modifiers} {class}",
             div {
                 class: "sd-navbar__inner",
-                div { class: "sd-navbar__brand", {brand} }
+                if let Some(brand_el) = brand {
+                    div { class: "sd-navbar__brand", {brand_el} }
+                } else {
+                    div { class: "sd-navbar__brand" }
+                }
                 if collapsible {
                     button {
                         r#type: "button",

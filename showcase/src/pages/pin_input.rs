@@ -11,7 +11,6 @@ pub fn PinInputPage() -> Element {
     let alpha_code = use_signal(|| "A7".to_string());
     let mut complete_msg = use_signal(String::new);
 
-    // Interactive playground controls
     let playground_val = use_signal(|| "13".to_string());
     let mut play_len = use_signal(|| 4usize);
     let play_mask = use_signal(|| false);
@@ -25,73 +24,73 @@ pub fn PinInputPage() -> Element {
             name: "value",
             r#type: "Signal<String>",
             default: "-",
-            description: "Signal reattivo stringa associato al valore complessivo del codice PIN/OTP",
+            description: "Reactive string signal bound to the overall PIN/OTP code value",
         },
         PropRow {
             name: "length",
             r#type: "usize",
             default: "4",
-            description: "Numero di caselle numeriche/alfanumeriche individuali da renderizzare (es. 4 o 6)",
+            description: "Number of individual numeric/alphanumeric cells to render (e.g. 4 or 6)",
         },
         PropRow {
             name: "mask",
             r#type: "bool",
             default: "false",
-            description: "Se true, maschera i caratteri digitati stile password per la massima riservatezza",
+            description: "If true, masks typed characters like password input for privacy",
         },
         PropRow {
             name: "numeric_only",
             r#type: "bool",
             default: "false",
-            description: "Filtra rigorosamente l'input accettando unicamente cifre numeriche (0-9)",
+            description: "Strictly filters input accepting only numeric digits (0-9)",
         },
         PropRow {
             name: "size",
             r#type: "ControlSize",
             default: "ControlSize::Md",
-            description: "Dimensione geometrica delle singole celle: Sm (36px), Md (44px), Lg (54px)",
+            description: "Geometric size of individual cells: Sm (36px), Md (44px), Lg (54px)",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita l'interazione e la modifica delle celle",
+            description: "Disables interaction and editing of cells",
         },
         PropRow {
             name: "error",
             r#type: "bool",
             default: "false",
-            description: "Evidenzia lo stato di errore con bordo perimetrale cremisi e glow di allerta",
+            description: "Highlights error state with crimson perimeter border and alert glow",
         },
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
             default: "Some(\"○\")",
-            description: "Carattere segnaposto visualizzato nelle celle vuote",
+            description: "Placeholder character displayed in empty cells",
         },
         PropRow {
             name: "gap",
             r#type: "Option<String>",
             default: "None",
-            description: "Spaziatura CSS orizzontale personalizzata tra le singole caselle",
+            description: "Custom horizontal CSS spacing between individual cells",
         },
         PropRow {
             name: "auto_focus",
             r#type: "bool",
             default: "false",
-            description: "Attiva automaticamente il focus sulla prima casella al montaggio del componente",
+            description: "Automatically focuses the first cell on component mount",
         },
         PropRow {
             name: "on_complete",
             r#type: "Option<EventHandler<String>>",
             default: "None",
-            description: "Callback invocato non appena tutte le caselle sono state completate",
+            description: "Callback invoked as soon as all cells have been completed",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<String>>",
             default: "None",
-            description: "Callback invocato ad ogni digitazione, cancellazione o modifica del valore",
+            description: "Callback invoked on every typing, deletion, or value change",
         },
     ];
 
@@ -105,7 +104,7 @@ PinInput {
     size: ControlSize::Md,
     auto_focus: true,
     on_complete: move |code: String| {
-        println!("Codice OTP completato: {}", code);
+        println!("OTP code completed: {}", code);
     },
 }"#
     .to_string();
@@ -115,9 +114,9 @@ PinInput {
             div {
                 Heading { order: HeadingOrder::H2, "PinInput / InputOTP" }
                 Text { dimmed: true, size: TextSize::Sm,
-                    "Componente tattile per l'inserimento di codici PIN, token 2FA e OTP a caselle multiple. "
-                    "Supporta avanzamento automatico del focus su digitazione, cancellazione con backspace, "
-                    "distribuzione rapida di paste/autofill su più celle, mascheramento password e filtro numerico."
+                    "Tactile component for entering PIN codes, 2FA tokens, and multi-cell OTPs. "
+                    "Supports automatic focus advancement on typing, backspace deletion, "
+                    "rapid paste/autofill distribution across multiple cells, password masking, and numeric filtering."
                 }
             }
 
@@ -128,27 +127,26 @@ PinInput {
                 code: code_snippet,
                 preview: rsx! {
                     div { class: "space-y-8",
-                        // Live Playground
                         Card {
                             div { class: "p-6 space-y-6",
                                 Heading { order: HeadingOrder::H3, "Live Playground" }
 
                                 div { class: "flex flex-wrap gap-4 items-center p-4 bg-zinc-950/60 rounded-lg border border-white/5",
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Lunghezza:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Length:" }
                                         for len in [4, 6, 8] {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_len.read() == len { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_len.read() == len { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_len.set(len),
-                                                "{len} cifre"
+                                                "{len} digits"
                                             }
                                         }
                                     }
 
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Dimensione:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Size:" }
                                         for (s, name) in [
                                             (ControlSize::Sm, "Sm"),
                                             (ControlSize::Md, "Md"),
@@ -157,7 +155,7 @@ PinInput {
                                             button {
                                                 r#type: "button",
                                                 class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_size.read() == s { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                                    if *play_size.read() == s { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                                 onclick: move |_| play_size.set(s),
                                                 "{name}"
                                             }
@@ -166,25 +164,25 @@ PinInput {
 
                                     Checkbox {
                                         checked: play_mask,
-                                        label: "Maschera (password)".to_string(),
+                                        label: "Mask (Password)".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
 
                                     Checkbox {
                                         checked: play_numeric,
-                                        label: "Solo Numeri".to_string(),
+                                        label: "Numeric Only".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
 
                                     Checkbox {
                                         checked: play_error,
-                                        label: "Errore".to_string(),
+                                        label: "Error".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
 
                                     Checkbox {
                                         checked: play_disabled,
-                                        label: "Disabilitato".to_string(),
+                                        label: "Disabled".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
                                 }
@@ -201,20 +199,19 @@ PinInput {
                                     }
 
                                     div { class: "text-xs text-zinc-400 font-mono mt-2",
-                                        "Valore live: "
-                                        span { class: "text-purple-400 font-bold", "\"{playground_val}\"" }
+                                        "Live value: "
+                                        span { class: "sd-text-accent font-bold", "\"{playground_val}\"" }
                                     }
                                 }
                             }
                         }
 
-                        // Standard Cases
                         div { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Autenticazione 2FA (6 Cifre)" }
+                                    Heading { order: HeadingOrder::H4, "2FA Authentication (6 Digits)" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Inserisci il codice di sicurezza a 6 cifre ricevuto sul tuo dispositivo authenticator."
+                                        "Enter the 6-digit security code received on your authenticator device."
                                     }
                                     div { class: "py-2",
                                         PinInput {
@@ -222,14 +219,14 @@ PinInput {
                                             length: 6,
                                             numeric_only: true,
                                             on_complete: move |val: String| {
-                                                complete_msg.set(format!("Codice {} validato con successo!", val));
+                                                complete_msg.set(format!("Code {} validated successfully!", val));
                                             },
                                         }
                                     }
                                     if !complete_msg.read().is_empty() {
                                         Alert {
                                             variant: AlertVariant::Success,
-                                            title: "Verifica Riuscita".to_string(),
+                                            title: "Verification Successful".to_string(),
                                             "{complete_msg}"
                                         }
                                     }
@@ -238,9 +235,9 @@ PinInput {
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "PIN Mascherato (4 Cifre)" }
+                                    Heading { order: HeadingOrder::H4, "Masked PIN (4 Digits)" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Ideale per codice bancomat o PIN di sblocco con mascheramento caratteri."
+                                        "Ideal for ATM codes or unlock PINs with character masking."
                                     }
                                     div { class: "py-2",
                                         PinInput {
@@ -252,16 +249,16 @@ PinInput {
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
-                                        "Valore memorizzato: {masked_pin}"
+                                        "Stored value: {masked_pin}"
                                     }
                                 }
                             }
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Codice Voucher Alfanumerico" }
+                                    Heading { order: HeadingOrder::H4, "Alphanumeric Voucher Code" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Accetta sia lettere che numeri per coupon, codici attivazione e ticket."
+                                        "Accepts both letters and numbers for coupons, activation codes, and tickets."
                                     }
                                     div { class: "py-2",
                                         PinInput {
@@ -272,14 +269,14 @@ PinInput {
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
-                                        "Valore: {alpha_code}"
+                                        "Value: {alpha_code}"
                                     }
                                 }
                             }
 
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Scala Dimensioni (Sm / Md / Lg)" }
+                                    Heading { order: HeadingOrder::H4, "Size Scale (Sm / Md / Lg)" }
                                     div { class: "space-y-4",
                                         div { class: "flex items-center gap-3",
                                             span { class: "w-8 text-xs text-zinc-400", "Sm" }

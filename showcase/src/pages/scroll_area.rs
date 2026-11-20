@@ -15,49 +15,49 @@ pub fn ScrollAreaPage() -> Element {
             name: "scroll_type",
             r#type: "ScrollType",
             default: "ScrollType::Hover",
-            description: "Comportamento di visualizzazione scrollbar: Hover, Always, Auto o Never",
+            description: "Scrollbar display behavior: Hover, Always, Auto, or Never",
         },
         PropRow {
             name: "offset_scrollbars",
             r#type: "bool",
             default: "false",
-            description: "Aggiunge padding automatico per evitare che la scrollbar si sovrapponga visivamente al testo",
+            description: "Adds automatic padding to prevent the scrollbar from visually overlapping content",
         },
         PropRow {
             name: "fade_edges",
             r#type: "bool",
             default: "false",
-            description: "Attiva una maschera gradiente ottica (fade edges) alle estremità per evidenziare contenuto non visibile",
+            description: "Enables an optical gradient mask (fade edges) at the extremities to highlight overflowing content",
         },
         PropRow {
             name: "scroll_x",
             r#type: "bool",
             default: "false",
-            description: "Abilita lo scorrimento lungo l'asse orizzontale",
+            description: "Enables scrolling along the horizontal axis",
         },
         PropRow {
             name: "scroll_y",
             r#type: "bool",
             default: "true",
-            description: "Abilita lo scorrimento lungo l'asse verticale",
+            description: "Enables scrolling along the vertical axis",
         },
         PropRow {
             name: "height / max_height",
             r#type: "Option<String>",
             default: "None",
-            description: "Vincolo di altezza o altezza massima per l'area di scorrimento (es. '280px')",
+            description: "Height constraint or maximum height for the scroll area (e.g. '280px')",
         },
         PropRow {
             name: "width / max_width",
             r#type: "Option<String>",
             default: "None",
-            description: "Vincolo di larghezza o larghezza massima per l'area di scorrimento",
+            description: "Width constraint or maximum width for the scroll area",
         },
         PropRow {
             name: "viewport_class",
             r#type: "String",
             default: "String::new()",
-            description: "Classi CSS addizionali applicate al viewport interno di scorrimento",
+            description: "Additional CSS classes applied to the internal scroll viewport",
         },
     ];
 
@@ -76,7 +76,7 @@ pub fn ScrollAreaPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ScrollArea" }
-                Text { dimmed: true, size: TextSize::Sm, "Contenitore a scorrimento con micro-scrollbar stilizzate coordinate al tema Shadow, dissolvenza bordi (fade edges) e supporto a scomparsa su inattività." }
+                Text { dimmed: true, size: TextSize::Sm, "Scrollable container featuring themed micro-scrollbars, fade edges, and auto-hide on inactivity." }
             }
 
             FeatureBanner { feature_name: "scroll_area" }
@@ -84,10 +84,10 @@ pub fn ScrollAreaPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        // Toolbar interattiva
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        // Interactive toolbar
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Modalità Scrollbar:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Scrollbar Mode:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
                                     button {
                                         r#type: "button",
@@ -184,7 +184,7 @@ pub fn ScrollAreaPage() -> Element {
                         div { class: "p-6 rounded-xl bg-zinc-950/90 border border-white/[0.08] shadow-2xl relative",
                             div { class: "text-[11px] font-mono text-zinc-400 mb-3 flex items-center justify-between",
                                 span { "SHADOW VIRTUAL SCROLL CONTAINER • 6px MICRO-TRACK" }
-                                span { class: "text-purple-400/80", "ScrollType: {scroll_type():?}" }
+                                span { class: "sd-text-accent", "ScrollType: {scroll_type():?}" }
                             }
 
                             if demo_mode() == 0 {
@@ -203,10 +203,10 @@ pub fn ScrollAreaPage() -> Element {
                                                 key: "{i}",
                                                 class: "p-2.5 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between hover:bg-white/[0.04] transition-colors",
                                                 div { class: "flex items-center gap-3",
-                                                    span { class: "text-xs font-mono text-purple-400 font-semibold", "#{i:02}" }
+                                                    span { class: "text-xs font-mono sd-text-accent font-semibold", "#{i:02}" }
                                                     div {
-                                                        div { class: "text-xs text-zinc-200 font-medium", "Evento di sicurezza registrato nel blocco #{1000 + i}" }
-                                                        div { class: "text-[10px] text-zinc-500 font-mono", "Handshake crittografico PQ completato con successo (0.84ms)" }
+                                                        div { class: "text-xs text-zinc-200 font-medium", "Security event recorded in block #{1000 + i}" }
+                                                        div { class: "text-[10px] text-zinc-500 font-mono", "PQ cryptographic handshake completed successfully (0.84ms)" }
                                                     }
                                                 }
                                                 Badge {
@@ -269,14 +269,14 @@ pub fn ScrollAreaPage() -> Element {
                                                         class: "p-3 rounded-lg bg-zinc-900/60 border border-white/[0.06] flex flex-col justify-between select-none cursor-default",
                                                         style: "width: 160px; height: 110px;",
                                                         div { class: "flex items-center justify-between",
-                                                            span { class: "text-[11px] font-mono text-purple-400 font-bold", "NODE-[{row:02},{col:02}]" }
+                                                            span { class: "text-[11px] font-mono sd-text-accent font-bold", "NODE-[{row:02},{col:02}]" }
                                                             span {
                                                                 class: if (row + col) % 3 == 0 {
-                                                                    "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-emerald-400 shadow-sm"
                                                                 } else if (row + col) % 3 == 1 {
-                                                                    "w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-cyan-400 shadow-sm"
                                                                 } else {
-                                                                    "w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.6)]"
+                                                                    "w-2 h-2 rounded-full bg-purple-400 shadow-sm"
                                                                 },
                                                             }
                                                         }

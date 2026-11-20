@@ -4,19 +4,19 @@ pub use item::{BreadcrumbItem, BreadcrumbItemProps};
 use crate::icon::{Icon, IconKind, SvgIcon};
 use dioxus::prelude::*;
 
-/// Struttura dati per definire una tappa della gerarchia breadcrumb in modalità guidata dai dati.
+/// Data structure defining a step in the breadcrumb hierarchy in data-driven mode.
 #[derive(Clone, PartialEq, Debug)]
 pub struct BreadcrumbData {
-    /// Testo visibile dell'elemento.
+    /// Visible item text.
     pub label: String,
-    /// URL di navigazione opzionale.
+    /// Optional navigation URL.
     pub href: Option<String>,
-    /// Icona opzionale posizionata prima del testo.
+    /// Optional icon positioned before the text.
     pub icon: Option<SvgIcon>,
 }
 
 impl BreadcrumbData {
-    /// Crea un nuovo elemento breadcrumb con etichetta.
+    /// Creates a new breadcrumb item with a label.
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
@@ -25,14 +25,14 @@ impl BreadcrumbData {
         }
     }
 
-    /// Imposta l'URL di navigazione.
+    /// Sets the navigation URL.
     #[must_use]
     pub fn with_href(mut self, href: impl Into<String>) -> Self {
         self.href = Some(href.into());
         self
     }
 
-    /// Imposta un'icona vettoriale associata.
+    /// Sets an associated vector icon.
     #[must_use]
     pub fn with_icon(mut self, icon: SvgIcon) -> Self {
         self.icon = Some(icon);
@@ -40,44 +40,44 @@ impl BreadcrumbData {
     }
 }
 
-/// Proprietà del componente [`Breadcrumbs`].
+/// Props for the [`Breadcrumbs`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct BreadcrumbsProps {
-    /// Lista dichiarativa degli elementi di navigazione (supporta ellissi automatica con `max_items`).
+    /// Declarative list of navigation items (supports automatic ellipsis with `max_items`).
     #[props(default)]
     pub items: Option<Vec<BreadcrumbData>>,
-    /// Numero massimo di elementi visibili prima dell'attivazione dell'ellissi (`...`).
+    /// Maximum number of visible items before the ellipsis (`...`) activates.
     #[props(default)]
     pub max_items: Option<usize>,
-    /// Numero di elementi mantenuti all'inizio prima dell'ellissi (default: 1).
+    /// Number of items kept at the beginning before the ellipsis (default: 1).
     #[props(default = 1)]
     pub items_before_collapse: usize,
-    /// Numero di elementi mantenuti alla fine dopo l'ellissi (default: 1).
+    /// Number of items kept at the end after the ellipsis (default: 1).
     #[props(default = 1)]
     pub items_after_collapse: usize,
-    /// Stato di espansione controllato opzionale (se fornito, sovrascrive lo stato interno).
+    /// Optional controlled expansion state (when provided, overrides internal state).
     #[props(default)]
     pub expanded: Option<Signal<bool>>,
-    /// Callback invocato quando lo stato di espansione cambia (tramite click sull'ellissi o pulsante di compressione).
+    /// Callback invoked when the expansion state changes (via clicking the ellipsis or collapse button).
     #[props(default)]
     pub on_toggle_expand: Option<EventHandler<bool>>,
-    /// Elemento visivo personalizzato per il separatore (sovrascrive il separatore di default).
+    /// Custom visual element for the separator (overrides the default separator).
     #[props(default)]
     pub separator: Option<Element>,
-    /// Separatore testuale semplice (es. "/", ">", "•").
+    /// Plain text separator (e.g., "/", ">", "•").
     #[props(default)]
     pub separator_text: Option<String>,
-    /// Classi CSS addizionali per il contenitore di navigazione `<nav>`.
+    /// Additional CSS classes for the `<nav>` navigation container.
     #[props(default)]
     pub class: String,
-    /// Contenuto compositivo personalizzato (istanze di [`BreadcrumbItem`]).
+    /// Custom compositional content (instances of [`BreadcrumbItem`]).
     #[props(default)]
     pub children: Element,
 }
 
-/// Calcola se il percorso deve essere collassato e la quantità di elementi da preservare in testa (`head`) e coda (`tail`).
-/// Quando `max_items` è impostato e `items_before_collapse + items_after_collapse < max`, distribuisce gli elementi
-/// visibili in modo da mostrare esattamente `max` elementi.
+/// Computes whether the path should collapse and how many items to preserve at the head and tail.
+/// When `max_items` is set and `items_before_collapse + items_after_collapse < max`, distributes the
+/// visible items to show exactly `max` items.
 #[must_use]
 pub fn calculate_collapse_bounds(
     total: usize,
@@ -93,8 +93,8 @@ pub fn calculate_collapse_bounds(
         return (false, items_before_collapse, items_after_collapse);
     }
 
-    // Se l'utente non ha impostato una somma esplicita maggiore o uguale a max,
-    // distribuiamo gli elementi visibili per raggiungere esattamente `max`.
+    // Unless the user set an explicit sum >= max,
+    // distribute the visible items to reach exactly `max`.
     let (before, after) = if items_before_collapse + items_after_collapse < max {
         let b = items_before_collapse.max(1);
         let a = items_after_collapse.max(max.saturating_sub(b));
@@ -107,7 +107,7 @@ pub fn calculate_collapse_bounds(
     (should_collapse, before, after)
 }
 
-/// Componente Breadcrumbs per navigazione gerarchica, wayfinding e percorsi strutturati.
+/// Breadcrumbs component for hierarchical navigation, wayfinding, and structured paths.
 #[component]
 pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
     let mut internal_expanded = use_signal(|| false);
@@ -137,19 +137,9 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
         }
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("breadcrumbs")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("breadcrumbs", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("breadcrumbs", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let render_separator = |idx: usize| -> Element {
         if let Some(ref custom_sep) = props.separator {
@@ -208,7 +198,7 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
                                     button {
                                         r#type: "button",
                                         class: "sd-breadcrumbs__ellipsis-button",
-                                        title: "Mostra percorso completo",
+                                        title: "{crate::locale::use_locale().show_full_path}",
                                         onclick: move |_| set_expanded(true),
                                         "..."
                                     }
@@ -257,7 +247,7 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
                                         button {
                                             r#type: "button",
                                             class: "sd-breadcrumbs__ellipsis-button",
-                                            title: "Comprimi percorso",
+                                            title: "Collapse path",
                                             onclick: move |_| set_expanded(false),
                                             "«"
                                         }

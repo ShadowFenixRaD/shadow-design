@@ -32,7 +32,7 @@ pub fn AnimationsPage() -> Element {
         r#"Transition {{
     variant: AnimationVariant::{:?},
     div {{
-        class: "p-6 rounded-xl bg-purple-950/40 border border-purple-500/30",
+        class: "p-6 rounded-xl bg-white/[0.04] border sd-border-accent",
         "Animazione attiva"
     }}
 }}"#,
@@ -56,21 +56,21 @@ pub fn AnimationsPage() -> Element {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Elementi o componenti racchiusi all'interno della transizione.",
+            description: "Elements or components wrapped inside the transition.",
         },
     ];
 
     let preview = rsx! {
         div { class: "flex flex-col gap-6",
             // Controls
-            div { class: "flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] bg-[#0c0c12]/80",
+            div { class: "flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] sd-panel",
                 div { class: "flex flex-wrap items-center gap-1.5",
                     for v in variants {
                         button {
                             key: "{v:?}",
                             r#type: "button",
                             class: if selected_variant() == v {
-                                "px-3 py-1.5 text-xs font-mono font-medium rounded-lg bg-purple-950/80 text-purple-200 border border-purple-500/40 cursor-pointer shadow-sm"
+                                "px-3 py-1.5 text-xs font-mono font-medium rounded-lg bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer shadow-sm"
                             } else {
                                 "px-3 py-1.5 text-xs font-mono text-zinc-400 hover:text-white rounded-lg bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] cursor-pointer transition-colors"
                             },
@@ -92,16 +92,16 @@ pub fn AnimationsPage() -> Element {
             }
 
             // Stage
-            div { class: "flex items-center justify-center p-12 min-h-[240px] rounded-2xl border border-white/[0.06] bg-[#060608] relative overflow-hidden",
+            div { class: "flex items-center justify-center p-12 min-h-[240px] rounded-2xl border border-white/[0.06] sd-surface relative overflow-hidden",
                 div {
                     key: "stage-{replay_counter()}-{selected_variant():?}",
                     Transition {
                         variant: selected_variant(),
-                        class: "sd-motion-demo cursor-pointer",
-                        div { class: "p-8 rounded-2xl border border-purple-500/40 bg-purple-950/30 text-purple-200 shadow-[0_0_24px_rgba(168,85,247,0.25)] flex flex-col items-center gap-2 select-none",
+                        class: "cursor-pointer",
+                        div { class: "p-8 rounded-2xl border sd-border-accent bg-white/[0.04] sd-text-accent-bright specular-top-accent flex flex-col items-center gap-2 select-none",
                             Icon { kind: IconKind::Sparkles, size: 28 }
                             span { class: "font-semibold text-sm", "Animation: {selected_variant():?}" }
-                            span { class: "text-xs font-mono text-purple-400/80", "{selected_variant().classes()}" }
+                            span { class: "text-xs font-mono sd-text-accent", "{selected_variant().classes()}" }
                         }
                     }
                 }

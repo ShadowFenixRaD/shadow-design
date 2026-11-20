@@ -30,7 +30,7 @@ fn sanitize_css_prefix(raw: &str) -> String {
     }
 }
 
-/// Palette di colori primari in stile Mantine / Material-UI, con supporto a colori Custom estendibili.
+/// Primary color palette in the style of Mantine / Material-UI, with extensible Custom color support.
 #[derive(Clone, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PrimaryColor {
@@ -60,13 +60,13 @@ impl PrimaryColor {
         }
     }
 
-    /// Restituisce il valore hex primario. Per Violet restituisce l'accento vivido #a855f7 (VQA-22).
+    /// Returns the primary hex value. For Violet, returns the vivid accent #a855f7 (VQA-22).
     #[must_use]
     pub fn hex(&self) -> &str {
         self.accent_hex()
     }
 
-    /// Restituisce il colore vivido di accento per swatch e variabili CSS (VQA-22).
+    /// Returns the vivid accent color for swatches and CSS variables (VQA-22).
     #[must_use]
     pub fn accent_hex(&self) -> &str {
         match self {
@@ -79,7 +79,7 @@ impl PrimaryColor {
         }
     }
 
-    /// Restituisce il colore d'ombra o tonalità profonda (VQA-22).
+    /// Returns the shadow color or deep shade (VQA-22).
     #[must_use]
     pub fn shadow_hex(&self) -> &str {
         match self {
@@ -92,8 +92,8 @@ impl PrimaryColor {
         }
     }
 
-    /// Ricava automaticamente il prefisso o slug per le classi CSS (es. "custom", "cartoon").
-    /// Se css_prefix è None, mappa a "custom" (RS-02). Se Some(p), sanitizza a caratteri alfanumerici e trattini.
+    /// Automatically derives the prefix or slug for CSS classes (e.g., "custom", "cartoon").
+    /// If css_prefix is None, maps to "custom" (RS-02). If Some(p), sanitizes to alphanumeric characters and hyphens.
     #[must_use]
     pub fn css_prefix(&self) -> String {
         match self {
@@ -167,8 +167,7 @@ impl RadiusScale {
     pub fn sm(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-md",
-            RadiusScale::Soft => "rounded-lg",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-sm",
         }
     }
 
@@ -176,8 +175,7 @@ impl RadiusScale {
     pub fn md(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-lg",
-            RadiusScale::Soft => "rounded-xl",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-md",
         }
     }
 
@@ -185,13 +183,47 @@ impl RadiusScale {
     pub fn lg(&self) -> &'static str {
         match self {
             RadiusScale::Sharp => "sd-radius-sharp",
-            RadiusScale::Medium => "rounded-xl",
-            RadiusScale::Soft => "rounded-2xl",
+            RadiusScale::Medium | RadiusScale::Soft => "sd-radius-lg",
         }
     }
 }
 
-/// Intensità del micro-glow ottico radiale.
+/// Schema cromatico globale (Dark / Light).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum ColorScheme {
+    #[default]
+    Dark,
+    Light,
+}
+
+impl ColorScheme {
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "Dark",
+            ColorScheme::Light => "Light",
+        }
+    }
+
+    #[must_use]
+    pub fn scheme_class(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "sd-scheme-dark",
+            ColorScheme::Light => "sd-scheme-light",
+        }
+    }
+
+    #[must_use]
+    pub fn attr_value(&self) -> &'static str {
+        match self {
+            ColorScheme::Dark => "dark",
+            ColorScheme::Light => "light",
+        }
+    }
+}
+
+/// Intensity of the radial optical micro-glow.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum GlowMode {
@@ -201,31 +233,31 @@ pub enum GlowMode {
     Off,
 }
 
-/// Stile di elevazione delle ombre (Livello 1): Neon Glow, Hard Block cartoon, Soft o Flat.
+/// Shadow elevation style (Level 1): Neon Glow, Cartoon Hard Block, Soft, or Flat.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ElevationStyle {
     #[default]
-    NeonGlow,     // Specular neon glow sfumato (Cyberpunk / Ultraviolet)
-    HardBlock,    // Ombre piene offset senza blur (Cartoon / Manga Pop / Neo-brutalist)
-    SoftElevated, // Ombre material soft
-    Flat,         // Senza ombre
+    NeonGlow,     // Soft specular neon glow (Cyberpunk / Ultraviolet)
+    HardBlock,    // Solid offset shadows without blur (Cartoon / Manga Pop / Neo-brutalist)
+    SoftElevated, // Soft material shadows
+    Flat,         // No shadows
 }
 
-/// Personalizzazione specifica per un componente (Livello 2 - Component Level).
+/// Component-specific customization (Level 2 - Component Level).
 #[derive(Clone, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default))]
 pub struct ComponentOverride {
-    /// Classe base aggiuntiva o sostitutiva
+    /// Additional or replacement base class
     pub base_class: Option<String>,
-    /// Mappa delle varianti (es. "primary" -> "my-primary-btn", "danger" -> "my-danger-btn")
+    /// Variant map (e.g., "primary" -> "my-primary-btn", "danger" -> "my-danger-btn")
     pub variant_classes: HashMap<String, String>,
-    /// Mappa delle taglie (es. "sm" -> "my-sm-btn")
+    /// Size map (e.g., "sm" -> "my-sm-btn")
     pub size_classes: HashMap<String, String>,
-    /// Override dell'ombra o elevazione per questo componente
+    /// Shadow or elevation override for this component
     pub shadow_class: Option<String>,
-    /// Modificatori condizionali per classi specifiche
+    /// Conditional modifiers for specific classes
     pub class_modifiers: HashMap<String, String>,
 }
 
@@ -300,25 +332,26 @@ struct ColorTokens {
     banner: String,
 }
 
-/// Struttura centrale del tema per Shadow Design ispirata a Mantine e Material-UI.
-/// Supporta personalizzazione gerarchica su 3 livelli.
+/// Core theme structure for Shadow Design inspired by Mantine and Material-UI.
+/// Supports 3-level hierarchical customization.
 #[derive(Clone, PartialEq, Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default))]
 pub struct Theme {
     pub name: String,
+    pub color_scheme: ColorScheme,
     pub primary_color: PrimaryColor,
     pub radius_scale: RadiusScale,
     pub elevation_style: ElevationStyle,
     pub glow_mode: GlowMode,
 
-    // Token di Superficie a 4 Livelli (Void, Base, Elevated, Overlay)
+    // 4-Level Surface Tokens (Void, Base, Elevated, Overlay)
     pub surface_0: String,
     pub surface_1: String,
     pub surface_2: String,
     pub surface_3: String,
 
-    // Layout e Struttura
+    // Layout & Structure
     pub root: String,
     pub header: String,
     pub sidebar: String,
@@ -329,7 +362,7 @@ pub struct Theme {
     pub panel: String,
     pub banner: String,
 
-    // Accenti e Bordi
+    // Accents & Borders
     pub border: String,
     pub border_subtle: String,
     pub border_accent: String,
@@ -337,7 +370,7 @@ pub struct Theme {
     pub text_accent_bright: String,
     pub glow: String,
 
-    // Glow specifici per componente (Livello 1 fallback)
+    // Component-specific glows (Level 1 fallback)
     pub glow_button: String,
     pub glow_card: String,
     pub glow_input: String,
@@ -352,13 +385,11 @@ pub struct Theme {
     pub glow_tooltip: String,
     pub glow_drawer: String,
 
-    // Classi dei componenti (Livello 1 fallback)
+    // Component classes (Level 1 fallback)
     pub button_primary: String,
     pub button_secondary: String,
-    pub button_outline: String,
     pub button_ghost: String,
-    pub button_danger: String,
-    pub button_success: String,
+    pub button_destructive: String,
 
     pub card_base: String,
     pub card_header: String,
@@ -396,7 +427,7 @@ pub struct Theme {
     pub alert_title_warning: String,
     pub alert_title_danger: String,
 
-    // Livello 2: Registro di personalizzazione per componente e per classe
+    // Level 2: Per-component and per-class customization registry
     pub components: HashMap<String, ComponentOverride>,
     pub class_overrides: HashMap<String, String>,
 }
@@ -408,14 +439,14 @@ impl Default for Theme {
 }
 
 impl Theme {
-    /// Inizia la costruzione di un tema personalizzato con builder fluido.
+    /// Starts building a custom theme with a fluent builder.
     #[must_use]
     pub fn builder() -> ThemeBuilder {
         ThemeBuilder::default()
     }
 
-    /// Risolve la classe variante tenendo conto della gerarchia:
-    /// Livello 2 (Component Override) -> Livello 1 (Global Theme Fallback).
+    /// Resolves the variant class according to the hierarchy:
+    /// Level 2 (Component Override) -> Level 1 (Global Theme Fallback).
     #[must_use]
     pub fn resolve_variant_class(
         &self,
@@ -431,7 +462,7 @@ impl Theme {
         fallback_class.to_string()
     }
 
-    /// Risolve la classe taglia per un componente tenendo conto di Livello 2 -> Livello 1.
+    /// Resolves the size class for a component using Level 2 -> Level 1.
     #[must_use]
     pub fn resolve_size_class(&self, component: &str, size: &str, fallback_class: &str) -> String {
         if let Some(comp_override) = self.components.get(component) {
@@ -442,7 +473,7 @@ impl Theme {
         fallback_class.to_string()
     }
 
-    /// Restituisce la classe base opzionale definita per il componente (Livello 2).
+    /// Returns the optional base class defined for the component (Level 2).
     #[must_use]
     pub fn resolve_component_base(&self, component: &str) -> Option<&str> {
         self.components
@@ -450,12 +481,12 @@ impl Theme {
             .and_then(|c| c.base_class.as_deref())
     }
 
-    /// Risolve modificatori condizionali per classi specifiche (Livello 2 per classi).
+    /// Resolves conditional modifiers for specific classes (Level 2 per-class).
     #[must_use]
     pub fn resolve_class_modifiers(&self, component: &str, instance_classes: &str) -> String {
         let mut modifiers = Vec::new();
 
-        // Controllo sui modificatori del componente specifico
+        // Check component-specific modifiers
         if let Some(comp) = self.components.get(component) {
             for word in instance_classes.split_whitespace() {
                 if let Some(m) = comp.class_modifiers.get(word) {
@@ -464,7 +495,7 @@ impl Theme {
             }
         }
 
-        // Controllo sugli override globali per classe
+        // Check global per-class overrides
         for word in instance_classes.split_whitespace() {
             if let Some(m) = self.class_overrides.get(word) {
                 modifiers.push(m.as_str());
@@ -474,14 +505,14 @@ impl Theme {
         modifiers.join(" ")
     }
 
-    /// Risolve la classe di ombra / glow in base all'ElevationStyle e alla configurazione del componente.
+    /// Resolves the shadow / glow class based on ElevationStyle and component configuration.
     #[must_use]
     pub fn resolve_elevation_class(&self, component: &str, override_glow: Option<bool>) -> String {
         if override_glow == Some(false) {
             return String::new();
         }
 
-        // Se il componente ha un override esplicito di ombra/glow a Livello 2
+        // If the component has an explicit Level 2 shadow/glow override
         if let Some(comp) = self.components.get(component) {
             if let Some(custom_shadow) = &comp.shadow_class {
                 return custom_shadow.clone();
@@ -515,80 +546,187 @@ impl Theme {
         }
     }
 
-    /// Genera la stringa di CSS Custom Properties da iniettare dinamicamente a runtime (DS-10, SC-15).
-    #[must_use]
-    pub fn to_css_variables(&self) -> String {
-        let safe_primary = if is_valid_hex_color(self.primary_color.hex()) {
-            self.primary_color.hex()
+    fn css_variable_declarations(&self) -> String {
+        let is_light = self.color_scheme == ColorScheme::Light;
+        let raw_primary = self.primary_color.accent_hex();
+        let safe_primary = if is_valid_hex_color(raw_primary) {
+            raw_primary
         } else {
             "#a855f7"
         };
-        let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
-        let safe_s0 = if is_valid_hex_color(&self.surface_0) {
-            &self.surface_0
-        } else {
-            "#030305"
-        };
-        let safe_s1 = if is_valid_hex_color(&self.surface_1) {
-            &self.surface_1
-        } else {
-            "#09090d"
-        };
-        let safe_s2 = if is_valid_hex_color(&self.surface_2) {
-            &self.surface_2
-        } else {
-            "#111118"
-        };
-        let safe_s3 = if is_valid_hex_color(&self.surface_3) {
-            &self.surface_3
-        } else {
-            "#181824"
-        };
+
+        let (accent, accent_strong, accent_soft, accent_soft_bg, accent_border, accent_fg, accent_glow, focus_ring, rgb) =
+            match &self.primary_color {
+                PrimaryColor::Violet => (
+                    "#a855f7".to_string(),
+                    "#c084fc".to_string(),
+                    "rgba(168, 85, 247, 0.16)".to_string(),
+                    "rgba(59, 7, 100, 0.4)".to_string(),
+                    "rgba(168, 85, 247, 0.36)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(168, 85, 247, 0.4)".to_string(),
+                    "#c084fc".to_string(),
+                    (168u8, 85u8, 247u8),
+                ),
+                PrimaryColor::Crimson => (
+                    "#ff1744".to_string(),
+                    "#ff5277".to_string(),
+                    "rgba(255, 23, 68, 0.16)".to_string(),
+                    "rgba(76, 5, 25, 0.4)".to_string(),
+                    "rgba(255, 23, 68, 0.36)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(255, 23, 68, 0.45)".to_string(),
+                    "#ff5277".to_string(),
+                    (255, 23, 68),
+                ),
+                PrimaryColor::Cyan => (
+                    "#00f0ff".to_string(),
+                    "#80f7ff".to_string(),
+                    "rgba(0, 240, 255, 0.16)".to_string(),
+                    "rgba(8, 51, 68, 0.4)".to_string(),
+                    "rgba(0, 240, 255, 0.36)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(0, 240, 255, 0.45)".to_string(),
+                    "#80f7ff".to_string(),
+                    (0, 240, 255),
+                ),
+                PrimaryColor::Emerald => (
+                    "#00ff9d".to_string(),
+                    "#6ee7b7".to_string(),
+                    "rgba(0, 255, 157, 0.16)".to_string(),
+                    "rgba(2, 44, 34, 0.4)".to_string(),
+                    "rgba(0, 255, 157, 0.36)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(0, 255, 157, 0.45)".to_string(),
+                    "#6ee7b7".to_string(),
+                    (0, 255, 157),
+                ),
+                PrimaryColor::Obsidian if is_light => (
+                    "#18181b".to_string(),
+                    "#09090b".to_string(),
+                    "rgba(24, 24, 27, 0.10)".to_string(),
+                    "rgba(24, 24, 27, 0.08)".to_string(),
+                    "rgba(24, 24, 27, 0.28)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(24, 24, 27, 0.18)".to_string(),
+                    "#18181b".to_string(),
+                    (24, 24, 27),
+                ),
+                PrimaryColor::Obsidian => (
+                    "#ffffff".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(255, 255, 255, 0.12)".to_string(),
+                    "rgba(255, 255, 255, 0.1)".to_string(),
+                    "rgba(255, 255, 255, 0.28)".to_string(),
+                    "#000000".to_string(),
+                    "rgba(255, 255, 255, 0.25)".to_string(),
+                    "#ffffff".to_string(),
+                    (255, 255, 255),
+                ),
+                PrimaryColor::Custom { css_prefix: Some(p), .. } if p == "cartoon" => (
+                    "#ffcc00".to_string(),
+                    "#000000".to_string(),
+                    "rgba(255, 204, 0, 0.25)".to_string(),
+                    "rgba(255, 204, 0, 0.35)".to_string(),
+                    "#000000".to_string(),
+                    "#000000".to_string(),
+                    "transparent".to_string(),
+                    "#000000".to_string(),
+                    (255, 204, 0),
+                ),
+                PrimaryColor::Custom { .. } => {
+                    let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
+                    let lum = 0.299 * f32::from(r) + 0.587 * f32::from(g) + 0.114 * f32::from(b);
+                    let fg = if lum > 186.0 { "#000000" } else { "#ffffff" };
+                    let mix_target = if is_light { "black" } else { "white" };
+                    (
+                        safe_primary.to_string(),
+                        format!("color-mix(in srgb, {safe_primary} 80%, {mix_target})"),
+                        format!("rgba({r}, {g}, {b}, 0.16)"),
+                        format!("rgba({r}, {g}, {b}, 0.2)"),
+                        format!("rgba({r}, {g}, {b}, 0.4)"),
+                        fg.to_string(),
+                        format!("rgba({r}, {g}, {b}, 0.4)"),
+                        safe_primary.to_string(),
+                        (r, g, b),
+                    )
+                }
+            };
+
+        let (r, g, b) = rgb;
         let glow_strength = match self.glow_mode {
             GlowMode::Off => "0",
-            GlowMode::Subtle => "0.7",
+            GlowMode::Subtle => "0.5",
             GlowMode::Expressive => "1.0",
         };
 
-        format!(
-            ":root {{ \
-                --sd-primary-color: {safe_primary}; \
-                --sd-accent: {safe_primary}; \
-                --sd-accent-rgb: {r}, {g}, {b}; \
+        let surface_vars = if is_light {
+            String::new()
+        } else {
+            let safe_s0 = if is_valid_hex_color(&self.surface_0) {
+                &self.surface_0
+            } else {
+                "#000000"
+            };
+            let safe_s1 = if is_valid_hex_color(&self.surface_1) {
+                &self.surface_1
+            } else {
+                "#09090d"
+            };
+            let safe_s2 = if is_valid_hex_color(&self.surface_2) {
+                &self.surface_2
+            } else {
+                "#111118"
+            };
+            let safe_s3 = if is_valid_hex_color(&self.surface_3) {
+                &self.surface_3
+            } else {
+                "#181824"
+            };
+            format!(
+                " --sd-surface-void: {safe_s0}; \
+                --sd-surface-primary: {safe_s1}; \
+                --sd-surface-secondary: {safe_s2}; \
+                --sd-surface-tertiary: {safe_s3}; \
                 --sd-surface-0: {safe_s0}; \
                 --sd-surface-1: {safe_s1}; \
                 --sd-surface-2: {safe_s2}; \
-                --sd-surface-3: {safe_s3}; \
-                --sd-glow-strength: {glow_strength}; \
-            }}"
-        )
-    }
-
-    /// Restituisce le sole variabili CSS come stili inline per il wrapping scoped.
-    #[must_use]
-    pub fn to_inline_css_variables(&self) -> String {
-        let safe_primary = if is_valid_hex_color(self.primary_color.accent_hex()) {
-            self.primary_color.accent_hex()
-        } else {
-            "#a855f7"
-        };
-        let (r, g, b) = hex_to_rgb(safe_primary).unwrap_or((168, 85, 247));
-        let safe_s0 = if is_valid_hex_color(&self.surface_0) { &self.surface_0 } else { "#030305" };
-        let safe_s1 = if is_valid_hex_color(&self.surface_1) { &self.surface_1 } else { "#09090d" };
-        let safe_s2 = if is_valid_hex_color(&self.surface_2) { &self.surface_2 } else { "#111118" };
-        let safe_s3 = if is_valid_hex_color(&self.surface_3) { &self.surface_3 } else { "#181824" };
-        let glow_strength = match self.glow_mode {
-            GlowMode::Off => "0",
-            GlowMode::Subtle => "0.7",
-            GlowMode::Expressive => "1.0",
+                --sd-surface-3: {safe_s3};"
+            )
         };
 
         format!(
-            "--sd-primary-color: {safe_primary}; --sd-accent: {safe_primary}; --sd-accent-rgb: {r}, {g}, {b}; --sd-surface-0: {safe_s0}; --sd-surface-1: {safe_s1}; --sd-surface-2: {safe_s2}; --sd-surface-3: {safe_s3}; --sd-glow-strength: {glow_strength};"
+            "--sd-primary-color: {accent}; \
+            --sd-accent: {accent}; \
+            --sd-accent-default: {accent}; \
+            --sd-accent-rgb: {r}, {g}, {b}; \
+            --sd-accent-strong: {accent_strong}; \
+            --sd-accent-soft: {accent_soft}; \
+            --sd-accent-soft-bg: {accent_soft_bg}; \
+            --sd-accent-border: {accent_border}; \
+            --sd-accent-fg: {accent_fg}; \
+            --sd-accent-glow: {accent_glow}; \
+            --sd-focus-ring: {focus_ring}; \
+            --sd-highlight-color: rgba({r}, {g}, {b}, 0.28); \
+            --sd-ring-color: {accent};{surface_vars} \
+            --sd-glow-strength: {glow_strength};"
         )
     }
 
-    /// Calcola i valori di glow per ogni componente in base al colore primario e alla modalità (DS-13, DS-12, DS-02).
+    /// Generates the CSS Custom Properties string to inject dynamically at runtime (DS-10, SC-15).
+    #[must_use]
+    pub fn to_css_variables(&self) -> String {
+        let vars = self.css_variable_declarations();
+        format!("@layer sd-theme {{ :root {{ {vars} }} }}")
+    }
+
+    /// Returns only the CSS variables as inline styles for scoped wrapping.
+    #[must_use]
+    pub fn to_inline_css_variables(&self) -> String {
+        self.css_variable_declarations()
+    }
+
+    /// Computes glow values for each component based on primary color and mode (DS-13, DS-12, DS-02).
     fn calculate_glows(color: &PrimaryColor, mode: GlowMode) -> GlowTokens {
         if mode == GlowMode::Off {
             return GlowTokens::default();
@@ -901,45 +1039,45 @@ impl Theme {
         match color {
             PrimaryColor::Violet => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active".to_string(),
-                border_accent: "border-purple-500/40".to_string(),
-                text_accent: "text-purple-400".to_string(),
-                text_accent_bright: "text-purple-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary".to_string(),
                 badge_primary: "sd-badge--primary".to_string(),
                 banner: "sd-banner".to_string(),
             },
             PrimaryColor::Obsidian => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-obsidian".to_string(),
-                border_accent: "border-zinc-500/40".to_string(),
-                text_accent: "text-zinc-300".to_string(),
-                text_accent_bright: "text-white".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-obsidian".to_string(),
                 badge_primary: "sd-badge--default".to_string(),
                 banner: "sd-banner sd-banner--obsidian".to_string(),
             },
             PrimaryColor::Crimson => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-crimson".to_string(),
-                border_accent: "border-rose-500/40".to_string(),
-                text_accent: "text-rose-400".to_string(),
-                text_accent_bright: "text-rose-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-crimson".to_string(),
                 badge_primary: "sd-badge--danger".to_string(),
                 banner: "sd-banner sd-banner--crimson".to_string(),
             },
             PrimaryColor::Cyan => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-cyan".to_string(),
-                border_accent: "border-cyan-500/40".to_string(),
-                text_accent: "text-cyan-400".to_string(),
-                text_accent_bright: "text-cyan-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-cyan".to_string(),
                 badge_primary: "sd-badge--primary".to_string(),
                 banner: "sd-banner sd-banner--cyan".to_string(),
             },
             PrimaryColor::Emerald => ColorTokens {
                 sidebar_link_active: "sd-sidebar-link--active-emerald".to_string(),
-                border_accent: "border-emerald-500/40".to_string(),
-                text_accent: "text-emerald-400".to_string(),
-                text_accent_bright: "text-emerald-300".to_string(),
+                border_accent: "sd-border-accent".to_string(),
+                text_accent: "sd-text-accent".to_string(),
+                text_accent_bright: "sd-text-accent-bright".to_string(),
                 button_primary: "sd-btn--primary-emerald".to_string(),
                 badge_primary: "sd-badge--success".to_string(),
                 banner: "sd-banner sd-banner--emerald".to_string(),
@@ -948,9 +1086,9 @@ impl Theme {
                 let prefix = color.css_prefix();
                 ColorTokens {
                     sidebar_link_active: "sd-sidebar-link--active".to_string(),
-                    border_accent: "border-custom".to_string(),
-                    text_accent: "text-custom".to_string(),
-                    text_accent_bright: "text-custom-bright".to_string(),
+                    border_accent: "sd-border-accent".to_string(),
+                    text_accent: "sd-text-accent".to_string(),
+                    text_accent_bright: "sd-text-accent-bright".to_string(),
                     button_primary: format!("sd-btn--primary-{}", prefix),
                     badge_primary: "sd-badge--primary".to_string(),
                     banner: "sd-banner".to_string(),
@@ -966,12 +1104,13 @@ impl Theme {
 
         Self {
             name: "Ultraviolet Shadow".to_string(),
+            color_scheme: ColorScheme::Dark,
             primary_color: PrimaryColor::Violet,
             radius_scale: RadiusScale::Medium,
             elevation_style: ElevationStyle::NeonGlow,
             glow_mode: GlowMode::Subtle,
 
-            surface_0: "#030305".to_string(),
+            surface_0: "#000000".to_string(),
             surface_1: "#09090d".to_string(),
             surface_2: "#111118".to_string(),
             surface_3: "#181824".to_string(),
@@ -986,11 +1125,11 @@ impl Theme {
             panel: "sd-panel".to_string(),
             banner: "sd-banner".to_string(),
 
-            border: "border-purple-500/25".to_string(),
-            border_subtle: "border-purple-500/10".to_string(),
-            border_accent: "border-purple-500/40".to_string(),
-            text_accent: "text-purple-400".to_string(),
-            text_accent_bright: "text-purple-300".to_string(),
+            border: "sd-border".to_string(),
+            border_subtle: "sd-border-subtle".to_string(),
+            border_accent: "sd-border-accent".to_string(),
+            text_accent: "sd-text-accent".to_string(),
+            text_accent_bright: "sd-text-accent-bright".to_string(),
             glow: glows.glow,
 
             glow_button: glows.button,
@@ -1009,10 +1148,8 @@ impl Theme {
 
             button_primary: "sd-btn--primary".to_string(),
             button_secondary: "sd-btn--secondary".to_string(),
-            button_outline: "sd-btn--outline".to_string(),
             button_ghost: "sd-btn--ghost".to_string(),
-            button_danger: "sd-btn--danger".to_string(),
-            button_success: "sd-btn--success".to_string(),
+            button_destructive: "sd-btn--destructive".to_string(),
 
             card_base: "sd-card".to_string(),
             card_header: "sd-card__header".to_string(),
@@ -1091,11 +1228,12 @@ impl Theme {
         t
     }
 
-    /// Nuovo Preset Nativo: Cartoon Pop / Manga Neo-Brutalist (DS-09).
+    /// Native Preset: Cartoon Pop / Manga Neo-Brutalist (DS-09).
     #[must_use]
     pub fn cartoon() -> Self {
         let mut t = Self::shadow();
         t.name = "Cartoon Pop".to_string();
+        t.color_scheme = ColorScheme::Light;
         t.primary_color = PrimaryColor::custom_with_prefix("Cartoon Yellow", "#FFCC00", "cartoon");
         t.radius_scale = RadiusScale::Sharp;
         t.elevation_style = ElevationStyle::HardBlock;
@@ -1118,7 +1256,7 @@ impl Theme {
         t.card_base = "sd-card--comic".to_string();
         t.badge_primary = "sd-badge--primary-cartoon".to_string();
 
-        // Livello 2: Configurazione dei componenti
+        // Level 2: Component configuration
         let mut btn_override = ComponentOverride::new();
         btn_override.base_class = Some("sd-btn--comic".to_string());
         btn_override
@@ -1141,8 +1279,8 @@ impl Theme {
         t
     }
 
-    /// Applica un colore primario aggiornando solo i token cromatici senza distruggere
-    /// nome, superfici, componenti e configurazioni esistenti (RS-06).
+    /// Applies a primary color by updating only color tokens without destroying
+    /// existing name, surfaces, components, and configurations (RS-06).
     pub fn apply_primary_color(&mut self, color: PrimaryColor) {
         let tokens = Self::color_tokens(&color);
         self.primary_color = color;
@@ -1156,17 +1294,17 @@ impl Theme {
         self.apply_glow_mode(self.glow_mode);
     }
 
-    /// Applica una scala globale del raggio di curvatura.
+    /// Applies a global border-radius scale.
     pub fn apply_radius_scale(&mut self, radius: RadiusScale) {
         self.radius_scale = radius;
     }
 
-    /// Applica uno stile di elevazione globale.
+    /// Applies a global elevation style.
     pub fn apply_elevation_style(&mut self, elevation: ElevationStyle) {
         self.elevation_style = elevation;
     }
 
-    /// Applica una modalità di intensità per il micro-glow, ricalcolando tutti i componenti.
+    /// Applies a micro-glow intensity mode, recalculating all components.
     pub fn apply_glow_mode(&mut self, glow: GlowMode) {
         self.glow_mode = glow;
         let glows = Self::calculate_glows(&self.primary_color, glow);
@@ -1186,7 +1324,7 @@ impl Theme {
         self.glow_drawer = glows.drawer;
     }
 
-    /// Restituisce la classe di glow configurata per un dato componente (DS-12).
+    /// Returns the configured glow class for a given component (DS-12).
     #[must_use]
     pub fn component_glow(&self, component: &str) -> &str {
         match component {
@@ -1207,7 +1345,7 @@ impl Theme {
         }
     }
 
-    /// Risolve se il glow è attivo per un componente tenendo conto dell'override opzionale.
+    /// Resolves whether glow is active for a component, taking the optional override into account.
     #[must_use]
     pub fn is_component_glow_enabled(&self, component: &str, override_glow: Option<bool>) -> bool {
         match override_glow {
@@ -1216,7 +1354,7 @@ impl Theme {
         }
     }
 
-    // Builder methods fluenti retrocompatibili
+    // Backward-compatible fluent builder methods
     #[must_use]
     pub fn with_name(mut self, name: impl Into<String>) -> Self {
         self.name = name.into();
@@ -1268,17 +1406,15 @@ impl Theme {
         self
     }
 
-    // Helper per componenti (RS-05)
+    // Component helpers (RS-05)
     #[cfg(feature = "button")]
     #[must_use]
     pub fn button_variant_classes(&self, variant: ButtonVariant) -> &str {
         match variant {
             ButtonVariant::Primary => &self.button_primary,
             ButtonVariant::Secondary => &self.button_secondary,
-            ButtonVariant::Outline => &self.button_outline,
             ButtonVariant::Ghost => &self.button_ghost,
-            ButtonVariant::Danger => &self.button_danger,
-            ButtonVariant::Success => &self.button_success,
+            ButtonVariant::Destructive => &self.button_destructive,
         }
     }
 
@@ -1417,7 +1553,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// Personalizzazione Livello 2 per uno specifico componente.
+    /// Level 2 customization for a specific component.
     #[must_use]
     pub fn override_component(
         mut self,
@@ -1431,7 +1567,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// Personalizzazione Livello 2 per una specifica classe target.
+    /// Level 2 customization for a specific target class.
     #[must_use]
     pub fn override_class(
         mut self,
@@ -1532,13 +1668,16 @@ pub fn ThemeProvider(
         GlowMode::Subtle => "sd-glow-subtle",
         GlowMode::Expressive => "sd-glow-expressive",
     };
+    let scheme_class = theme_val.color_scheme.scheme_class();
+    let scheme_attr = theme_val.color_scheme.attr_value();
     let css_vars = theme_val.to_css_variables();
     let inline_vars = theme_val.to_inline_css_variables();
 
     rsx! {
         div {
-            class: "sd-theme-wrapper sd-theme-{prefix} {radius_class} {glow_class}",
+            class: "sd-theme-wrapper sd-theme-{prefix} {radius_class} {glow_class} {scheme_class}",
             "data-sd-theme": "{prefix}",
+            "data-sd-color-scheme": "{scheme_attr}",
             style: "display: contents; {inline_vars}",
             document::Style { "{css_vars}" }
             {children}
@@ -1662,5 +1801,74 @@ mod tests {
         assert_eq!(theme.name, "Saved Theme");
         assert_eq!(theme.primary_color, PrimaryColor::Violet);
         assert_eq!(theme.radius_scale, RadiusScale::Medium);
+    }
+
+    #[test]
+    fn test_shadow_void_pure_black_and_layer() {
+        let theme = Theme::shadow();
+        assert_eq!(theme.surface_0, "#000000");
+        assert_eq!(theme.border, "sd-border");
+        assert_eq!(theme.border_subtle, "sd-border-subtle");
+        assert_eq!(theme.border_accent, "sd-border-accent");
+        assert_eq!(theme.text_accent, "sd-text-accent");
+        assert_eq!(theme.text_accent_bright, "sd-text-accent-bright");
+
+        let css = theme.to_css_variables();
+        assert!(css.starts_with("@layer sd-theme {"));
+        assert!(css.contains("--sd-surface-void: #000000;"));
+        assert!(css.contains("--sd-surface-primary: #09090d;"));
+        assert!(css.contains("--sd-surface-secondary: #111118;"));
+        assert!(css.contains("--sd-surface-tertiary: #181824;"));
+        assert!(css.contains("--sd-surface-0: #000000;"));
+        assert!(css.contains("--sd-surface-1: #09090d;"));
+        assert!(css.contains("--sd-surface-2: #111118;"));
+        assert!(css.contains("--sd-surface-3: #181824;"));
+        assert!(css.contains("--sd-glow-strength: 0.5;"));
+    }
+
+    #[test]
+    fn test_css_variables_respects_light_scheme() {
+        let mut theme = Theme::shadow();
+        theme.color_scheme = ColorScheme::Light;
+        let css = theme.to_css_variables();
+        let inline = theme.to_inline_css_variables();
+        assert!(!css.contains("--sd-surface-void:"));
+        assert!(!css.contains("--sd-surface-0:"));
+        assert!(!inline.contains("--sd-surface-void:"));
+        assert!(!inline.contains("--sd-surface-0:"));
+        assert!(css.contains("--sd-accent: #a855f7;"));
+    }
+
+    #[test]
+    fn test_css_variables_custom_accent_vars() {
+        let theme = Theme::builder()
+            .primary_color(PrimaryColor::custom("Brand Amber", "#ff8800"))
+            .build();
+        let css = theme.to_css_variables();
+        assert!(css.contains("--sd-accent: #ff8800;"));
+        assert!(css.contains("--sd-accent-default: #ff8800;"));
+        assert!(css.contains("--sd-accent-rgb: 255, 136, 0;"));
+        assert!(css.contains("--sd-accent-strong:"));
+        assert!(css.contains("--sd-accent-soft: rgba(255, 136, 0, 0.16);"));
+        assert!(css.contains("--sd-accent-soft-bg: rgba(255, 136, 0, 0.2);"));
+        assert!(css.contains("--sd-accent-border: rgba(255, 136, 0, 0.4);"));
+        assert!(css.contains("--sd-accent-fg: #ffffff;"));
+        assert!(css.contains("--sd-accent-glow: rgba(255, 136, 0, 0.4);"));
+        assert!(css.contains("--sd-focus-ring: #ff8800;"));
+    }
+
+    #[test]
+    fn test_radius_scale_semantic_classes() {
+        assert_eq!(RadiusScale::Sharp.sm(), "sd-radius-sharp");
+        assert_eq!(RadiusScale::Sharp.md(), "sd-radius-sharp");
+        assert_eq!(RadiusScale::Sharp.lg(), "sd-radius-sharp");
+
+        assert_eq!(RadiusScale::Medium.sm(), "sd-radius-sm");
+        assert_eq!(RadiusScale::Medium.md(), "sd-radius-md");
+        assert_eq!(RadiusScale::Medium.lg(), "sd-radius-lg");
+
+        assert_eq!(RadiusScale::Soft.sm(), "sd-radius-sm");
+        assert_eq!(RadiusScale::Soft.md(), "sd-radius-md");
+        assert_eq!(RadiusScale::Soft.lg(), "sd-radius-lg");
     }
 }

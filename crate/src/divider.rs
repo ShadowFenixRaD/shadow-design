@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Orientamento della linea separatrice.
+/// Orientation of the divider line.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum Orientation {
     #[default]
@@ -18,8 +18,8 @@ impl Orientation {
     }
 }
 
-/// Componente Divider: separatore semitrasparente con orientamento e supporto a etichetta centrata.
-/// Ideale per date nella chat ("Oggi", "Ieri") o separatori di sezioni nelle impostazioni.
+/// Divider component: semi-transparent separator with orientation and centered label support.
+/// Ideal for chat date separators ("Today", "Yesterday") or section dividers in settings.
 #[component]
 pub fn Divider(
     #[props(default)] orientation: Orientation,
@@ -28,17 +28,7 @@ pub fn Divider(
 ) -> Element {
     let orient_class = orientation.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("divider").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("divider", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("divider", &class);
 
     if let Some(lbl) = label {
         rsx! {

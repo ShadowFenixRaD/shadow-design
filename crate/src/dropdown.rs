@@ -33,9 +33,12 @@ pub struct DropdownCtx {
 #[component]
 pub fn Dropdown(
     /// Reactive signal controlling open/closed state of the dropdown.
-    is_open: Signal<bool>,
+    #[props(optional)]
+    is_open: Option<Signal<bool>>,
     /// Trigger element (e.g. Button) that activates the dropdown menu.
-    trigger: Element,
+    /// Renders a default menu button if omitted.
+    #[props(optional)]
+    trigger: Option<Element>,
     /// Optional unique identifier for the dropdown.
     #[props(default)]
     id: Option<String>,
@@ -52,26 +55,32 @@ pub fn Dropdown(
     #[props(default)]
     class: String,
     /// Menu items and dividers.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let mut trigger_mount = use_signal(|| None::<std::rc::Rc<MountedData>>);
     let open = *is_open.read();
+    let trigger_el = trigger.unwrap_or_else(|| {
+        rsx! {
+            button {
+                r#type: "button",
+                class: "sd-btn sd-btn--secondary sd-btn--md",
+                "Menu"
+                Icon { kind: IconKind::ChevronDown, size: 14 }
+            }
+        }
+    });
 
     use_context_provider(|| DropdownCtx { is_open, close_on_click });
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("dropdown").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("dropdown", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("dropdown", &class);
     #[cfg(feature = "theme")]
     let glow_class = theme_val.resolve_elevation_class("dropdown", glow);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let glow_class = if glow == Some(true) {
         "sd-dropdown-menu--glow".to_string()
@@ -145,7 +154,7 @@ pub fn Dropdown(
                     let next = !*is_open.read();
                     *is_open.write() = next;
                 },
-                {trigger}
+                {trigger_el}
             }
             if open {
                 div {
@@ -179,25 +188,17 @@ pub fn DropdownItem(
     #[props(default)]
     class: String,
     /// Click event handler.
+    #[props(default)]
     onclick: Option<EventHandler<MouseEvent>>,
     /// Item label contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let ctx = try_use_context::<DropdownCtx>();
     let danger_class = if danger { "sd-dropdown-item--danger" } else { "" };
     let disabled_class = if disabled { "sd-dropdown-item--disabled" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("dropdown-item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("dropdown-item", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("dropdown-item", &class);
 
     rsx! {
         button {

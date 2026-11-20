@@ -19,31 +19,31 @@ pub fn StepperPage() -> Element {
             name: "active",
             r#type: "usize",
             default: "0",
-            description: "Indice dello step correntemente attivo (0-based)",
+            description: "Index of the currently active step (0-based)",
         },
         PropRow {
             name: "orientation",
             r#type: "Option<StepperOrientation>",
-            default: "StepperOrientation::Horizontal",
-            description: "Disposizione dei passi: Horizontal (in riga con linee di connessione) o Vertical (procedurale)",
+            default: "None (Horizontal)",
+            description: "Step layout: Horizontal (in a row with connector lines) or Vertical (procedural)",
         },
         PropRow {
             name: "allow_click_completed",
             r#type: "bool",
             default: "true",
-            description: "Consente all'utente di cliccare sui passi già completati per tornare indietro",
+            description: "Allows users to click already completed steps to navigate back",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<usize>>",
             default: "None",
-            description: "Callback invocata al click su uno step abilitato",
+            description: "Callback invoked when clicking an enabled step",
         },
         PropRow {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Elenco dei componenti StepperStep ed eventuale StepperCompleted finale",
+            description: "List of StepperStep components and an optional final StepperCompleted block",
         },
     ];
 
@@ -55,34 +55,34 @@ pub fn StepperPage() -> Element {
 
     StepperStep {
         step: 0,
-        label: "Identità".to_string(),
-        description: Some("Chiavi HSM & ID".to_string()),
+        label: "Identity".to_string(),
+        description: Some("HSM Keys & ID".to_string()),
         icon: Some(SvgIcon::Kind(IconKind::Key)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Contenuto dello Step 1..."
+            "Step 1 content..."
         }
     }
     StepperStep {
         step: 1,
-        label: "Rete Mesh".to_string(),
-        description: Some("Topologia P2P".to_string()),
+        label: "Mesh Network".to_string(),
+        description: Some("P2P Topology".to_string()),
         icon: Some(SvgIcon::Kind(IconKind::Radio)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Contenuto dello Step 2..."
+            "Step 2 content..."
         }
     }
     StepperStep {
         step: 2,
-        label: "Sicurezza".to_string(),
+        label: "Security".to_string(),
         description: Some("Post-Quantum ML-KEM".to_string()),
         icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
         div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Contenuto dello Step 3..."
+            "Step 3 content..."
         }
     }
     StepperCompleted {
-        div { class: "p-6 rounded-xl bg-purple-950/20 border border-purple-500/30 text-center",
-            "Provisioning del nodo completato con successo!"
+        div { class: "p-6 rounded-xl bg-white/[0.03] border sd-border-accent text-center",
+            "Node provisioning completed successfully!"
         }
     }
 }"##
@@ -94,7 +94,7 @@ pub fn StepperPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Stepper" }
-                Text { dimmed: true, size: TextSize::Sm, "Guida procedurale multi-step per wizard o flussi guidati, con supporto orizzontale e verticale, nodi numerati o a icone SVG, linee connettive reattive e gestione errori." }
+                Text { dimmed: true, size: TextSize::Sm, "Multi-step procedural guide for wizards or guided flows, supporting horizontal and vertical layouts, numbered or SVG icon nodes, reactive connector lines, and error states." }
             }
 
             FeatureBanner { feature_name: "stepper" }
@@ -102,30 +102,30 @@ pub fn StepperPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        // Toolbar interattiva
-                        div { class: "p-4 rounded-xl bg-[#060608] border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
+                        // Interactive toolbar
+                        div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Orientamento:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Orientation:" }
                                 div { class: "flex space-x-2",
                                     button {
                                         r#type: "button",
                                         class: if orientation() == StepperOrientation::Horizontal {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| orientation.set(StepperOrientation::Horizontal),
-                                        "Orizzontale"
+                                        "Horizontal"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if orientation() == StepperOrientation::Vertical {
-                                            "flex-1 px-2 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| orientation.set(StepperOrientation::Vertical),
-                                        "Verticale"
+                                        "Vertical"
                                     }
                                 }
                             }
@@ -133,27 +133,27 @@ pub fn StepperPage() -> Element {
                             div { class: "flex flex-col justify-center space-y-2 pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
                                 Checkbox {
                                     checked: allow_click_completed,
-                                    label: Some("Click su Step Completati".to_string()),
+                                    label: Some("Click Completed Steps".to_string()),
                                 }
                                 Checkbox {
                                     checked: simulate_error,
-                                    label: Some("Simula Errore su Step 2".to_string()),
+                                    label: Some("Simulate Error on Step 2".to_string()),
                                 }
                             }
 
                             div { class: "flex flex-col justify-center pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Avanzamento Rapido:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Quick Navigation:" }
                                 div { class: "flex space-x-2",
                                     Button {
                                         size: ButtonSize::Sm,
-                                        variant: ButtonVariant::Outline,
+                                        variant: ButtonVariant::Secondary,
                                         disabled: active_step() == 0,
                                         onclick: move |_| {
                                             if active_step() > 0 {
                                                 active_step.set(active_step() - 1);
                                             }
                                         },
-                                        "Indietro"
+                                        "Back"
                                     }
                                     Button {
                                         size: ButtonSize::Sm,
@@ -164,7 +164,7 @@ pub fn StepperPage() -> Element {
                                                 active_step.set(active_step() + 1);
                                             }
                                         },
-                                        if active_step() == total_steps - 1 { "Concludi" } else { "Avanti" }
+                                        if active_step() == total_steps - 1 { "Finish" } else { "Next" }
                                     }
                                     if active_step() >= total_steps {
                                         Button {
@@ -178,56 +178,56 @@ pub fn StepperPage() -> Element {
                             }
                         }
 
-                        // Preview Box: Stepper Interattivo
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] shadow-2xl",
+                        // Preview Box: Interactive Stepper
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-2xl",
                             Stepper {
                                 active: active_step(),
                                 orientation: orientation(),
                                 allow_click_completed: allow_click_completed(),
                                 on_change: move |step| active_step.set(step),
 
-                                // Step 0: Identità
+                                // Step 0: Identity
                                 StepperStep {
                                     step: 0,
-                                    label: "Identità".to_string(),
-                                    description: Some("Chiavi HSM & ID".to_string()),
+                                    label: "Identity".to_string(),
+                                    description: Some("HSM Keys & ID".to_string()),
                                     icon: Some(SvgIcon::Kind(IconKind::Key)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 1: Definizione Identità Nodo" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 1: Node Identity Definition" }
                                         div { class: "max-w-md space-y-3",
                                             TextInput {
                                                 value: node_id,
-                                                label: Some("Nome Identificativo Nodo Mesh".to_string()),
-                                                placeholder: "es. node-eu-alpha".to_string(),
+                                                label: Some("Mesh Node Identifier".to_string()),
+                                                placeholder: "e.g. node-eu-alpha".to_string(),
                                             }
-                                            div { class: "text-[11px] font-mono text-zinc-500", "L'identificatore univoco viene firmato con la chiave asimmetrica locale." }
+                                            div { class: "text-[11px] font-mono text-zinc-500", "The unique identifier is signed using the local asymmetric key." }
                                         }
                                     }
                                 }
 
-                                // Step 1: Topologia Rete
+                                // Step 1: Network Topology
                                 StepperStep {
                                     step: 1,
-                                    label: "Rete Mesh".to_string(),
-                                    description: Some("Topologia P2P".to_string()),
+                                    label: "Mesh Network".to_string(),
+                                    description: Some("P2P Topology".to_string()),
                                     icon: Some(SvgIcon::Kind(IconKind::Radio)),
                                     state: if simulate_error() && active_step() == 1 { Some(StepState::Error) } else { None },
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 2: Configurazione Canale Radio" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 2: Radio Channel Configuration" }
                                         if simulate_error() {
                                             Alert {
                                                 variant: AlertVariant::Danger,
-                                                title: Some("Errore Sincronizzazione Mesh".to_string()),
-                                                "Nessun peer rilevato sulla frequenza radio 868 MHz. Verifica l'antenna o reimposta il canale."
+                                                title: Some("Mesh Synchronization Error".to_string()),
+                                                "No peers detected on the 868 MHz radio frequency. Check the antenna or reset the channel."
                                             }
                                         } else {
                                             div { class: "grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono",
                                                 div { class: "p-3 rounded bg-white/[0.03] border border-white/[0.04]",
-                                                    div { class: "text-zinc-400", "Protocollo di Trasporto:" }
+                                                    div { class: "text-zinc-400", "Transport Protocol:" }
                                                     div { class: "text-zinc-100 font-bold mt-1", "LoRaWAN & UDP Direct" }
                                                 }
                                                 div { class: "p-3 rounded bg-white/[0.03] border border-white/[0.04]",
-                                                    div { class: "text-zinc-400", "Canale Primario:" }
+                                                    div { class: "text-zinc-400", "Primary Channel:" }
                                                     div { class: "text-zinc-100 font-bold mt-1", "Ch #07 (868.100 MHz)" }
                                                 }
                                             }
@@ -235,42 +235,42 @@ pub fn StepperPage() -> Element {
                                     }
                                 }
 
-                                // Step 2: Crittografia Post-Quantum
+                                // Step 2: Post-Quantum Cryptography
                                 StepperStep {
                                     step: 2,
-                                    label: "Sicurezza".to_string(),
+                                    label: "Security".to_string(),
                                     description: Some("Post-Quantum ML-KEM".to_string()),
                                     icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
                                     div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono text-purple-400 font-bold uppercase", "Passo 3: Parametri di Crittografia Quantistica" }
+                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 3: Quantum Cryptography Parameters" }
                                         div { class: "space-y-3",
                                             Switch {
                                                 checked: pq_enabled,
-                                                label: Some("Abilita Handshake ML-KEM 768 (NIST FIPS 203)".to_string()),
-                                                description: Some("Protegge le comunicazioni mesh da intercettazioni future computate via calcolo quantistico.".to_string()),
+                                                label: Some("Enable ML-KEM 768 Handshake (NIST FIPS 203)".to_string()),
+                                                description: Some("Protects mesh communications from future quantum-computed interception attacks.".to_string()),
                                             }
                                         }
                                     }
                                 }
 
-                                // Stato finale completato
+                                // Completed final state
                                 if active_step() >= total_steps {
                                     StepperCompleted {
-                                        div { class: "p-8 rounded-xl bg-purple-950/20 border border-purple-500/30 text-center space-y-4",
+                                        div { class: "p-8 rounded-xl bg-white/[0.03] border sd-border-accent text-center space-y-4",
                                             div {
-                                                class: "w-12 h-12 rounded-full bg-purple-900/60 border border-purple-400/40 text-purple-200 flex items-center justify-center mx-auto shadow-lg",
+                                                class: "w-12 h-12 rounded-full bg-white/[0.08] border sd-border-accent sd-text-accent-bright flex items-center justify-center mx-auto shadow-lg",
                                                 style: "box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);",
                                                 Icon { kind: IconKind::Check, size: 24 }
                                             }
                                             div {
-                                                Heading { order: HeadingOrder::H3, "Provisioning Completato!" }
-                                                Text { dimmed: true, size: TextSize::Sm, "Il nodo \"{node_id()}\" è stato configurato con successo ed è ora attivo nella rete mesh decentralizzata." }
+                                                Heading { order: HeadingOrder::H3, "Provisioning Complete!" }
+                                                Text { dimmed: true, size: TextSize::Sm, "Node \"{node_id()}\" has been successfully configured and is now active in the decentralized mesh network." }
                                             }
                                             Button {
                                                 size: ButtonSize::Sm,
                                                 variant: ButtonVariant::Primary,
                                                 onclick: move |_| active_step.set(0),
-                                                "Riavvia Configurazione Wizard"
+                                                "Restart Configuration Wizard"
                                             }
                                         }
                                     }

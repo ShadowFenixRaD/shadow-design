@@ -35,13 +35,13 @@ pub fn FacepilePage() -> Element {
             name: "size",
             r#type: "AvatarSize",
             default: "AvatarSize::Md",
-            description: "Dimensione geometrica degli avatar (Xs, Sm, Md, Lg, Xl)",
+            description: "Geometric size of the avatars (Xs, Sm, Md, Lg, Xl)",
         },
         PropRow {
             name: "on_add_click",
             r#type: "Option<EventHandler<()>>",
             default: "None",
-            description: "Mostra pulsante circolare tratteggiato + per invitare collaboratori",
+            description: "Shows a dashed circular + button to invite collaborators",
         },
         PropRow {
             name: "on_persona_click",
@@ -56,7 +56,7 @@ pub fn FacepilePage() -> Element {
     max_displayable: 4,
     size: AvatarSize::Md,
     show_presence: true,
-    on_add_click: move |_| println!("Aggiungi membro"),
+    on_add_click: move |_| println!("Add member"),
 }"#
     .to_string();
 
@@ -64,7 +64,7 @@ pub fn FacepilePage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Facepile" }
-                Text { dimmed: true, size: TextSize::Sm, "Cluster compatto di avatar di collaboratori in stile Microsoft Fluent UI con disposizione sovrapposta, badge di presenza e menu di overflow (+N altri)." }
+                Text { dimmed: true, size: TextSize::Sm, "Compact Microsoft Fluent UI-style collaborator avatar cluster with overlapping layout, presence badges, and overflow menu (+N more)." }
             }
 
             FeatureBanner { feature_name: "facepile" }
@@ -87,7 +87,7 @@ pub fn FacepilePage() -> Element {
 
                         div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-zinc-400 flex items-center justify-between",
                             span { "Collaboratore selezionato:" }
-                            span { class: "text-purple-400 font-bold", "{selected_persona()}" }
+                            span { class: "sd-text-accent font-bold", "{selected_persona()}" }
                         }
                     }
                 },

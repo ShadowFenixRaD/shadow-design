@@ -36,11 +36,11 @@ pub fn format_number_string(val: f64, precision: usize) -> String {
     }
 }
 
-/// Controllo numerico `NumberInput` / `SpinButton` con pulsanti stepper, precisione decimale,
-/// limiti min/max, supporto per prefisso/suffisso e navigazione da tastiera.
+/// Numeric `NumberInput` / `SpinButton` control with stepper buttons, decimal precision,
+/// min/max bounds, prefix/suffix support, and keyboard navigation.
 #[component]
 pub fn NumberInput(
-    value: Signal<f64>,
+    #[props(optional)] value: Option<Signal<f64>>,
     #[props(default = 1.0)] step: f64,
     #[props(default)] min: Option<f64>,
     #[props(default)] max: Option<f64>,
@@ -52,11 +52,13 @@ pub fn NumberInput(
     #[props(default)] help_text: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] disabled: bool,
+    #[props(default)] size: crate::a11y::ControlSize,
     #[props(default)] glow: Option<bool>,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || 0.0);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
     let help_id = if help_text.is_some() {
         Some(format!("{input_id}-help"))
@@ -75,43 +77,23 @@ pub fn NumberInput(
         (None, None) => None,
     };
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("number_input").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("number_input", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("number_input", glow);
-    #[cfg(feature = "theme")]
-    let error_class = if error.is_some() {
-        theme_val.input_border_class(true)
-    } else {
-        theme_val.input_border_class(false)
-    };
+    let size_class = format!("sd-number-input{}", size.class_modifier());
+    let resolved = crate::util::resolve_component_theme(
+        "number_input",
+        size,
+        glow,
+        &class,
+        "sd-number-input--glow",
+    );
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let radius_class = resolved.radius_class;
+    let glow_class = resolved.glow_class;
 
+    #[cfg(feature = "theme")]
+    let error_class = crate::theme::use_theme().read().input_border_class(error.is_some()).to_string();
     #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-number-input--glow".to_string()
-    } else {
-        String::new()
-    };
-    #[cfg(not(feature = "theme"))]
-    let error_class = if error.is_some() {
-        "sd-number-input--error"
-    } else {
-        ""
-    };
+    let error_class = if error.is_some() { "sd-number-input--error".to_string() } else { String::new() };
 
     let current_val = *value.read();
     let display_str = format_number_string(current_val, precision);
@@ -163,7 +145,7 @@ pub fn NumberInput(
             }
 
             div {
-                class: "sd-number-input-container {base_override} {error_class} {radius_class} {glow_class} {disabled_class}",
+                class: "sd-number-input-container {size_class} {base_override} {error_class} {radius_class} {glow_class} {disabled_class}",
 
                 if let Some(pref) = &prefix {
                     span { class: "sd-number-input__prefix", "{pref}" }
@@ -245,7 +227,7 @@ pub fn NumberInput(
                         r#type: "button",
                         tabindex: "-1",
                         disabled: !can_increment,
-                        "aria-label": "Incrementa",
+                        "aria-label": "Increment",
                         class: "sd-number-input__stepper sd-number-input__stepper--up {up_disabled_class}",
                         onclick: move |e| {
                             e.stop_propagation();
@@ -257,7 +239,7 @@ pub fn NumberInput(
                         r#type: "button",
                         tabindex: "-1",
                         disabled: !can_decrement,
-                        "aria-label": "Decrementa",
+                        "aria-label": "Decrement",
                         class: "sd-number-input__stepper sd-number-input__stepper--down {down_disabled_class}",
                         onclick: move |e| {
                             e.stop_propagation();
@@ -272,7 +254,9 @@ pub fn NumberInput(
                 p {
                     id: err_id.as_deref().unwrap_or(""),
                     class: "sd-number-input-error",
-                    "{err}"
+                    role: "alert",
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
                 }
             } else if let Some(help) = &help_text {
                 p {

@@ -12,9 +12,9 @@ pub fn ShowcaseTabs(
     let active_tab = use_signal(|| "playground".to_string());
 
     rsx! {
-        div { class: "rounded-2xl border border-white/[0.08] bg-[#09090d] shadow-xl overflow-visible shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] relative",
+        div { class: "rounded-2xl border sd-border sd-surface shadow-xl overflow-visible relative",
             TabList {
-                aria_label: "Modalità espositore",
+                aria_label: "Exhibitor mode",
                 Tab {
                     value: "playground",
                     active: active_tab,
@@ -25,7 +25,7 @@ pub fn ShowcaseTabs(
                     value: "code",
                     active: active_tab,
                     icon: Some(IconKind::Code),
-                    "Codice RSX"
+                    "RSX Code"
                 }
                 Tab {
                     value: "api",

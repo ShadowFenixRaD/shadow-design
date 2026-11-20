@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn Keytip(
     /// Key sequence to display (e.g. "Alt+K", "S", "1").
+    #[props(default)]
     key_sequence: String,
     /// Explicit control over keytip visibility. If None, remains visible.
     #[props(default)]

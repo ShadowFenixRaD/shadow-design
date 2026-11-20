@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
-/// Dimensioni disponibili per il componente `Avatar`.
+/// Available sizes for the `Avatar` component.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum AvatarSize {
     Xs,
@@ -49,16 +49,16 @@ impl AvatarSize {
     }
 }
 
-/// Stato di presenza e connettività per profili e nodi mesh/P2P.
+/// Presence and connectivity status for user profiles and P2P/mesh nodes.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum PresenceStatus {
-    /// Utente attivo e connesso (dot verde pulsante).
+    /// Active, connected user (pulsing green dot).
     Online,
-    /// Utente disconnesso (dot grigio neutro).
+    /// Disconnected user (neutral gray dot).
     Offline,
-    /// Utente occupato o non disturbare (dot rosso/ambra).
+    /// Busy or do-not-disturb user (red/amber dot).
     Busy,
-    /// Connessione diretta Peer-to-Peer o tramite mesh radio (dot ciano/viola pulsante ad alta intensità).
+    /// Direct Peer-to-Peer or radio mesh connection (high-intensity pulsing cyan/violet dot).
     DirectP2P,
 }
 
@@ -84,7 +84,7 @@ impl PresenceStatus {
     }
 }
 
-/// Calcola le iniziali (1 o 2 lettere) da un nome.
+/// Computes 1 or 2 initials from a display name.
 fn compute_initials(name: &str) -> String {
     let words: Vec<&str> = name.split_whitespace().filter(|s| !s.is_empty()).collect();
     match words.len() {
@@ -101,7 +101,7 @@ fn compute_initials(name: &str) -> String {
     }
 }
 
-/// Genera una tonalità HSL coerente e deterministica da un nome per lo sfondo scuro.
+/// Generates a consistent, deterministic HSL hue from a name for dark backgrounds.
 fn deterministic_hue(name: &str) -> u32 {
     let mut hash: u32 = 5381;
     for byte in name.bytes() {
@@ -110,7 +110,7 @@ fn deterministic_hue(name: &str) -> u32 {
     hash % 360
 }
 
-/// Componente Avatar per profili utente, rubrica e nodi mesh in Shadow Design.
+/// Avatar component for user profiles, contact lists, and mesh nodes in Shadow Design.
 #[component]
 pub fn Avatar(
     #[props(default)] src: Option<String>,
@@ -124,22 +124,12 @@ pub fn Avatar(
 ) -> Element {
     let size_class = size.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("avatar").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("avatar", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("avatar", &class);
 
     let initials = name.as_deref().map(compute_initials).unwrap_or_default();
     let alt_text = alt.or_else(|| name.clone()).unwrap_or_else(|| "Avatar".to_string());
 
-    // Stile di sfondo dinamico per iniziali se non c'è immagine
+    // Dynamic background style for initials when no image is provided
     let bg_style = if src.is_none() && !initials.is_empty() {
         let hue = name.as_deref().map(deterministic_hue).unwrap_or(270);
         let hue2 = (hue + 40) % 360;
@@ -207,7 +197,7 @@ pub fn AvatarGroup(
     }
 }
 
-/// Proprietà persona per collaboratori, autori di documenti, timeline e facepile.
+/// Person props for collaborators, document authors, timelines, and facepiles.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct PersonaProps {
     pub name: String,
@@ -245,4 +235,3 @@ impl PersonaProps {
         self
     }
 }
-

@@ -62,7 +62,7 @@ impl GridSpacing {
     }
 }
 
-/// Allineamento verticale degli elementi all'interno della griglia.
+/// Vertical alignment of items inside the grid.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GridAlign {
     Start,
@@ -86,7 +86,7 @@ impl GridAlign {
     }
 }
 
-/// Giustificazione orizzontale del contenuto della griglia.
+/// Horizontal justification of the grid content.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GridJustify {
     #[default]
@@ -110,7 +110,7 @@ impl GridJustify {
     }
 }
 
-/// Sistema a griglia responsive a 12 colonne ispirato a Mantine e MUI.
+/// 12-column responsive grid system inspired by Mantine and MUI.
 #[component]
 pub fn Grid(
     #[props(default)] gutter: GridSpacing,
@@ -127,17 +127,7 @@ pub fn Grid(
     let align_class = align.scss_class();
     let justify_class = justify.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("grid").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("grid", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("grid", &class);
 
     rsx! {
         div {
@@ -147,7 +137,7 @@ pub fn Grid(
     }
 }
 
-/// Cella interna della griglia con span e offset configurabili, con supporto responsive.
+/// Inner grid cell with configurable span and offset, with responsive support.
 #[component]
 pub fn GridCol(
     #[props(default = 12)] span: u8,
@@ -180,17 +170,7 @@ pub fn GridCol(
         .map(|s| format!("xl:sd-grid-col--span-{}", s.clamp(1, 12)))
         .unwrap_or_default();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("grid_col").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("grid_col", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("grid_col", &class);
 
     rsx! {
         div {
@@ -233,17 +213,7 @@ pub fn SimpleGrid(
         .map(|c| format!("xl:sd-simple-grid--cols-{}", c.clamp(1, 12)))
         .unwrap_or_default();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("simple_grid").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("simple_grid", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("simple_grid", &class);
 
     rsx! {
         div {

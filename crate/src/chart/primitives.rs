@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use std::collections::BTreeMap;
 
-/// Tipo di curva di interpolazione tra i punti dati.
+/// Interpolation curve type between data points.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum CurveType {
     #[default]
@@ -10,7 +10,7 @@ pub enum CurveType {
     Step,
 }
 
-/// Orientamento di un grafico cartesiano o a barre.
+/// Orientation of a cartesian or bar chart.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ChartOrientation {
     #[default]
@@ -18,7 +18,7 @@ pub enum ChartOrientation {
     Horizontal,
 }
 
-/// Singolo punto dati cartesiano con etichetta asse e valori per serie multiple.
+/// Single cartesian data point with axis label and values across multiple series.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct ChartDataPoint {
     pub label: String,
@@ -109,9 +109,9 @@ impl ChartSeries {
     }
 }
 
-/// Palette di colori di default per le serie dei grafici Shadow.
+/// Default color palette for Shadow chart series.
 pub const DEFAULT_CHART_COLORS: &[&str] = &[
-    "#a855f7", // Violet neon (primario ultraviolet)
+    "#a855f7", // Neon violet (ultraviolet primary)
     "#00f0ff", // Cyber cyan
     "#00ff9d", // Emerald matrix
     "#ff1744", // Crimson fire
@@ -130,7 +130,7 @@ pub fn get_series_color(index: usize, custom: Option<&str>) -> String {
     }
 }
 
-/// Calcola i limiti min e max di una serie di valori opzionali.
+/// Computes the min and max bounds of a series of optional values.
 #[must_use]
 pub fn compute_min_max(points: &[ChartDataPoint], series: &[ChartSeries]) -> (f64, f64) {
     let mut min_val = 0.0f64;
@@ -254,16 +254,16 @@ pub fn generate_stacked_area_band_path(
     format!("{top_path} {bottom_segment} Z")
 }
 
-/// Contenitore responsive SVG per i grafici vettoriali Shadow.
+/// Responsive SVG container for Shadow vector charts.
 #[component]
 pub fn ChartContainer(
-    view_box: String,
+    #[props(default = "0 0 600 300".to_string())] view_box: String,
     #[props(default = 300)] height: u32,
     #[props(default)] class: String,
     #[props(default = "xMidYMid meet".to_string())] preserve_aspect_ratio: String,
     #[props(default)] onmouseleave: Option<EventHandler<MouseEvent>>,
     #[props(default)] onpointerleave: Option<EventHandler<PointerEvent>>,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
     rsx! {
         div {
@@ -299,13 +299,13 @@ pub fn ChartContainer(
     }
 }
 
-/// Griglia cartesiana con linee guida cartesiane a bassa opacità.
+/// Cartesian grid with low-opacity guidelines.
 #[component]
 pub fn ChartGrid(
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+    #[props(default)] x: f64,
+    #[props(default)] y: f64,
+    #[props(default = 530.0)] width: f64,
+    #[props(default = 200.0)] height: f64,
     #[props(default = 4)] y_ticks: usize,
     #[props(default = true)] horizontal: bool,
     #[props(default = false)] vertical: bool,
@@ -355,13 +355,14 @@ pub fn ChartGrid(
     }
 }
 
-/// Legenda interattiva con toggle di visibilità delle serie.
+/// Interactive legend with series visibility toggles.
 #[component]
 pub fn ChartLegend(
-    series: Vec<ChartSeries>,
-    hidden_series: Signal<std::collections::BTreeSet<String>>,
+    #[props(default)] series: Vec<ChartSeries>,
+    #[props(optional)] hidden_series: Option<Signal<std::collections::BTreeSet<String>>>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut hidden_series = crate::util::use_controllable_signal(hidden_series, std::collections::BTreeSet::new);
     rsx! {
         div { class: "sd-chart__legend flex flex-wrap items-center justify-center gap-4 mt-3 text-xs font-mono {class}",
             for (idx, s) in series.into_iter().enumerate() {
@@ -406,11 +407,11 @@ pub fn ChartLegend(
     }
 }
 
-/// Tooltip popover per grafico con visualizzazione coordinate e valori allineato alla posizione del mouse.
+/// Chart tooltip popover displaying coordinates and values aligned to the mouse position.
 #[component]
 pub fn ChartTooltip(
-    title: String,
-    entries: Vec<(String, String, String)>,
+    #[props(default)] title: String,
+    #[props(default)] entries: Vec<(String, String, String)>,
     #[props(default = 0.0)] x: f64,
     #[props(default = 0.0)] y: f64,
     #[props(default = 0.0)] x_percent: f64,

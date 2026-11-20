@@ -7,26 +7,26 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn ContextMenuPage() -> Element {
     let mut show_grid = use_signal(|| true);
     let mut show_minimap = use_signal(|| false);
-    let mut last_action = use_signal(|| "Nessuna azione selezionata".to_string());
+    let mut last_action = use_signal(|| "No action selected".to_string());
 
     let props = vec![
         PropRow {
             name: "ContextMenuTrigger",
             r#type: "Component",
             default: "-",
-            description: "Area interattiva che intercetta il click destro del mouse alle coordinate del puntatore",
+            description: "Interactive area that intercepts right-click events at pointer coordinates",
         },
         PropRow {
             name: "ContextMenuContent",
             r#type: "Component",
             default: "-",
-            description: "Pannello menu ancorato a coordinate fisse con z-index 1000 e chiusura automatica",
+            description: "Menu panel anchored at fixed coordinates with z-index 1000 and auto-dismiss",
         },
         PropRow {
             name: "ContextMenuItem",
             r#type: "Component",
             default: "-",
-            description: "Voce d'azione con supporto per icone, scorciatoie da tastiera e variante distruttiva",
+            description: "Action item supporting icons, keyboard shortcuts, and a destructive variant",
         },
         PropRow {
             name: "ContextMenuCheckboxItem",
@@ -80,23 +80,23 @@ pub fn ContextMenuPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ContextMenu" }
-                Text { dimmed: true, size: TextSize::Sm, "Menu a tendina contestuale richiamato dal click destro del mouse alle coordinate precise del puntatore, con supporto per scorciatoie, checkbox e azioni distruttive." }
+                Text { dimmed: true, size: TextSize::Sm, "Contextual dropdown menu triggered by right-click at exact pointer coordinates, supporting shortcuts, checkboxes, and destructive actions." }
             }
 
             FeatureBanner { feature_name: "context_menu" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 shadow-inner",
                         ContextMenu {
                             ContextMenuTrigger {
-                                div { class: "w-full max-w-lg p-16 rounded-2xl border-2 border-dashed border-white/[0.12] hover:border-purple-500/40 bg-white/[0.01] hover:bg-white/[0.03] transition-all flex flex-col items-center justify-center gap-3 cursor-context-menu text-center group",
-                                    div { class: "p-3 rounded-full bg-white/[0.04] text-purple-400 group-hover:scale-110 transition-transform",
+                                div { class: "w-full max-w-lg p-16 rounded-2xl border-2 border-dashed border-white/[0.12] bg-white/[0.01] hover:bg-white/[0.03] transition-all flex flex-col items-center justify-center gap-3 cursor-context-menu text-center group",
+                                    div { class: "p-3 rounded-full bg-white/[0.04] sd-text-accent group-hover:scale-110 transition-transform",
                                         Icon { kind: IconKind::Terminal, size: 24 }
                                     }
                                     h4 { class: "font-semibold text-sm text-zinc-100", "Area di Test Menu Contestuale" }
                                     p { class: "text-xs text-zinc-400 max-w-xs",
-                                        "Fai click con il tasto destro del mouse ovunque all'interno di questo riquadro per aprire il menu Shadow."
+                                        "Right-click anywhere inside this box to open the Shadow context menu."
                                     }
                                 }
                             }
@@ -149,7 +149,7 @@ pub fn ContextMenuPage() -> Element {
                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
                             Icon { kind: IconKind::CheckCircle, size: 14 }
                             span { "Ultima azione: " }
-                            span { class: "text-purple-300 font-semibold", "{last_action}" }
+                            span { class: "sd-text-accent-bright font-semibold", "{last_action}" }
                         }
                     }
                 },

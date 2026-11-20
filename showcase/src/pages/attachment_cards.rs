@@ -22,7 +22,7 @@ pub fn AttachmentCardsPage() -> Element {
             name: "subtitle",
             r#type: "Option<String>",
             default: "None",
-            description: "Dimensione file (es. '4.2 MB • Cifrato'), estensione o ruolo utente",
+            description: "File size (e.g. '4.2 MB • Encrypted'), extension, or user role",
         },
         PropRow {
             name: "description",
@@ -34,7 +34,7 @@ pub fn AttachmentCardsPage() -> Element {
             name: "avatar",
             r#type: "Option<Element>",
             default: "None",
-            description: "Avatar tondo sulla sinistra (supporta SvgIcon, immagine o Avatar nativo)",
+            description: "Circular avatar on the left (supports SvgIcon, image, or native Avatar)",
         },
         PropRow {
             name: "progress",
@@ -46,20 +46,20 @@ pub fn AttachmentCardsPage() -> Element {
             name: "on_download",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Handler per il pulsante 'Scarica' con icona download integrata",
+            description: "Handler for the 'Download' button with built-in download icon",
         },
         PropRow {
             name: "on_share",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Handler per il pulsante 'Condividi' con icona share integrata",
+            description: "Handler for the 'Share' button with built-in share icon",
         },
     ];
 
     let code_snippet = r#"AttachmentCard {
     title: "the_mind_genesis_block.enc".to_string(),
     subtitle: Some("14.8 MB • Kyber-1024".to_string()),
-    description: Some("Snapshot ledger cifrato con verifica di integrità SHA3.".to_string()),
+    description: Some("Encrypted ledger snapshot with SHA3 integrity verification.".to_string()),
     progress: Some(74.0),
     on_download: move |_| println!("Scaricamento avviato..."),
     on_share: move |_| println!("Condivisione avviata..."),
@@ -70,7 +70,7 @@ pub fn AttachmentCardsPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "AttachmentCard" }
-                Text { dimmed: true, size: TextSize::Sm, "Scheda per allegati multimediali, documenti e profili in chat con avatar circolare a sinistra, intestazione a destra, e area azioni/descrizione inferiore." }
+                Text { dimmed: true, size: TextSize::Sm, "Card for media attachments, documents, and chat profiles with a circular left avatar, right header, and bottom actions/description area." }
             }
 
             FeatureBanner { feature_name: "attachment_card" }
@@ -79,7 +79,7 @@ pub fn AttachmentCardsPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center min-h-[220px] shadow-inner",
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center min-h-[220px] shadow-inner",
                             if is_file_mode() {
                                 AttachmentCard {
                                     title: "the_mind_genesis_block.enc".to_string(),
@@ -101,7 +101,7 @@ pub fn AttachmentCardsPage() -> Element {
                                             status: PresenceStatus::DirectP2P,
                                         }
                                     }),
-                                    description: if with_description() { Some("Chiave pubblica post-quantum verificata sulla rete beacon.".to_string()) } else { None },
+                                    description: if with_description() { Some("Post-quantum public key verified on the beacon network.".to_string()) } else { None },
                                 }
                             }
                         }
@@ -109,12 +109,12 @@ pub fn AttachmentCardsPage() -> Element {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Modalità Scheda:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Card Mode:" }
                                 div { class: "flex gap-2",
                                     button {
                                         r#type: "button",
                                         class: if is_file_mode() {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -124,7 +124,7 @@ pub fn AttachmentCardsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if !is_file_mode() {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -160,7 +160,7 @@ pub fn AttachmentCardsPage() -> Element {
                                         min: "0",
                                         max: "100",
                                         step: "1",
-                                        class: "w-full accent-purple-500 cursor-pointer",
+                                        class: "w-full cursor-pointer",
                                         value: "{progress_val}",
                                         oninput: move |e| {
                                             if let Ok(v) = e.value().parse::<f32>() {

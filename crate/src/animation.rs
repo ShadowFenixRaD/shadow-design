@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Varianti di animazione per componenti interattivi, toast, modali e dialoghi.
+/// Animation variants for interactive components, toasts, modals, and dialogs.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum AnimationVariant {
     #[default]
@@ -48,7 +48,7 @@ impl AnimationVariant {
     }
 }
 
-/// Helper di transizione e animazione per Dioxus.
+/// Transition and animation wrapper helper for Dioxus.
 #[component]
 pub fn Transition(
     #[props(default)] variant: AnimationVariant,
@@ -64,7 +64,7 @@ pub fn Transition(
     }
 }
 
-/// Costanti e classi standard di animazione esposte dalla libreria.
+/// Standard animation class constants exposed by the library.
 pub struct Animations;
 
 impl Animations {

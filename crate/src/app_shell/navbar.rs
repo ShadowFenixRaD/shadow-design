@@ -1,26 +1,26 @@
 use crate::app_shell::AppShellCtx;
 use dioxus::prelude::*;
 
-/// Proprietà del pannello di navigazione sinistro [`AppShellNavbar`].
+/// Props for the left navigation panel [`AppShellNavbar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellNavbarProps {
-    /// Larghezza da aperto (default: "260px").
+    /// Width when expanded (default: "260px").
     #[props(default)]
     pub width: Option<String>,
-    /// Stato di collasso controllato localmente (sovrascrive il context di AppShell se specificato).
+    /// Locally controlled collapse state (overrides the AppShell context when specified).
     #[props(default)]
     pub collapsed: Option<bool>,
-    /// Include il bordo separatore destro. Default: true.
+    /// Whether to include the right separator border (default: true).
     #[props(default = true)]
     pub border: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Elementi della barra laterale (voci di navigazione, menu ad albero, sezioni).
+    /// Sidebar items (navigation links, tree menus, sections).
     pub children: Element,
 }
 
-/// Pannello di navigazione laterale sinistro collassabile con z-index 25.
+/// Collapsible left navigation panel with z-index 25.
 #[component]
 pub fn AppShellNavbar(props: AppShellNavbarProps) -> Element {
     let ctx = try_use_context::<AppShellCtx>();
@@ -43,7 +43,7 @@ pub fn AppShellNavbar(props: AppShellNavbarProps) -> Element {
     rsx! {
         aside {
             role: "navigation",
-            "aria-label": "Navigazione laterale dell'applicazione",
+            "aria-label": "Application side navigation",
             "aria-hidden": if is_collapsed { "true" } else { "false" },
             inert: is_collapsed,
             class: "sd-app-shell__navbar {border_class} {collapsed_class} {props.class}",

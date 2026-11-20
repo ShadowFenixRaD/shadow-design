@@ -184,9 +184,11 @@ pub fn Select(
     #[props(default)]
     id: Option<String>,
     /// Collection of selectable items.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Currently selected value bound reactively.
-    value: Signal<Option<String>>,
+    #[props(optional)]
+    value: Option<Signal<Option<String>>>,
     /// Placeholder text displayed when no item is selected.
     #[props(default)]
     placeholder: Option<String>,
@@ -208,6 +210,9 @@ pub fn Select(
     /// Disables all interactions with the control.
     #[props(default)]
     disabled: bool,
+    /// Control height scale (`Sm`: 32px, `Md`: 40px, `Lg`: 48px).
+    #[props(default)]
+    size: crate::a11y::ControlSize,
     /// Enables live filtering search bar inside the dropdown menu.
     #[props(default)]
     searchable: bool,
@@ -233,6 +238,7 @@ pub fn Select(
     #[props(default)]
     on_create: Option<EventHandler<String>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || None);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut search_query = use_signal(String::new);
@@ -252,29 +258,17 @@ pub fn Select(
         }
     }
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("select").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("select", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("select", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-select-trigger--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "select",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-select-trigger--glow",
+    );
+    let radius_class = resolved.radius_class;
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::DROPDOWN_ENTER;
@@ -309,6 +303,7 @@ pub fn Select(
     let placeholder_text = placeholder.unwrap_or_else(|| locale.select_placeholder.clone());
     let (display_lbl, is_placeholder) = display_label(&all_data, current_val.as_deref(), &placeholder_text);
 
+    let size_class = format!("sd-select-trigger{}", size.class_modifier());
     let open_trigger_class = if open { "sd-select-trigger--open" } else { "" };
     let error_trigger_class = if error.is_some() { "sd-select-trigger--error" } else { "" };
     let disabled_trigger_class = if disabled { "sd-select-trigger--disabled" } else { "" };
@@ -575,7 +570,7 @@ pub fn Select(
                     "aria-disabled": if disabled { "true" } else { "false" },
                     "aria-invalid": error.is_some(),
                     "aria-activedescendant": active_opt_id.as_deref(),
-                    class: "sd-select-trigger {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
+                    class: "sd-select-trigger {size_class} {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
                     onmounted: move |m| trigger_mount.set(Some(m.data())),
                     onclick: move |_| {
                         if !disabled {
@@ -773,7 +768,9 @@ pub fn Select(
                 span {
                     id: "{err_id}",
                     class: "sd-select-error",
-                    "{err}"
+                    role: "alert",
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
                 }
             }
         }
@@ -788,9 +785,11 @@ pub fn MultiSelect(
     #[props(default)]
     id: Option<String>,
     /// Collection of selectable items.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Vector of currently selected values bound reactively.
-    values: Signal<Vec<String>>,
+    #[props(optional)]
+    values: Option<Signal<Vec<String>>>,
     /// Placeholder text when no values are selected.
     #[props(default)]
     placeholder: Option<String>,
@@ -812,6 +811,9 @@ pub fn MultiSelect(
     /// Disables all interactions with the control.
     #[props(default)]
     disabled: bool,
+    /// Control height scale (`Sm`: 32px, `Md`: 40px, `Lg`: 48px).
+    #[props(default)]
+    size: crate::a11y::ControlSize,
     /// Enables live filtering search bar.
     #[props(default)]
     searchable: bool,
@@ -840,6 +842,7 @@ pub fn MultiSelect(
     #[props(default)]
     on_create: Option<EventHandler<String>>,
 ) -> Element {
+    let mut values = crate::util::use_controllable_signal(values, Vec::new);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut search_query = use_signal(String::new);
@@ -859,29 +862,17 @@ pub fn MultiSelect(
         }
     }
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("select").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("select", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("select", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-select-trigger--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "select",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-select-trigger--glow",
+    );
+    let radius_class = resolved.radius_class;
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::DROPDOWN_ENTER;
@@ -913,6 +904,7 @@ pub fn MultiSelect(
         }
     }
 
+    let size_class = format!("sd-select-trigger{}", size.class_modifier());
     let open_trigger_class = if open { "sd-select-trigger--open" } else { "" };
     let error_trigger_class = if error.is_some() { "sd-select-trigger--error" } else { "" };
     let disabled_trigger_class = if disabled { "sd-select-trigger--disabled" } else { "" };
@@ -1181,7 +1173,7 @@ pub fn MultiSelect(
                     "aria-disabled": if disabled { "true" } else { "false" },
                     "aria-invalid": error.is_some(),
                     "aria-activedescendant": active_opt_id.as_deref(),
-                    class: "sd-select-trigger {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
+                    class: "sd-select-trigger {size_class} {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
                     onmounted: move |m| trigger_mount.set(Some(m.data())),
                     onclick: move |_| {
                         if !disabled {
@@ -1434,7 +1426,9 @@ pub fn MultiSelect(
                 span {
                     id: "{err_id}",
                     class: "sd-select-error",
-                    "{err}"
+                    role: "alert",
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
                 }
             }
         }
@@ -1449,9 +1443,11 @@ pub fn Combobox(
     #[props(default)]
     id: Option<String>,
     /// Collection of available suggestions.
+    #[props(default)]
     data: Vec<SelectItem>,
     /// Current text value bound reactively.
-    value: Signal<String>,
+    #[props(optional)]
+    value: Option<Signal<String>>,
     /// Placeholder text for the input field.
     #[props(default)]
     placeholder: Option<String>,
@@ -1467,6 +1463,9 @@ pub fn Combobox(
     /// Disables the input field.
     #[props(default)]
     disabled: bool,
+    /// Control height scale (`Sm`: 32px, `Md`: 40px, `Lg`: 48px).
+    #[props(default)]
+    size: crate::a11y::ControlSize,
     /// Shows a quick clear button (X) when the text is not empty.
     #[props(default)]
     clearable: bool,
@@ -1483,34 +1482,23 @@ pub fn Combobox(
     #[props(default)]
     on_change: Option<EventHandler<String>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, String::new);
     let locale = use_locale();
     let mut is_open = use_signal(|| false);
     let mut active = use_signal(|| None::<usize>);
     let mut escape_count = use_signal(|| 0usize);
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("select").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("select", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("select", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        "sd-select-trigger--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "select",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-select-trigger--glow",
+    );
+    let radius_class = resolved.radius_class;
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::DROPDOWN_ENTER;
@@ -1549,6 +1537,7 @@ pub fn Combobox(
 
     let placeholder_str = placeholder.unwrap_or_else(|| locale.combobox_placeholder.clone());
 
+    let size_class = format!("sd-select-trigger{}", size.class_modifier());
     let open_trigger_class = if open { "sd-select-trigger--open" } else { "" };
     let error_trigger_class = if error.is_some() { "sd-select-trigger--error" } else { "" };
     let disabled_trigger_class = if disabled { "sd-select-trigger--disabled" } else { "" };
@@ -1672,7 +1661,7 @@ pub fn Combobox(
                     active.set(None);
                 },
                 div {
-                    class: "sd-select-trigger {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
+                    class: "sd-select-trigger {size_class} {open_trigger_class} {error_trigger_class} {disabled_trigger_class} {base_override} {radius_class} {glow_class}",
                     input {
                         id: "{input_id}",
                         class: "sd-combobox-input",
@@ -1788,7 +1777,9 @@ pub fn Combobox(
                 span {
                     id: "{err_id}",
                     class: "sd-select-error",
-                    "{err}"
+                    role: "alert",
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
+                    span { "{err}" }
                 }
             }
         }

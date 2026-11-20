@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{RenderSvgIcon, SvgIcon};
 
-/// Dimensione del SegmentedControl.
+/// Size of the SegmentedControl.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum SegmentedControlSize {
     Sm,
@@ -22,7 +22,7 @@ impl SegmentedControlSize {
     }
 }
 
-/// Opzione per il componente `SegmentedControl`.
+/// Option for the `SegmentedControl` component.
 #[derive(Clone, PartialEq, Debug)]
 pub struct SegmentOption {
     pub value: String,
@@ -58,31 +58,28 @@ impl SegmentOption {
 /// Selettore a segmenti orizzontale tattile ad alta ergonomia con micro-glow del tema attivo.
 #[component]
 pub fn SegmentedControl(
-    options: Vec<SegmentOption>,
-    value: Signal<String>,
+    #[props(default)] options: Vec<SegmentOption>,
+    #[props(optional)] value: Option<Signal<String>>,
     #[props(default)] size: SegmentedControlSize,
     #[props(default)] full_width: bool,
     #[props(default)] disabled: bool,
     #[props(default)] on_change: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || {
+        options.first().map(|o| o.value.clone()).unwrap_or_default()
+    });
     let size_class = size.scss_class();
     let full_width_class = if full_width { "sd-segmented-control--full-width" } else { "" };
     let disabled_class = if disabled { "sd-segmented-control--disabled" } else { "" };
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("segmented_control").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("segmented_control", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("segmented_control", &class);
     #[cfg(feature = "theme")]
     let radius = theme_val.radius_scale.sm();
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

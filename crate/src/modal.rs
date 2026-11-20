@@ -30,7 +30,8 @@ impl ModalSize {
 #[component]
 pub fn Modal(
     /// Controls whether the modal dialog is currently visible.
-    is_open: Signal<bool>,
+    #[props(optional)]
+    is_open: Option<Signal<bool>>,
     /// Optional unique identifier for the modal.
     #[props(default)]
     id: Option<String>,
@@ -59,10 +60,17 @@ pub fn Modal(
     #[props(default)]
     class: String,
     /// Dialog contents.
+    #[props(default)]
     children: Element,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
+    let mut is_open = crate::util::use_controllable_signal(is_open, || false);
+    let resolved = crate::util::resolve_component_theme(
+        "modal",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-modal-dialog--glow",
+    );
 
     let open = *is_open.read();
     let locale = use_locale();
@@ -75,23 +83,9 @@ pub fn Modal(
         return rsx! {};
     }
 
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("modal").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("modal", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("modal", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) {
-        "sd-modal-dialog--glow".to_string()
-    } else {
-        String::new()
-    };
+    let base_override = resolved.base_override;
+    let class_modifiers = resolved.class_modifiers;
+    let glow_class = resolved.glow_class;
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::MODAL_ENTER;

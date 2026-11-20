@@ -16,10 +16,6 @@
   100% { opacity: 0; }
 }
 
-// Compatibilità
-@keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }
-
 // 2. Slide Animations
 @keyframes sd-slide-in-right {
   0% {

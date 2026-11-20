@@ -27,7 +27,7 @@ impl CheckboxSizeExt for CheckboxSize {
 
 #[component]
 pub fn Checkbox(
-    checked: Signal<bool>,
+    #[props(optional)] checked: Option<Signal<bool>>,
     #[props(default)] label: Option<String>,
     #[props(default)] description: Option<String>,
     #[props(default)] disabled: bool,
@@ -39,6 +39,7 @@ pub fn Checkbox(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
 ) -> Element {
+    let mut checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let input_id = crate::a11y::use_unique_id("sd-checkbox", id);
     let desc_id = if description.is_some() {
@@ -68,21 +69,15 @@ pub fn Checkbox(
     } else {
         format!("sd-checkbox__box--checked-{}", theme_val.primary_color.css_prefix())
     };
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("checkbox", &class);
     #[cfg(feature = "theme")]
     let glow_class = if is_checked || indeterminate {
         theme_val.resolve_elevation_class("checkbox", glow)
     } else {
         String::new()
     };
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("checkbox").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("checkbox", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let active_color_class = "sd-checkbox__box--checked".to_string();
     #[cfg(not(feature = "theme"))]
@@ -159,7 +154,9 @@ pub fn Checkbox(
                         span {
                             id: err_id.as_deref().unwrap_or(""),
                             class: "sd-checkbox__error-text",
-                            "{err}"
+                            role: "alert",
+                            Icon { kind: IconKind::AlertCircle, size: 14 }
+                            span { "{err}" }
                         }
                     }
                 }

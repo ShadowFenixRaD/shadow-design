@@ -17,43 +17,43 @@ pub fn SliderPage() -> Element {
             name: "value",
             r#type: "Signal<f64> | Signal<(f64, f64)>",
             default: "-",
-            description: "Signal reattivo collegato al valore (singolo o tupla min/max per RangeSlider)",
+            description: "Reactive signal bound to the value (single or min/max tuple for RangeSlider)",
         },
         PropRow {
             name: "min",
             r#type: "f64",
             default: "0.0",
-            description: "Valore minimo consentito della scala",
+            description: "Minimum allowed value on the scale",
         },
         PropRow {
             name: "max",
             r#type: "f64",
             default: "100.0",
-            description: "Valore massimo consentito della scala",
+            description: "Maximum allowed value on the scale",
         },
         PropRow {
             name: "step",
             r#type: "f64",
             default: "1.0",
-            description: "Passo di incremento e granularità dei punti di scatto",
+            description: "Increment step and tick granularity",
         },
         PropRow {
             name: "marks",
             r#type: "Vec<SliderMark>",
             default: "vec![]",
-            description: "Elenco delle tacche graduate con etichette visive posizionate lungo la traccia",
+            description: "List of graded ticks with visual labels positioned along the track",
         },
         PropRow {
             name: "show_tooltip",
             r#type: "bool",
             default: "true",
-            description: "Mostra un tooltip fluttuante sopra il cursore al passaggio del mouse o durante il trascinamento",
+            description: "Shows a floating tooltip above the thumb on hover or drag",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita l'interazione sul cursore",
+            description: "Disables interaction with the slider",
         },
     ];
 
@@ -96,7 +96,7 @@ RangeSlider {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Slider & RangeSlider" }
-                Text { dimmed: true, size: TextSize::Sm, "Cursore graduato a trascinamento con traccia evidenziata, tacche (marks), tooltip dinamico e supporto a doppio cursore RangeSlider." }
+                Text { dimmed: true, size: TextSize::Sm, "Draggable graduated slider with highlighted track, ticks (marks), dynamic tooltip, and dual thumb RangeSlider support." }
             }
 
             FeatureBanner { feature_name: "slider" }
@@ -105,7 +105,7 @@ RangeSlider {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-8 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-8 shadow-inner",
                             // Single Slider
                             Slider {
                                 label: "Livello Volume".to_string(),
@@ -120,7 +120,7 @@ RangeSlider {
                             // Slider with marks
                             div { class: "pt-4",
                                 Slider {
-                                    label: "Luminosità Display con Tacche".to_string(),
+                                    label: "Display Brightness with Marks".to_string(),
                                     value: brightness,
                                     min: 0.0,
                                     max: 100.0,
@@ -151,7 +151,7 @@ RangeSlider {
                             div { class: "flex flex-col gap-2",
                                 Checkbox {
                                     checked: show_tooltip,
-                                    label: "Mostra Tooltip Valore".to_string(),
+                                    label: "Show Value Tooltip".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                                 Checkbox {

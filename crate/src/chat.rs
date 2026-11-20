@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use crate::icon::{Icon, IconKind};
 
-/// Direzione della bolla di messaggio (inviato o ricevuto).
+/// Direction of the message bubble (sent or received).
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum BubbleDirection {
     #[default]
@@ -29,16 +29,16 @@ impl BubbleDirection {
     }
 }
 
-/// Stato di consegna del messaggio con micro-icone di tracciamento.
+/// Message delivery status with tracking micro-icons.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum DeliveryStatus {
-    /// In fase di trasmissione o invio in corso (orologio).
+    /// Currently transmitting or sending (clock).
     Sending,
-    /// Trasmesso con successo al server o peer (spunta singola).
+    /// Successfully transmitted to the server or peer (single check).
     Sent,
-    /// Consegnato e ricevuto dal destinatario (doppia spunta).
+    /// Delivered and received by the recipient (double check).
     Delivered,
-    /// Errore di invio o timeout di trasmissione (punto esclamativo).
+    /// Sending error or transmission timeout (exclamation mark).
     Failed,
 }
 
@@ -64,7 +64,7 @@ impl DeliveryStatus {
     }
 }
 
-/// Componente MessageBubble per conversazioni, messaggi istantanei e feed P2P.
+/// MessageBubble component for conversations, instant messages, and P2P feeds.
 #[component]
 pub fn MessageBubble(
     #[props(default)] direction: BubbleDirection,
@@ -79,17 +79,11 @@ pub fn MessageBubble(
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("chat_bubble").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("chat_bubble", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("chat_bubble", &class);
     #[cfg(feature = "theme")]
     let radius = theme_val.radius_scale.lg();
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

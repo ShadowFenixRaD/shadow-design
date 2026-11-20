@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
 use crate::icon::{Icon, IconKind};
 
-/// Singolo commento o risposta all'interno di un evento di attività.
+/// Single comment or reply within an activity event.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ActivityComment {
     pub author: PersonaProps,
@@ -22,7 +22,7 @@ impl ActivityComment {
     }
 }
 
-/// Singolo evento di attività collaborativa per timeline o feed.
+/// Single collaborative activity event for timelines or feeds.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ActivityEvent {
     pub id: String,
@@ -88,7 +88,7 @@ impl ActivityEvent {
     }
 }
 
-/// Singola riga di attività con connettore, icona evento e commenti inline.
+/// Single activity row with connector, event icon, and inline comments.
 #[component]
 pub fn ActivityItem(
     event: ActivityEvent,
@@ -97,6 +97,7 @@ pub fn ActivityItem(
     #[props(default = true)] allow_replies: bool,
     #[props(default)] on_reply: Option<EventHandler<(String, String)>>,
 ) -> Element {
+    let locale = crate::locale::use_locale();
     let mut is_replying = use_signal(|| false);
     let mut reply_text = use_signal(String::new);
 
@@ -117,7 +118,7 @@ pub fn ActivityItem(
                 }
             }
 
-            // Avatar autore con icona sovrapposta
+            // Author avatar with overlaid icon
             div { class: "relative shrink-0 z-10",
                 Avatar {
                     src: author.avatar_url.clone(),
@@ -177,13 +178,13 @@ pub fn ActivityItem(
                                 r#type: "button",
                                 class: "text-[11px] font-mono text-zinc-500 hover:text-purple-300 transition-colors cursor-pointer",
                                 onclick: move |_| is_replying.set(true),
-                                "Rispondi"
+                                "Reply"
                             }
                         } else {
                             div { class: "w-full flex flex-col gap-2 p-2.5 rounded-xl bg-zinc-900 border border-white/10 mt-1",
                                 textarea {
                                     class: "w-full p-2 bg-transparent text-xs text-zinc-200 placeholder-zinc-500 outline-none resize-none min-h-[60px]",
-                                    placeholder: "Scrivi un commento...",
+                                    placeholder: "{locale.write_comment}",
                                     value: "{reply_text}",
                                     oninput: move |e| reply_text.set(e.value()),
                                 }
@@ -192,7 +193,7 @@ pub fn ActivityItem(
                                         r#type: "button",
                                         class: "px-2.5 py-1 rounded text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer",
                                         onclick: move |_| is_replying.set(false),
-                                        "Annulla"
+                                        "{locale.cancel}"
                                     }
                                     button {
                                         r#type: "button",
@@ -211,7 +212,7 @@ pub fn ActivityItem(
                                                 }
                                             }
                                         },
-                                        "Invia"
+                                        "Send"
                                     }
                                 }
                             }
@@ -223,10 +224,10 @@ pub fn ActivityItem(
     }
 }
 
-/// Feed completo di attività collaborative per audit log, timeline notifiche e workspace feed.
+/// Full collaborative activity feed for audit logs, notification timelines, and workspace feeds.
 #[component]
 pub fn ActivityFeed(
-    items: Vec<ActivityEvent>,
+    #[props(default)] items: Vec<ActivityEvent>,
     #[props(default = false)] compact: bool,
     #[props(default = true)] allow_replies: bool,
     #[props(default)] on_reply: Option<EventHandler<(String, String)>>,
@@ -238,7 +239,7 @@ pub fn ActivityFeed(
         div { class: "sd-activity-feed flex flex-col w-full {class}",
             if items.is_empty() {
                 div { class: "p-8 text-center text-xs text-zinc-500 font-mono",
-                    "Nessuna attività registrata."
+                    "No activity recorded."
                 }
             } else {
                 for (idx, ev) in items.into_iter().enumerate() {

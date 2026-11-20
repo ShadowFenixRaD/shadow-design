@@ -8,7 +8,7 @@ pub fn ChartsPage() -> Element {
     let mut selected_chart_tab = use_signal(|| "area".to_string());
     let mut heatmap_mode = use_signal(|| "month".to_string());
 
-    // Dati di esempio per grafici cartesiani (Area, Bar, Line)
+    // Sample data for Cartesian charts (Area, Bar, Line)
     let sample_points = vec![
         ChartDataPoint::point("Gen", [("revenue", 120.0), ("costs", 80.0), ("profit", 40.0)]),
         ChartDataPoint::point("Feb", [("revenue", 150.0), ("costs", 90.0), ("profit", 60.0)]),
@@ -34,10 +34,10 @@ pub fn ChartsPage() -> Element {
 
     // Dati Radar
     let sample_radar = vec![
-        RadarDataPoint::new("Velocità").with_value("Prodotto A", 85.0).with_value("Prodotto B", 65.0),
-        RadarDataPoint::new("Affidabilità").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
+        RadarDataPoint::new("Speed").with_value("Product A", 85.0).with_value("Product B", 65.0),
+        RadarDataPoint::new("Reliability").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
         RadarDataPoint::new("Comfort").with_value("Prodotto A", 70.0).with_value("Prodotto B", 95.0),
-        RadarDataPoint::new("Sicurezza").with_value("Prodotto A", 95.0).with_value("Prodotto B", 85.0),
+        RadarDataPoint::new("Security").with_value("Prodotto A", 95.0).with_value("Prodotto B", 85.0),
         RadarDataPoint::new("Design").with_value("Prodotto A", 80.0).with_value("Prodotto B", 75.0),
     ];
     let radar_series = vec![
@@ -105,19 +105,19 @@ pub fn ChartsPage() -> Element {
             name: "series",
             r#type: "Vec<ChartSeries>",
             default: "-",
-            description: "Definizione serie con etichette, colori ed eventuale tratteggio dashed",
+            description: "Series definition with labels, colors, and optional dashed stroke",
         },
         PropRow {
             name: "with_tooltip",
             r#type: "bool",
             default: "true",
-            description: "Abilita popover di hover con valori formattati in tempo reale",
+            description: "Enables hover popover with live formatted values",
         },
         PropRow {
             name: "with_legend",
             r#type: "bool",
             default: "true",
-            description: "Abilita legenda interattiva con toggle visibilità serie",
+            description: "Enables interactive legend with series visibility toggle",
         },
         PropRow {
             name: "height",
@@ -141,7 +141,7 @@ pub fn ChartsPage() -> Element {
         div { class: "max-w-5xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Charts & Data Visualization" }
-                Text { dimmed: true, size: TextSize::Sm, "Suite completa di grafici vettoriali SVG nativi in Rust per Dioxus 0.7: zero dipendenze JavaScript esterne, rendering reattivo e glow coordinato con il tema." }
+                Text { dimmed: true, size: TextSize::Sm, "Complete suite of native Rust SVG vector charts for Dioxus 0.7: zero external JavaScript dependencies, reactive rendering, and theme-coordinated glow." }
             }
 
             FeatureBanner { feature_name: "charts" }
@@ -163,7 +163,7 @@ pub fn ChartsPage() -> Element {
                         let is_active = selected_chart_tab() == *tab_id;
                         let tid = tab_id.to_string();
                         let active_cls = if is_active {
-                            "bg-purple-600 text-white font-semibold shadow-md"
+                            "sd-btn--primary-custom font-semibold shadow-md"
                         } else {
                             "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                         };
@@ -283,7 +283,7 @@ pub fn ChartsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if heatmap_mode() == "month" {
-                                            "px-3 py-1 text-xs font-medium rounded-md bg-purple-950/80 text-purple-200 border border-purple-500/40"
+                                            "px-3 py-1 text-xs font-medium rounded-md bg-white/[0.08] sd-text-accent-bright border sd-border-accent"
                                         } else {
                                             "px-3 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-white"
                                         },
@@ -293,7 +293,7 @@ pub fn ChartsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if heatmap_mode() == "day" {
-                                            "px-3 py-1 text-xs font-medium rounded-md bg-purple-950/80 text-purple-200 border border-purple-500/40"
+                                            "px-3 py-1 text-xs font-medium rounded-md bg-white/[0.08] sd-text-accent-bright border sd-border-accent"
                                         } else {
                                             "px-3 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-white"
                                         },

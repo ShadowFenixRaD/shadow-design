@@ -1,0 +1,253 @@
+// ==============================================================================
+// Shadow Design — Centralized Design Tokens (4px Grid, Closed Type Scale, Semantic Colors)
+// ==============================================================================
+@use 'sass:map';
+
+// --- 1. Strict 4px Spacing Scale ---
+$spacing: (
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  6: 24px,
+  8: 32px,
+  12: 48px,
+  16: 64px,
+  24: 96px
+);
+
+@function space($step) {
+  @if map.has-key($spacing, $step) {
+    @return map.get($spacing, $step);
+  }
+  @warn "Unknown spacing step `#{$step}`. Use 1, 2, 3, 4, 6, 8, 12, 16, or 24.";
+  @return 4px;
+}
+
+// --- 2. Closed Typography Scale (1.2x Headings, 1.5x Body) ---
+$typography-scale: (
+  'display':  (size: 2.5rem,   line-height: 1.2, letter-spacing: -0.03em,  weight: 800),
+  'h1':       (size: 2rem,     line-height: 1.2, letter-spacing: -0.025em, weight: 700),
+  'h2':       (size: 1.5rem,   line-height: 1.2, letter-spacing: -0.02em,  weight: 700),
+  'h3':       (size: 1.25rem,  line-height: 1.2, letter-spacing: -0.015em, weight: 600),
+  'body-lg':  (size: 1.125rem, line-height: 1.5, letter-spacing: 0em,      weight: 400),
+  'body':     (size: 0.875rem, line-height: 1.5, letter-spacing: 0em,      weight: 400),
+  'caption':  (size: 0.75rem,  line-height: 1.5, letter-spacing: 0.01em,   weight: 400),
+  'overline': (size: 0.75rem,  line-height: 1.2, letter-spacing: 0.08em,   weight: 600)
+);
+
+// --- 3. CSS Custom Properties (Dark Default + Light Mode) ---
+@layer sd-theme {
+  :root,
+  [data-sd-color-scheme="dark"],
+  .sd-scheme-dark {
+    color-scheme: dark;
+
+    // Spacing tokens (4px multiples)
+    --sd-space-1: 4px;
+    --sd-space-2: 8px;
+    --sd-space-3: 12px;
+    --sd-space-4: 16px;
+    --sd-space-6: 24px;
+    --sd-space-8: 32px;
+    --sd-space-12: 48px;
+    --sd-space-16: 64px;
+    --sd-space-24: 96px;
+
+    // Control Heights (sm/md/lg aligned across Button, Input, Select)
+    --sd-control-h-sm: 32px;
+    --sd-control-h-md: 40px;
+    --sd-control-h-lg: 48px;
+
+    // Ergonomic Hit-Target Minimums
+    --sd-hit-target: 32px;
+    @media (pointer: coarse) {
+      --sd-hit-target: 44px;
+    }
+
+    // Border & Radius Geometry (R_inner = R_outer - Padding)
+    --sd-border-width: 1px;
+    --sd-radius-xs: 4px;
+    --sd-radius-sm: 8px;
+    --sd-radius-md: 12px;
+    --sd-radius-lg: 16px;
+    --sd-radius-full: 9999px;
+
+    // Typography Tokens
+    --sd-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sd-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sd-measure-prose: 65ch;
+
+    // Motion Tokens (<= 400ms, natural curves)
+    --sd-duration-micro: 120ms;
+    --sd-duration-overlay: 220ms;
+    --sd-duration-modal: 320ms;
+    --sd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --sd-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --sd-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    // Semantic Surfaces (60% Neutral Surfaces)
+    --sd-surface-void: #000000;
+    --sd-surface-primary: #09090d;
+    --sd-surface-secondary: #111118;
+    --sd-surface-tertiary: #181824;
+    --sd-surface-elevated: #1e1e2c;
+    --sd-surface-backdrop: rgba(0, 0, 0, 0.78);
+    --sd-surface-hover: rgba(255, 255, 255, 0.05);
+    --sd-surface-active: rgba(255, 255, 255, 0.09);
+
+    // Legacy surface aliases
+    --sd-surface-0: var(--sd-surface-void);
+    --sd-surface-1: var(--sd-surface-primary);
+    --sd-surface-2: var(--sd-surface-secondary);
+    --sd-surface-3: var(--sd-surface-tertiary);
+
+    // Semantic Text (30% Structure/Text, WCAG AA >= 4.5:1)
+    --sd-text-primary: #f4f4f5;
+    --sd-text-secondary: #a1a1aa;
+    --sd-text-muted: #8e8e9a;
+    --sd-text-inverse: #09090b;
+
+    // Semantic Borders (1px solid unified)
+    --sd-border-subtle: rgba(255, 255, 255, 0.10);
+    --sd-border-default: rgba(255, 255, 255, 0.18);
+    --sd-border-strong: rgba(255, 255, 255, 0.32);
+
+    // Unified Progressive Diffuse Shadows (Dark)
+    --sd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+    --sd-shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.30);
+    --sd-shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.60), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    --sd-shadow-xl: 0 24px 48px -8px rgba(0, 0, 0, 0.75), 0 8px 20px -4px rgba(0, 0, 0, 0.40);
+
+    // Semantic Status Colors (WCAG AA >= 4.5:1 text)
+    --sd-status-info: #a855f7;
+    --sd-status-info-text: #d8b4fe;
+    --sd-status-info-bg: rgba(168, 85, 247, 0.12);
+    --sd-status-info-border: rgba(168, 85, 247, 0.36);
+    --sd-status-info-glow: rgba(168, 85, 247, 0.32);
+
+    --sd-status-success: #10b981;
+    --sd-status-success-text: #6ee7b7;
+    --sd-status-success-bg: rgba(16, 185, 129, 0.12);
+    --sd-status-success-border: rgba(16, 185, 129, 0.36);
+    --sd-status-success-glow: rgba(16, 185, 129, 0.32);
+
+    --sd-status-warning: #f59e0b;
+    --sd-status-warning-text: #fde68a;
+    --sd-status-warning-bg: rgba(245, 158, 11, 0.12);
+    --sd-status-warning-border: rgba(245, 158, 11, 0.36);
+    --sd-status-warning-glow: rgba(245, 158, 11, 0.32);
+
+    --sd-status-danger: #f43f5e;
+    --sd-status-danger-text: #fda4af;
+    --sd-status-danger-bg: rgba(244, 63, 94, 0.12);
+    --sd-status-danger-border: rgba(244, 63, 94, 0.36);
+    --sd-status-danger-glow: rgba(244, 63, 94, 0.32);
+
+    // Interactive Focus Ring
+    --sd-focus-ring-width: 2px;
+    --sd-focus-ring-offset: 2px;
+    --sd-glow-strength: 0.5;
+  }
+
+  // --- Light Mode Semantic Overrides ---
+  [data-sd-color-scheme="light"],
+  .sd-scheme-light {
+    color-scheme: light;
+    --sd-surface-void: #f4f4f6;
+    --sd-surface-primary: #ffffff;
+    --sd-surface-secondary: #f8f8fa;
+    --sd-surface-tertiary: #ededf2;
+    --sd-surface-elevated: #ffffff;
+    --sd-surface-backdrop: rgba(9, 9, 11, 0.45);
+    --sd-surface-hover: rgba(9, 9, 11, 0.04);
+    --sd-surface-active: rgba(9, 9, 11, 0.08);
+
+    --sd-surface-0: var(--sd-surface-void);
+    --sd-surface-1: var(--sd-surface-primary);
+    --sd-surface-2: var(--sd-surface-secondary);
+    --sd-surface-3: var(--sd-surface-tertiary);
+
+    --sd-text-primary: #09090b;
+    --sd-text-secondary: #52525b;
+    --sd-text-muted: #63636e;
+    --sd-text-inverse: #ffffff;
+
+    --sd-border-subtle: rgba(9, 9, 11, 0.08);
+    --sd-border-default: rgba(9, 9, 11, 0.16);
+    --sd-border-strong: rgba(9, 9, 11, 0.28);
+
+    // Unified Progressive Diffuse Shadows (Light)
+    --sd-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.06), 0 1px 3px rgba(9, 9, 11, 0.04);
+    --sd-shadow-md: 0 4px 12px -2px rgba(9, 9, 11, 0.08), 0 2px 4px -1px rgba(9, 9, 11, 0.04);
+    --sd-shadow-lg: 0 12px 28px -4px rgba(9, 9, 11, 0.12), 0 4px 10px -2px rgba(9, 9, 11, 0.06);
+    --sd-shadow-xl: 0 20px 44px -8px rgba(9, 9, 11, 0.16), 0 8px 16px -4px rgba(9, 9, 11, 0.08);
+
+    // Light-mode status text colors (WCAG AA >= 4.5:1 on white)
+    --sd-status-info: #7e22ce;
+    --sd-status-info-text: #6b21a8;
+    --sd-status-info-bg: rgba(126, 34, 206, 0.08);
+    --sd-status-info-border: rgba(126, 34, 206, 0.28);
+    --sd-status-info-glow: rgba(126, 34, 206, 0.20);
+
+    --sd-status-success: #047857;
+    --sd-status-success-text: #065f46;
+    --sd-status-success-bg: rgba(4, 120, 87, 0.08);
+    --sd-status-success-border: rgba(4, 120, 87, 0.28);
+    --sd-status-success-glow: rgba(4, 120, 87, 0.20);
+
+    --sd-status-warning: #b45309;
+    --sd-status-warning-text: #92400e;
+    --sd-status-warning-bg: rgba(180, 83, 9, 0.08);
+    --sd-status-warning-border: rgba(180, 83, 9, 0.28);
+    --sd-status-warning-glow: rgba(180, 83, 9, 0.20);
+
+    --sd-status-danger: #be123c;
+    --sd-status-danger-text: #9f1239;
+    --sd-status-danger-bg: rgba(190, 18, 60, 0.08);
+    --sd-status-danger-border: rgba(190, 18, 60, 0.28);
+    --sd-status-danger-glow: rgba(190, 18, 60, 0.20);
+
+    // Light Mode adaptive utility overrides
+    .text-white,
+    .text-zinc-50,
+    .text-zinc-100,
+    .text-zinc-200 {
+      color: var(--sd-text-primary);
+    }
+
+    .text-zinc-300,
+    .text-zinc-400 {
+      color: var(--sd-text-secondary);
+    }
+
+    .text-zinc-500 {
+      color: var(--sd-text-muted);
+    }
+
+    .bg-white\/\[0\.02\],
+    .bg-white\/\[0\.03\],
+    .bg-white\/\[0\.04\],
+    .bg-white\/\[0\.05\],
+    .bg-white\/\[0\.06\],
+    .bg-white\/\[0\.08\],
+    .bg-white\/10 {
+      background-color: var(--sd-surface-hover);
+    }
+
+    .border-white\/5,
+    .border-white\/10,
+    .border-white\/15,
+    .border-white\/20,
+    .border-white\/\[0\.04\],
+    .border-white\/\[0\.05\],
+    .border-white\/\[0\.06\],
+    .border-white\/\[0\.08\],
+    .border-white\/\[0\.1\],
+    .border-white\/\[0\.10\],
+    .border-white\/\[0\.12\],
+    .border-white\/\[0\.14\] {
+      border-color: var(--sd-border-subtle);
+    }
+  }
+}

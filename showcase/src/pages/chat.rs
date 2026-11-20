@@ -28,13 +28,13 @@ pub fn ChatPage() -> Element {
             name: "status",
             r#type: "Option<DeliveryStatus>",
             default: "None",
-            description: "Micro-icona di recapito: Sending (orologio), Sent (spunta), Delivered (doppia spunta), Failed",
+            description: "Delivery micro-icon: Sending (clock), Sent (check), Delivered (double check), Failed",
         },
         PropRow {
             name: "badge",
             r#type: "Option<Element>",
             default: "None",
-            description: "Badge opzionale di crittografia (es. Post-Quantum PQ o icona lucchetto)",
+            description: "Optional encryption badge (e.g. Post-Quantum PQ or lock icon)",
         },
         PropRow {
             name: "sender_name",
@@ -66,7 +66,7 @@ pub fn ChatPage() -> Element {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
                         // Live Preview (Chat Canvas)
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col justify-center min-h-[200px] shadow-inner space-y-3",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col justify-center min-h-[200px] shadow-inner space-y-3",
                             // Incoming example for context
                             MessageBubble {
                                 direction: BubbleDirection::Incoming,
@@ -103,7 +103,7 @@ pub fn ChatPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if direction() == BubbleDirection::Incoming {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -113,7 +113,7 @@ pub fn ChatPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if direction() == BubbleDirection::Outgoing {
-                                            "px-3 py-1.5 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-3 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-3 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -124,13 +124,13 @@ pub fn ChatPage() -> Element {
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Stato di Recapito (DeliveryStatus):" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Delivery Status (DeliveryStatus):" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     for s in [DeliveryStatus::Sending, DeliveryStatus::Sent, DeliveryStatus::Delivered, DeliveryStatus::Failed] {
                                         button {
                                             r#type: "button",
                                             class: if status() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -147,10 +147,10 @@ pub fn ChatPage() -> Element {
                                     label: Some("Mostra Badge Cifratura Post-Quantum (PQ)".to_string()),
                                 }
                                 div { class: "space-y-1",
-                                    span { class: "text-zinc-400 block text-[10px]", "Testo del Messaggio:" }
+                                    span { class: "text-zinc-400 block text-[10px]", "Message Text:" }
                                     input {
                                         r#type: "text",
-                                        class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none focus:border-purple-500",
+                                        class: "w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/[0.1] text-zinc-200 focus:outline-none",
                                         value: "{message_text}",
                                         oninput: move |e| message_text.set(e.value()),
                                     }

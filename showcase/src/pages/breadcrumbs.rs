@@ -14,13 +14,13 @@ pub fn BreadcrumbsPage() -> Element {
         BreadcrumbData::new("Root")
             .with_href("#/dashboard")
             .with_icon(SvgIcon::Kind(IconKind::Box)),
-        BreadcrumbData::new("Infrastruttura")
+        BreadcrumbData::new("Infrastructure")
             .with_href("#/infrastructure")
             .with_icon(SvgIcon::Kind(IconKind::Server)),
-        BreadcrumbData::new("Nodi Mesh P2P")
+        BreadcrumbData::new("P2P Mesh Nodes")
             .with_href("#/mesh-nodes")
             .with_icon(SvgIcon::Kind(IconKind::Wifi)),
-        BreadcrumbData::new("Sicurezza & Cifratura")
+        BreadcrumbData::new("Security & Encryption")
             .with_href("#/security")
             .with_icon(SvgIcon::Kind(IconKind::ShieldCheck)),
         BreadcrumbData::new("Audit Log #42").with_icon(SvgIcon::Kind(IconKind::Lock)),
@@ -42,43 +42,43 @@ pub fn BreadcrumbsPage() -> Element {
             name: "items",
             r#type: "Option<Vec<BreadcrumbData>>",
             default: "None",
-            description: "Lista dichiarativa degli elementi di navigazione (supporta ellissi automatica)",
+            description: "Declarative list of navigation items (supports automatic ellipsis)",
         },
         PropRow {
             name: "max_items",
             r#type: "Option<usize>",
             default: "None",
-            description: "Soglia massima di elementi visibili. Se superata, gli elementi intermedi vengono compressi nell'ellissi '...'",
+            description: "Maximum visible items threshold. When exceeded, middle items collapse into an '...' ellipsis",
         },
         PropRow {
             name: "expanded",
             r#type: "Option<Signal<bool>>",
             default: "None",
-            description: "Controllo reattivo bidirezionale dello stato di espansione dell'ellissi",
+            description: "Optional bidirectional reactive control for ellipsis expansion state",
         },
         PropRow {
             name: "on_toggle_expand",
             r#type: "Option<EventHandler<bool>>",
             default: "None",
-            description: "Callback scatenato all'espansione o compressione del percorso",
+            description: "Callback triggered when expanding or collapsing the path",
         },
         PropRow {
             name: "items_before_collapse",
             r#type: "usize",
             default: "1",
-            description: "Numero di elementi da preservare all'inizio prima dell'ellissi",
+            description: "Number of items preserved at the beginning before the ellipsis",
         },
         PropRow {
             name: "items_after_collapse",
             r#type: "usize",
             default: "1",
-            description: "Numero di elementi da preservare alla fine dopo l'ellissi",
+            description: "Number of items preserved at the end after the ellipsis",
         },
         PropRow {
             name: "separator / separator_text",
             r#type: "Option<Element> / Option<String>",
             default: "IconKind::ChevronRight",
-            description: "Separatore grafico personalizzato (es. chevron SVG nativo, slash '/', '•')",
+            description: "Custom visual or text separator (e.g. native SVG chevron, slash '/', '•')",
         },
     ];
 
@@ -97,22 +97,22 @@ pub fn BreadcrumbsPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Breadcrumbs" }
-                Text { dimmed: true, size: TextSize::Sm, "Navigazione a briciole di pane gerarchica con separatori personalizzabili, icone di contesto e collasso intelligente con ellissi per percorsi lunghi." }
+                Text { dimmed: true, size: TextSize::Sm, "Hierarchical breadcrumb navigation with customizable separators, context icons, and smart ellipsis collapsing for deep paths." }
             }
 
             FeatureBanner { feature_name: "breadcrumbs" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "space-y-6",                        // Toolbar di controllo interattivo
+                    div { class: "space-y-6",                        // Interactive control toolbar
                         div { class: "p-4 rounded-xl bg-zinc-950/80 border border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Separatore:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Separator:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 0 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -122,7 +122,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 1 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -132,33 +132,33 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 2 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| separator_choice.set(2),
-                                        "Punto (•)"
+                                        "Dot (•)"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if separator_choice() == 3 {
-                                            "px-2 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
                                         onclick: move |_| separator_choice.set(3),
-                                        "Freccia (→)"
+                                        "Arrow (→)"
                                     }
                                 }
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Compressione Max Items:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Max Items Collapse:" }
                                 div { class: "flex gap-2 flex-wrap",
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice().is_none() || is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -166,12 +166,12 @@ pub fn BreadcrumbsPage() -> Element {
                                             max_items_choice.set(None);
                                             is_expanded.set(true);
                                         },
-                                        "Tutti (5)"
+                                        "All (5)"
                                     }
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice() == Some(4) && !is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -184,7 +184,7 @@ pub fn BreadcrumbsPage() -> Element {
                                     button {
                                         r#type: "button",
                                         class: if max_items_choice() == Some(3) && !is_expanded() {
-                                            "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
@@ -200,16 +200,16 @@ pub fn BreadcrumbsPage() -> Element {
                             div { class: "flex items-center pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
                                 Checkbox {
                                     checked: with_icons,
-                                    label: Some("Includi Icone Vettoriali".to_string()),
+                                    label: Some("Include Vector Icons".to_string()),
                                 }
                             }
                         }
 
-                        // Preview box principale
+                        // Main preview box
                         div { class: "p-8 rounded-xl bg-zinc-950/90 border border-white/[0.08] shadow-2xl space-y-6",
                             div { class: "text-[11px] font-mono text-zinc-400 mb-2 flex items-center justify-between",
-                                span { "NAVIGATORE GERARCHICO REATTIVO" }
-                                span { class: "text-purple-400/80", "Sep: {separator_choice()} | Max: {max_items_choice():?} | Espanso: {is_expanded()}" }
+                                span { "REACTIVE HIERARCHICAL BREADCRUMB" }
+                                span { class: "sd-text-accent", "Sep: {separator_choice()} | Max: {max_items_choice():?} | Expanded: {is_expanded()}" }
                             }
 
                             div { class: "p-4 rounded-lg bg-zinc-950/80 border border-white/[0.06]",
@@ -226,15 +226,15 @@ pub fn BreadcrumbsPage() -> Element {
                                 }
                             }
 
-                            // Dimostrazione compositiva diretta (BreadcrumbItem manuali)
+                            // Direct compositional demo (manual BreadcrumbItem)
                             div { class: "pt-4 border-t border-white/[0.06] space-y-3",
-                                div { class: "text-xs font-semibold text-zinc-400 uppercase tracking-wider text-[10px]", "Composizione Diretta (RSX Manuale):" }
+                                div { class: "text-xs font-semibold text-zinc-400 uppercase tracking-wider text-[10px]", "Direct Composition (Manual RSX):" }
                                 Breadcrumbs {
                                     BreadcrumbItem { href: "#/", "Home" }
                                     li { class: "sd-breadcrumbs__separator", "›" }
-                                    BreadcrumbItem { href: "#/settings", "Impostazioni" }
+                                    BreadcrumbItem { href: "#/settings", "Settings" }
                                     li { class: "sd-breadcrumbs__separator", "›" }
-                                    BreadcrumbItem { is_current: true, "Crittografia & Chiavi HSM" }
+                                    BreadcrumbItem { is_current: true, "Cryptography & HSM Keys" }
                                 }
                             }
                         }

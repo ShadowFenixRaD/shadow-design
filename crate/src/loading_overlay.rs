@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn LoadingOverlay(
     /// Whether the loading overlay is currently active.
+    #[props(default)]
     visible: bool,
     /// Backdrop blur radius in pixels. Defaults to 3px.
     #[props(default = 3)]

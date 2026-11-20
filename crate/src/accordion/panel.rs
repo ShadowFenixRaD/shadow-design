@@ -21,19 +21,9 @@ pub fn AccordionPanel(
         .map(|ctx| ctx.is_expanded(&item_ctx.value))
         .unwrap_or(item_ctx.is_expanded);
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val
-        .resolve_component_base("accordion-panel")
-        .unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("accordion-panel", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("accordion-panel", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     let state_class = if is_expanded {
         "sd-accordion__panel--expanded"

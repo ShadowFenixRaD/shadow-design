@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
+    padding: 8px 8px;
     border-radius: $radius-sm;
     cursor: pointer;
     border: 1px solid transparent;
@@ -38,8 +38,8 @@
     }
 
     &--selected {
-      background-color: rgba(59, 7, 100, 0.45);
-      border-color: rgba(168, 85, 247, 0.4);
+      background-color: var(--sd-accent-soft-bg);
+      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
       box-shadow: 0 0 14px rgba(107, 33, 168, 0.28);
 
       .sd-tree-node__label {
@@ -63,7 +63,7 @@
       transition: color $duration-fast ease;
 
       &:hover {
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
         background-color: rgba(255, 255, 255, 0.08);
       }
     }
@@ -84,7 +84,7 @@
     }
 
     &__icon {
-      color: #c084fc;
+      color: var(--sd-accent-strong);
       flex-shrink: 0;
     }
 
@@ -97,32 +97,32 @@
     }
 
     &__label {
-      font-size: 13px;
+      font-size: 0.875rem;
       color: $zinc-200;
-      font-family: $font-sans;
+      font-family: var(--sd-font-sans);
     }
 
     &__sublabel {
-      font-size: 11px;
+      font-size: 0.75rem;
       color: $zinc-400;
-      font-family: $font-mono;
+      font-family: var(--sd-font-mono);
     }
 
     &__badge {
-      font-size: 10px;
-      font-family: $font-mono;
-      color: #a855f7;
-      background-color: rgba(168, 85, 247, 0.15);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      border-radius: 4px;
-      padding: 1px 6px;
+      font-size: 0.75rem;
+      font-family: var(--sd-font-mono);
+      color: var(--sd-accent);
+      background-color: color-mix(in srgb, var(--sd-accent) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sd-accent) 30%, transparent);
+      border-radius: var(--sd-radius-xs);
+      padding: 1px 8px;
     }
 
     &__children {
       position: relative;
-      margin-left: 9px;
-      padding-left: 9px;
-      border-left: 1px dashed rgba(255, 255, 255, 0.12);
+      margin-left: 8px;
+      padding-left: 8px;
+      border-left: 1px dashed var(--sd-border-subtle);
     }
   }
 }

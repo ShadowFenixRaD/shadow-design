@@ -27,7 +27,7 @@ pub fn DropzonePage() -> Element {
             name: "on_drop",
             r#type: "Option<EventHandler<Vec<FileMetadata>>>",
             default: "None",
-            description: "Handler richiamato al rilascio di file validi o selezione da finestra",
+            description: "Handler invoked when valid files are dropped or selected from the file dialog",
         },
         PropRow {
             name: "accept",
@@ -39,13 +39,13 @@ pub fn DropzonePage() -> Element {
             name: "max_size_bytes",
             r#type: "Option<u64>",
             default: "None",
-            description: "Dimensione massima consentita in byte per ciascun file",
+            description: "Maximum allowed file size in bytes per file",
         },
         PropRow {
             name: "loading",
             r#type: "bool",
             default: "false",
-            description: "Attiva lo stato di caricamento con spinner e blocco delle interazioni",
+            description: "Activates loading state with spinner and blocks user interactions",
         },
         PropRow {
             name: "multiple",
@@ -73,14 +73,14 @@ pub fn DropzonePage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Dropzone" }
-                Text { dimmed: true, size: TextSize::Sm, "Area interattiva di caricamento file tramite Drag-and-Drop o selezione da file manager, con feedback visivo di hover e reject." }
+                Text { dimmed: true, size: TextSize::Sm, "Interactive file upload zone via Drag-and-Drop or file picker, with hover and reject visual feedback." }
             }
 
             FeatureBanner { feature_name: "dropzone" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                         Dropzone {
                             accept: vec![".png".into(), ".jpg".into(), ".pdf".into(), ".rs".into()],
                             max_size_bytes: Some(15 * 1024 * 1024),
@@ -98,11 +98,11 @@ pub fn DropzonePage() -> Element {
 
                         // Banner notifica ultimo file selezionato
                         if let Some(name) = last_selected_file.read().as_ref() {
-                            div { class: "p-3.5 rounded-xl border border-purple-500/40 bg-purple-950/30 flex items-center justify-between text-xs font-mono shadow-[0_0_15px_rgba(168,85,247,0.15)]",
+                            div { class: "p-3.5 rounded-xl border sd-border-accent bg-white/[0.04] flex items-center justify-between text-xs font-mono shadow-md",
                                 div { class: "flex items-center gap-2.5",
                                     Icon { kind: IconKind::CheckCircle, size: 16, class: "text-emerald-400 flex-shrink-0" }
                                     span { class: "text-zinc-400", "File selezionato:" }
-                                    span { class: "text-purple-300 font-bold", "{name}" }
+                                    span { class: "sd-text-accent-bright font-bold", "{name}" }
                                 }
                                 Badge { label: "Caricato", variant: BadgeVariant::Success, dot: true }
                             }
@@ -125,7 +125,7 @@ pub fn DropzonePage() -> Element {
                                 }
                             }
                             if uploaded_files.read().is_empty() {
-                                p { class: "text-xs text-zinc-600 font-mono py-2", "Nessun file presente." }
+                                p { class: "text-xs text-zinc-600 font-mono py-2", "No files present." }
                             } else {
                                 div { class: "space-y-2",
                                     for (i, file) in uploaded_files.read().iter().enumerate() {
@@ -133,7 +133,7 @@ pub fn DropzonePage() -> Element {
                                             key: "{i}",
                                             class: "flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/[0.04] text-xs font-mono",
                                             div { class: "flex items-center gap-3 min-width-0 truncate",
-                                                Icon { kind: IconKind::Paperclip, size: 14, class: "text-purple-400 flex-shrink-0" }
+                                                Icon { kind: IconKind::Paperclip, size: 14, class: "sd-text-accent flex-shrink-0" }
                                                 span { class: "text-zinc-200 truncate", "{file.name}" }
                                             }
                                             div { class: "flex items-center gap-4 flex-shrink-0",

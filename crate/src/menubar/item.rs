@@ -3,36 +3,36 @@ use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::menubar::shortcut::MenubarShortcut;
 use crate::menubar::MenubarCtx;
 
-/// Proprietà della singola voce di menu [`MenubarItem`].
+/// Props for a single menu item in [`MenubarItem`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MenubarItemProps {
-    /// Etichetta testuale della voce.
+    /// Text label for the item.
     #[props(default)]
     pub label: Option<String>,
-    /// Icona vettoriale a sinistra.
+    /// Left-side vector icon.
     #[props(default)]
     pub icon: Option<SvgIcon>,
-    /// Scorciatoia da tastiera visualizzata a destra (es. "Ctrl+S", "⌘N").
+    /// Keyboard shortcut displayed on the right (e.g., "Ctrl+S", "⌘N").
     #[props(default)]
     pub shortcut: Option<String>,
-    /// Stato di spunta opzionale (None = voce normale, Some(bool) = checkbox item).
+    /// Optional check state (None = regular item, Some(bool) = checkbox item).
     #[props(default)]
     pub checked: Option<bool>,
-    /// Disabilita la voce prevenendo interazioni.
+    /// Disables the item, preventing interactions.
     #[props(default)]
     pub disabled: bool,
-    /// Callback invocata al click sulla voce.
+    /// Callback invoked when the item is clicked.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto personalizzato alternativo a `label`.
+    /// Custom content alternative to `label`.
     #[props(default)]
     pub children: Option<Element>,
 }
 
-/// Singola voce interattiva all'interno di [`MenubarContent`].
+/// Single interactive item inside [`MenubarContent`].
 #[component]
 pub fn MenubarItem(props: MenubarItemProps) -> Element {
     let ctx = try_use_context::<MenubarCtx>();

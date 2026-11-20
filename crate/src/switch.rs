@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 #[component]
 pub fn Switch(
-    checked: Signal<bool>,
+    #[props(optional)] checked: Option<Signal<bool>>,
     #[props(default)] label: Option<String>,
     #[props(default)] description: Option<String>,
     #[props(default)] disabled: bool,
@@ -11,6 +11,7 @@ pub fn Switch(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
 ) -> Element {
+    let checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let switch_id = crate::a11y::use_unique_id("sd-switch", id);
     let label_id = if label.is_some() {
@@ -34,21 +35,15 @@ pub fn Switch(
     } else {
         format!("sd-switch__track--checked-{}", theme_val.primary_color.css_prefix())
     };
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("switch", &class);
     #[cfg(feature = "theme")]
     let glow_modifier = if is_checked {
         theme_val.resolve_elevation_class("switch", glow)
     } else {
         String::new()
     };
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("switch").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("switch", &class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let track_checked_modifier = "sd-switch__track--checked".to_string();
     #[cfg(not(feature = "theme"))]

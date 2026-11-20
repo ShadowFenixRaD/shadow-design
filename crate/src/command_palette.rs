@@ -4,27 +4,27 @@ use crate::theme::use_theme;
 use crate::typography::Kbd;
 use dioxus::prelude::*;
 
-/// Rappresenta una singola azione all'interno della [`CommandPalette`].
+/// Represents a single action inside [`CommandPalette`].
 #[derive(Clone, PartialEq, Debug)]
 pub struct CommandAction {
-    /// Identificativo univoco dell'azione.
+    /// Unique identifier for the action.
     pub id: String,
-    /// Titolo visibile dell'azione.
+    /// Visible title of the action.
     pub title: String,
-    /// Descrizione opzionale o contesto secondario.
+    /// Optional description or secondary context.
     pub description: Option<String>,
-    /// Categoria di raggruppamento (es. "Navigazione", "Sistema", "Temi").
+    /// Grouping category (e.g., "Navigation", "System", "Themes").
     pub category: Option<String>,
-    /// Scorciatoia da tastiera associata da visualizzare come badge Kbd (es. "Ctrl+P").
+    /// Associated keyboard shortcut displayed as a Kbd badge (e.g., "Ctrl+P").
     pub shortcut: Option<String>,
-    /// Icona grafica associata.
+    /// Associated icon.
     pub icon: Option<IconKind>,
-    /// Parole chiave aggiuntive per la ricerca fuzzy.
+    /// Additional keywords for fuzzy search.
     pub keywords: Vec<String>,
 }
 
 impl CommandAction {
-    /// Crea una nuova azione con i parametri minimi obbligatori.
+    /// Creates a new action with the minimum required parameters.
     #[must_use]
     pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
         Self {
@@ -38,35 +38,35 @@ impl CommandAction {
         }
     }
 
-    /// Imposta la descrizione secondaria.
+    /// Sets the secondary description.
     #[must_use]
     pub fn with_description(mut self, desc: impl Into<String>) -> Self {
         self.description = Some(desc.into());
         self
     }
 
-    /// Imposta la categoria di appartenenza.
+    /// Sets the grouping category.
     #[must_use]
     pub fn with_category(mut self, cat: impl Into<String>) -> Self {
         self.category = Some(cat.into());
         self
     }
 
-    /// Imposta la scorciatoia da tastiera.
+    /// Sets the keyboard shortcut.
     #[must_use]
     pub fn with_shortcut(mut self, sc: impl Into<String>) -> Self {
         self.shortcut = Some(sc.into());
         self
     }
 
-    /// Imposta l'icona grafica.
+    /// Sets the graphic icon.
     #[must_use]
     pub fn with_icon(mut self, icon: IconKind) -> Self {
         self.icon = Some(icon);
         self
     }
 
-    /// Aggiunge parole chiave per la ricerca.
+    /// Adds keywords for search.
     #[must_use]
     pub fn with_keywords(mut self, keywords: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.keywords.extend(keywords.into_iter().map(Into::into));
@@ -74,28 +74,32 @@ impl CommandAction {
     }
 }
 
-/// Modal di ricerca e comando rapido universale (Spotlight) con filtro reattivo,
-/// raggruppamento per categoria e navigazione completa da tastiera.
+/// Universal quick-command and search modal (Spotlight-style) with reactive filtering,
+/// category grouping, and full keyboard navigation.
 #[component]
 pub fn CommandPalette(
-    /// Segnale di controllo dell'apertura del palette.
-    opened: Signal<bool>,
-    /// Lista di tutte le azioni disponibili.
+    /// Signal controlling whether the palette is open.
+    #[props(optional)]
+    opened: Option<Signal<bool>>,
+    /// List of all available actions.
     #[props(default)]
     actions: Vec<CommandAction>,
-    /// Testo segnaposto dell'input di ricerca. Defaults to "Cerca comandi o naviga...".
-    #[props(default = "Cerca comandi o naviga...".to_string())]
-    placeholder: String,
-    /// Callback invocato quando un'azione viene selezionata.
+    /// Search input placeholder text. Defaults to `locale.search_commands`.
+    #[props(optional)]
+    placeholder: Option<String>,
+    /// Callback invoked when an action is selected.
     #[props(default)]
     on_select: Option<EventHandler<CommandAction>>,
-    /// Se chiudere automaticamente il palette alla selezione di un'azione. Defaults to true.
+    /// Whether to automatically close the palette when an action is selected. Defaults to true.
     #[props(default = true)]
     close_on_select: bool,
-    /// Classi CSS aggiuntive per il contenitore della modale.
+    /// Additional CSS classes for the modal container.
     #[props(default)]
     class: String,
 ) -> Element {
+    let opened = crate::util::use_controllable_signal(opened, || false);
+    let locale = crate::locale::use_locale();
+    let placeholder_text = placeholder.unwrap_or_else(|| locale.search_commands.clone());
     let search_query = use_signal(String::new);
     let mut active_index = use_signal(|| 0usize);
 
@@ -103,7 +107,7 @@ pub fn CommandPalette(
 
     let query_val = search_query.read().trim().to_lowercase();
 
-    // Filtra le azioni in base alla query
+    // Filter actions based on the query
     let filtered_actions: Vec<CommandAction> = actions
         .iter()
         .filter(|action| {
@@ -133,7 +137,7 @@ pub fn CommandPalette(
 
     let count = filtered_actions.len();
 
-    // Normalizza active_index per prevenire overflow senza mutare nel body
+    // Normalize active_index to prevent overflow without mutating in the body
     let current_idx = if count == 0 {
         0
     } else {
@@ -185,7 +189,7 @@ pub fn CommandPalette(
         }
     };
 
-    // Gestore eventi da tastiera nativo / globale quando il palette è aperto
+    // Native / global keyboard event handler when the palette is open
     let filtered_actions_for_keys = filtered_actions.clone();
     use_effect(move || {
         let is_open = *opened.read();
@@ -297,7 +301,7 @@ pub fn CommandPalette(
                         r#type: "text",
                         autofocus: true,
                         class: "sd-command-palette-input",
-                        placeholder: "{placeholder}",
+                        placeholder: "{placeholder_text}",
                         value: "{search_query()}",
                         oninput: move |e| {
                             let mut sq = search_query;
@@ -310,12 +314,12 @@ pub fn CommandPalette(
                     }
                 }
 
-                // Lista delle azioni
+                // Action list
                 div { class: "sd-command-palette-list",
                     if filtered_actions.is_empty() {
                         div { class: "sd-command-palette-empty",
                             Icon { kind: IconKind::AlertCircle, size: 24 }
-                            span { "Nessun comando o risultato per \"{search_query()}\"" }
+                            span { "{locale.no_results}: \"{search_query()}\"" }
                         }
                     } else {
                         {
@@ -369,20 +373,20 @@ pub fn CommandPalette(
                     }
                 }
 
-                // Footer con legenda navigazione
+                // Footer with navigation legend
                 div { class: "sd-command-palette-footer",
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "↑" }
                         Kbd { "↓" }
-                        span { "per navigare" }
+                        span { "to navigate" }
                     }
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "↵" }
-                        span { "per selezionare" }
+                        span { "to select" }
                     }
                     div { class: "sd-command-palette-footer-item",
                         Kbd { "Esc" }
-                        span { "per chiudere" }
+                        span { "to close" }
                     }
                 }
             }

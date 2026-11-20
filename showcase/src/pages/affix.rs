@@ -12,13 +12,13 @@ pub fn AffixPage() -> Element {
             name: "position",
             r#type: "AffixPosition",
             default: "AffixPosition::BottomRight",
-            description: "Angolo di ancoraggio fisso nella viewport (BottomRight, BottomLeft, TopRight, TopLeft)",
+            description: "Fixed viewport anchor corner (BottomRight, BottomLeft, TopRight, TopLeft)",
         },
         PropRow {
             name: "scroll_threshold",
             r#type: "Option<u32>",
             default: "None",
-            description: "Soglia minima di scroll della pagina in pixel per attivare la visibilità dell'elemento",
+            description: "Minimum page scroll threshold in pixels to reveal the element",
         },
         PropRow {
             name: "z_index",
@@ -30,7 +30,7 @@ pub fn AffixPage() -> Element {
             name: "BackToTop",
             r#type: "Component",
             default: "-",
-            description: "Pulsante autonomo con scroll fluido a inizio pagina (window.scrollTo)",
+            description: "Standalone button with smooth scroll to top of page (window.scrollTo)",
         },
     ];
 
@@ -45,7 +45,7 @@ Affix {
     }
 }
 
-// Oppure il componente dedicato BackToTop
+// Or the dedicated BackToTop component
 BackToTop {
     scroll_threshold: 200,
     label: Some("Torna su".to_string()),
@@ -56,29 +56,29 @@ BackToTop {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Affix & BackToTop" }
-                Text { dimmed: true, size: TextSize::Sm, "Contenitore fisso in overlay a coordinate assolute dello schermo con attivazione condizionale allo scroll e componente rapido BackToTop." }
+                Text { dimmed: true, size: TextSize::Sm, "Fixed overlay container anchored to absolute screen coordinates with scroll-triggered visibility and a quick BackToTop component." }
             }
 
             FeatureBanner { feature_name: "affix" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
+                    div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
                         p { class: "text-xs text-zinc-400 max-w-md",
-                            "Il componente Affix fissa qualsiasi elemento a una posizione della viewport. Il pulsante BackToTop rileva lo scroll verticale della pagina ed effettua uno scroll fluido verso l'alto."
+                            "The Affix component pins any element to a viewport corner. The BackToTop button detects vertical page scroll and smoothly scrolls back to the top."
                         }
 
                         div { class: "flex items-center gap-2 flex-wrap justify-center",
                             span { class: "text-xs text-zinc-400 mr-2 font-mono", "Angolo:" }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == AffixPosition::BottomRight { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == AffixPosition::BottomRight { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(AffixPosition::BottomRight),
                                 "Bottom-Right"
                             }
                             button {
                                 r#type: "button",
-                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == AffixPosition::BottomLeft { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_pos.read() == AffixPosition::BottomLeft { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                 onclick: move |_| selected_pos.set(AffixPosition::BottomLeft),
                                 "Bottom-Left"
                             }
@@ -102,7 +102,7 @@ BackToTop {
                 props: props,
             }
 
-            // Componente BackToTop attivo sullo scroll reale della pagina
+            // Active BackToTop component on real page scroll
             BackToTop {
                 scroll_threshold: 150,
                 label: Some("Inizio pagina".to_string()),

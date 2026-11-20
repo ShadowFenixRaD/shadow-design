@@ -16,7 +16,7 @@ pub fn SwitchPage() -> Element {
             r#type: "Signal<bool>",
             default: "-",
             description:
-                "Signal reattivo che controlla e riflette lo stato attivo/inattivo dello switch",
+                "Reactive signal controlling and reflecting the switch on/off state",
         },
         PropRow {
             name: "label",
@@ -42,7 +42,7 @@ pub fn SwitchPage() -> Element {
 
 Switch {
     checked: is_active,
-    label: "Modalità Telemetria Avanzata".to_string(),
+    label: "Advanced Telemetry Mode".to_string(),
     description: "Invia report analitici in tempo reale".to_string(),
 }"#
     .to_string();
@@ -62,8 +62,8 @@ Switch {
                         div { class: "space-y-6",
                             Switch {
                                 checked: dev_mode,
-                                label: "Modalità Sviluppatore".to_string(),
-                                description: "Abilita banner di debug e ispezione delle rotte in tempo reale".to_string(),
+                                label: "Developer Mode".to_string(),
+                                description: "Enables debug banner and live route inspection".to_string(),
                             }
 
                             Switch {
@@ -80,16 +80,16 @@ Switch {
 
                             Switch {
                                 checked: locked_state,
-                                label: "Opzione Bloccata (Disabled)".to_string(),
+                                label: "Locked Option (Disabled)".to_string(),
                                 description: "Non modificabile con i privilegi utente correnti".to_string(),
                                 disabled: true,
                             }
                         }
 
-                        div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
-                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Stato Reattivo Switch:" }
+                        div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
+                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Switch Reactive State:" }
                             div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-1.5",
-                                div { class: "text-purple-300",
+                                div { class: "sd-text-accent-bright",
                                     span { class: "text-zinc-500", "dev_mode = " }
                                     "{dev_mode}"
                                 }

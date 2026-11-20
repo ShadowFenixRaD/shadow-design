@@ -27,8 +27,8 @@
     max-width: 28rem;
     padding: 1.5rem;
     background-color: #0c0c0e;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 1rem;
+    border: 1px solid var(--sd-border-default);
+    border-radius: var(--sd-radius-lg);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
     animation: sd-alert-dialog-scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     @include specular-top(0.08);
@@ -44,36 +44,36 @@
     justify-content: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 9999px;
+    border-radius: var(--sd-radius-full);
     margin-bottom: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--sd-border-subtle);
 
     &--destructive {
       background-color: rgba(239, 68, 68, 0.12);
-      color: #ef4444;
+      color: var(--sd-status-danger, #ef4444);
       border-color: rgba(239, 68, 68, 0.3);
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
     }
 
     &--primary {
-      background-color: rgba(168, 85, 247, 0.12);
-      color: #c084fc;
-      border-color: rgba(168, 85, 247, 0.3);
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.2);
+      background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+      color: var(--sd-accent-strong);
+      border-color: color-mix(in srgb, var(--sd-accent) 30%, transparent);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--sd-accent) 20%, transparent);
     }
   }
 
   .sd-alert-dialog-title {
     font-size: 1.125rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--sd-text-primary, #ffffff);
     margin-bottom: 0.5rem;
     line-height: 1.35;
   }
 
   .sd-alert-dialog-desc {
     font-size: 0.875rem;
-    color: #a1a1aa;
+    color: var(--sd-text-secondary, #a1a1aa);
     line-height: 1.5;
     margin-bottom: 1.5rem;
   }

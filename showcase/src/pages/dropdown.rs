@@ -7,51 +7,51 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn DropdownPage() -> Element {
     let mut is_open = use_signal(|| false);
     let mut is_top_open = use_signal(|| false);
-    let mut selected_action = use_signal(|| "Nessuna azione eseguita".to_string());
+    let mut selected_action = use_signal(|| "No action executed".to_string());
 
     let props = vec![
         PropRow {
             name: "is_open",
-            r#type: "Signal<bool>",
-            default: "-",
-            description: "Signal reattivo che governa la visibilità del menu a tendina",
+            r#type: "Option<Signal<bool>>",
+            default: "None",
+            description: "Optional reactive signal governing dropdown visibility (uncontrolled if omitted)",
         },
         PropRow {
             name: "trigger",
-            r#type: "Element",
-            default: "-",
-            description: "Elemento cliccabile che ancora e attiva il menu",
+            r#type: "Option<Element>",
+            default: "None",
+            description: "Optional clickable trigger element anchoring the menu (renders a default Menu button if omitted)",
         },
         PropRow {
             name: "placement",
             r#type: "DropdownPlacement",
             default: "DropdownPlacement::BottomRight",
-            description: "Direzione di ancoraggio: BottomRight, BottomLeft, TopRight, TopLeft (ideale vicino ai bordi della card)",
+            description: "Anchor direction: BottomRight, BottomLeft, TopRight, TopLeft (ideal near card edges)",
         },
         PropRow {
             name: "glow",
             r#type: "Option<bool>",
             default: "None",
-            description: "Alone ottico perimetrale coordinato con il tema attivo",
+            description: "Perimeter optical glow coordinated with the active theme",
         },
         PropRow {
             name: "DropdownItem",
             r#type: "Component",
             default: "-",
-            description: "Singola voce di menu con supporto a icona, colore danger ed handler onclick",
+            description: "Single menu item supporting an icon, danger color, and onclick handler",
         },
         PropRow {
             name: "DropdownDivider",
             r#type: "Component",
             default: "-",
-            description: "Separatore orizzontale sottile tra gruppi di voci di menu",
+            description: "Subtle horizontal divider between menu item groups",
         },
     ];
 
     let code_snippet = r#"let mut is_open = use_signal(|| false);
 let mut is_top_open = use_signal(|| false);
 
-// Apertura standard verso il basso
+// Standard downward opening
 Dropdown {
     is_open: is_open,
     placement: DropdownPlacement::BottomRight,
@@ -59,17 +59,17 @@ Dropdown {
         Button {
             variant: ButtonVariant::Primary,
             right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
-            "Menu Azioni"
+            "Actions Menu"
         }
     },
     DropdownItem {
         icon: Some(IconKind::Terminal),
         onclick: move |_| { is_open.set(false); },
-        "Console Terminale"
+        "Terminal Console"
     }
 }
 
-// Apertura verso l'alto (quando vicino al fondo della card)
+// Open upward (when near bottom of card)
 Dropdown {
     is_open: is_top_open,
     placement: DropdownPlacement::TopRight,
@@ -77,12 +77,12 @@ Dropdown {
         Button {
             variant: ButtonVariant::Secondary,
             right_icon: rsx! { Icon { kind: IconKind::ChevronUp, size: 14 } },
-            "Menu Superiore"
+            "Top Menu"
         }
     },
     DropdownItem {
         onclick: move |_| { is_top_open.set(false); },
-        "Azione..."
+        "Action..."
     }
 }"#
     .to_string();
@@ -91,7 +91,7 @@ Dropdown {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Dropdown / Popover Component" }
-                Text { dimmed: true, size: TextSize::Sm, "Menu contestuali ancorati al trigger con z-index prioritario (z-[1000]), apertura bidirezionale (Top / Bottom) per non uscire dalla vista a fondo card, e chiusura automatica click-outside." }
+                Text { dimmed: true, size: TextSize::Sm, "Trigger-anchored contextual menus with elevated z-index (z-[1000]), bidirectional opening (Top / Bottom) to stay visible near card bottoms, and automatic click-outside dismiss." }
             }
 
             FeatureBanner { feature_name: "dropdown" }
@@ -99,10 +99,10 @@ Dropdown {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-around gap-8 min-h-[300px] overflow-visible relative",
-                            // 1. Dropdown verso il basso (Bottom)
+                        div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-around gap-8 min-h-[300px] overflow-visible relative",
+                            // 1. Downward dropdown (Bottom)
                             div { class: "flex flex-col items-center gap-2",
-                                span { class: "text-xs text-zinc-400 font-medium", "Apertura Verso il Basso:" }
+                                span { class: "text-xs text-zinc-400 font-medium", "Downward Opening:" }
                                 Dropdown {
                                     is_open: is_open,
                                     placement: DropdownPlacement::BottomRight,
@@ -110,49 +110,49 @@ Dropdown {
                                         Button {
                                             variant: ButtonVariant::Primary,
                                             right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
-                                            "Azioni Rapide (Down)"
+                                            "Quick Actions (Down)"
                                         }
                                     },
                                     DropdownItem {
                                         icon: Some(IconKind::Terminal),
                                         onclick: move |_| {
-                                            selected_action.set("Aperta console di comando".to_string());
+                                            selected_action.set("Opened command console".to_string());
                                             is_open.set(false);
                                         },
-                                        "Console Terminale"
+                                        "Terminal Console"
                                     }
                                     DropdownItem {
                                         icon: Some(IconKind::Sparkles),
                                         onclick: move |_| {
-                                            selected_action.set("Avviata ottimizzazione memoria".to_string());
+                                            selected_action.set("Started memory optimization".to_string());
                                             is_open.set(false);
                                         },
-                                        "Ottimizza Runtime"
+                                        "Optimize Runtime"
                                     }
                                     DropdownDivider {}
                                     DropdownItem {
                                         icon: Some(IconKind::Settings),
                                         onclick: move |_| {
-                                            selected_action.set("Aperte impostazioni account".to_string());
+                                            selected_action.set("Opened account settings".to_string());
                                             is_open.set(false);
                                         },
-                                        "Impostazioni"
+                                        "Settings"
                                     }
                                     DropdownItem {
                                         icon: Some(IconKind::XCircle),
                                         danger: true,
                                         onclick: move |_| {
-                                            selected_action.set("Richiesta disconnessione sessione".to_string());
+                                            selected_action.set("Requested session disconnect".to_string());
                                             is_open.set(false);
                                         },
-                                        "Disconnetti Account"
+                                        "Disconnect Account"
                                     }
                                 }
                             }
 
-                            // 2. Dropdown verso l'alto (Top - anti bottom clipping)
+                            // 2. Upward dropdown (Top - anti bottom clipping)
                             div { class: "flex flex-col items-center gap-2",
-                                span { class: "text-xs text-zinc-400 font-medium", "Apertura Verso l'Alto (Fondo Card):" }
+                                span { class: "text-xs text-zinc-400 font-medium", "Upward Opening (Card Bottom):" }
                                 Dropdown {
                                     is_open: is_top_open,
                                     placement: DropdownPlacement::TopRight,
@@ -160,41 +160,41 @@ Dropdown {
                                         Button {
                                             variant: ButtonVariant::Secondary,
                                             right_icon: rsx! { Icon { kind: IconKind::ChevronUp, size: 14 } },
-                                            "Opzioni Fondo (Up)"
+                                            "Bottom Options (Up)"
                                         }
                                     },
                                     DropdownItem {
                                         icon: Some(IconKind::Layers),
                                         onclick: move |_| {
-                                            selected_action.set("Attivato layer stacking avanzato".to_string());
+                                            selected_action.set("Enabled advanced layer stacking".to_string());
                                             is_top_open.set(false);
                                         },
-                                        "Attiva Layer Stacking"
+                                        "Enable Layer Stacking"
                                     }
                                     DropdownItem {
                                         icon: Some(IconKind::Eye),
                                         onclick: move |_| {
-                                            selected_action.set("Ispezionato overflow card".to_string());
+                                            selected_action.set("Inspected card overflow".to_string());
                                             is_top_open.set(false);
                                         },
-                                        "Ispeziona Bordi Card"
+                                        "Inspect Card Edges"
                                     }
                                     DropdownDivider {}
                                     DropdownItem {
                                         icon: Some(IconKind::CheckCircle),
                                         onclick: move |_| {
-                                            selected_action.set("Verificato rendering privo di clipping".to_string());
+                                            selected_action.set("Verified clip-free rendering".to_string());
                                             is_top_open.set(false);
                                         },
-                                        "Verifica Z-Index 1000"
+                                        "Verify Z-Index 1000"
                                     }
                                 }
                             }
                         }
 
-                        div { class: "p-3 rounded-lg bg-[#0e0e14] border border-white/[0.06] flex items-center justify-between text-xs font-mono",
-                            span { class: "text-zinc-500", "Ultima azione eseguita:" }
-                            strong { class: "text-purple-300", "{selected_action}" }
+                        div { class: "p-3 rounded-lg sd-panel border border-white/[0.06] flex items-center justify-between text-xs font-mono",
+                            span { class: "text-zinc-500", "Last executed action:" }
+                            strong { class: "sd-text-accent-bright", "{selected_action}" }
                         }
                     }
                 },

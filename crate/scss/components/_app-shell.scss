@@ -2,6 +2,7 @@
 // Shadow Design — AppShell Master Layout Component Styles (BEM)
 // ==============================================================================
 @use '../variables' as *;
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -13,9 +14,9 @@
     height: 100%;
     min-height: 0;
     box-sizing: border-box;
-    background: #000000;
+    background: var(--sd-surface-void, #000000);
     overflow: hidden;
-    z-index: 10;
+    z-index: z('local-overlay');
 
     &--fullscreen {
       min-height: 100vh;
@@ -32,7 +33,7 @@
       padding: 0 1rem;
       box-sizing: border-box;
       background: rgba(4, 4, 6, 0.95);
-      z-index: 30; // Scala universale Z-index
+      z-index: z('header'); // Scala universale Z-index
 
       &--sticky {
         position: sticky;
@@ -44,7 +45,7 @@
       }
 
       &--border {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid var(--sd-border-subtle);
         @include specular-top(0.08);
       }
     }
@@ -69,13 +70,13 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      background: #040405;
-      z-index: 25;
+      background: var(--sd-surface-void, #040405);
+      z-index: z('sidebar');
       overflow: hidden;
       transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
 
       &--border {
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        border-right: 1px solid var(--sd-border-subtle);
       }
 
       &--collapsed {
@@ -106,13 +107,13 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      background: #040405;
-      z-index: 25;
+      background: var(--sd-surface-void, #040405);
+      z-index: z('sidebar');
       overflow: hidden;
       transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
 
       &--border {
-        border-left: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 1px solid var(--sd-border-subtle);
       }
 
       &--collapsed {
@@ -169,10 +170,10 @@
       padding: 0 1rem;
       box-sizing: border-box;
       background: #020203;
-      z-index: 20;
+      z-index: z('sticky');
 
       &--border {
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid var(--sd-border-subtle);
         box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
       }
     }

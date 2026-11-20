@@ -3,19 +3,19 @@ use crate::icon::{Icon, IconKind};
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Metadati di un file caricato o trascinato nella [`Dropzone`].
+/// Metadata of a file uploaded or dropped into [`Dropzone`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileMetadata {
-    /// Nome del file con estensione (es. "documento.pdf").
+    /// File name including extension (e.g., "document.pdf").
     pub name: String,
-    /// Dimensione in byte del file.
+    /// File size in bytes.
     pub size_bytes: u64,
-    /// Tipo MIME rilevato (es. "image/png").
+    /// Detected MIME type (e.g., "image/png").
     pub mime_type: Option<String>,
 }
 
 impl FileMetadata {
-    /// Formatta la dimensione del file in formato leggibile (B, KB, MB, GB).
+    /// Formats the file size in a human-readable format (B, KB, MB, GB).
     #[must_use]
     pub fn format_size(&self) -> String {
         let b = self.size_bytes;
@@ -31,35 +31,35 @@ impl FileMetadata {
     }
 }
 
-/// Area interattiva per il caricamento di file tramite Drag-and-Drop o selezione manuale,
-/// con feedback ottico durante il trascinamento, validazione estensioni e limiti di dimensione.
+/// Interactive area for uploading files via drag-and-drop or manual selection,
+/// with visual feedback during drag, extension validation, and size limits.
 #[component]
 pub fn Dropzone(
-    /// Callback invocato quando uno o più file validi vengono rilasciati o selezionati.
+    /// Callback invoked when one or more valid files are dropped or selected.
     #[props(default)]
     on_drop: Option<EventHandler<Vec<FileMetadata>>>,
-    /// Estensioni o tipi MIME accettati (es. `vec![".png", ".jpg", "image/*", ".pdf"]`).
+    /// Accepted extensions or MIME types (e.g., `vec![".png", ".jpg", "image/*", ".pdf"]`).
     #[props(default)]
     accept: Vec<String>,
-    /// Dimensione massima consentita per singolo file in byte (es. 5 * 1024 * 1024 per 5MB).
+    /// Maximum allowed size per individual file in bytes (e.g., 5 * 1024 * 1024 for 5MB).
     #[props(default)]
     max_size_bytes: Option<u64>,
-    /// Se consentire il caricamento di più file contemporaneamente. Defaults to false.
+    /// Whether to allow uploading multiple files simultaneously. Defaults to false.
     #[props(default = false)]
     multiple: bool,
-    /// Titolo visibile dell'area. Defaults to "Trascina qui i file o clicca per sfogliare".
-    #[props(default = "Trascina qui i file o clicca per sfogliare".to_string())]
+    /// Visible title of the dropzone. Defaults to "Drop files here or click to browse".
+    #[props(default = "Drop files here or click to browse".to_string())]
     title: String,
-    /// Descrizione o istruzioni aggiuntive (es. limiti dimensione o formati).
+    /// Additional description or instructions (e.g., size limits or formats).
     #[props(default)]
     description: Option<String>,
-    /// Se mostrare lo stato di caricamento in corso con spinner. Defaults to false.
+    /// Whether to show the loading state with a spinner. Defaults to false.
     #[props(default = false)]
     loading: bool,
-    /// Se disabilitare l'interazione con l'area. Defaults to false.
+    /// Whether to disable interaction with the dropzone. Defaults to false.
     #[props(default = false)]
     disabled: bool,
-    /// Classi CSS aggiuntive.
+    /// Additional CSS classes.
     #[props(default)]
     class: String,
 ) -> Element {

@@ -12,47 +12,47 @@ pub use navbar::{AppShellNavbar, AppShellNavbarProps};
 
 use dioxus::prelude::*;
 
-/// Contesto condiviso dell'AppShell per monitorare o pilotare lo stato di collasso di navbar e aside.
+/// Shared `AppShell` context to observe or control navbar and aside collapse state.
 #[derive(Clone, Copy, PartialEq)]
 pub struct AppShellCtx {
     pub navbar_collapsed: Signal<bool>,
     pub aside_collapsed: Signal<bool>,
 }
 
-/// Proprietà del layout contenitore master [`AppShell`].
+/// Props for the master container layout [`AppShell`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellProps {
-    /// Slot superiore opzionale per [`AppShellHeader`].
+    /// Optional top slot for [`AppShellHeader`].
     #[props(default)]
     pub header: Option<Element>,
-    /// Slot laterale sinistro opzionale per [`AppShellNavbar`].
+    /// Optional left side slot for [`AppShellNavbar`].
     #[props(default)]
     pub navbar: Option<Element>,
-    /// Slot laterale destro opzionale per [`AppShellAside`].
+    /// Optional right side slot for [`AppShellAside`].
     #[props(default)]
     pub aside: Option<Element>,
-    /// Slot inferiore opzionale per [`AppShellFooter`].
+    /// Optional bottom slot for [`AppShellFooter`].
     #[props(default)]
     pub footer: Option<Element>,
-    /// Segnale reattivo per controllare il collasso della barra laterale sinistra (Navbar).
+    /// Reactive signal to control collapse state of the left sidebar (Navbar).
     #[props(default)]
     pub navbar_collapsed: Option<Signal<bool>>,
-    /// Segnale reattivo per controllare il collasso del pannello laterale destro (Aside).
+    /// Reactive signal to control collapse state of the right side panel (Aside).
     #[props(default)]
     pub aside_collapsed: Option<Signal<bool>>,
-    /// Se true, impone altezza pari all'intera viewport (100vh). Default: false (adattivo al container genitore).
+    /// When `true`, forces full viewport height (`100vh`); defaults to `false` (adapts to parent container).
     #[props(default = false)]
     pub fullscreen: bool,
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Area centrale dei contenuti ([`AppShellMain`] o elementi diretti).
+    /// Central content area ([`AppShellMain`] or direct elements).
     pub children: Element,
 }
 
-/// Layout master a 5 zone (Header, Navbar, Aside, Main, Footer) per applicazioni complesse.
-/// Rispetta rigorosamente la scala z-index del sistema (`Header z-30`, `Navbar z-25`, `Aside z-25`, `Footer z-20`, `AppShell z-10`),
-/// include il top specular hairline e gestisce lo scrolling indipendente e le transizioni fluide di collasso.
+/// Five-zone master layout (Header, Navbar, Aside, Main, Footer) for complex applications.
+/// Strictly follows the system z-index scale (`Header z-30`, `Navbar z-25`, `Aside z-25`, `Footer z-20`, `AppShell z-10`),
+/// includes the top specular hairline, and manages independent scrolling and smooth collapse transitions.
 #[component]
 pub fn AppShell(props: AppShellProps) -> Element {
     let internal_nav_collapsed = use_signal(|| false);
@@ -72,17 +72,9 @@ pub fn AppShell(props: AppShellProps) -> Element {
         ""
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("app_shell").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("app_shell", &props.class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("app_shell", &props.class);
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
 
     rsx! {
         div {

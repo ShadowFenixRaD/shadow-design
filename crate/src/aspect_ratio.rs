@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
-/// Contenitore per vincolare il rapporto di forma (Aspect Ratio) di media, video, canvas o iframe,
-/// prevenendo il Cumulative Layout Shift (CLS) e garantendo scalabilità responsive.
+/// Container that enforces the aspect ratio of media, video, canvas, or iframe elements,
+/// preventing Cumulative Layout Shift (CLS) and ensuring responsive scaling.
 #[component]
 pub fn AspectRatio(
     #[props(default = 16.0 / 9.0)] ratio: f64,
@@ -26,17 +26,7 @@ pub fn AspectRatio(
         String::new()
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("aspect_ratio").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("aspect_ratio", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("aspect_ratio", &class);
 
     rsx! {
         div {

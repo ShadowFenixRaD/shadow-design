@@ -37,7 +37,7 @@ def extract_selectors():
     with open("target/compiled_styles.css", "r", encoding="utf-8") as f:
         content = f.read()
     # Find all class selectors
-    raw_classes = re.findall(r'\.([a-zA-Z0-9_\-\\\/\[\]\.\:\#\(\)\,]+)', content)
+    raw_classes = re.findall(r'\.([a-zA-Z0-9_\-\\\/\[\]\.\:\#\(\)]+)', content)
     unescaped = set()
     for c in raw_classes:
         # Strip pseudo-classes like :hover, :active, :focus, ::before

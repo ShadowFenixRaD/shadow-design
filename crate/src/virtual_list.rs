@@ -2,24 +2,24 @@
 use crate::theme::use_theme;
 use dioxus::prelude::*;
 
-/// Renderer virtualizzato ad alte prestazioni (60 FPS) per elenchi massivi di elementi.
-/// Esegue il rendering nel DOM unicamente degli elementi visibili nella finestra di scorrimento corrente.
+/// High-performance (60 FPS) virtualized renderer for massive item lists.
+/// Renders in the DOM only the items visible in the current scroll window.
 #[component]
 pub fn VirtualList(
-    /// Numero complessivo totale di elementi nell'elenco.
+    /// Total number of items in the list.
     item_count: usize,
-    /// Altezza fissa in pixel di ogni singola riga/elemento. Defaults to 48.
+    /// Fixed height in pixels of each row/item. Defaults to 48.
     #[props(default = 48)]
     item_height: u32,
-    /// Altezza complessiva in pixel del viewport visibile. Defaults to 360.
+    /// Overall height in pixels of the visible viewport. Defaults to 360.
     #[props(default = 360)]
     height: u32,
-    /// Numero di elementi aggiuntivi da pre-renderizzare sopra e sotto la finestra (overscan). Defaults to 4.
+    /// Number of extra items to pre-render above and below the window (overscan). Defaults to 4.
     #[props(default = 4)]
     overscan: usize,
-    /// Funzione di rendering per il singolo elemento dato il suo indice numerico (0..item_count).
+    /// Render function for an individual item given its numeric index (0..item_count).
     render_item: Callback<usize, Element>,
-    /// Classi CSS aggiuntive per il contenitore.
+    /// Additional CSS classes for the container.
     #[props(default)]
     class: String,
 ) -> Element {
@@ -49,13 +49,13 @@ pub fn VirtualList(
                 scroll_top.set(top);
             },
 
-            // Elemento fantasma che simula l'intera altezza dello scorrimento
+            // Spacer element simulating the full scroll height
             div {
                 class: "sd-virtual-list-spacer",
                 style: "height: {total_height}px; width: 100%; pointer-events: none;",
             }
 
-            // Slice renderizzata traslata alla posizione corrente
+            // Rendered slice translated to the current position
             div {
                 class: "sd-virtual-list-content",
                 style: "transform: translateY({offset_y}px); position: absolute; top: 0; left: 0; right: 0;",

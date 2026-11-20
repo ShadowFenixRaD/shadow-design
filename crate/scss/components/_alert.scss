@@ -11,12 +11,12 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 16px 16px 19px;
+  padding: 16px 16px 16px 20px;
   border-radius: var(--sd-radius-lg, $radius-lg);
   border: $border-hairline;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   transition: all $duration-normal ease;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans);
 
   &::before {
     content: '';
@@ -28,10 +28,10 @@
   }
 
   &--info {
-    --sd-alert-accent: #a855f7;
-    --sd-alert-glow: rgba(168, 85, 247, 0.4);
+    --sd-alert-accent: var(--sd-accent);
+    --sd-alert-glow: color-mix(in srgb, var(--sd-accent) 40%, transparent);
     background-color: #0e0e1a;
-    border-color: rgba(168, 85, 247, 0.3);
+    border-color: color-mix(in srgb, var(--sd-accent) 30%, transparent);
     color: #ede9fe;
   }
 
@@ -61,7 +61,7 @@
 
   // Glow Modifiers
   &--glow-info {
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.28), 0 4px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--sd-accent) 28%, transparent), 0 4px 20px rgba(0, 0, 0, 0.4);
   }
 
   &--glow-success {
@@ -83,7 +83,7 @@
     align-items: center;
     justify-content: center;
 
-    &--info { color: #c084fc; }
+    &--info { color: var(--sd-accent-strong); }
     &--success { color: #34d399; }
     &--warning { color: #fbbf24; }
     &--danger { color: #fb7185; }
@@ -98,18 +98,18 @@
   }
 
   &__title {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
 
-    &--info { color: #d8b4fe; }
+    &--info { color: var(--sd-accent-strong); }
     &--success { color: #6ee7b7; }
     &--warning { color: #fde68a; }
     &--danger { color: #fda4af; }
   }
 
   &__body {
-    font-size: 13px;
+    font-size: 0.875rem;
     opacity: 0.9;
     line-height: 1.5;
     color: $zinc-300;
@@ -119,7 +119,7 @@
     flex-shrink: 0;
     color: $zinc-500;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: var(--sd-radius-sm);
     cursor: pointer;
     background: transparent;
     border: none;
@@ -129,10 +129,9 @@
     transition: color $duration-fast ease, background-color $duration-fast ease;
 
     &:hover {
-      color: #ffffff;
+      color: var(--sd-text-primary, #ffffff);
       background-color: rgba(255, 255, 255, 0.08);
     }
   }
 }
 }
-

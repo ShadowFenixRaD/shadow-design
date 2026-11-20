@@ -16,10 +16,13 @@ pub enum CoachmarkPosition {
 #[component]
 pub fn Coachmark(
     /// Current step number (1-indexed).
+    #[props(default = 1)]
     step: usize,
     /// Total number of steps in the tour.
+    #[props(default = 1)]
     total_steps: usize,
     /// Step title.
+    #[props(default)]
     title: String,
     /// Optional headline or subheader.
     #[props(default)]
@@ -30,10 +33,10 @@ pub fn Coachmark(
     /// Step position orientation. Defaults to Bottom.
     #[props(default)]
     position: CoachmarkPosition,
-    /// Callback triggered when "Successivo" / "Next" is pressed.
+    /// Callback triggered when "Next" is pressed.
     #[props(default)]
     on_next: Option<EventHandler<()>>,
-    /// Callback triggered when "Precedente" / "Previous" is pressed.
+    /// Callback triggered when "Previous" is pressed.
     #[props(default)]
     on_prev: Option<EventHandler<()>>,
     /// Callback triggered when the tour is dismissed or closed.
@@ -46,8 +49,10 @@ pub fn Coachmark(
     #[props(default)]
     class: String,
     /// Explanatory content or description.
+    #[props(default)]
     children: Element,
 ) -> Element {
+    let locale = crate::locale::use_locale();
     let is_first = step <= 1;
     let is_last = step >= total_steps;
 
@@ -57,25 +62,21 @@ pub fn Coachmark(
         ""
     };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("coachmark").unwrap_or("");
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("coachmark", "");
 
     rsx! {
         div {
             class: "sd-coachmark {glow_class} {base_override} {class}",
             div { class: "sd-coachmark-header",
                 span { class: "sd-coachmark-step-badge",
-                    "Passo {step} di {total_steps}"
+                    "Step {step} of {total_steps}"
                 }
                 if let Some(h) = on_dismiss {
                     button {
                         r#type: "button",
                         class: "sd-coachmark-close-btn",
-                        title: "Chiudi guida",
+                        title: "{locale.close_guide}",
                         onclick: move |_| h.call(()),
                         Icon { kind: IconKind::X, size: 14 }
                     }
@@ -108,7 +109,7 @@ pub fn Coachmark(
                                 variant: ButtonVariant::Ghost,
                                 size: ButtonSize::Sm,
                                 onclick: move |_| prev_handler.call(()),
-                                "Indietro"
+                                "Back"
                             }
                         }
                     }
@@ -117,7 +118,7 @@ pub fn Coachmark(
                             variant: ButtonVariant::Primary,
                             size: ButtonSize::Sm,
                             onclick: move |_| next_handler.call(()),
-                            if is_last { "Completa" } else { "Avanti" }
+                            if is_last { "Finish" } else { "Next" }
                         }
                     }
                 }
@@ -129,9 +130,9 @@ pub fn Coachmark(
 /// Convenience alias for [`Coachmark`].
 #[component]
 pub fn TeachingBubble(
-    step: usize,
-    total_steps: usize,
-    title: String,
+    #[props(default = 1)] step: usize,
+    #[props(default = 1)] total_steps: usize,
+    #[props(default)] title: String,
     #[props(default)] headline: Option<String>,
     #[props(default)] target_id: Option<String>,
     #[props(default)] position: CoachmarkPosition,
@@ -140,7 +141,7 @@ pub fn TeachingBubble(
     #[props(default)] on_dismiss: Option<EventHandler<()>>,
     #[props(default)] glow: Option<bool>,
     #[props(default)] class: String,
-    children: Element,
+    #[props(default)] children: Element,
 ) -> Element {
     rsx! {
         Coachmark {

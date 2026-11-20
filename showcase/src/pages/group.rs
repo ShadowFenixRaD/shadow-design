@@ -42,7 +42,7 @@ pub fn GroupPage() -> Element {
             name: "grow",
             r#type: "bool",
             default: "false",
-            description: "Se abilitato, forza tutti gli elementi figli ad espandersi equamente per riempire lo spazio residuo.",
+            description: "When enabled, forces all child elements to expand equally to fill remaining space.",
         },
         PropRow {
             name: "class",
@@ -59,8 +59,8 @@ pub fn GroupPage() -> Element {
     wrap: true,
     grow: false,
     Button { variant: ButtonVariant::Primary, "Azione Primaria" }
-    Button { variant: ButtonVariant::Outline, "Azione Secondaria" }
-    Badge { label: "Stato Attivo".to_string(), variant: BadgeVariant::Success }
+    Button { variant: ButtonVariant::Secondary, "Azione Secondaria" }
+    Badge { label: "Active State".to_string(), variant: BadgeVariant::Success }
 }"#
     .to_string();
 
@@ -68,7 +68,7 @@ pub fn GroupPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Group" }
-                Text { dimmed: true, size: TextSize::Sm, "Primitiva Flexbox orizzontale ad alta ergonomia. Gestisce allineamento, giustificazione, spaziatura tokenizzata uniforme e ritorno a capo automatico senza codice CSS boilerplate." }
+                Text { dimmed: true, size: TextSize::Sm, "High-ergonomics horizontal Flexbox primitive. Handles alignment, justification, uniform tokenized spacing, and wrapping without CSS boilerplate." }
             }
 
             FeatureBanner { feature_name: "group" }
@@ -86,7 +86,7 @@ pub fn GroupPage() -> Element {
                                 grow: grow(),
                                 class: "w-full",
                                 Button { variant: ButtonVariant::Primary, size: ButtonSize::Sm, "Primario" }
-                                Button { variant: ButtonVariant::Outline, size: ButtonSize::Sm, "Secondario" }
+                                Button { variant: ButtonVariant::Secondary, size: ButtonSize::Sm, "Secondario" }
                                 Button { variant: ButtonVariant::Ghost, size: ButtonSize::Sm, "Ghost" }
                                 Badge { label: "Mesh Online".to_string(), variant: BadgeVariant::Success, dot: true }
                                 Badge { label: "Kyber-1024".to_string(), variant: BadgeVariant::Primary }
@@ -104,7 +104,7 @@ pub fn GroupPage() -> Element {
                                         for s in [SpacingToken::None, SpacingToken::Xs, SpacingToken::Sm, SpacingToken::Md, SpacingToken::Lg, SpacingToken::Xl] {
                                             button {
                                                 class: if selected_gap() == s {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },
@@ -121,7 +121,7 @@ pub fn GroupPage() -> Element {
                                         for a in [AlignItems::Start, AlignItems::Center, AlignItems::End, AlignItems::Stretch, AlignItems::Baseline] {
                                             button {
                                                 class: if selected_align() == a {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },
@@ -138,7 +138,7 @@ pub fn GroupPage() -> Element {
                                         for j in [JustifyContent::Start, JustifyContent::Center, JustifyContent::End, JustifyContent::SpaceBetween, JustifyContent::SpaceAround, JustifyContent::SpaceEvenly] {
                                             button {
                                                 class: if selected_justify() == j {
-                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-purple-950 border border-purple-600 text-purple-200"
+                                                    "px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border sd-border-accent sd-text-accent-bright"
                                                 } else {
                                                     "px-3 py-1 text-xs font-mono rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-white"
                                                 },

@@ -2,6 +2,7 @@
 // Shadow Design — Library Master SCSS Entrypoint
 // ==============================================================================
 @use 'layers' as *;
+@use 'tokens' as *;
 @use 'variables' as *;
 @use 'fonts' as *;
 @use 'zindex' as *;
@@ -87,6 +88,7 @@
 @use 'components/code_highlight' as *;
 @use 'components/charts' as *;
 @use 'components/rich_text' as *;
+@use 'components/contact_card' as *;
 @use 'components/document_card' as *;
 @use 'components/masonry' as *;
 @use 'components/media_card' as *;
@@ -98,12 +100,12 @@
 
 @layer sd-base {
   :root {
-    --font-sans: #{$font-sans};
-    --font-mono: #{$font-mono};
-    --color-void: #{$color-void};
-    --color-surface-1: #{$color-surface-1};
-    --color-surface-2: #{$color-surface-2};
-    --color-surface-3: #{$color-surface-3};
+    --font-sans: var(--sd-font-sans);
+    --font-mono: var(--sd-font-mono);
+    --color-void: var(--sd-surface-void, #{$color-void});
+    --color-surface-1: var(--sd-surface-1, #{$color-surface-1});
+    --color-surface-2: var(--sd-surface-2, #{$color-surface-2});
+    --color-surface-3: var(--sd-surface-3, #{$color-surface-3});
 
     // Standard CSS scrollbars (DS-30)
     scrollbar-width: thin;
@@ -131,10 +133,10 @@
     background: $zinc-600;
   }
 
-  // Text Selection
+  // Text Selection (Theme-aware)
   ::selection {
-    background-color: rgba(168, 85, 247, 0.4);
-    color: #ffffff;
+    background-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
+    color: var(--sd-text-primary, #ffffff);
   }
 
   // Utilities Ottiche
@@ -143,7 +145,7 @@
   }
 
   .specular-top-accent {
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 20px $violet-glow;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 20px var(--sd-accent-glow, #{$violet-glow});
   }
 
   .hairline-border {
@@ -154,5 +156,24 @@
   .glow-crimson { box-shadow: 0 0 25px $crimson-glow; }
   .glow-cyan { box-shadow: 0 0 25px $cyan-glow; }
   .glow-emerald { box-shadow: 0 0 25px $emerald-glow; }
+
+  // Global Accessible Focus Ring for Interactive Controls
+  :is(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [tabindex]):focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring, #{$violet-highlight});
+    outline-offset: var(--sd-focus-ring-offset, 2px);
+  }
+
+  // Prose & Tabular Nums Utilities
+  .sd-prose {
+    max-width: var(--sd-measure-prose, 65ch);
+    line-height: 1.5;
+  }
+
+  .sd-tabular-nums,
+  table td[data-numeric="true"],
+  table th[data-numeric="true"] {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }
 

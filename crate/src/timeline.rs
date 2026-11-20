@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Allineamento del contenuto rispetto alla linea temporale.
+/// Content alignment relative to the timeline axis.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineAlign {
@@ -19,7 +19,7 @@ impl TimelineAlign {
     }
 }
 
-/// Variante stilistica della linea di connessione.
+/// Visual style variant for the connecting line.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineLineVariant {
@@ -38,7 +38,7 @@ impl TimelineLineVariant {
     }
 }
 
-/// Stato operativo del marcatore temporale (bullet).
+/// Operational state of the timeline marker (bullet).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TimelineBulletState {
@@ -63,7 +63,7 @@ impl TimelineBulletState {
     }
 }
 
-/// Contesto condiviso della timeline fornito dal componente padre.
+/// Shared timeline context provided by the parent component.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct TimelineContext {
     pub active: usize,
@@ -85,7 +85,7 @@ impl Default for TimelineContext {
     }
 }
 
-/// Componente Timeline: linea guida temporale per tracciamento eventi, storico transazioni o stati di consegna.
+/// Timeline component: visual timeline for tracking events, transaction history, or delivery statuses.
 #[component]
 pub fn Timeline(
     #[props(default)] active: usize,
@@ -100,17 +100,7 @@ pub fn Timeline(
     let align_class = align.scss_class();
     let line_class = line_variant.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("timeline").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("timeline", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline", &class);
 
     let combined_class = format!(
         "sd-timeline {align_class} {line_class} {base_override} {class_modifiers} {class}"
@@ -153,17 +143,7 @@ pub fn TimelineItem(
     let effective_line = line_variant.unwrap_or(ctx.line_variant);
     let line_class = effective_line.scss_class();
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("timeline_item").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("timeline_item", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline_item", &class);
 
     let combined_class = format!(
         "sd-timeline-item {state_class} {line_class} {base_override} {class_modifiers} {class}"
@@ -182,7 +162,7 @@ pub fn TimelineItem(
                 style: "left: {b_size / 2}px;",
                 aria_hidden: "true",
             }
-            // Bullet circolare con icona opzionale
+            // Circular bullet with optional icon
             div {
                 class: "sd-timeline-item__bullet",
                 style: "width: {b_size}px; height: {b_size}px; min-width: {b_size}px;",

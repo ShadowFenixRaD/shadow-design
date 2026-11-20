@@ -13,27 +13,27 @@ pub fn DrawerPage() -> Element {
     let props = vec![
         PropRow {
             name: "is_open",
-            r#type: "Signal<bool>",
-            default: "-",
-            description: "Signal reattivo che governa l'apertura e chiusura del pannello",
+            r#type: "Option<Signal<bool>>",
+            default: "None",
+            description: "Optional reactive signal controlling panel open and close state (uncontrolled if omitted)",
         },
         PropRow {
             name: "title",
             r#type: "Option<String>",
             default: "None",
-            description: "Titolo primario dell'intestazione del pannello laterale",
+            description: "Primary header title for the side drawer panel",
         },
         PropRow {
             name: "position",
             r#type: "DrawerPosition",
             default: "DrawerPosition::Right",
-            description: "Direzione di estrazione laterale (Left, Right)",
+            description: "Side slide-in direction (Left, Right)",
         },
         PropRow {
             name: "size",
             r#type: "DrawerSize",
             default: "DrawerSize::Md",
-            description: "Larghezza del pannello scorrevole (Sm, Md, Lg)",
+            description: "Width of the sliding panel (Sm, Md, Lg)",
         },
     ];
 
@@ -42,16 +42,16 @@ pub fn DrawerPage() -> Element {
 Button {
     variant: ButtonVariant::Primary,
     onclick: move |_| is_open.set(true),
-    "Apri Impostazioni"
+    "Open Settings"
 }
 
 Drawer {
     is_open: is_open,
-    title: "Pannello Configurazione".to_string(),
+    title: "Configuration Panel".to_string(),
     position: DrawerPosition::Right,
     size: DrawerSize::Md,
     div { class: "space-y-4",
-        p { "Contenuto scorrevole con supporto a form e controlli." }
+        p { "Scrollable content supporting forms and controls." }
     }
 }"#
     .to_string();
@@ -60,25 +60,25 @@ Drawer {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Drawer Component" }
-                Text { dimmed: true, size: TextSize::Sm, "Pannello scorrevole laterale con backdrop oscurato, chiusura al click esterno e larghezza scalabile." }
+                Text { dimmed: true, size: TextSize::Sm, "Side slide-over panel with dimmed backdrop, click-outside dismissal, and scalable width." }
             }
 
             FeatureBanner { feature_name: "drawer" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-8 rounded-xl bg-[#060608] border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-4",
+                    div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-4",
                         Button {
                             variant: ButtonVariant::Primary,
                             left_icon: rsx! { Icon { kind: IconKind::Settings, size: 15 } },
                             onclick: move |_| right_open.set(true),
-                            "Apri Drawer Destro (Right)"
+                            "Open Right Drawer"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
                             left_icon: rsx! { Icon { kind: IconKind::Menu, size: 15 } },
                             onclick: move |_| left_open.set(true),
-                            "Apri Drawer Sinistro (Left)"
+                            "Open Left Drawer"
                         }
                     }
                 },
@@ -89,21 +89,21 @@ Drawer {
             // Right Drawer Instance
             Drawer {
                 is_open: right_open,
-                title: "Impostazioni Sistema".to_string(),
+                title: "System Settings".to_string(),
                 position: DrawerPosition::Right,
                 size: DrawerSize::Md,
                 div { class: "space-y-6 text-xs text-zinc-300",
-                    p { "Configura i parametri del runtime e della connettività cluster." }
+                    p { "Configure runtime parameters and cluster connectivity." }
                     div { class: "space-y-4 pt-3 border-t border-white/[0.06]",
                         Switch {
                             checked: gzip_enabled,
-                            label: "Compressione Gzip Automatica".to_string(),
-                            description: "Ottimizza il payload di asset statici".to_string(),
+                            label: "Automatic Gzip Compression".to_string(),
+                            description: "Optimizes static asset payload size".to_string(),
                         }
                         Switch {
                             checked: debug_tracing,
                             label: "Debug Hot Reload Tracing".to_string(),
-                            description: "Stampa logs dettagliati nella console".to_string(),
+                            description: "Prints detailed logs to the console".to_string(),
                         }
                     }
                     div { class: "pt-4 border-t border-white/[0.06] flex justify-end gap-2",
@@ -111,7 +111,7 @@ Drawer {
                             size: ButtonSize::Sm,
                             variant: ButtonVariant::Primary,
                             onclick: move |_| right_open.set(false),
-                            "Chiudi Pannello"
+                            "Close Panel"
                         }
                     }
                 }
@@ -120,15 +120,15 @@ Drawer {
             // Left Drawer Instance
             Drawer {
                 is_open: left_open,
-                title: "Navigazione Rapida".to_string(),
+                title: "Quick Navigation".to_string(),
                 position: DrawerPosition::Left,
                 size: DrawerSize::Sm,
                 div { class: "space-y-4 text-xs text-zinc-300",
-                    p { "Menu laterale scorrevole ideale per viewport mobile o navigazioni secondarie." }
+                    p { "Sliding side menu ideal for mobile viewports or secondary navigation." }
                     div { class: "flex flex-col gap-1.5 pt-2",
-                        Button { variant: ButtonVariant::Ghost, "Dashboard Principale" }
-                        Button { variant: ButtonVariant::Ghost, "Metriche Cluster" }
-                        Button { variant: ButtonVariant::Ghost, "Documentazione API" }
+                        Button { variant: ButtonVariant::Ghost, "Main Dashboard" }
+                        Button { variant: ButtonVariant::Ghost, "Cluster Metrics" }
+                        Button { variant: ButtonVariant::Ghost, "API Documentation" }
                     }
                 }
             }

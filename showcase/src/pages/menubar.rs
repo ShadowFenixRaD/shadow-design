@@ -5,7 +5,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn MenubarPage() -> Element {
-    let mut last_action = use_signal(|| "Nessuna azione eseguita".to_string());
+    let mut last_action = use_signal(|| "No action executed".to_string());
     let mut show_terminal = use_signal(|| true);
     let mut show_metrics = use_signal(|| true);
     let mut show_minimap = use_signal(|| false);
@@ -15,13 +15,13 @@ pub fn MenubarPage() -> Element {
             name: "border",
             r#type: "bool",
             default: "true",
-            description: "Mostra la linea sottile inferiore con specular hairline (border-b border-white/8)",
+            description: "Shows bottom specular hairline border (border-b border-white/8)",
         },
         PropRow {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Elenco dei componenti MenubarMenu contenenti MenubarTrigger e MenubarContent",
+            description: "List of MenubarMenu components containing MenubarTrigger and MenubarContent",
         },
     ];
 
@@ -32,29 +32,29 @@ pub fn MenubarPage() -> Element {
         MenubarTrigger { "File" }
         MenubarContent {
             MenubarItem {
-                label: Some("Nuovo File".to_string()),
+                label: Some("New File".to_string()),
                 shortcut: Some("Ctrl+N".to_string()),
                 icon: Some(SvgIcon::Kind(IconKind::Code)),
-                on_click: move |_| println!("Nuovo file!"),
+                on_click: move |_| println!("New file!"),
             }
             MenubarItem {
-                label: Some("Salva".to_string()),
+                label: Some("Save".to_string()),
                 shortcut: Some("Ctrl+S".to_string()),
-                on_click: move |_| println!("Salva!"),
+                on_click: move |_| println!("Save!"),
             }
             MenubarSeparator {}
             MenubarItem {
-                label: Some("Esci".to_string()),
+                label: Some("Exit".to_string()),
                 shortcut: Some("Alt+F4".to_string()),
             }
         }
     }
     MenubarMenu {
         id: Some("view".to_string()),
-        MenubarTrigger { "Visualizza" }
+        MenubarTrigger { "View" }
         MenubarContent {
             MenubarItem {
-                label: Some("Terminale".to_string()),
+                label: Some("Terminal".to_string()),
                 checked: Some(true),
                 shortcut: Some("Ctrl+`".to_string()),
             }
@@ -67,7 +67,7 @@ pub fn MenubarPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Menubar & CommandBar" }
-                Text { dimmed: true, size: TextSize::Sm, "Barra dei menu orizzontale in stile applicazione desktop ed IDE. Supporta transizioni rapide su hover una volta aperto un menu, shortcut da tastiera allineate a destra, voci di controllo con spunta, separatori e z-index elevato." }
+                Text { dimmed: true, size: TextSize::Sm, "Desktop application & IDE style horizontal menu bar. Supports rapid hover transitions once opened, right-aligned keyboard shortcuts, checkable items, separators, and elevated z-index." }
             }
 
             FeatureBanner { feature_name: "menubar" }
@@ -75,9 +75,9 @@ pub fn MenubarPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "space-y-6",
-                        // Box Desktop Window Mockup
-                        div { class: "rounded-xl bg-[#060608] border border-white/[0.08] shadow-2xl overflow-hidden",
-                            // Title bar simulata dell'applicazione desktop
+                        // Desktop Window Mockup Box
+                        div { class: "rounded-xl sd-surface border border-white/[0.08] shadow-2xl overflow-hidden",
+                            // Simulated desktop app title bar
                             div { class: "px-4 py-2.5 bg-black/60 border-b border-white/[0.06] flex items-center justify-between text-xs font-mono select-none",
                                 div { class: "flex items-center space-x-2",
                                     span { class: "w-3 h-3 rounded-full inline-block", style: "background-color: rgba(239, 68, 68, 0.8);" }
@@ -86,151 +86,151 @@ pub fn MenubarPage() -> Element {
                                     span { class: "text-zinc-400 pl-2 font-bold", "Shadow IDE — Mesh Station v0.3" }
                                 }
                                 div { class: "flex items-center space-x-2 text-[11px] text-zinc-500",
-                                    span { class: "w-2 h-2 rounded-full bg-purple-500 inline-block", style: "box-shadow: 0 0 6px #a855f7;" }
+                                    span { class: "w-2 h-2 rounded-full sd-btn--primary-custom inline-block", style: "box-shadow: 0 0 6px var(--sd-accent);" }
                                     span { "ML-KEM ACTIVE" }
                                 }
                             }
 
-                            // Barra dei menu principale al di sotto della barra del titolo e sopra la barra di ricerca comandi
+                            // Main menubar below title bar and above command search bar
                             Menubar {
                                 border: true,
 
-                                // Menu File
+                                // File Menu
                                 MenubarMenu {
                                     id: Some("file".to_string()),
                                     MenubarTrigger { "File" }
                                     MenubarContent {
                                         MenubarItem {
-                                            label: Some("Nuovo Nodo Mesh".to_string()),
+                                            label: Some("New Mesh Node".to_string()),
                                             shortcut: Some("Ctrl+N".to_string()),
                                             icon: Some(SvgIcon::Kind(IconKind::Radio)),
-                                            on_click: move |_| last_action.set("File -> Nuovo Nodo Mesh".to_string()),
+                                            on_click: move |_| last_action.set("File -> New Mesh Node".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Apri Vault Crittografico".to_string()),
+                                            label: Some("Open Crypto Vault".to_string()),
                                             shortcut: Some("Ctrl+O".to_string()),
                                             icon: Some(SvgIcon::Kind(IconKind::Lock)),
-                                            on_click: move |_| last_action.set("File -> Apri Vault Crittografico".to_string()),
+                                            on_click: move |_| last_action.set("File -> Open Crypto Vault".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Salva Configurazione".to_string()),
+                                            label: Some("Save Configuration".to_string()),
                                             shortcut: Some("Ctrl+S".to_string()),
-                                            on_click: move |_| last_action.set("File -> Salva Configurazione (Ctrl+S)".to_string()),
+                                            on_click: move |_| last_action.set("File -> Save Configuration (Ctrl+S)".to_string()),
                                         }
                                         MenubarSeparator {}
                                         MenubarItem {
-                                            label: Some("Esporta Certificato X.509".to_string()),
-                                            on_click: move |_| last_action.set("File -> Esporta Certificato".to_string()),
+                                            label: Some("Export X.509 Certificate".to_string()),
+                                            on_click: move |_| last_action.set("File -> Export Certificate".to_string()),
                                         }
                                         MenubarSeparator {}
                                         MenubarItem {
-                                            label: Some("Chiudi Sessione".to_string()),
+                                            label: Some("Close Session".to_string()),
                                             shortcut: Some("Alt+F4".to_string()),
-                                            on_click: move |_| last_action.set("File -> Chiudi Sessione".to_string()),
+                                            on_click: move |_| last_action.set("File -> Close Session".to_string()),
                                         }
                                     }
                                 }
 
-                                // Menu Modifica
+                                // Edit Menu
                                 MenubarMenu {
                                     id: Some("edit".to_string()),
-                                    MenubarTrigger { "Modifica" }
+                                    MenubarTrigger { "Edit" }
                                     MenubarContent {
                                         MenubarItem {
-                                            label: Some("Annulla".to_string()),
+                                            label: Some("Undo".to_string()),
                                             shortcut: Some("Ctrl+Z".to_string()),
-                                            on_click: move |_| last_action.set("Modifica -> Annulla".to_string()),
+                                            on_click: move |_| last_action.set("Edit -> Undo".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Ripeti".to_string()),
+                                            label: Some("Redo".to_string()),
                                             shortcut: Some("Ctrl+Y".to_string()),
-                                            on_click: move |_| last_action.set("Modifica -> Ripeti".to_string()),
+                                            on_click: move |_| last_action.set("Edit -> Redo".to_string()),
                                         }
                                         MenubarSeparator {}
                                         MenubarItem {
-                                            label: Some("Taglia Chiave".to_string()),
+                                            label: Some("Cut Key".to_string()),
                                             shortcut: Some("Ctrl+X".to_string()),
-                                            on_click: move |_| last_action.set("Modifica -> Taglia".to_string()),
+                                            on_click: move |_| last_action.set("Edit -> Cut".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Copia Impronta SHA-256".to_string()),
+                                            label: Some("Copy SHA-256 Fingerprint".to_string()),
                                             shortcut: Some("Ctrl+C".to_string()),
-                                            on_click: move |_| last_action.set("Modifica -> Copia Impronta".to_string()),
+                                            on_click: move |_| last_action.set("Edit -> Copy Fingerprint".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Incolla".to_string()),
+                                            label: Some("Paste".to_string()),
                                             shortcut: Some("Ctrl+V".to_string()),
-                                            on_click: move |_| last_action.set("Modifica -> Incolla".to_string()),
+                                            on_click: move |_| last_action.set("Edit -> Paste".to_string()),
                                         }
                                     }
                                 }
 
-                                // Menu Visualizza con Checkbox states
+                                // View Menu with Checkbox states
                                 MenubarMenu {
                                     id: Some("view".to_string()),
-                                    MenubarTrigger { "Visualizza" }
+                                    MenubarTrigger { "View" }
                                     MenubarContent {
                                         MenubarItem {
-                                            label: Some("Terminale di Debug".to_string()),
+                                            label: Some("Debug Terminal".to_string()),
                                             checked: Some(show_terminal()),
                                             shortcut: Some("Ctrl+`".to_string()),
                                             on_click: move |_| {
                                                 let next = !show_terminal();
                                                 show_terminal.set(next);
-                                                last_action.set(format!("Visualizza -> Toggle Terminale ({next})"));
+                                                last_action.set(format!("View -> Toggle Terminal ({next})"));
                                             },
                                         }
                                         MenubarItem {
-                                            label: Some("Metriche Latenza Rete".to_string()),
+                                            label: Some("Network Latency Metrics".to_string()),
                                             checked: Some(show_metrics()),
                                             on_click: move |_| {
                                                 let next = !show_metrics();
                                                 show_metrics.set(next);
-                                                last_action.set(format!("Visualizza -> Toggle Metriche ({next})"));
+                                                last_action.set(format!("View -> Toggle Metrics ({next})"));
                                             },
                                         }
                                         MenubarItem {
-                                            label: Some("Minimappa Codice".to_string()),
+                                            label: Some("Code Minimap".to_string()),
                                             checked: Some(show_minimap()),
                                             on_click: move |_| {
                                                 let next = !show_minimap();
                                                 show_minimap.set(next);
-                                                last_action.set(format!("Visualizza -> Toggle Minimappa ({next})"));
+                                                last_action.set(format!("View -> Toggle Minimap ({next})"));
                                             },
                                         }
                                     }
                                 }
 
-                                // Menu Sicurezza
+                                // Security Menu
                                 MenubarMenu {
                                     id: Some("security".to_string()),
-                                    MenubarTrigger { "Sicurezza" }
+                                    MenubarTrigger { "Security" }
                                     MenubarContent {
                                         MenubarItem {
-                                            label: Some("Genera Coppia Chiavi ML-KEM".to_string()),
+                                            label: Some("Generate ML-KEM Keypair".to_string()),
                                             icon: Some(SvgIcon::Kind(IconKind::Key)),
-                                            on_click: move |_| last_action.set("Sicurezza -> Genera Chiavi ML-KEM".to_string()),
+                                            on_click: move |_| last_action.set("Security -> Generate ML-KEM Keys".to_string()),
                                         }
                                         MenubarItem {
-                                            label: Some("Verifica Integrità HSM".to_string()),
+                                            label: Some("Verify HSM Integrity".to_string()),
                                             icon: Some(SvgIcon::Kind(IconKind::ShieldCheck)),
-                                            on_click: move |_| last_action.set("Sicurezza -> Verifica HSM".to_string()),
+                                            on_click: move |_| last_action.set("Security -> Verify HSM".to_string()),
                                         }
                                         MenubarSeparator {}
                                         MenubarItem {
-                                            label: Some("Revoca Autorizzazione Peer".to_string()),
+                                            label: Some("Revoke Peer Authorization".to_string()),
                                             disabled: true,
-                                            on_click: move |_| last_action.set("Sicurezza -> Revoca".to_string()),
+                                            on_click: move |_| last_action.set("Security -> Revoke".to_string()),
                                         }
                                     }
                                 }
                             }
 
-                            // Barra di ricerca comandi posizionata subito al di sotto
+                            // Command search bar positioned immediately below
                             div { class: "px-4 py-2 bg-black/60 border-b border-white/[0.06] flex items-center justify-between",
                                 div { class: "px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-zinc-400 flex items-center space-x-2 cursor-pointer hover:bg-white/[0.06] transition-colors",
                                     Icon { kind: IconKind::Search, size: 12 }
-                                    span { "Cerca Comandi..." }
+                                    span { "Search Commands..." }
                                     span { class: "px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-zinc-300", "Ctrl+K" }
                                 }
                                 div { class: "flex items-center space-x-3 text-[11px] font-mono text-zinc-500",
@@ -243,25 +243,25 @@ pub fn MenubarPage() -> Element {
                                 }
                             }
 
-                            // Area di lavoro mockup dell'IDE
+                            // IDE Mockup workspace area
                             div { class: "p-6 min-h-[160px] bg-black space-y-4 font-mono text-xs",
                                 div { class: "p-4 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2",
-                                    div { class: "text-zinc-500 uppercase tracking-wider text-[10px]", "Console di Feedback Interattivo:" }
-                                    div { class: "text-purple-300 font-bold", "Azione Ricevuta: \"{last_action()}\"" }
+                                    div { class: "text-zinc-500 uppercase tracking-wider text-[10px]", "Interactive Feedback Console:" }
+                                    div { class: "sd-text-accent-bright font-bold", "Received Action: \"{last_action()}\"" }
                                 }
 
                                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]",
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
-                                        span { class: "text-zinc-400", "Terminale:" }
-                                        span { class: if show_terminal() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_terminal() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: "text-zinc-400", "Terminal:" }
+                                        span { class: if show_terminal() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_terminal() { "ACTIVE" } else { "HIDDEN" } }
                                     }
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
-                                        span { class: "text-zinc-400", "Metriche Mesh:" }
-                                        span { class: if show_metrics() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_metrics() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: "text-zinc-400", "Mesh Metrics:" }
+                                        span { class: if show_metrics() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_metrics() { "ACTIVE" } else { "HIDDEN" } }
                                     }
                                     div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04] flex items-center justify-between",
-                                        span { class: "text-zinc-400", "Minimappa:" }
-                                        span { class: if show_minimap() { "text-purple-400 font-bold" } else { "text-zinc-600" }, if show_minimap() { "ATTIVO" } else { "NASCOSTO" } }
+                                        span { class: "text-zinc-400", "Minimap:" }
+                                        span { class: if show_minimap() { "sd-text-accent font-bold" } else { "text-zinc-600" }, if show_minimap() { "ACTIVE" } else { "HIDDEN" } }
                                     }
                                 }
                             }

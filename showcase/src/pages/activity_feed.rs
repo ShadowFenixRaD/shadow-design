@@ -9,29 +9,29 @@ pub fn ActivityFeedPage() -> Element {
         ActivityEvent::new(
             "1",
             PersonaProps::new("Christian").with_status(PresenceStatus::Online),
-            "ha rilasciato un nuovo commit nel branch",
-            "10 minuti fa",
+            "pushed a new commit to branch",
+            "10 minutes ago",
         )
         .with_target("feat/charts-and-nav")
         .with_icon(IconKind::Code)
-        .with_description("Aggiunta suite completa di grafici vettoriali SVG ad alte prestazioni e MegaMenu.")
+        .with_description("Added full high-performance SVG vector chart suite and MegaMenu.")
         .with_comments(vec![
-            ActivityComment::new(PersonaProps::new("Elena"), "I grafici SVG e il glow violet sono fantastici!", "8 minuti fa"),
+            ActivityComment::new(PersonaProps::new("Elena"), "The SVG charts and violet glow look fantastic!", "8 minutes ago"),
         ]),
         ActivityEvent::new(
             "2",
             PersonaProps::new("Marco").with_status(PresenceStatus::DirectP2P),
-            "ha trasferito 4 componenti verso la colonna",
-            "35 minuti fa",
+            "moved 4 components to column",
+            "35 minutes ago",
         )
-        .with_target("Completati")
+        .with_target("Completed")
         .with_icon(IconKind::CheckCircle)
-        .with_description("Verificati con successo tutti i test unitari del workspace."),
+        .with_description("Successfully verified all workspace unit tests."),
         ActivityEvent::new(
             "3",
             PersonaProps::new("ShadowfenixRaD").with_status(PresenceStatus::Online),
-            "ha configurato la connessione SSH isolata",
-            "2 ore fa",
+            "configured isolated SSH connection for",
+            "2 hours ago",
         )
         .with_icon(IconKind::ShieldCheck)
         .with_target("source.shadowfenix.net"),
@@ -41,26 +41,26 @@ pub fn ActivityFeedPage() -> Element {
         PropRow {
             name: "items",
             r#type: "Vec<ActivityEvent>",
-            default: "-",
-            description: "Elenco cronologico di eventi collaborativi con avatar, icone e commenti",
+            default: "vec![]",
+            description: "Chronological list of collaborative events with avatars, icons, and comments",
         },
         PropRow {
             name: "compact",
             r#type: "bool",
             default: "false",
-            description: "Modalità ad alta densità con avatar più piccoli e spaziatura ridotta",
+            description: "High-density mode with smaller avatars and reduced spacing",
         },
         PropRow {
             name: "allow_replies",
             r#type: "bool",
             default: "true",
-            description: "Abilita il pulsante e l'area di inserimento per commenti inline",
+            description: "Enables the button and input field for inline comments",
         },
         PropRow {
             name: "on_reply",
             r#type: "Option<EventHandler<(String, String)>>",
             default: "None",
-            description: "Callback scatenata quando l'utente invia una risposta (event_id, text)",
+            description: "Callback triggered when the user submits a reply (event_id, text)",
         },
     ];
 
@@ -68,7 +68,7 @@ pub fn ActivityFeedPage() -> Element {
     items: events,
     allow_replies: true,
     on_reply: move |(id, text)| {
-        println!("Nuovo commento all'evento {id}: {text}");
+        println!("New comment on event {id}: {text}");
     },
 }"#
     .to_string();
@@ -77,7 +77,7 @@ pub fn ActivityFeedPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ActivityFeed / ActivityItem" }
-                Text { dimmed: true, size: TextSize::Sm, "Feed e timeline di attività collaborative con avatar autore, badge icona evento, connettori continui e supporto per risposte e commenti inline." }
+                Text { dimmed: true, size: TextSize::Sm, "Collaborative activity feed and timeline with author avatars, event icon badges, continuous connectors, and inline replies/comments support." }
             }
 
             FeatureBanner { feature_name: "activity_feed" }
@@ -92,9 +92,9 @@ pub fn ActivityFeedPage() -> Element {
                                 let mut events = feed_events();
                                 if let Some(ev) = events.iter_mut().find(|e| e.id == event_id) {
                                     ev.comments.push(ActivityComment::new(
-                                        PersonaProps::new("Tu").with_status(PresenceStatus::Online),
+                                        PersonaProps::new("You").with_status(PresenceStatus::Online),
                                         reply_text,
-                                        "Adesso",
+                                        "Just now",
                                     ));
                                 }
                                 feed_events.set(events);

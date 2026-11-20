@@ -11,7 +11,7 @@
   gap: 12px;
   user-select: none;
   cursor: pointer;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans);
 
   &--disabled {
     opacity: 0.5;
@@ -31,19 +31,19 @@
     flex-shrink: 0;
     align-items: center;
     border-radius: $radius-full;
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    background-color: #14141c;
+    border: 1px solid var(--sd-border-strong, rgba(255, 255, 255, 0.34));
+    background-color: var(--sd-surface-secondary, #14141c);
     transition: background-color $duration-normal ease, border-color $duration-normal ease, box-shadow $duration-normal ease;
 
     &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring, #c084fc);
+      outline: 2px solid var(--sd-focus-ring);
       outline-offset: 2px;
     }
 
     &--checked {
-      background-color: var(--sd-accent, $violet-primary);
-      border-color: var(--sd-focus-ring, rgba(192, 132, 252, 0.6));
-      box-shadow: 0 0 14px var(--sd-accent-glow, $violet-glow);
+      background-color: var(--sd-accent);
+      border-color: var(--sd-focus-ring, color-mix(in srgb, var(--sd-accent-strong) 60%, transparent));
+      box-shadow: 0 0 14px var(--sd-accent-glow);
     }
 
     &--checked-crimson {
@@ -65,13 +65,13 @@
     }
 
     &--checked-obsidian {
-      background-color: #27272a;
+      background-color: var(--sd-surface-tertiary, #27272a);
       border-color: #ffffff;
       box-shadow: 0 0 12px $obsidian-glow;
     }
 
     &--glow {
-      box-shadow: 0 0 16px var(--sd-accent-glow, $violet-glow);
+      box-shadow: 0 0 16px var(--sd-accent-glow);
     }
 
     &--glow-crimson {
@@ -115,16 +115,15 @@
   }
 
   &__label {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-200;
   }
 
   &__description {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $zinc-400;
     line-height: 1.4;
   }
 }
 }
-

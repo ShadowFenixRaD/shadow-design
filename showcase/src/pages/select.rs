@@ -16,29 +16,29 @@ pub fn SelectPage() -> Element {
 
     let frameworks_data = vec![
         SelectItem::new("dioxus", "Dioxus 0.7")
-            .with_description("Framework reattivo Rust Fullstack Wasm & Desktop"),
+            .with_description("Reactive Rust fullstack framework for Wasm & Desktop"),
         SelectItem::new("actix", "Actix Web")
-            .with_description("Server HTTP ad altissime prestazioni per Rust"),
+            .with_description("High-performance HTTP server framework for Rust"),
         SelectItem::new("axum", "Axum")
-            .with_description("Web framework ergonomico basato sull'ecosistema Tokio"),
+            .with_description("Ergonomic web framework built on the Tokio ecosystem"),
         SelectItem::new("tauri", "Tauri 2.0")
-            .with_description("Costruzione di app desktop e mobile sicure e snelle"),
+            .with_description("Lightweight, secure desktop and mobile app toolkit"),
         SelectItem::new("yew", "Yew")
-            .with_description("Framework web basato su componenti Rust").disabled(),
+            .with_description("Component-based Rust web framework").disabled(),
     ];
 
     let grouped_roles_data = vec![
         SelectItem::new("lead_arch", "Lead Systems Architect")
-            .with_description("Definizione di architetture distribuite")
+            .with_description("Distributed systems architecture and design")
             .with_group("Engineering & R&D"),
         SelectItem::new("core_rust", "Rust Core Developer")
-            .with_description("Sviluppo di crate grafiche e motori asincroni")
+            .with_description("Graphics crates and async runtime engines")
             .with_group("Engineering & R&D"),
         SelectItem::new("ui_craft", "UI/UX Tactile Designer")
-            .with_description("Creazione di micro-interazioni ed estetica dark")
+            .with_description("Micro-interactions and dark surface aesthetics")
             .with_group("Design & Aesthetics"),
         SelectItem::new("sec_audit", "Security & Cryptography Auditor")
-            .with_description("Verifica crittografica e conformità zero-trust")
+            .with_description("Cryptographic verification and zero-trust compliance")
             .with_group("Security & Ops"),
     ];
 
@@ -65,80 +65,80 @@ pub fn SelectPage() -> Element {
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
-            default: "-",
-            description: "Collezione di opzioni (supporta value, label, description, group e disabled)",
+            default: "Vec::new()",
+            description: "Collection of selectable items (supports value, label, description, group, and disabled)",
         },
         PropRow {
             name: "value",
-            r#type: "Signal<Option<String>>",
-            default: "-",
-            description: "Signal reattivo per il valore selezionato corrente",
+            r#type: "Option<Signal<Option<String>>>",
+            default: "None",
+            description: "Optional reactive signal for the currently selected value (uncontrolled fallback if omitted)",
         },
         PropRow {
             name: "label",
             r#type: "Option<String>",
             default: "None",
-            description: "Etichetta superiore collegata con id e for accessibili",
+            description: "Label displayed above the control with accessible id/for association",
         },
         PropRow {
             name: "description",
             r#type: "Option<String>",
             default: "None",
-            description: "Testo di supporto/didascalia sotto all'etichetta",
+            description: "Help or caption text displayed below the label",
         },
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
-            default: "\"Seleziona un'opzione...\"",
-            description: "Testo segnaposto informativo visibile prima della selezione",
+            default: "None (locale.select_placeholder)",
+            description: "Informative placeholder text shown when no item is selected",
         },
         PropRow {
             name: "searchable",
             r#type: "bool",
             default: "false",
-            description: "Abilita la casella di ricerca rapida all'interno del menu",
+            description: "Enables a live filtering search input inside the dropdown menu",
         },
         PropRow {
             name: "clearable",
             r#type: "bool",
             default: "false",
-            description: "Mostra il pulsante di azzeramento rapido",
+            description: "Shows a quick clear button (X) when a value is selected",
         },
         PropRow {
             name: "creatable",
             r#type: "bool",
             default: "false",
-            description: "Consente all'utente di creare dinamicamente voci custom premendo Invio",
+            description: "Allows users to create and select custom items by pressing Enter",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita il controllo impedendo l'apertura e riducendo l'opacità",
+            description: "Disables interaction, prevents opening, and dims the control",
         },
         PropRow {
             name: "error",
             r#type: "Option<String>",
             default: "None",
-            description: "Messaggio di errore con bordo scarlatto e aria-invalid='true'",
+            description: "Validation error message with danger border and aria-invalid='true'",
         },
         PropRow {
             name: "loading",
             r#type: "bool",
             default: "false",
-            description: "Sostituisce il chevron con uno spinner SVG animato",
+            description: "Replaces the chevron with an animated SVG loading spinner",
         },
         PropRow {
             name: "glow",
             r#type: "Option<bool>",
             default: "None",
-            description: "Bagliore ottico perimetrale sul trigger",
+            description: "Perimetric optical glow coordinated with the active theme",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<Option<String>>>",
             default: "None",
-            description: "Callback scatenata ad ogni cambio di selezione",
+            description: "Callback invoked whenever the selected value changes",
         },
     ];
 
@@ -146,38 +146,38 @@ pub fn SelectPage() -> Element {
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
-            default: "-",
-            description: "Collezione di opzioni selezionabili",
+            default: "Vec::new()",
+            description: "Collection of selectable items",
         },
         PropRow {
             name: "values",
-            r#type: "Signal<Vec<String>>",
-            default: "-",
-            description: "Signal reattivo contenente il vettore dei valori selezionati",
+            r#type: "Option<Signal<Vec<String>>>",
+            default: "None",
+            description: "Optional reactive signal holding the vector of selected values",
         },
         PropRow {
             name: "max_selected_display",
             r#type: "Option<usize>",
             default: "None",
-            description: "Numero massimo di chip visualizzati prima del riepilogo '+N altri'",
+            description: "Maximum number of chips displayed before showing a '+N more' summary",
         },
         PropRow {
             name: "creatable",
             r#type: "bool",
             default: "false",
-            description: "Permette di digitare e creare nuovi tag premendo Invio",
+            description: "Allows typing and creating new custom tags by pressing Enter",
         },
         PropRow {
             name: "clearable",
             r#type: "bool",
             default: "false",
-            description: "Pulsante per rimuovere simultaneamente tutti i tag selezionati",
+            description: "Button to clear all selected tags at once",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<Vec<String>>>",
             default: "None",
-            description: "Callback scatenata all'aggiunta o rimozione di tag",
+            description: "Callback invoked when tags are added or removed",
         },
     ];
 
@@ -185,26 +185,26 @@ pub fn SelectPage() -> Element {
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
-            default: "-",
-            description: "Opzioni di completamento suggerite",
+            default: "Vec::new()",
+            description: "Collection of autocomplete suggestion items",
         },
         PropRow {
             name: "value",
-            r#type: "Signal<String>",
-            default: "-",
-            description: "Signal reattivo stringa editabile direttamente nel campo di testo",
+            r#type: "Option<Signal<String>>",
+            default: "None",
+            description: "Optional reactive string signal edited directly in the input field",
         },
         PropRow {
             name: "clearable",
             r#type: "bool",
             default: "false",
-            description: "Pulsante per azzerare il testo digitato",
+            description: "Button to clear the current input text",
         },
         PropRow {
             name: "on_change",
             r#type: "Option<EventHandler<String>>",
             default: "None",
-            description: "Callback scatenata alla digitazione o selezione suggerimento",
+            description: "Callback invoked on input typing or suggestion selection",
         },
     ];
 
@@ -213,25 +213,25 @@ pub fn SelectPage() -> Element {
             name: "SelectItem::new(val, lbl)",
             r#type: "fn(&str, &str) -> Self",
             default: "-",
-            description: "Costruttore primario con valore univoco ed etichetta visibile",
+            description: "Primary constructor with a unique value and visible label",
         },
         PropRow {
             name: ".with_description(desc)",
             r#type: "fn(&str) -> Self",
             default: "-",
-            description: "Aggiunge un testo descrittivo secondario sotto all'etichetta",
+            description: "Attaches secondary description text below the item label",
         },
         PropRow {
             name: ".with_group(grp)",
             r#type: "fn(&str) -> Self",
             default: "-",
-            description: "Assegna la voce a un gruppo semantico con intestazione",
+            description: "Assigns the item to a grouped section with a header",
         },
         PropRow {
             name: ".disabled()",
             r#type: "fn() -> Self",
             default: "-",
-            description: "Disabilita l'opzione impedendone la selezione",
+            description: "Marks the item as disabled and non-selectable",
         },
     ];
 
@@ -241,36 +241,36 @@ let mut combo_val = use_signal(|| "Neon".to_string());
 
 let data = vec![
     SelectItem::new("dioxus", "Dioxus 0.7")
-        .with_description("Framework reattivo Rust Fullstack Wasm"),
+        .with_description("Reactive Rust fullstack Wasm framework"),
     SelectItem::new("actix", "Actix Web")
-        .with_description("Server HTTP ad alte prestazioni"),
+        .with_description("High-performance HTTP server"),
 ];
 
-// 1. Select singolo con ricerca e clearable
+// 1. Single select with search and clearable
 Select {
     data: data.clone(),
     value: selected,
-    label: Some("Framework Primario".to_string()),
+    label: Some("Primary Framework".to_string()),
     searchable: true,
     clearable: true,
 }
 
-// 2. MultiSelect con chip e limite
+// 2. MultiSelect with chips and display limit
 MultiSelect {
     data: data.clone(),
     values: multi_selected,
-    label: Some("Competenze Tecniche".to_string()),
+    label: Some("Technical Skills".to_string()),
     searchable: true,
     clearable: true,
     creatable: true,
     max_selected_display: Some(3),
 }
 
-// 3. Combobox editabile con autocompletamento
+// 3. Editable Combobox with autocomplete
 Combobox {
     data: data,
     value: combo_val,
-    label: Some("Ricerca Preset".to_string()),
+    label: Some("Preset Search".to_string()),
     clearable: true,
 }"#
         .to_string();
@@ -279,7 +279,7 @@ Combobox {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Select, MultiSelect & Combobox" }
-                Text { dimmed: true, size: TextSize::Sm, "Selettori a discesa singoli e multipli ad alte prestazioni con ricerca live, chip dismissabili, raggruppamento opzioni, creazione dinamica di valori (creatable) e completamento automatico Combobox con piena conformità WAI-ARIA." }
+                Text { dimmed: true, size: TextSize::Sm, "High-performance single and multi-choice dropdown selectors with live search, dismissible chips, option grouping, dynamic creatable values, and WAI-ARIA compliant Combobox autocomplete." }
             }
 
             FeatureBanner { feature_name: "select" }
@@ -287,38 +287,38 @@ Combobox {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
-                        // Demo Controlli
+                        // Demo Controls
                         div { class: "space-y-6",
-                            // 1. Select Singolo
+                            // 1. Single Select
                             Select {
                                 data: frameworks_data,
                                 value: selected_framework,
-                                label: Some("Framework di Riferimento".to_string()),
-                                description: Some("Seleziona il framework primario per il tuo stack tecnologico".to_string()),
-                                placeholder: Some("Seleziona un framework...".to_string()),
+                                label: Some("Primary Framework".to_string()),
+                                description: Some("Select the primary framework for your tech stack".to_string()),
+                                placeholder: Some("Select a framework...".to_string()),
                                 searchable: true,
                                 clearable: true,
                             }
 
-                            // 2. Select Raggruppato con Creatable
+                            // 2. Grouped Select with Creatable
                             Select {
                                 data: grouped_roles_data,
                                 value: selected_role,
-                                label: Some("Ruolo Operativo (Con Categorie & Creatable)".to_string()),
-                                description: Some("Le voci sono organizzate per dipartimento. Digita per cercare o creare un ruolo custom.".to_string()),
-                                placeholder: Some("Scegli un ruolo o digitane uno nuovo...".to_string()),
+                                label: Some("Operational Role (Grouped & Creatable)".to_string()),
+                                description: Some("Options are organized by department. Type to search or create a custom role.".to_string()),
+                                placeholder: Some("Choose a role or type a new one...".to_string()),
                                 searchable: true,
                                 clearable: true,
                                 creatable: true,
                             }
 
-                            // 3. MultiSelect con Chip e Limite
+                            // 3. MultiSelect with Chips and Limit
                             MultiSelect {
                                 data: skills_data,
                                 values: selected_skills,
-                                label: Some("Competenze Tecniche (MultiSelect)".to_string()),
-                                description: Some("Seleziona più tag o creane di nuovi premendo invio".to_string()),
-                                placeholder: Some("Aggiungi competenze...".to_string()),
+                                label: Some("Technical Skills (MultiSelect)".to_string()),
+                                description: Some("Select multiple tags or create new ones by pressing Enter".to_string()),
+                                placeholder: Some("Add skills...".to_string()),
                                 searchable: true,
                                 clearable: true,
                                 creatable: true,
@@ -329,18 +329,18 @@ Combobox {
                             Combobox {
                                 data: themes_data,
                                 value: combobox_val,
-                                label: Some("Combobox (Input Autocomplete)".to_string()),
-                                description: Some("Digita liberamente o clicca la freccia a destra per vedere i suggerimenti".to_string()),
-                                placeholder: Some("Digita il nome di un preset...".to_string()),
+                                label: Some("Combobox (Autocomplete Input)".to_string()),
+                                description: Some("Type freely or click the right arrow to browse suggestions".to_string()),
+                                placeholder: Some("Type a preset name...".to_string()),
                                 clearable: true,
                             }
                         }
 
-                        // Telemetria Stato Reattivo
-                        div { class: "p-5 rounded-xl bg-[#060608] border border-white/[0.08] space-y-4 font-mono text-xs shadow-inner",
-                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Stato Reattivo Signal:" }
+                        // Reactive State Telemetry
+                        div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-4 font-mono text-xs shadow-inner",
+                            p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Reactive Signal State:" }
                             div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-2.5",
-                                div { class: "text-purple-300",
+                                div { class: "sd-text-accent-bright",
                                     span { class: "text-zinc-500", "selected_framework = " }
                                     if let Some(v) = selected_framework() {
                                         "Some(\"{v}\")"
@@ -366,7 +366,7 @@ Combobox {
                                 }
                             }
                             span { class: "text-[11px] text-zinc-500 block leading-normal",
-                                "La selezione o cancellazione di opzioni, sia singole che multiple, si riflette all'istante nei rispettivi Signal<Option<String>> e Signal<Vec<String>>."
+                                "Selecting or clearing options—whether single or multi-select—updates the corresponding Signal<Option<String>> and Signal<Vec<String>> immediately."
                             }
                         }
                     }
@@ -375,10 +375,10 @@ Combobox {
                 props: select_props.clone(),
             }
 
-            // Reference API Specifica Divisa per Componente (SC-10)
+            // Component-Split API Reference (SC-10)
             Card {
-                title: "Specifiche Parametri API per Componente".to_string(),
-                subtitle: "Tabelle dettagliate dei parametri per Select, MultiSelect, Combobox e SelectItem builder".to_string(),
+                title: "Component API Parameter Specifications".to_string(),
+                subtitle: "Detailed parameter tables for Select, MultiSelect, Combobox, and the SelectItem builder".to_string(),
                 div { class: "space-y-4 pt-2",
                     div { class: "flex flex-wrap gap-2 border-b border-white/[0.06] pb-3",
                         for (idx, name) in ["Select", "MultiSelect", "Combobox", "SelectItem (Builder)"].into_iter().enumerate() {
@@ -386,7 +386,7 @@ Combobox {
                                 key: "{name}",
                                 r#type: "button",
                                 class: if active_api_tab() == idx {
-                                    "px-3 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold cursor-pointer"
+                                    "px-3 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent text-xs font-mono font-bold cursor-pointer"
                                 } else {
                                     "px-3 py-1 rounded bg-white/[0.02] hover:bg-white/[0.06] text-zinc-400 hover:text-white border border-white/[0.06] text-xs font-mono cursor-pointer transition-colors"
                                 },
@@ -405,29 +405,29 @@ Combobox {
                 }
             }
 
-            // Sezione con Varianti ed Error States
+            // Special States & Error Variants
             Card {
-                title: "Stati Particolari: Disabilitato, Errore e Loading".to_string(),
-                subtitle: "Supporto integrato a feedback visivo e stati transitori".to_string(),
+                title: "Special States: Disabled, Error, and Loading".to_string(),
+                subtitle: "Built-in support for visual feedback and transient states".to_string(),
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-6 pt-2",
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: disabled_select_val,
-                        label: Some("Stato Disabilitato".to_string()),
+                        label: Some("Disabled State".to_string()),
                         disabled: true,
                     }
 
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: error_select_val,
-                        label: Some("Stato di Errore".to_string()),
-                        error: Some("Selezione obbligatoria".to_string()),
+                        label: Some("Error State".to_string()),
+                        error: Some("Selection is required".to_string()),
                     }
 
                     Select {
-                        data: vec![SelectItem::new("1", "Opzione")],
+                        data: vec![SelectItem::new("1", "Option")],
                         value: loading_select_val,
-                        label: Some("Caricamento Asincrono".to_string()),
+                        label: Some("Async Loading".to_string()),
                         loading: true,
                     }
                 }

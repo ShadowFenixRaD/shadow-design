@@ -24,6 +24,7 @@ impl FieldsetVariant {
 #[component]
 pub fn Fieldset(
     /// Main title displayed inside the `<legend>` element.
+    #[props(default)]
     legend: String,
     /// Optional explanatory description shown directly below the legend.
     #[props(default)]
@@ -38,6 +39,7 @@ pub fn Fieldset(
     #[props(default)]
     class: String,
     /// Nested form inputs and elements.
+    #[props(default)]
     children: Element,
 ) -> Element {
     let var_class = variant.class_name();

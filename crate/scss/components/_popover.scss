@@ -11,6 +11,12 @@
     display: inline-flex;
   }
 
+  .sd-popover-trigger {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
   .sd-popover-backdrop {
     position: fixed;
     inset: 0;
@@ -24,14 +30,13 @@
     z-index: z('popover');
     min-width: 14rem;
     max-width: min(90vw, 24rem);
-    padding: 1rem;
-    background: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 0.75rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75);
-    color: #f4f4f5;
-    animation: sd-popover-enter 0.16s ease-out;
-    @include specular-top(0.08);
+    padding: var(--sd-space-4, 16px);
+    background: var(--sd-surface-elevated, $color-surface-1);
+    border: var(--sd-border-width, 1px) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-md, $radius-md);
+    box-shadow: var(--sd-shadow-lg);
+    color: var(--sd-text-primary, #f4f4f5);
+    animation: sd-popover-enter var(--sd-duration-overlay, 220ms) var(--sd-ease-out);
     overflow: visible;
 
     // Optional scrollable inner container for extra large content
@@ -43,7 +48,9 @@
     }
 
     &--glow {
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(168, 85, 247, 0.25);
+      box-shadow:
+        var(--sd-shadow-lg),
+        0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
 
     // Posizionamenti: Bottom (Center, Start, End)
@@ -152,7 +159,7 @@
     width: 10px;
     height: 10px;
     background: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--sd-border-default);
     transform: rotate(45deg);
     pointer-events: none;
 
@@ -160,7 +167,7 @@
     .sd-popover-dropdown--bottom & {
       top: -5px;
       left: 50%;
-      margin-left: -5px;
+      margin-left: -4px;
       border-bottom-color: transparent;
       border-right-color: transparent;
     }
@@ -182,7 +189,7 @@
     .sd-popover-dropdown--top & {
       bottom: -5px;
       left: 50%;
-      margin-left: -5px;
+      margin-left: -4px;
       border-top-color: transparent;
       border-left-color: transparent;
     }
@@ -204,7 +211,7 @@
     .sd-popover-dropdown--left & {
       right: -5px;
       top: 50%;
-      margin-top: -5px;
+      margin-top: -4px;
       border-bottom-color: transparent;
       border-left-color: transparent;
     }
@@ -226,7 +233,7 @@
     .sd-popover-dropdown--right & {
       left: -5px;
       top: 50%;
-      margin-top: -5px;
+      margin-top: -4px;
       border-top-color: transparent;
       border-right-color: transparent;
     }

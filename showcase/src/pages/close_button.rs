@@ -14,7 +14,7 @@ pub fn CloseButtonPage() -> Element {
             name: "size",
             r#type: "CloseButtonSize",
             default: "CloseButtonSize::Md",
-            description: "Dimensione del pulsante (Sm = 24px, Md = 32px, Lg = 40px)",
+            description: "Button size (Sm = 24px, Md = 32px, Lg = 40px)",
         },
         PropRow {
             name: "variant",
@@ -26,20 +26,20 @@ pub fn CloseButtonPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita il pulsante e blocca le interazioni",
+            description: "Disables the button and blocks interactions",
         },
         PropRow {
             name: "aria_label",
             r#type: "String",
-            default: "\"Chiudi\"",
-            description: "Etichetta di accessibilità per screen reader e tooltip nativo",
+            default: "\"Close\"",
+            description: "Accessibility label for screen readers and native tooltip",
         },
     ];
 
     let code_snippet = r#"CloseButton {
     size: CloseButtonSize::Md,
     variant: CloseButtonVariant::Subtle,
-    onclick: move |_| println!("Finestra chiusa"),
+    onclick: move |_| println!("Window closed"),
 }"#
     .to_string();
 
@@ -47,32 +47,32 @@ pub fn CloseButtonPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CloseButton" }
-                Text { dimmed: true, size: TextSize::Sm, "Pulsante di chiusura standardizzato con icona 'X' e feedback tattile, coerente su modali, notifiche toast, drawer e schede." }
+                Text { dimmed: true, size: TextSize::Sm, "Standardized close button with an 'X' icon and tactile feedback, consistent across modals, toast notifications, drawers, and cards." }
             }
 
             FeatureBanner { feature_name: "close_button" }
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 py-16 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
+                    div { class: "p-12 py-16 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-8 shadow-inner min-h-[320px]",
                         div { class: "flex items-center gap-6 flex-wrap justify-center",
                             div { class: "flex items-center gap-2",
-                                span { class: "text-xs text-zinc-400 font-mono", "Dimensione:" }
+                                span { class: "text-xs text-zinc-400 font-mono", "Size:" }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Sm { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Sm { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_size.set(CloseButtonSize::Sm),
                                     "Sm"
                                 }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Md { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Md { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_size.set(CloseButtonSize::Md),
                                     "Md"
                                 }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Lg { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_size.read() == CloseButtonSize::Lg { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_size.set(CloseButtonSize::Lg),
                                     "Lg"
                                 }
@@ -82,19 +82,19 @@ pub fn CloseButtonPage() -> Element {
                                 span { class: "text-xs text-zinc-400 font-mono", "Variante:" }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Subtle { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Subtle { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_variant.set(CloseButtonVariant::Subtle),
                                     "Subtle"
                                 }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Filled { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Filled { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_variant.set(CloseButtonVariant::Filled),
                                     "Filled"
                                 }
                                 button {
                                     r#type: "button",
-                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Transparent { "bg-purple-950/80 text-purple-200 border-purple-500/50" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
+                                    class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}", if *selected_variant.read() == CloseButtonVariant::Transparent { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
                                     onclick: move |_| selected_variant.set(CloseButtonVariant::Transparent),
                                     "Transparent"
                                 }
@@ -116,7 +116,7 @@ pub fn CloseButtonPage() -> Element {
 
                         div { class: "flex items-center gap-2 text-xs font-mono text-zinc-400",
                             span { "Click registrati: " }
-                            span { class: "text-purple-300 font-bold", "{click_count}" }
+                            span { class: "sd-text-accent-bright font-bold", "{click_count}" }
                         }
                     }
                 },

@@ -9,7 +9,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.5rem;
+    border-radius: var(--sd-radius-sm);
     border: 1px solid transparent;
     cursor: pointer;
     user-select: none;
@@ -21,7 +21,7 @@
     }
 
     &:focus-visible {
-      box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sd-accent) 50%, transparent);
     }
 
     &:disabled {
@@ -32,50 +32,50 @@
 
     // Sizes
     &--sm {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: var(--sd-control-h-sm, 32px);
+      height: var(--sd-control-h-sm, 32px);
     }
 
     &--md {
-      width: 2rem;
-      height: 2rem;
+      width: var(--sd-control-h-md, 40px);
+      height: var(--sd-control-h-md, 40px);
     }
 
     &--lg {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: var(--sd-control-h-lg, 48px);
+      height: var(--sd-control-h-lg, 48px);
     }
 
     // Variants
     &--subtle {
       background: transparent;
-      color: #a1a1aa;
+      color: var(--sd-text-secondary, #a1a1aa);
 
       &:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.08);
-        color: #ffffff;
+        color: var(--sd-text-primary, #ffffff);
       }
     }
 
     &--filled {
       background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
-      color: #e4e4e7;
+      border-color: var(--sd-border-subtle);
+      color: var(--sd-text-primary, #e4e4e7);
       @include specular-top(0.06);
 
       &:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.12);
         color: #ffffff;
-        border-color: rgba(168, 85, 247, 0.4);
+        border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
       }
     }
 
     &--transparent {
       background: transparent;
-      color: #71717a;
+      color: var(--sd-text-muted, #71717a);
 
       &:hover:not(:disabled) {
-        color: #f4f4f5;
+        color: var(--sd-text-primary, #f4f4f5);
       }
     }
   }

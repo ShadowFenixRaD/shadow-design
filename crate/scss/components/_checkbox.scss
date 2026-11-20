@@ -8,10 +8,10 @@
 .sd-checkbox {
   display: inline-flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   user-select: none;
-  font-family: $font-sans;
+  font-family: var(--sd-font-sans);
 
   &--disabled {
     opacity: 0.5;
@@ -38,7 +38,13 @@
     width: 10px;
     height: 2px;
     background: currentColor;
-    border-radius: 9999px;
+    border-radius: var(--sd-radius-full);
+  }
+
+  input[type="checkbox"]:focus-visible + &__box,
+  .sd-visually-hidden:focus-visible + &__box {
+    outline: 2px solid var(--sd-accent-default);
+    outline-offset: 2px;
   }
 
   &__box {
@@ -47,8 +53,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background-color: $color-surface-1;
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    background-color: var(--sd-surface-primary, $color-surface-1);
+    border: 1px solid var(--sd-border-strong, rgba(255, 255, 255, 0.34));
     transition: all $duration-fast ease;
 
     @include tactile-press(0.92);
@@ -74,8 +80,8 @@
 
     // Stati
     &--checked {
-      background-color: var(--sd-accent, $violet-primary);
-      border-color: var(--sd-focus-ring, rgba(168, 85, 247, 0.6));
+      background-color: var(--sd-accent);
+      border-color: var(--sd-focus-ring);
       color: var(--sd-accent-fg, #ffffff);
       @include specular-top(0.2);
     }
@@ -102,14 +108,14 @@
     }
 
     &--checked-obsidian {
-      background-color: #18181b;
-      border-color: rgba(255, 255, 255, 0.4);
+      background-color: var(--sd-surface-tertiary, #18181b);
+      border-color: var(--sd-border-strong);
       color: #ffffff;
       @include specular-top(0.2);
     }
 
     &--glow {
-      box-shadow: 0 0 12px var(--sd-accent-glow, $violet-glow);
+      box-shadow: 0 0 12px var(--sd-accent-glow);
     }
 
     &--error {
@@ -119,7 +125,7 @@
 
   &:focus-within &__box,
   &__box:focus-visible {
-    outline: 2px solid var(--sd-focus-ring, #c084fc);
+    outline: 2px solid var(--sd-focus-ring);
     outline-offset: 2px;
   }
 
@@ -130,22 +136,21 @@
   }
 
   &__title {
-    font-size: 13px;
+    font-size: 0.875rem;
     font-weight: 500;
     color: $zinc-200;
   }
 
   &__description {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $zinc-400;
     line-height: 1.4;
   }
 
   &__error-text {
-    font-size: 11px;
+    font-size: 0.75rem;
     color: $color-danger;
     line-height: 1.4;
   }
 }
 }
-

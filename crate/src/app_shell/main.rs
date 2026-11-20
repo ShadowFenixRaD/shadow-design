@@ -1,16 +1,16 @@
 use dioxus::prelude::*;
 
-/// Proprietà dell'area di contenuto principale [`AppShellMain`].
+/// Properties for the main content area [`AppShellMain`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AppShellMainProps {
-    /// Classi CSS addizionali.
+    /// Additional CSS classes.
     #[props(default)]
     pub class: String,
-    /// Contenuto principale applicativo.
+    /// Primary application content.
     pub children: Element,
 }
 
-/// Area centrale di visualizzazione dei contenuti con scrolling indipendente.
+/// Central content display area with independent scrolling.
 #[component]
 pub fn AppShellMain(props: AppShellMainProps) -> Element {
     rsx! {

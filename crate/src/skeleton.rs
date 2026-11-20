@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Forma geometrica del placeholder Skeleton.
+/// Geometric shape of the Skeleton placeholder.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum SkeletonShape {
     Circle,
@@ -20,7 +20,7 @@ impl SkeletonShape {
     }
 }
 
-/// Componente Skeleton per mostrare placeholder animati durante il caricamento di dati, messaggi o peer.
+/// Skeleton component for showing animated placeholders while loading data, messages, or peers.
 #[component]
 pub fn Skeleton(
     #[props(default)] width: Option<String>,
@@ -35,17 +35,11 @@ pub fn Skeleton(
 
     #[cfg(feature = "theme")]
     let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("skeleton").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("skeleton", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("skeleton", &class);
     #[cfg(feature = "theme")]
     let radius = if shape == SkeletonShape::Circle { "" } else { theme_val.radius_scale.sm() };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let radius = "";
 

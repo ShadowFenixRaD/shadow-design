@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::icon::{Icon, IconKind};
 
-/// Helper per calcolare il valore clampato e arrotondato in base al conteggio e alle frazioni.
+/// Helper to compute the clamped and rounded value based on count and fractions.
 #[must_use]
 pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     let step = if fractions == 2 { 0.5 } else { 1.0 };
@@ -11,11 +11,11 @@ pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     steps * step
 }
 
-/// Componente di valutazione `Rating` a stelle o icone vettoriali con supporto per
-/// mezze valutazioni (frazioni 0.5), anteprima hover dinamica e accessibilità da tastiera.
+/// Star or vector-icon `Rating` component supporting half-ratings (0.5 fractions),
+/// dynamic hover preview, and keyboard accessibility.
 #[component]
 pub fn Rating(
-    value: Signal<f64>,
+    #[props(optional)] value: Option<Signal<f64>>,
     #[props(default = 5)] count: usize,
     #[props(default = 1)] fractions: usize,
     #[props(default)] readonly: bool,
@@ -27,6 +27,7 @@ pub fn Rating(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
+    let mut value = crate::util::use_controllable_signal(value, || 0.0);
     let rating_id = crate::a11y::use_unique_id("sd-rating", id);
     let mut hover_val: Signal<Option<f64>> = use_signal(|| None);
 
@@ -37,10 +38,8 @@ pub fn Rating(
     let theme = crate::theme::use_theme();
     #[cfg(feature = "theme")]
     let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("rating").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("rating", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("rating", &class);
     #[cfg(feature = "theme")]
     let active_color_class = match theme_val.primary_color {
         crate::theme::PrimaryColor::Violet => "sd-rating--violet",
@@ -51,10 +50,6 @@ pub fn Rating(
         _ => "sd-rating--violet",
     };
 
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
     #[cfg(not(feature = "theme"))]
     let active_color_class = "sd-rating--violet";
 
@@ -87,7 +82,7 @@ pub fn Rating(
             div {
                 id: "{rating_id}",
                 role: "slider",
-                "aria-label": label.as_deref().unwrap_or("Valutazione"),
+                "aria-label": label.as_deref().unwrap_or("Rating"),
                 "aria-valuenow": "{active_val}",
                 "aria-valuemin": "0",
                 "aria-valuemax": "{count}",

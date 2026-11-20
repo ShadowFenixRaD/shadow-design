@@ -1,47 +1,50 @@
 # Shadow Design
 
-Suite di componenti UI modulari per applicazioni web Dioxus 0.7, progettata per l'organizzazione **shadowfenix** con tema predefinito a sfondo nero assoluto (`0 0 0`) e accenti in viola scuro intenso.
+Modular, high-performance UI component suite for **Dioxus 0.7** applications (Web, Desktop, and Mobile), designed by **Shadowfenix** with a pure-black `#000000` void (`--sd-surface-void`), 4-level optical surface depth, and self-contained `--sd-*` theme tokens.
 
-## Struttura del Workspace
+---
 
-Il repository è configurato come workspace Cargo:
+## Workspace Structure
 
 ```text
 shadow-design/
-├── Cargo.toml            # Workspace root
-├── crate/                # Libreria UI condivisa (crate: shadow-design)
-│   ├── Cargo.toml        # Feature flags per ogni singolo componente
-│   ├── scss/             # Stili Pure SCSS esportati come Asset
-│   └── src/              # Componenti Rust per Dioxus 0.7
-└── showcase/             # Espositore Dioxus interattivo
+├── Cargo.toml            # Workspace root (Dioxus 0.7.1)
+├── AGENTS.md             # Developer & AI agent guide (GEMINI.md / CLAUDE.md symlink here)
+├── CHANGELOG.md          # Release history (synchronized with crate/CHANGELOG.md)
+├── scripts/AI/           # Reusable Nushell verification and audit scripts
+├── crate/                # UI library crate (`shadow-design` v0.5.0)
+│   ├── Cargo.toml        # 102 canonical Cargo feature flags (+ kebab-case aliases)
+│   ├── scss/             # 100% Pure SCSS architecture exported via STYLES
+│   ├── tests/            # Unit and integration tests
+│   └── src/              # Dioxus 0.7 components, Theme engine, Locale, charts, hooks
+└── showcase/             # Interactive Dioxus showcase app (`publish = false`)
     ├── Cargo.toml
     ├── Dioxus.toml
-    ├── assets/
-    └── src/
+    └── src/              # 9 balanced English categories, SearchPalette (Ctrl+K), Theme Builder
 ```
 
 ---
 
-## 📦 Libreria UI (`crate/`)
+## Library (`crate/`)
 
-La libreria esporta componenti isolati e controllati da singole feature Cargo.
+Every component is gated behind an independent Cargo feature flag for zero-bloat builds.
 
-### Includere la libreria nei tuoi siti web
+### Installation
 
-Aggiungi `shadow-design` nel `Cargo.toml` del tuo sito, specificando `default-features = false` per includere solo i componenti necessari (zero bloat):
+Add `shadow-design` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-# Importa solo ciò che ti serve:
-shadow-design = { version = "0.4.0", default-features = false, features = ["button", "card", "theme", "icon"] }
+# Selective zero-bloat import:
+shadow-design = { version = "0.5.0", default-features = false, features = ["button", "card", "theme", "icon"] }
 
-# Oppure importa l'intera suite:
-# shadow-design = { version = "0.4.0", features = ["all"] }
+# Or enable the entire suite (all 101 UI/chart/hook features):
+# shadow-design = { version = "0.5.0", features = ["all"] }
 ```
 
-### 🎨 Integrazione Asset SCSS (`STYLES`)
+### Zero-Tooling SCSS Integration (`STYLES`)
 
-Includi direttamente il master stylesheet nativo fornito dalla crate senza bisogno di npm o Tailwind CLI:
+Shadow Design bundles a **100% Pure SCSS** stylesheet directly as a Dioxus `Asset` (`shadow_design::STYLES`). No Node.js, npm, or Tailwind CLI is required:
 
 ```rust
 use dioxus::prelude::*;
@@ -51,14 +54,20 @@ use shadow_design::prelude::*;
 fn App() -> Element {
     rsx! {
         document::Link { rel: "stylesheet", href: STYLES }
-        // Contenuto UI
+        NotificationProvider {
+            MainContent {}
+        }
     }
 }
 ```
 
-### 🎭 Sistema Temi Mantine-Style & ThemeBuilder
+### Reactive Theme Engine, `Locale`, and Optional State
 
-Shadow Design supporta la personalizzazione totale dell'interfaccia a runtime con 5 preset cromatici integrati, `ElevationStyle` multilivello e preset `Theme::cartoon()` neo-brutalista:
+- **6 Built-in Presets**: `Theme::shadow()` (default Ultraviolet Shadow with `#000000` void and `#a855f7` accents), `Theme::obsidian()`, `Theme::crimson()`, `Theme::cyan()`, `Theme::emerald()`, and `Theme::cartoon()`.
+- **Self-Contained `--sd-*` Tokens**: `Theme::to_css_variables()` emits scoped `--sd-surface-*`, `--sd-accent-*`, `--sd-border-*`, `--sd-shadow-*`, and `--sd-glow-strength` variables inside `@layer sd-theme`, plus semantic `z('<layer>')` Z-index layers.
+- **Zero-Cost Static Fallback**: Disabling the `theme` feature compiles components with static BEM classes and zero context overhead.
+- **English-Default `Locale`**: All built-in UI strings read from `Locale` (`LocaleProvider` / `use_locale()`), defaulting to `Locale::english()`.
+- **Optional Props & `use_controllable_signal`**: Stateful components (such as `TextInput`, `Switch`, `Modal`, `Select`, `SegmentedControl`, and `RichTextEditor`) accept optional `Signal<T>` props and sensible defaults for rapid uncontrolled prototyping or full reactive binding.
 
 ```rust
 use dioxus::prelude::*;
@@ -71,70 +80,158 @@ fn App() -> Element {
         .radius_scale(RadiusScale::Medium)
         .glow_mode(GlowMode::Subtle)
         .elevation_style(ElevationStyle::NeonGlow)
-        .override_component("card", |c| c.with_base_class("border-amber-500/30"))
+        .override_component("card", |c| c.with_base_class("sd-card--elevated"))
         .build();
 
     rsx! {
         document::Link { rel: "stylesheet", href: STYLES }
         ThemeProvider {
             theme: custom_theme,
-            NotificationProvider {
-                MainContent {}
+            LocaleProvider {
+                NotificationProvider {
+                    RichTextEditor {}
+                }
             }
         }
     }
 }
 ```
 
-### Feature disponibili
+### Canonical Cargo Features
 
-| Feature | Componente | Descrizione |
-|---|---|---|
-| `button` | `Button`, `ButtonVariant`, `ButtonSize` | Pulsanti stilizzati con varianti cromatiche e dimensioni |
-| `card` | `Card`, `CardShadow`, `CardVariant` | Contenitori a schede con vari livelli di ombra, header e footer |
-| `input` | `TextInput` | Campi di input reattivi per testi e password con gestione errori e icone |
-| `checkbox` | `Checkbox`, `CheckboxSize` | Caselle di selezione tattili con stati indeterminato ed errore |
-| `select` | `Select`, `MultiSelect`, `Combobox`, `SelectItem` | Menu a discesa singoli/multipli e combobox con ricerca e filtri |
-| `textarea` | `Textarea` | Campi di testo multilinea con autosize reattivo e contatore |
-| `badge` | `Badge`, `BadgeVariant` | Etichette, pillole di stato e dot pulsante |
-| `navbar` | `Navbar` | Barra di navigazione responsive con brand e link |
-| `modal` | `Modal` | Finestre di dialogo con backdrop e controllate da Signal |
-| `alert` | `Alert`, `AlertVariant` | Notifiche e callout semantici con icone SVG |
-| `notification` | `NotificationProvider`, `use_notification` | Sistema Toast globale |
-| `tabs` | `TabList`, `Tab`, `TabPanel` | Navigazione a schede orizzontali conformi ad APG |
-| `switch` | `Switch` | Interruttori a scatto tattili ad alta precisione |
-| `tooltip` | `Tooltip`, `TooltipPosition` | Micro-etichette fluttuanti su hover a 4 direzioni |
-| `drawer` | `Drawer`, `DrawerPosition`, `DrawerSize` | Pannelli laterali a scomparsa da sinistra o destra |
-| `dropdown` | `Dropdown`, `DropdownItem`, `DropdownPlacement` | Menu a tendina ancorati al trigger |
-| `popover` | `Popover`, `PopoverTrigger`, `PopoverDropdown` | Pannello fluttuante ancorato con 12 allineamenti e freccia |
-| `hover_card` | `HoverCard`, `HoverCardTrigger`, `HoverCardDropdown` | Scheda di preview contestuale ricca attivata su hover |
-| `context_menu` | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent` | Menu a tendina richiamato da click destro del mouse |
-| `alert_dialog` | `AlertDialog`, `ConfirmDialog` | Finestra di dialogo bloccante per conferme critiche e distruttive |
-| `coachmark` | `Coachmark`, `TeachingBubble` | Bolla di guida onboarding passo-passo |
-| `speed_dial` | `SpeedDial`, `SpeedDialAction`, `Fab` | Pulsante circolare FAB primario con espansione radiale/lineare |
-| `affix` | `Affix`, `BackToTop`, `AffixPosition` | Contenitore fisso in overlay e trigger scroll BackToTop |
-| `icon` | Native SVG Icons (51 `IconKind`) | Icone vettoriali ad alta nitidezza senza dipendenze esterne |
-| `typography` | `Heading`, `Text`, `Kbd`, `Code` | Componenti tipografici con scala Geist |
-| `animation` | `Transition`, `AnimationVariant` | Transizioni ottiche e micro-animazioni Dioxus |
-| `theme` | `Theme`, `ThemeProvider`, `use_theme`, `ThemeBuilder` | Engine reattivo Mantine con 5 preset cromatici, custom HEX e builder |
-| `serde` | `Serialize`, `Deserialize` | Serializzazione e deserializzazione JSON di Theme, Preset e Overrides |
-| `all` | *Tutti i componenti* | Abilita l'intera suite |
+All 102 canonical features in `crate/Cargo.toml` (multi-word features also expose `kebab-case` aliases):
+
+| Feature | Exports / Role | Description |
+| :--- | :--- | :--- |
+| `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
+| `serde` | `Serialize`, `Deserialize` | JSON serialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
+| `theme` | `Theme`, `ThemeBuilder`, `ThemeProvider`, `use_theme` | Reactive theme engine with 6 presets, custom HEX accents, and `--sd-*` variables |
+| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
+| `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
+| `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |
+| `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | 9 reactive Dioxus browser/UI hooks (`use_idle`, `use_local_storage`, `use_media_query`, etc.) |
+| `button` | `Button`, `ButtonVariant`, `ButtonSize` | Tactile buttons with BEM variants, loading spinner, and icon slots |
+| `input` | `TextInput` | Reactive text/password inputs with icons, validation, and clear button |
+| `select` | `Select`, `MultiSelect`, `Combobox`, `SelectItem` | Single/multi dropdown selectors and searchable comboboxes |
+| `textarea` | `Textarea`, `AutoResizeTextarea` | Multiline inputs with auto-resize, character counter, and clear button |
+| `checkbox` | `Checkbox`, `CheckboxSize` | Tactile checkboxes with indeterminate and error states |
+| `radio` | `Radio`, `RadioGroup`, `RadioCard`, `RadioOrientation` | Exclusive selection controls with horizontal/vertical layout |
+| `switch` | `Switch` | High-precision tactile toggle switches |
+| `slider` | `Slider`, `RangeSlider`, `SliderMark` | Continuous sliders and dual-thumb range sliders with tooltip marks |
+| `rating` | `Rating` | Interactive star/icon rating with half-step precision |
+| `number_input` | `NumberInput` | Numeric input with stepper buttons, clamping, and decimal precision |
+| `pin_input` | `PinInput`, `PinInputSize`, `PinInputType` | Segmented PIN/OTP/2FA inputs with auto-advance and masking |
+| `color_picker` | `ColorPicker`, `ColorInput`, `ColorFormat` | 2D HSV picker, Hex/RGB/HSL converters, alpha slider, and swatches |
+| `chip` | `Chip`, `ChipGroup`, `ChipVariant` | Compact interactive filter/selection pills |
+| `segmented_control` | `SegmentedControl`, `SegmentOption`, `SegmentedControlSize` | Tactile segmented radio-group selector |
+| `date_picker` | `Calendar`, `DatePicker`, `DateRangePicker`, `Date` | Calendar grid, single date, and range selection |
+| `dropzone` | `Dropzone`, `FileMetadata` | Drag-and-drop file upload zone with MIME filtering |
+| `fieldset` | `Fieldset`, `FieldsetVariant` | Semantic form grouping container with legend |
+| `form` | `use_form`, `UseForm`, `FormValidator`, `FormOptions` | Composable reactive form state and validation engine |
+| `app_shell` | `AppShell`, `AppShellCtx`, `AppShellProps` | 5-zone responsive master layout (Header, Navbar, Aside, Main, Footer) |
+| `grid` | `Grid`, `GridCol`, `SimpleGrid` | Responsive 12-column grid and equal-width auto grid |
+| `group` | `Group`, `SpacingToken`, `AlignItems`, `JustifyContent` | Horizontal Flexbox layout primitive |
+| `stack` | `Stack` | Vertical Flexbox layout primitive |
+| `layout_primitives` | `group` + `stack` | Convenience feature enabling both `Group` and `Stack` |
+| `aspect_ratio` | `AspectRatio` | Aspect-ratio media container preventing CLS |
+| `center` | `Center` | Horizontal and vertical centering container |
+| `divider` | `Divider`, `Orientation` | Horizontal/vertical hairline separator with optional label |
+| `scroll_area` | `ScrollArea`, `ScrollType` | Custom micro-scrollbar container with fade edges |
+| `resizable` | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` | Draggable horizontal/vertical split panes |
+| `masonry` | `MasonryGrid`, `ImageList`, `MasonryItem` | Multi-column masonry layout with lightbox support |
+| `navbar` | `Navbar` | Top navigation bar with brand, links, and burger support |
+| `tabs` | `Tabs`, `TabList`, `Tab`, `TabPanel` | WAI-ARIA APG horizontal tab navigation |
+| `breadcrumbs` | `Breadcrumbs`, `BreadcrumbData` | Hierarchical breadcrumb trail with collapsible ellipsis |
+| `pagination` | `Pagination`, `PaginationProps` | Numbered pagination bar with sibling/boundary ellipsis |
+| `nav_link` | `NavLink`, `SidebarMenu` | Sidebar navigation link with nested submenus and active indicator |
+| `bottom_navigation` | `BottomNavigation`, `BottomNavPosition` | Mobile bottom navigation bar with safe-area support |
+| `stepper` | `Stepper`, `Step`, `StepperOrientation` | Multi-step horizontal/vertical wizard indicator |
+| `menubar` | `Menubar`, `CommandBar` | Desktop application menu bar with cascading items and shortcuts |
+| `navigation_menu` | `NavigationMenu`, `NavigationMenuSection`, `NavigationPreviewCard` | Multi-column enterprise mega-menu navigation |
+| `overflow_set` | `OverflowSet`, `ResponsiveToolbar`, `ToolbarAction` | Width-aware toolbar moving overflow actions into a dropdown |
+| `burger` | `Burger`, `BurgerSize` | Animated 3-line to X navigation toggle button |
+| `modal` | `Modal`, `ModalSize` | Accessible overlay dialog with backdrop and Escape handling |
+| `drawer` | `Drawer`, `DrawerPosition`, `DrawerSize` | Slide-over side panel from left or right |
+| `dropdown` | `Dropdown`, `DropdownItem`, `DropdownDivider`, `DropdownPlacement` | Trigger-anchored floating menu with placement control |
+| `tooltip` | `Tooltip`, `TooltipPosition` | Hover/focus floating tooltip in 4 directions |
+| `popover` | `Popover`, `PopoverTrigger`, `PopoverDropdown`, `PopoverPosition` | Anchored floating panel with 12 placements |
+| `hover_card` | `HoverCard`, `HoverCardTrigger`, `HoverCardDropdown` | Rich hover-triggered preview card with open/close delays |
+| `context_menu` | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent` | Pointer-anchored right-click context menu |
+| `alert_dialog` | `AlertDialog`, `ConfirmDialog` | Blocking confirmation dialog for destructive actions |
+| `coachmark` | `Coachmark`, `TeachingBubble`, `CoachmarkPosition` | Step-by-step onboarding callout anchored to UI elements |
+| `speed_dial` | `SpeedDial`, `SpeedDialAction`, `Fab`, `SpeedDialDirection` | Floating action button with expandable radial/linear actions |
+| `affix` | `Affix`, `BackToTop`, `AffixPosition` | Viewport-pinned overlay container and scroll-to-top trigger |
+| `command_palette` | `CommandPalette`, `CommandAction` | Global `Ctrl+K` fuzzy-search command overlay |
+| `keytip` | `Keytip` | Floating keyboard shortcut hint badges |
+| `card` | `Card`, `CardVariant`, `CardShadow` | Surface container with elevation, header/footer, and interactive modes |
+| `badge` | `Badge`, `BadgeVariant` | Status labels, pill badges, and live indicator dots |
+| `alert` | `Alert`, `AlertVariant` | Semantic callout banners with icons and dismiss action |
+| `notification` | `NotificationProvider`, `use_notification`, `NotificationVariant` | Global toast notification queue |
+| `progress` | `ProgressBar`, `ProgressVariant`, `ProgressSize` | Determinate and indeterminate progress bars |
+| `skeleton` | `Skeleton`, `SkeletonShape` | Shimmer loading placeholders |
+| `loading_overlay` | `LoadingOverlay` | Blurred async loading overlay with spinner |
+| `indicator` | `Indicator`, `IndicatorPosition`, `IndicatorColor` | 9-quadrant notification dot/count overlay |
+| `table` | `Table`, `DataTable`, `TableHeader`, `TableBody`, `TableFooter` | Semantic data tables with sorting and pagination |
+| `list` | `List`, `ListItem`, `ListType` | Ordered, unordered, and icon-prefixed lists |
+| `timeline` | `Timeline`, `TimelineItem`, `TimelineAlign` | Vertical event timeline with bullet states |
+| `tree` | `TreeView`, `TreeNode` | Collapsible hierarchical tree view |
+| `virtual_list` | `VirtualList` | Viewport-windowed virtual list for large datasets |
+| `transfer_list` | `TransferList`, `TransferItem` | Dual-list item transfer selector with search |
+| `accordion` | `Accordion`, `Collapsible`, `AccordionVariant` | Expandable WAI-ARIA panels (single or multiple open) |
+| `spoiler` | `Spoiler` | Height-truncated expandable content container |
+| `carousel` | `Carousel`, `CarouselSlide` | Animated media/content slide carousel |
+| `charts` | *All chart modules* | Enables `chart_primitives` and all 9 SVG chart modules |
+| `chart_core` | `chart` module core | Base SVG charting infrastructure |
+| `chart_primitives` | `ChartContainer`, `ChartGrid`, `ChartLegend`, `ChartTooltip` | Shared SVG axes, tooltips, legends, and path generators |
+| `chart_area` | `AreaChart` | Multi-series SVG area chart |
+| `chart_bar` | `BarChart`, `BarChartType` | Grouped and stacked vertical/horizontal bar charts |
+| `chart_line` | `LineChart` | Multi-series linear and smooth spline charts |
+| `chart_pie` | `PieChart`, `DonutChart`, `PieSegment` | Trigonometric SVG pie and donut charts |
+| `chart_radar` | `RadarChart`, `RadarDataPoint` | Multi-dimensional SVG radar chart |
+| `chart_scatter` | `ScatterChart`, `BubbleChart`, `ScatterPoint` | Cartesian scatter and bubble plots |
+| `chart_sparkline` | `Sparkline`, `TrendDirection` | Compact inline telemetry sparkline |
+| `chart_gauge` | `GaugeChart`, `RadialBar` | Radial gauge and progress arc meters |
+| `chart_heatmap` | `Heatmap`, `CalendarHeatmap`, `HeatmapCell` | Matrix and calendar activity heatmaps |
+| `avatar` | `Avatar`, `AvatarGroup`, `AvatarSize`, `PresenceStatus` | User avatars with presence status and initials fallback |
+| `chat` | `MessageBubble`, `BubbleDirection`, `DeliveryStatus` | Messaging bubbles with timestamps and delivery state |
+| `attachment_card` | `AttachmentCard` | File attachment card with progress bar and quick actions |
+| `contact_card` | `ContactCard` | Contact summary card with avatar, presence, and actions |
+| `document_card` | `DocumentCard` | Document preview card with file metadata and actions |
+| `media_card` | `MediaCard`, `CardActionArea` | Fixed-aspect media card with hover lift and overlay |
+| `facepile` | `Facepile` | Overlapping avatar stack with `+N` overflow counter |
+| `activity_feed` | `ActivityFeed`, `ActivityItem`, `ActivityEvent`, `ActivityComment` | Collaborative activity timeline with inline comments |
+| `rich_text` | `RichTextEditor`, `RichTextMode`, `RichTextToolbar`, `RichTextCommand` | WYSIWYG / Markdown / Split rich text editor with modular toolbar |
+| `code_highlight` | `CodeHighlight`, `CodeBlock`, `tokenize_line` | Multi-language syntax-highlighted code viewer with line numbers |
+| `close_button` | `CloseButton`, `CloseButtonSize`, `CloseButtonVariant` | Accessible close button primitive |
+| `copy_button` | `CopyButton` | Clipboard copy button with timed confirmation state |
+| `highlight` | `Highlight` | Substring search match highlighter |
+| `marquee_selection` | `MarqueeSelection`, `MarqueeRect` | Pointer-drag elastic selection rectangle |
 
 ---
 
-## 🖼️ Espositore (`showcase/`)
+## Showcase (`showcase/`)
 
-L'espositore è un'applicazione web Dioxus che mostra una pagina dedicata per ogni componente UI, con anteprima dal vivo, controlli interattivi ed esempi di codice.
+The interactive showcase provides live playgrounds, RSX code snippets, and API props documentation across **9 balanced English categories**:
 
-### Avviare l'Espositore
+1. **Overview & Foundations**
+2. **Layout & Surfaces**
+3. **Navigation**
+4. **Inputs & Forms**
+5. **Data Display**
+6. **Feedback & Status**
+7. **Overlays & Floating**
+8. **Rich Content & Collaboration**
+9. **Hooks & Utilities**
 
-Dalla cartella `showcase`:
+### Run the Showcase
+
 ```bash
 cd showcase
 dx serve
 ```
 
-Oppure direttamente dalla root del workspace:
+Or from the workspace root:
+
 ```bash
 dx serve -p showcase
 ```

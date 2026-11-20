@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-/// Dimensioni disponibili per la barra di avanzamento.
+/// Available sizes for the progress bar.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ProgressSize {
     Sm,
@@ -20,7 +20,7 @@ impl ProgressSize {
     }
 }
 
-/// Varianti cromatiche semantiche per `Progress`.
+/// Semantic color variants for `Progress`.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ProgressVariant {
     #[default]
@@ -42,7 +42,7 @@ impl ProgressVariant {
     }
 }
 
-/// Componente ProgressBar / Progress per visualizzare avanzamento upload, transfer chunk e scansioni beacon.
+/// ProgressBar / Progress component for displaying upload progress, chunk transfers, and beacon scans.
 #[component]
 pub fn ProgressBar(
     #[props(default = 0.0)] value: f32,
@@ -58,17 +58,7 @@ pub fn ProgressBar(
     let variant_class = variant.scss_class();
     let indeterminate_class = if indeterminate { "sd-progress--indeterminate" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("progress").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("progress", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("progress", &class);
 
     let display_label = if let Some(lbl) = label {
         lbl

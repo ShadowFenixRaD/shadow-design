@@ -19,55 +19,55 @@ pub fn NumberInputPage() -> Element {
             name: "value",
             r#type: "Signal<f64>",
             default: "-",
-            description: "Signal reattivo bidirezionale che memorizza il valore numerico corrente",
+            description: "Two-way reactive signal storing the current numeric value",
         },
         PropRow {
             name: "step",
             r#type: "f64",
             default: "1.0",
-            description: "Passo di incremento e decremento tramite pulsanti stepper e frecce da tastiera",
+            description: "Increment and decrement step via stepper buttons and keyboard arrows",
         },
         PropRow {
             name: "min",
             r#type: "Option<f64>",
             default: "None",
-            description: "Limite minimo consentito per il valore",
+            description: "Minimum allowed limit for value",
         },
         PropRow {
             name: "max",
             r#type: "Option<f64>",
             default: "None",
-            description: "Limite massimo consentito per il valore",
+            description: "Maximum allowed limit for value",
         },
         PropRow {
             name: "precision",
             r#type: "usize",
             default: "0",
-            description: "Numero di cifre decimali dopo la virgola (es. 2 per prezzi monetari)",
+            description: "Number of decimal digits after point (e.g. 2 for monetary prices)",
         },
         PropRow {
             name: "prefix",
             r#type: "Option<String>",
             default: "None",
-            description: "Prefisso visivo visualizzato prima dell'input (es. '$', '€', '#')",
+            description: "Visual prefix displayed before input (e.g. '$', '€', '#')",
         },
         PropRow {
             name: "suffix",
             r#type: "Option<String>",
             default: "None",
-            description: "Suffisso visivo visualizzato dopo l'input (es. '%', 'px', 'ms')",
+            description: "Visual suffix displayed after input (e.g. '%', 'px', 'ms')",
         },
         PropRow {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita il campo di input e i pulsanti stepper",
+            description: "Disables input field and stepper buttons",
         },
         PropRow {
             name: "error",
             r#type: "Option<String>",
             default: "None",
-            description: "Messaggio di errore visualizzato sotto il campo con bordo cremisi",
+            description: "Error message displayed below field with crimson border",
         },
     ];
 
@@ -75,7 +75,7 @@ pub fn NumberInputPage() -> Element {
 let mut price = use_signal(|| 49.99);
 
 NumberInput {
-    label: "Quantità ordine".to_string(),
+    label: "Order quantity".to_string(),
     value: quantity,
     step: 1.0,
     min: Some(1.0),
@@ -83,7 +83,7 @@ NumberInput {
 }
 
 NumberInput {
-    label: "Prezzo unitario".to_string(),
+    label: "Unit price".to_string(),
     value: price,
     prefix: Some("€".to_string()),
     suffix: Some("EUR".to_string()),
@@ -96,7 +96,7 @@ NumberInput {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "NumberInput / SpinButton" }
-                Text { dimmed: true, size: TextSize::Sm, "Controllo numerico con stepper su/giù, precisione decimale, limiti min/max, supporto per prefisso/suffisso e navigazione da tastiera (ArrowUp / ArrowDown)." }
+                Text { dimmed: true, size: TextSize::Sm, "Numeric control with up/down steppers, decimal precision, min/max limits, prefix/suffix support, and keyboard navigation (ArrowUp / ArrowDown)." }
             }
 
             FeatureBanner { feature_name: "number_input" }
@@ -105,21 +105,21 @@ NumberInput {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Preview
-                        div { class: "p-6 rounded-xl bg-[#060608] border border-white/[0.08] flex flex-col gap-6 shadow-inner",
+                        div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] flex flex-col gap-6 shadow-inner",
                             NumberInput {
-                                label: "Quantità (Intero standard)".to_string(),
+                                label: "Quantity (Standard Integer)".to_string(),
                                 value: quantity,
                                 step: step_val(),
                                 min: Some(0.0),
                                 max: Some(100.0),
                                 precision: precision_val(),
                                 disabled: is_disabled(),
-                                error: if has_error() { Some("Quantità non valida".to_string()) } else { None },
-                                help_text: Some(format!("Valore corrente: {}", quantity())),
+                                error: if has_error() { Some("Invalid quantity".to_string()) } else { None },
+                                help_text: Some(format!("Current value: {}", quantity())),
                             }
 
                             NumberInput {
-                                label: "Prezzo con Valuta".to_string(),
+                                label: "Price with Currency".to_string(),
                                 value: price,
                                 prefix: Some("€".to_string()),
                                 suffix: Some("EUR".to_string()),
@@ -130,7 +130,7 @@ NumberInput {
                             }
 
                             NumberInput {
-                                label: "Percentuale CPU".to_string(),
+                                label: "CPU Percentage".to_string(),
                                 value: percentage,
                                 suffix: Some("%".to_string()),
                                 step: 5.0,
@@ -143,13 +143,13 @@ NumberInput {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Step Incremento:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Increment Step:" }
                                 div { class: "flex gap-2",
                                     for s in [1.0, 5.0, 10.0] {
                                         button {
                                             r#type: "button",
                                             class: if step_val() == s {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -161,13 +161,13 @@ NumberInput {
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Precisione Decimali:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Decimal Precision:" }
                                 div { class: "flex gap-2",
                                     for p in [0, 1, 2] {
                                         button {
                                             r#type: "button",
                                             class: if precision_val() == p {
-                                                "px-2.5 py-1 rounded bg-purple-950/80 text-purple-200 border border-purple-500/40 font-bold cursor-pointer"
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
                                             } else {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
@@ -181,12 +181,12 @@ NumberInput {
                             div { class: "pt-2 flex flex-col gap-2 border-t border-white/[0.06]",
                                 Checkbox {
                                     checked: is_disabled,
-                                    label: "Disabilitato".to_string(),
+                                    label: "Disabled".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                                 Checkbox {
                                     checked: has_error,
-                                    label: "Stato Errore".to_string(),
+                                    label: "Error State".to_string(),
                                     size: CheckboxSize::Sm,
                                 }
                             }

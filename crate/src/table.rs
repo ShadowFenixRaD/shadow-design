@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use dioxus::prelude::*;
 
-/// Allineamento del testo e del contenuto all'interno delle celle della tabella.
+/// Text and content alignment inside table cells.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum TableAlign {
@@ -22,7 +22,7 @@ impl TableAlign {
     }
 }
 
-/// Direzione dell'ordinamento per le colonne di una tabella.
+/// Sort direction for table columns.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum SortDirection {
@@ -52,7 +52,7 @@ impl SortDirection {
     }
 }
 
-/// Contenitore principale per tabelle semantiche ad alte prestazioni.
+/// Main container for high-performance semantic tables.
 #[component]
 pub fn Table(
     #[props(default)] striped: bool,
@@ -70,17 +70,7 @@ pub fn Table(
     let compact_class = if compact { "sd-table--compact" } else { "" };
     let sticky_class = if sticky_header { "sd-table--sticky-header" } else { "" };
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let base_override = theme_val.resolve_component_base("table").unwrap_or("");
-    #[cfg(feature = "theme")]
-    let class_modifiers = theme_val.resolve_class_modifiers("table", &class);
-
-    #[cfg(not(feature = "theme"))]
-    let base_override = "";
-    #[cfg(not(feature = "theme"))]
-    let class_modifiers = String::new();
+    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("table", &class);
 
     let combined_table_class = format!(
         "sd-table {striped_class} {bordered_class} {hover_class} {compact_class} {sticky_class} {base_override} {class_modifiers} {class}"
@@ -98,7 +88,7 @@ pub fn Table(
     }
 }
 
-/// Intestazione della tabella (`<thead>`).
+/// Table header (`<thead>`).
 #[component]
 pub fn TableHeader(
     #[props(default)] class: String,
@@ -112,7 +102,7 @@ pub fn TableHeader(
     }
 }
 
-/// Corpo della tabella (`<tbody>`).
+/// Table body (`<tbody>`).
 #[component]
 pub fn TableBody(
     #[props(default)] class: String,
@@ -126,7 +116,7 @@ pub fn TableBody(
     }
 }
 
-/// Piè di pagina della tabella (`<tfoot>`).
+/// Table footer (`<tfoot>`).
 #[component]
 pub fn TableFooter(
     #[props(default)] class: String,
@@ -140,7 +130,7 @@ pub fn TableFooter(
     }
 }
 
-/// Singola riga della tabella (`<tr>`) con supporto a stato selezionato e interattività click.
+/// Single table row (`<tr>`) supporting selected state and click interactivity.
 #[component]
 pub fn TableRow(
     #[props(default)] selected: bool,
@@ -164,7 +154,7 @@ pub fn TableRow(
     }
 }
 
-/// Singola cella della tabella: cella dati (`<td>`) o intestazione (`<th>`), con supporto ad allineamento e ordinamento interattivo.
+/// Single table cell: data cell (`<td>`) or header cell (`<th>`), supporting alignment and interactive sorting.
 #[component]
 pub fn TableCell(
     #[props(default)] is_header: bool,
@@ -230,13 +220,13 @@ pub fn TableCell(
     }
 }
 
-/// Funzione di render per una cella della tabella.
+/// Render function for a table cell.
 pub type TableCellRender<T> = Arc<dyn Fn(&T) -> Element + Send + Sync>;
 
-/// Funzione comparatore per l'ordinamento di due righe della tabella.
+/// Comparator function for sorting two table rows.
 pub type TableComparator<T> = Arc<dyn Fn(&T, &T) -> std::cmp::Ordering + Send + Sync>;
 
-/// Definizione di colonna per il componente `DataTable`.
+/// Column definition for the `DataTable` component.
 #[derive(Clone)]
 pub struct DataTableColumn<T: 'static> {
     pub key: String,
@@ -338,8 +328,8 @@ impl<T: 'static> DataTableColumn<T> {
     }
 }
 
-/// Componente DataTable generico su tipo riga `T`.
-/// Include ordinamento interattivo, paginazione dinamica, stato vuoto e overlay di caricamento.
+/// Generic DataTable component over row type `T`.
+/// Includes interactive sorting, dynamic pagination, empty state, and loading overlay.
 #[component]
 pub fn DataTable<T: Clone + PartialEq + 'static>(
     data: Vec<T>,
@@ -373,7 +363,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
 
     let current_page = page.map(|p| p()).unwrap_or(1);
 
-    // Ordinamento client-side se è attiva una chiave di ordinamento e la colonna fornisce un comparatore
+    // Client-side sorting when a sort key is active and the column provides a comparator
     let sorted_data = if let (Some(k), dir) = (&active_sort_key, active_sort_dir) {
         if dir != SortDirection::None {
             if let Some(col) = columns.iter().find(|c| &c.key == k) {
@@ -405,7 +395,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
     let total = total_items.unwrap_or(sorted_data.len());
     let total_pages = if total == 0 { 1 } else { total.div_ceil(safe_page_size) };
 
-    // Slice dei dati per paginazione client-side se total_items non è fornito
+    // Slice data for client-side pagination when total_items is not provided
     let display_items = if total_items.is_none() && sorted_data.len() > safe_page_size {
         let start = (current_page.saturating_sub(1)) * safe_page_size;
         let end = (start + safe_page_size).min(sorted_data.len());
@@ -424,7 +414,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                 div {
                     class: "sd-data-table__loading-overlay",
                     div { class: "sd-data-table__loading-spinner" }
-                    span { class: "sd-data-table__loading-text", "Caricamento dati..." }
+                    span { class: "sd-data-table__loading-text", "Loading data..." }
                 }
             }
 
@@ -510,7 +500,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                 if let Some(empty) = empty_state {
                                     {empty}
                                 } else {
-                                    div { class: "text-zinc-500 py-6 text-sm font-mono", "Nessun dato disponibile" }
+                                    div { class: "text-zinc-500 py-6 text-sm font-mono", "No data available" }
                                 }
                             }
                         }
@@ -548,15 +538,15 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                 }
             }
 
-            // Barra di paginazione se page è fornito
+            // Pagination bar if page is provided
             if let Some(mut p_sig) = page {
                 div { class: "sd-data-table__pagination flex items-center justify-between px-4 py-3 border-t border-white/[0.08] text-xs text-zinc-400 font-mono",
                     div {
-                        "Elementi: "
+                        "Items: "
                         span { class: "text-zinc-200 font-semibold", "{total}" }
-                        " • Pagina "
+                        " • Page "
                         span { class: "text-zinc-200 font-semibold", "{current_page}" }
-                        " di "
+                        " of "
                         span { class: "text-zinc-200 font-semibold", "{total_pages}" }
                     }
                     div { class: "flex items-center gap-1.5",
