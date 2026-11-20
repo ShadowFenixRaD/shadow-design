@@ -265,6 +265,50 @@ impl From<Element> for SvgIcon {
     }
 }
 
+#[cfg(feature = "icons")]
+impl From<::icons::IconType> for SvgIcon {
+    fn from(icon: ::icons::IconType) -> Self {
+        Self::Custom(rsx! {
+            ::icons::DioxusIcon { icon }
+        })
+    }
+}
+
+#[cfg(feature = "icons")]
+impl SvgIcon {
+    /// Creates an `SvgIcon` from an `icons::IconType`.
+    #[must_use]
+    pub fn from_icons(icon: ::icons::IconType) -> Self {
+        Self::from(icon)
+    }
+}
+
+#[cfg(feature = "dioxus_icons")]
+pub use ::dioxus_icons;
+
+#[cfg(feature = "dioxus_icons")]
+impl SvgIcon {
+    /// Creates an `SvgIcon` from a `dioxus-icons` component element.
+    #[must_use]
+    pub fn from_dioxus_icons(element: Element) -> Self {
+        Self::Custom(element)
+    }
+}
+
+#[cfg(feature = "dioxus_icon_component")]
+impl SvgIcon {
+    /// Creates an `SvgIcon` from a `dioxus-icon-component` `IconShape`.
+    #[must_use]
+    pub fn from_icon_shape<T>(icon: T) -> Self
+    where
+        T: ::dioxus_icon_component::IconShape + Clone + PartialEq + 'static,
+    {
+        Self::Custom(rsx! {
+            ::dioxus_icon_component::Icon { icon }
+        })
+    }
+}
+
 /// Component for polymorphic rendering of `SvgIcon`.
 #[component]
 pub fn RenderSvgIcon(
