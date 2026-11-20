@@ -14,81 +14,81 @@ pub fn AccordionPage() -> Element {
             name: "multiple",
             r#type: "bool",
             default: "false",
-            description: "Consente l'espansione contemporanea di più pannelli contemporaneamente",
+            description: "Allows expanding multiple panels simultaneously",
         },
         PropRow {
             name: "variant",
             r#type: "AccordionVariant",
             default: "Default",
-            description: "Stile visivo: Default (linee divisorie), Contained (pannello unificato), Separated (card staccate)",
+            description: "Visual style: Default (divider lines), Contained (unified panel), Separated (detached cards)",
         },
         PropRow {
             name: "value",
             r#type: "Option<Signal<Vec<String>>>",
             default: "None",
-            description: "Signal esterno per controllo bidirezionale e reattivo degli elementi aperti",
+            description: "External signal for bidirectional reactive control of open items",
         },
         PropRow {
             name: "default_value",
             r#type: "Option<Vec<String>>",
             default: "None",
-            description: "Valori degli elementi aperti inizialmente in modalità non controllata",
+            description: "Initially open item values in uncontrolled mode",
         },
         PropRow {
             name: "AccordionItem.value",
             r#type: "String",
             default: "-",
-            description: "Identificatore univoco del pannello per l'associazione con stato ed eventi",
+            description: "Unique panel identifier used to associate state and events",
         },
         PropRow {
             name: "AccordionItem.disabled",
             r#type: "bool",
             default: "false",
-            description: "Disabilita l'interazione sul pannello mantenendone la visibilità",
+            description: "Disables interaction on the panel while keeping it visible",
         },
         PropRow {
             name: "AccordionControl.icon",
             r#type: "Option<IconKind>",
             default: "None",
-            description: "Icona SVG nativa visualizzata prima del testo dell'intestazione",
+            description: "Native SVG icon rendered before the header text",
         },
         PropRow {
             name: "Collapsible.open",
-            r#type: "Signal<bool>",
-            default: "-",
-            description: "Signal per collassare ed espandere fluidamente qualsiasi elemento arbitrario",
+            r#type: "Option<Signal<bool>>",
+            default: "None",
+            description: "Optional signal to smoothly collapse and expand any arbitrary element (uncontrolled if omitted)",
         },
     ];
 
-    let code_snippet = r#"// Accordion con supporto a espansione multipla e stili separati
+    let code_snippet = r#"// Accordion supporting multiple expansion and separated styles
 Accordion {
     multiple: true,
     variant: AccordionVariant::Separated,
     default_value: vec!["mesh-routing".into()],
 
     AccordionItem { value: "mesh-routing".into(),
-        AccordionControl { icon: Some(IconKind::Radio), "Routing Mesh & P2P" }
+        AccordionControl { icon: Some(IconKind::Radio), "Mesh & P2P Routing" }
         AccordionPanel {
-            p { "Gestione topologia peer-to-peer crittografata con scambio chiavi Noise." }
+            p { "Encrypted peer-to-peer topology management with Noise key exchange." }
         }
     }
 
     AccordionItem { value: "security".into(),
-        AccordionControl { icon: Some(IconKind::Eye), "Sicurezza Crittografica" }
+        AccordionControl { icon: Some(IconKind::Eye), "Cryptographic Security" }
         AccordionPanel {
-            p { "Algoritmi Ed25519 e ChaCha20-Poly1305 a prova di manomissione." }
+            p { "Tamper-proof Ed25519 and ChaCha20-Poly1305 algorithms." }
         }
     }
 
     AccordionItem { value: "backup".into(), disabled: true,
-        AccordionControl { icon: Some(IconKind::Terminal), "Snapshot Cluster (Disabilitato)" }
+        AccordionControl { icon: Some(IconKind::Terminal), "Cluster Snapshot (Disabled)" }
         AccordionPanel {
-            p { "Modulo non attivo sul nodo corrente." }
+            p { "Module not active on the current node." }
         }
     }
 }
 
-// Primitiva indipendente Collapsible
+// Standalone Collapsible primitive
 Collapsible { open: is_open,
     p { "Fluid independent collapsible content..." }
 }"#
@@ -98,7 +98,7 @@ Collapsible { open: is_open,
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Accordion & Collapsible" }
-                Text { dimmed: true, size: TextSize::Sm, "Pannelli espandibili a fisarmonica conformi a WAI-ARIA con animazioni ottiche fluide, rotazione del chevron e tre varianti di superficie." }
+                Text { dimmed: true, size: TextSize::Sm, "WAI-ARIA compliant expandable accordion panels with smooth optical animations, chevron rotation, and three surface variants." }
             }
 
             FeatureBanner { feature_name: "accordion" }
@@ -106,10 +106,10 @@ Collapsible { open: is_open,
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] shadow-xl space-y-6",
-                        // Toolbar interattiva per playground
+                        // Interactive playground toolbar
                         div { class: "flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.06]",
                             div { class: "flex items-center gap-3",
-                                span { class: "text-xs font-mono text-zinc-400 uppercase", "Variante:" }
+                                span { class: "text-xs font-mono text-zinc-400 uppercase", "Variant:" }
                                 div { class: "flex items-center gap-1.5",
                                     button {
                                         r#type: "button",
@@ -144,36 +144,36 @@ Collapsible { open: is_open,
                             div { class: "flex items-center gap-2",
                                 Switch {
                                     checked: is_multiple,
-                                    label: "Espansione Multipla".to_string(),
+                                    label: "Multiple Expansion".to_string(),
                                 }
                             }
                         }
 
-                        // Accordion dimostrativo
+                        // Demo accordion
                         Accordion {
                             multiple: is_multiple(),
                             variant: variant(),
                             default_value: vec!["mesh-routing".to_string()],
 
                             AccordionItem { value: "mesh-routing".to_string(),
-                                AccordionControl { icon: Some(IconKind::Radio), "Architettura di Rete & Mesh Routing" }
+                                AccordionControl { icon: Some(IconKind::Radio), "Network Architecture & Mesh Routing" }
                                 AccordionPanel {
-                                    p { class: "text-zinc-300", "La rete Shadowfenix impiega un protocollo peer-to-peer a maglia con routing ad anello Kademlia distribuito e crittografia hop-by-hop." }
-                                    p { class: "text-xs text-zinc-500 mt-2 font-mono", "Latenza tipica: < 12ms • Algoritmo: Kademlia DHT" }
+                                    p { class: "text-zinc-300", "The Shadowfenix network uses a mesh peer-to-peer protocol with distributed Kademlia ring routing and hop-by-hop encryption." }
+                                    p { class: "text-xs text-zinc-500 mt-2 font-mono", "Typical latency: < 12ms • Algorithm: Kademlia DHT" }
                                 }
                             }
 
                             AccordionItem { value: "security-keys".to_string(),
-                                AccordionControl { icon: Some(IconKind::Eye), "Crittografia & Firme Ed25519" }
+                                AccordionControl { icon: Some(IconKind::Eye), "Cryptography & Ed25519 Signatures" }
                                 AccordionPanel {
-                                    p { class: "text-zinc-300", "Ogni transazione e messaggio scambiato nel cluster viene firmato asimmetricamente tramite chiavi Curve25519 ad altissima velocità." }
+                                    p { class: "text-zinc-300", "Every transaction and message exchanged in the cluster is asymmetrically signed using high-speed Curve25519 keys." }
                                 }
                             }
 
                             AccordionItem { value: "storage-cluster".to_string(),
-                                AccordionControl { icon: Some(IconKind::Box), "Storage Replicato Distribuito" }
+                                AccordionControl { icon: Some(IconKind::Box), "Distributed Replicated Storage" }
                                 AccordionPanel {
-                                    p { class: "text-zinc-300", "Archiviazione a oggetti decentralizzata con sharding deterministico e correzione automatica degli errori Reed-Solomon." }
+                                    p { class: "text-zinc-300", "Decentralized object storage with deterministic sharding and automatic Reed-Solomon error correction." }
                                 }
                             }
 

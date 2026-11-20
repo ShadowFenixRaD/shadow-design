@@ -176,8 +176,8 @@ pub fn Layout() -> Element {
                     div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
                         button {
                             r#type: "button",
-                            title: "Cambia schema cromatico (Dark / Light)",
-                            aria_label: "Cambia schema cromatico (Dark / Light)",
+                            title: "Toggle color scheme (Dark / Light)",
+                            aria_label: "Toggle color scheme (Dark / Light)",
                             class: format!("flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", seg_inactive_class),
                             onclick: move |_| {
                                 let next = match color_scheme {
@@ -194,7 +194,7 @@ pub fn Layout() -> Element {
                         }
                     }
 
-                    // Link Rapido Theme Builder
+                    // Quick Link to Theme Builder
                     div { class: "pl-1",
                         Link {
                             to: Route::ThemeBuilderPage {},
@@ -206,9 +206,9 @@ pub fn Layout() -> Element {
                 }
             }
 
-            // Layout Principale con Sidebar e Contenuto (Inline a sinistra, non overlay)
+            // Main Layout with Sidebar and Content (Inline left, non-overlay)
             div { class: "flex-1 flex max-w-7xl w-full mx-auto min-w-0",
-                // Sidebar Desktop/Mobile a sinistra (non overlay, comprimibile)
+                // Left Desktop/Mobile Sidebar (non-overlay, collapsible)
                 aside {
                     class: format!(
                         "{} flex flex-col gap-6 shrink-0 sticky top-[64px] h-[calc(100vh-64px)] overflow-y-auto transition-all duration-200 {}",
@@ -239,17 +239,17 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
 
     rsx! {
         div { class: "flex flex-col gap-5 w-full h-full",
-            // Barra superiore sidebar con bottone comprimi/espandi
+            // Top sidebar bar with collapse/expand button
             div {
                 class: format!("flex items-center pb-2 border-b border-white/[0.06] {}", if collapsed { "justify-center" } else { "justify-between" }),
                 if !collapsed {
-                    span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigazione" }
+                    span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigation" }
                 }
                 button {
                     r#type: "button",
                     class: "p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer",
                     onclick: move |_| on_toggle.call(()),
-                    title: if collapsed { "Espandi barra laterale" } else { "Comprimi barra laterale" },
+                    title: if collapsed { "Expand sidebar" } else { "Collapse sidebar" },
                     Icon {
                         kind: if collapsed { IconKind::ChevronRight } else { IconKind::ChevronLeft },
                         size: 15,

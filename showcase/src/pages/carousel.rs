@@ -11,42 +11,42 @@ pub fn CarouselPage() -> Element {
         PropRow {
             name: "slide_count",
             r#type: "usize",
-            default: "-",
-            description: "Numero complessivo di diapositive nel carosello",
+            default: "0",
+            description: "Total number of slides in the carousel",
         },
         PropRow {
             name: "loop",
             r#type: "bool",
             default: "true",
-            description: "Ciclo infinito automatico tra ultima e prima slide",
+            description: "Automatic infinite loop between the last and first slide",
         },
         PropRow {
             name: "with_controls",
             r#type: "bool",
             default: "true",
-            description: "Mostra pulsanti freccia avanti/indietro fluttuanti",
+            description: "Displays floating previous/next arrow buttons",
         },
         PropRow {
             name: "with_indicators",
             r#type: "bool",
             default: "true",
-            description: "Mostra gli indicatori di posizione a punto (dots) in basso",
+            description: "Displays bottom dot position indicators",
         },
         PropRow {
             name: "padded",
             r#type: "bool",
             default: "false",
-            description: "Applica una spaziatura interna protetta tra il contenuto e i bordi/controlli del carosello",
+            description: "Applies protected inner spacing between slide content and carousel edges/controls",
         },
         PropRow {
             name: "CarouselSlide",
             r#type: "Component",
             default: "-",
-            description: "Contenitore della singola diapositiva",
+            description: "Container for an individual slide",
         },
     ];
 
-    let code_snippet = r#"// 1. Carosello con spaziatura protetta per schede e testo
+    let code_snippet = r#"// 1. Carousel with protected spacing for cards and text
 Carousel {
     slide_count: 3,
     padded: true,
@@ -55,7 +55,7 @@ Carousel {
 
     CarouselSlide {
         div { class: "p-8 rounded-xl bg-zinc-950 border border-purple-500/20 text-center",
-            "Scheda con padding dai bordi"
+            "Card with edge padding"
         }
     }
 }
@@ -79,7 +79,7 @@ Carousel {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Carousel" }
-                Text { dimmed: true, size: TextSize::Sm, "Slider a carosello interattivo per schede informative con spaziatura protetta o gallerie immagini full-bleed edge-to-edge." }
+                Text { dimmed: true, size: TextSize::Sm, "Interactive carousel slider for info cards with protected padding or edge-to-edge full-bleed image galleries." }
             }
 
             FeatureBanner { feature_name: "carousel" }
@@ -90,8 +90,8 @@ Carousel {
                         // 1. Content & Card Carousel with Protected Padding
                         div { class: "space-y-3",
                             div { class: "flex items-center justify-between",
-                                span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "1. Carosello Schede con Spaziatura Protetta (padded = true)" }
-                                span { class: "text-[11px] font-mono text-purple-400", "Spazio protetto per controlli e indicatori" }
+                                span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "1. Card Carousel with Protected Padding (padded = true)" }
+                                span { class: "text-[11px] font-mono text-purple-400", "Protected space for controls and indicators" }
                             }
                             Carousel {
                                 slide_count: 3,
@@ -105,8 +105,8 @@ Carousel {
                                 CarouselSlide {
                                     div { class: "p-8 rounded-xl bg-gradient-to-br from-purple-950/50 via-zinc-950 to-black border border-purple-500/20 flex flex-col items-center justify-center text-center space-y-3",
                                         span { class: "px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-[10px] font-mono text-purple-300 font-bold", "Preset 1 / 3" }
-                                        h3 { class: "text-base font-bold text-white", "Estetica Pure SCSS Ultraviolet" }
-                                        p { class: "text-xs text-zinc-400 max-w-md", "Nero profondo con accenti viola scuro, specular highlight e glow per un look d'impatto." }
+                                        h3 { class: "text-base font-bold text-white", "Pure SCSS Ultraviolet Aesthetic" }
+                                        p { class: "text-xs text-zinc-400 max-w-md", "Pure black void with ultraviolet accents, specular highlights, and glow for a sharp visual impact." }
                                     }
                                 }
                                 CarouselSlide {
@@ -129,8 +129,8 @@ Carousel {
                         // 2. Full-Bleed Image Carousel (Edge-to-Edge)
                         div { class: "space-y-3",
                             div { class: "flex items-center justify-between",
-                                span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "2. Carosello Immagini Full-Bleed (padded = false, flush)" }
-                                span { class: "text-[11px] font-mono text-cyan-400", "A tutto schermo / Edge-to-Edge" }
+                                span { class: "text-xs font-mono text-zinc-300 font-semibold uppercase tracking-wider", "2. Full-Bleed Image Carousel (padded = false, flush)" }
+                                span { class: "text-[11px] font-mono text-cyan-400", "Full-width / Edge-to-Edge" }
                             }
                             Carousel {
                                 slide_count: 3,
@@ -145,9 +145,9 @@ Carousel {
                                     div { class: "relative h-64 w-full bg-gradient-to-r from-purple-900 via-indigo-950 to-black flex items-end p-6",
                                         div { class: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" }
                                         div { class: "relative z-10 space-y-1",
-                                            span { class: "text-[10px] font-mono text-purple-400 font-bold uppercase tracking-wider", "Scena Ottica 01" }
-                                            h4 { class: "text-sm font-bold text-white", "Nebulosa Ultraviolet & Dark Cyberpunk" }
-                                            p { class: "text-xs text-zinc-300", "Rendering a tutto bordo senza margini per gallerie fotografiche e banner d'impatto." }
+                                            span { class: "text-[10px] font-mono text-purple-400 font-bold uppercase tracking-wider", "Optical Scene 01" }
+                                            h4 { class: "text-sm font-bold text-white", "Ultraviolet & Dark Cyberpunk Nebula" }
+                                            p { class: "text-xs text-zinc-300", "Edge-to-edge borderless rendering for photo galleries and high-impact banners." }
                                         }
                                     }
                                 }
@@ -155,9 +155,9 @@ Carousel {
                                     div { class: "relative h-64 w-full bg-gradient-to-r from-cyan-900 via-blue-950 to-black flex items-end p-6",
                                         div { class: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" }
                                         div { class: "relative z-10 space-y-1",
-                                            span { class: "text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-wider", "Scena Ottica 02" }
-                                            h4 { class: "text-sm font-bold text-white", "Matrice Spaziale Neon Cyan" }
-                                            p { class: "text-xs text-zinc-300", "Controlli traslucidi con backdrop blur sovrapposti direttamente sull'immagine." }
+                                            span { class: "text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-wider", "Optical Scene 02" }
+                                            h4 { class: "text-sm font-bold text-white", "Neon Cyan Spatial Matrix" }
+                                            p { class: "text-xs text-zinc-300", "Translucent controls with backdrop blur overlaid directly on top of the image." }
                                         }
                                     }
                                 }
@@ -165,9 +165,9 @@ Carousel {
                                     div { class: "relative h-64 w-full bg-gradient-to-r from-emerald-900 via-teal-950 to-black flex items-end p-6",
                                         div { class: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" }
                                         div { class: "relative z-10 space-y-1",
-                                            span { class: "text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider", "Scena Ottica 03" }
-                                            h4 { class: "text-sm font-bold text-white", "Architettura Monolitica Emerald" }
-                                            p { class: "text-xs text-zinc-300", "Transizione fluida dello slider a 60 FPS con indicatore di progresso espanso." }
+                                            span { class: "text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider", "Optical Scene 03" }
+                                            h4 { class: "text-sm font-bold text-white", "Emerald Monolithic Architecture" }
+                                            p { class: "text-xs text-zinc-300", "Smooth 60 FPS slider transition with expanded progress indicator." }
                                         }
                                     }
                                 }

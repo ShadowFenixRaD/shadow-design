@@ -23,31 +23,31 @@ pub fn CardsPage() -> Element {
             name: "id",
             r#type: "Option<String>",
             default: "None",
-            description: "Identificatore univoco HTML per il contenitore.",
+            description: "Unique HTML identifier for the container.",
         },
         PropRow {
             name: "title",
             r#type: "Option<String>",
             default: "None",
-            description: "Titolo primario dell'intestazione (renderizzato in h3).",
+            description: "Primary header title (rendered as an h3).",
         },
         PropRow {
             name: "subtitle",
             r#type: "Option<String>",
             default: "None",
-            description: "Testo secondario sotto al titolo in grigio attenuato.",
+            description: "Secondary text beneath the title in dimmed gray.",
         },
         PropRow {
             name: "avatar",
             r#type: "Option<Element>",
             default: "None",
-            description: "Slot per icona o componente Avatar a sinistra dell'intestazione.",
+            description: "Slot for an icon or Avatar component on the left side of the header.",
         },
         PropRow {
             name: "variant",
             r#type: "CardVariant",
             default: "CardVariant::Default",
-            description: "Variante visiva (Default, Elevated, Interactive, Metric).",
+            description: "Visual variant (Default, Elevated, Interactive, Metric).",
         },
         PropRow {
             name: "shadow",
@@ -59,49 +59,49 @@ pub fn CardsPage() -> Element {
             name: "hover_glow",
             r#type: "bool",
             default: "false",
-            description: "Micro-glow coordinato con il colore del tema attivo al passaggio del mouse.",
+            description: "Micro-glow coordinated with the active theme color on hover.",
         },
         PropRow {
             name: "glow",
             r#type: "Option<bool>",
             default: "None",
-            description: "Controllo esplicito del bagliore ottico della scheda.",
+            description: "Explicit control of the card's optical glow.",
         },
         PropRow {
             name: "onclick / on_click",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Callback di click per CardVariant::Interactive con role='button' e tastiera.",
+            description: "Click callback for CardVariant::Interactive with role='button' and keyboard support.",
         },
         PropRow {
             name: "href",
             r#type: "Option<String>",
             default: "None",
-            description: "URL di destinazione per CardVariant::Interactive tramite link stretched accessibile.",
+            description: "Destination URL for CardVariant::Interactive via an accessible stretched link.",
         },
         PropRow {
             name: "progress",
             r#type: "Option<f32>",
             default: "None",
-            description: "Avanzamento percentuale (0.0 .. 100.0) con barra ProgressBar integrata.",
+            description: "Percentage progress (0.0 .. 100.0) with integrated ProgressBar.",
         },
         PropRow {
             name: "buttons",
             r#type: "Option<Element>",
             default: "None",
-            description: "Slot inferiore per azioni rapide e pulsanti.",
+            description: "Bottom slot for quick actions and buttons.",
         },
         PropRow {
             name: "image",
             r#type: "Option<String>",
             default: "None",
-            description: "Immagine a tutta larghezza in basso con adattamento e ritaglio bordi.",
+            description: "Full-width bottom image with object-fit cover and corner clipping.",
         },
         PropRow {
             name: "image_height",
             r#type: "Option<String>",
             default: "None",
-            description: "Altezza personalizzata opzionale per l'immagine inferiore (es. '160px').",
+            description: "Optional custom height for the bottom image (e.g. '160px').",
         },
         PropRow {
             name: "footer",
@@ -113,19 +113,19 @@ pub fn CardsPage() -> Element {
             name: "overflow_hidden",
             r#type: "bool",
             default: "false",
-            description: "Forza overflow hidden per ritagliare media senza occludere menu dropdown.",
+            description: "Forces overflow: hidden to clip media without occluding dropdown menus.",
         },
         PropRow {
             name: "class",
             r#type: "String",
             default: "\"\"",
-            description: "Classi CSS aggiuntive applicate al contenitore.",
+            description: "Additional CSS classes applied to the container.",
         },
     ];
 
     let code_snippet = r#"Card {
     title: Some("Mesh Node Cluster".to_string()),
-    subtitle: Some("Topologia di rete crittografica P2P".to_string()),
+    subtitle: Some("Encrypted P2P network topology".to_string()),
     variant: CardVariant::Interactive,
     shadow: CardShadow::Lg,
     hover_glow: true,
@@ -134,14 +134,14 @@ pub fn CardsPage() -> Element {
     },
     progress: Some(82.0),
     buttons: rsx! {
-        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Connetti" }
-        Button { size: ButtonSize::Sm, variant: ButtonVariant::Secondary, "Dettagli" }
+        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Connect" }
+        Button { size: ButtonSize::Sm, variant: ButtonVariant::Secondary, "Details" }
     },
     image: Some("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80".to_string()),
     footer: rsx! {
-        span { class: "text-zinc-500", "Ultima sincronizzazione 2 minuti fa" }
+        span { class: "text-zinc-500", "Last synced 2 minutes ago" }
     },
-    p { class: "text-xs text-zinc-300", "Nodo di sincronizzazione Kyber-1024 attivo." }
+    p { class: "text-xs text-zinc-300", "Kyber-1024 synchronization node active." }
 }"#
         .to_string();
 
@@ -150,8 +150,8 @@ pub fn CardsPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Card (Unificata)" }
-                Text { dimmed: true, size: TextSize::Sm, "Superficie modulare avanzata: supporto nativo per avatar, titolo centrato o affiancato, sottotitolo, progress bar, pulsanti d'azione dedicati e cover image inferiore con ritaglio bordi e max-height." }
+                Heading { order: HeadingOrder::H2, "Card (Unified)" }
+                Text { dimmed: true, size: TextSize::Sm, "Advanced modular surface: native support for avatar, centered or inline title, subtitle, progress bar, dedicated action buttons, and bottom cover image with edge clipping and max-height." }
             }
 
             FeatureBanner { feature_name: "card" }
@@ -175,15 +175,15 @@ pub fn CardsPage() -> Element {
                                     None
                                 },
                                 title: if with_title() { Some("Cluster Mesh #07".to_string()) } else { None },
-                                subtitle: if with_subtitle() { Some("Kyber-1024 Post-Quantum • 4 nodi attivi".to_string()) } else { None },
+                                subtitle: if with_subtitle() { Some("Kyber-1024 Post-Quantum • 4 active nodes".to_string()) } else { None },
                                 variant: selected_variant(),
                                 shadow: selected_shadow(),
                                 hover_glow: enable_glow(),
                                 progress: if with_progress() { Some(68.0) } else { None },
                                 buttons: if with_buttons() {
                                     Some(rsx! {
-                                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Sincronizza" }
-                                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Ispeziona" }
+                                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Sync" }
+                                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Inspect" }
                                     })
                                 } else {
                                     None
@@ -194,7 +194,7 @@ pub fn CardsPage() -> Element {
                                     None
                                 },
                                 div { class: "space-y-2",
-                                    p { class: "text-xs text-zinc-300", "Contenuto informativo della card con tipografia ad alto contrasto e bordi ottici calibrati." }
+                                    p { class: "text-xs text-zinc-300", "Card informative content with high-contrast typography and calibrated optical borders." }
                                     Badge { label: "Zero-Knowledge Validated".to_string(), variant: BadgeVariant::Success, dot: true }
                                 }
                             }
@@ -203,7 +203,7 @@ pub fn CardsPage() -> Element {
                         // Configurator
                         div { class: "space-y-4 text-xs font-mono",
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Variante Card:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Card Variant:" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     for v in [CardVariant::Default, CardVariant::Elevated, CardVariant::Interactive, CardVariant::Metric] {
                                         button {
@@ -222,7 +222,7 @@ pub fn CardsPage() -> Element {
                             }
 
                             div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Livello Ombra:" }
+                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Shadow Level:" }
                                 div { class: "flex flex-wrap gap-1.5",
                                     for s in [CardShadow::None, CardShadow::Sm, CardShadow::Md, CardShadow::Lg, CardShadow::Xl] {
                                         button {
@@ -241,7 +241,7 @@ pub fn CardsPage() -> Element {
                             }
 
                             div { class: "pt-2 border-t border-white/[0.06] space-y-2.5",
-                                span { class: "text-zinc-400 block uppercase tracking-wider text-[10px]", "Sezioni Attive:" }
+                                span { class: "text-zinc-400 block uppercase tracking-wider text-[10px]", "Active Sections:" }
                                 div { class: "grid grid-cols-2 gap-2 text-zinc-300",
                                     Checkbox {
                                         checked: with_avatar,
@@ -250,12 +250,12 @@ pub fn CardsPage() -> Element {
                                     }
                                     Checkbox {
                                         checked: with_title,
-                                        label: Some("Titolo".to_string()),
+                                        label: Some("Title".to_string()),
                                         size: CheckboxSize::Sm,
                                     }
                                     Checkbox {
                                         checked: with_subtitle,
-                                        label: Some("Sottotitolo".to_string()),
+                                        label: Some("Subtitle".to_string()),
                                         size: CheckboxSize::Sm,
                                     }
                                     Checkbox {
@@ -265,12 +265,12 @@ pub fn CardsPage() -> Element {
                                     }
                                     Checkbox {
                                         checked: with_buttons,
-                                        label: Some("Bottoni in Basso".to_string()),
+                                        label: Some("Bottom Buttons".to_string()),
                                         size: CheckboxSize::Sm,
                                     }
                                     Checkbox {
                                         checked: with_image,
-                                        label: Some("Immagine in Basso".to_string()),
+                                        label: Some("Bottom Image".to_string()),
                                         size: CheckboxSize::Sm,
                                     }
                                 }
@@ -279,12 +279,12 @@ pub fn CardsPage() -> Element {
                             div { class: "pt-2 border-t border-white/[0.06] space-y-2",
                                 Checkbox {
                                     checked: enable_glow,
-                                    label: Some("Attiva Micro-Glow su Hover".to_string()),
+                                    label: Some("Enable Hover Micro-Glow".to_string()),
                                     size: CheckboxSize::Sm,
                                 }
                                 Checkbox {
                                     checked: with_max_height,
-                                    label: Some("Test Altezza Massima (Taglio Immagine)".to_string()),
+                                    label: Some("Test Max Height (Image Crop)".to_string()),
                                     size: CheckboxSize::Sm,
                                 }
                             }
@@ -301,7 +301,7 @@ pub fn CardsPage() -> Element {
                     variant: CardVariant::Metric,
                     div { class: "flex items-start justify-between gap-3",
                         div { class: "space-y-1.5",
-                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Latenza Media" }
+                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Average Latency" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "1.2 ms" }
                             span { class: "text-[11px] text-emerald-400 font-mono flex items-center gap-1",
                                 Icon { kind: IconKind::Check, size: 12 }
@@ -319,11 +319,11 @@ pub fn CardsPage() -> Element {
                     onclick: move |_| {},
                     div { class: "flex items-start justify-between gap-3",
                         div { class: "space-y-1.5",
-                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Richieste Totali" }
+                            span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Total Requests" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "4.8M" }
                             span { class: "text-[11px] sd-text-accent-bright font-mono flex items-center gap-1",
                                 Icon { kind: IconKind::Layers, size: 12 }
-                                "Hover per micro-glow"
+                                "Hover for micro-glow"
                             }
                         }
                         span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
@@ -339,7 +339,7 @@ pub fn CardsPage() -> Element {
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "99.99%" }
                             span { class: "text-[11px] text-zinc-400 font-mono flex items-center gap-1",
                                 Icon { kind: IconKind::CheckCircle, size: 12 }
-                                "Livello Surface 2"
+                                "Surface Level 2"
                             }
                         }
                         span { class: "p-2.5 rounded-xl bg-zinc-800/60 border border-white/10 text-zinc-300 flex items-center justify-center shrink-0",

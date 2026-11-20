@@ -14,63 +14,63 @@ pub fn InputsPage() -> Element {
     let props = vec![
         PropRow {
             name: "value",
-            r#type: "Signal<String>",
-            default: "-",
-            description: "Signal reattivo bidirezionale Dioxus 0.7 per il valore digitato",
+            r#type: "Option<Signal<String>>",
+            default: "None",
+            description: "Optional Dioxus 0.7 bidirectional reactive signal for the entered value (uncontrolled if omitted)",
         },
         PropRow {
             name: "label",
             r#type: "Option<String>",
             default: "None",
-            description: "Etichetta descrittiva posizionata sopra al campo",
+            description: "Descriptive label positioned above the input field",
         },
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
             default: "None",
-            description: "Testo segnaposto informativo visibile a campo vuoto",
+            description: "Informative placeholder text displayed when the field is empty",
         },
         PropRow {
             name: "clearable",
             r#type: "bool",
             default: "false",
-            description: "Mostra un pulsante per svuotare il campo con un click",
+            description: "Displays a button to clear the input with a single click",
         },
         PropRow {
             name: "left_icon",
             r#type: "Option<SvgIcon>",
             default: "None",
-            description: "Icona SVG a sinistra (modifica automaticamente il padding del testo a 42px evitando collisioni)",
+            description: "Left SVG icon (automatically adjusts text padding to 42px to prevent overlap)",
         },
         PropRow {
             name: "right_icon",
             r#type: "Option<SvgIcon>",
             default: "None",
-            description: "Icona SVG a destra (modifica automaticamente il padding del testo a 42px)",
+            description: "Right SVG icon (automatically adjusts text padding to 42px)",
         },
         PropRow {
             name: "on_left_icon_click",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Handler di click opzionale per rendere l'icona sinistra un pulsante tattile interattivo",
+            description: "Optional click handler making the left icon an interactive tactile button",
         },
         PropRow {
             name: "on_right_icon_click",
             r#type: "Option<EventHandler<MouseEvent>>",
             default: "None",
-            description: "Handler di click opzionale per rendere l'icona destra un pulsante tattile interattivo (es. mostra/nascondi password)",
+            description: "Optional click handler making the right icon an interactive tactile button (e.g. show/hide password)",
         },
         PropRow {
             name: "error",
             r#type: "Option<String>",
             default: "None",
-            description: "Messaggio di errore che attiva il bordo rosso e avvisa l'utente",
+            description: "Error message that activates the red border and alerts the user",
         },
         PropRow {
             name: "help_text",
             r#type: "Option<String>",
             default: "None",
-            description: "Nota o istruzione di supporto visualizzata sotto al campo",
+            description: "Helper note or instructions rendered beneath the field",
         },
     ];
 
@@ -90,7 +90,7 @@ TextInput {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TextInput" }
-                Text { dimmed: true, size: TextSize::Sm, "Campi di testo ad alta precisione con binding reattivo Dioxus 0.7, icone vettoriali SvgIcon premibili (on_left_icon_click / on_right_icon_click) con adattamento spaziale automatico e clear button nativo." }
+                Text { dimmed: true, size: TextSize::Sm, "High-precision text inputs with Dioxus 0.7 reactive binding, clickable SvgIcon vector icons (on_left_icon_click / on_right_icon_click) with automatic spatial padding, and a native clear button." }
             }
 
             FeatureBanner { feature_name: "input" }
@@ -102,26 +102,26 @@ TextInput {
                         div { class: "space-y-4",
                             TextInput {
                                 value: username,
-                                label: "Nome Utente".to_string(),
-                                placeholder: "Inserisci username...".to_string(),
+                                label: "Username".to_string(),
+                                placeholder: "Enter username...".to_string(),
                                 clearable: true,
                                 left_icon: Some(IconKind::Terminal.into()),
-                                help_text: "Identificatore univoco per l'account".to_string(),
+                                help_text: "Unique identifier for the account".to_string(),
                             }
 
                             TextInput {
                                 value: search_query,
-                                label: "Ricerca Rapida".to_string(),
-                                placeholder: "Filtra componenti...".to_string(),
+                                label: "Quick Search".to_string(),
+                                placeholder: "Filter components...".to_string(),
                                 clearable: true,
                                 left_icon: Some(IconKind::Search.into()),
                             }
 
                             TextInput {
                                 value: email,
-                                label: "Indirizzo Email".to_string(),
+                                label: "Email Address".to_string(),
                                 placeholder: "dev@shadowfenix.org".to_string(),
-                                error: if email().is_empty() { Some("L'email è un campo obbligatorio".to_string()) } else { None },
+                                error: if email().is_empty() { Some("Email is a required field".to_string()) } else { None },
                             }
                         }
 
@@ -147,7 +147,7 @@ TextInput {
                                 }
                             }
                             span { class: "text-[11px] text-zinc-500 block leading-normal",
-                                "Ogni modifica digitata e ogni click sull'icona della password aggiorna istantaneamente lo stato reattivo."
+                                "Every keystroke and every click on the password icon instantly updates the reactive state."
                             }
                         }
                     }
@@ -158,16 +158,16 @@ TextInput {
 
             // Password with toggle example
             Card {
-                title: "Esempio Avanzato: Campo Password con Toggle Visibilità".to_string(),
-                subtitle: "Supporto nativo a livello libreria per icone premibili reattive con on_right_icon_click".to_string(),
+                title: "Advanced Example: Password Field with Visibility Toggle".to_string(),
+                subtitle: "Native library-level support for reactive clickable icons with on_right_icon_click".to_string(),
                 div { class: "max-w-md space-y-3",
                     TextInput {
                         value: password,
-                        label: "Password di Accesso".to_string(),
+                        label: "Access Password".to_string(),
                         input_type: if show_password() { "text".to_string() } else { "password".to_string() },
                         right_icon: Some(if show_password() { IconKind::EyeOff.into() } else { IconKind::Eye.into() }),
                         on_right_icon_click: move |_| show_password.set(!show_password()),
-                        help_text: "Clicca sull'icona dell'occhio a destra per mostrare o nascondere la password in chiaro".to_string(),
+                        help_text: "Click the eye icon on the right to show or hide the plaintext password".to_string(),
                     }
                 }
             }

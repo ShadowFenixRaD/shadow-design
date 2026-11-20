@@ -7,50 +7,50 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn AlertDialogPage() -> Element {
     let mut is_danger_open = use_signal(|| false);
     let mut is_info_open = use_signal(|| false);
-    let mut feedback = use_signal(|| "In attesa di azioni utente...".to_string());
+    let mut feedback = use_signal(|| "Waiting for user action...".to_string());
 
     let props = vec![
         PropRow {
             name: "opened",
-            r#type: "Signal<bool>",
-            default: "-",
-            description: "Signal reattivo che controlla la visibilità della finestra di conferma",
+            r#type: "Option<Signal<bool>>",
+            default: "None",
+            description: "Optional reactive signal controlling confirmation dialog visibility (uncontrolled if omitted)",
         },
         PropRow {
             name: "title",
             r#type: "String",
-            default: "-",
-            description: "Titolo di allerta dell'operazione",
+            default: "\"\"",
+            description: "Alert title describing the operation",
         },
         PropRow {
             name: "description",
             r#type: "String",
-            default: "-",
-            description: "Spiegazione chiara dell'azione e delle relative conseguenze",
+            default: "\"\"",
+            description: "Clear explanation of the action and its consequences",
         },
         PropRow {
             name: "confirm_label",
-            r#type: "String",
-            default: "\"Conferma\"",
-            description: "Testo visualizzato sul pulsante primario di conferma",
+            r#type: "Option<String>",
+            default: "None",
+            description: "Optional label for the primary confirm button (defaults to locale \"Confirm\")",
         },
         PropRow {
             name: "cancel_label",
-            r#type: "String",
-            default: "\"Annulla\"",
-            description: "Testo visualizzato sul pulsante secondario di annullamento",
+            r#type: "Option<String>",
+            default: "None",
+            description: "Optional label for the secondary cancel button (defaults to locale \"Cancel\")",
         },
         PropRow {
             name: "is_destructive",
             r#type: "bool",
             default: "true",
-            description: "Se true, applica la palette cremisi di pericolo e l'icona di allerta",
+            description: "If true, applies the crimson danger palette and alert icon",
         },
         PropRow {
             name: "on_confirm",
             r#type: "Option<EventHandler<()>>",
             default: "None",
-            description: "Callback scatenato alla pressione del pulsante di conferma",
+            description: "Callback triggered when the confirm button is pressed",
         },
     ];
 
@@ -59,17 +59,17 @@ pub fn AlertDialogPage() -> Element {
 Button {
     variant: ButtonVariant::Destructive,
     onclick: move |_| opened.set(true),
-    "Elimina Repository"
+    "Delete Repository"
 }
 
 AlertDialog {
     opened: opened,
-    title: "Sei assolutamente sicuro?".to_string(),
-    description: "Questa azione non può essere annullata. La repository e tutti i branch associati verranno rimossi permanentemente dai server.".to_string(),
-    confirm_label: "Elimina definitivamente".to_string(),
-    cancel_label: "Annulla operazione".to_string(),
+    title: "Are you absolutely sure?".to_string(),
+    description: "This action cannot be undone. The repository and all associated branches will be permanently removed from the servers.".to_string(),
+    confirm_label: "Delete permanently".to_string(),
+    cancel_label: "Cancel operation".to_string(),
     is_destructive: true,
-    on_confirm: move |_| println!("Repository eliminata!"),
+    on_confirm: move |_| println!("Repository deleted!"),
 }"#
     .to_string();
 
@@ -77,7 +77,7 @@ AlertDialog {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "AlertDialog / ConfirmDialog" }
-                Text { dimmed: true, size: TextSize::Sm, "Finestra di dialogo bloccante con backdrop e focus trapping per conferme critiche e distruttive o prompt decisionali irreversibili." }
+                Text { dimmed: true, size: TextSize::Sm, "Blocking dialog window with backdrop and focus trapping for critical, destructive confirmations or irreversible decision prompts." }
             }
 
             FeatureBanner { feature_name: "alert_dialog" }
@@ -86,7 +86,7 @@ AlertDialog {
                 preview: rsx! {
                     div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center gap-6 text-center shadow-inner",
                         p { class: "text-xs text-zinc-400 max-w-sm",
-                            "Scegli una delle azioni sottostanti per verificare il comportamento dell'AlertDialog in modalità distruttiva o informativa."
+                            "Choose one of the actions below to test AlertDialog behavior in destructive or confirmation mode."
                         }
 
                         div { class: "flex items-center gap-4 flex-wrap justify-center",
@@ -94,13 +94,13 @@ AlertDialog {
                                 variant: ButtonVariant::Destructive,
                                 left_icon: rsx! { Icon { kind: IconKind::Trash2, size: 15 } },
                                 onclick: move |_| is_danger_open.set(true),
-                                "Azione Distruttiva (Danger)"
+                                "Destructive Action (Danger)"
                             }
                             Button {
                                 variant: ButtonVariant::Primary,
                                 left_icon: rsx! { Icon { kind: IconKind::CheckCircle, size: 15 } },
                                 onclick: move |_| is_info_open.set(true),
-                                "Azione Ordinaria (Confirm)"
+                                "Standard Action (Confirm)"
                             }
                         }
 
@@ -115,29 +115,29 @@ AlertDialog {
                 props: props,
             }
 
-            // Dialog Distruttivo
+            // Destructive Dialog
             AlertDialog {
                 opened: is_danger_open,
-                title: "Eliminare definitivamente la risorsa?".to_string(),
-                description: "Questa azione è irreversibile. Tutti i dati associati, compresi i backup e le credenziali crittografiche, verranno cancellati in modo permanente dai nodi del cluster.".to_string(),
-                confirm_label: "Elimina per sempre".to_string(),
-                cancel_label: "Annulla".to_string(),
+                title: "Permanently delete resource?".to_string(),
+                description: "This action is irreversible. All associated data, including backups and cryptographic credentials, will be permanently erased from the cluster nodes.".to_string(),
+                confirm_label: "Delete Forever".to_string(),
+                cancel_label: "Cancel".to_string(),
                 is_destructive: true,
-                on_confirm: move |_| feedback.set("Confermata eliminazione risorsa!".to_string()),
-                on_cancel: move |_| feedback.set("Operazione di eliminazione annullata.".to_string()),
+                on_confirm: move |_| feedback.set("Resource deletion confirmed!".to_string()),
+                on_cancel: move |_| feedback.set("Deletion operation cancelled.".to_string()),
             }
 
-            // Dialog di Conferma Standard
+            // Standard Confirmation Dialog
             ConfirmDialog {
                 opened: is_info_open,
-                title: "Pubblicare nuova release v0.5.0?".to_string(),
-                description: "La nuova versione del pacchetto shadow-design verrà inviata a crates.io e la documentazione docs.rs verrà generata automaticamente.".to_string(),
-                confirm_label: "Pubblica Release".to_string(),
-                cancel_label: "Modifica ancora".to_string(),
+                title: "Publish new release v0.5.0?".to_string(),
+                description: "The new shadow-design package version will be pushed to crates.io and docs.rs documentation will be generated automatically.".to_string(),
+                confirm_label: "Publish Release".to_string(),
+                cancel_label: "Keep Editing".to_string(),
                 is_destructive: false,
                 icon: Some(IconKind::CheckCircle),
-                on_confirm: move |_| feedback.set("Release v0.5.0 pubblicata con successo!".to_string()),
-                on_cancel: move |_| feedback.set("Pubblicazione rimandata.".to_string()),
+                on_confirm: move |_| feedback.set("Release v0.5.0 published successfully!".to_string()),
+                on_cancel: move |_| feedback.set("Publication postponed.".to_string()),
             }
         }
     }

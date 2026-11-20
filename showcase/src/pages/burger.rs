@@ -11,27 +11,27 @@ pub fn BurgerPage() -> Element {
     let props = vec![
         PropRow {
             name: "opened",
-            r#type: "Signal<bool>",
-            default: "-",
-            description: "Signal reattivo che controlla lo stato aperto (icona a X) o chiuso (hamburger a 3 righe)",
+            r#type: "Option<Signal<bool>>",
+            default: "None",
+            description: "Optional reactive signal controlling open (X icon) or closed (3-bar hamburger) state (uncontrolled if omitted)",
         },
         PropRow {
             name: "size",
             r#type: "BurgerSize",
             default: "BurgerSize::Md",
-            description: "Dimensioni del pulsante (Sm = 18px, Md = 24px, Lg = 32px)",
+            description: "Button dimensions (Sm = 18px, Md = 24px, Lg = 32px)",
         },
         PropRow {
             name: "color",
             r#type: "Option<String>",
             default: "None",
-            description: "Colore personalizzato per le linee del burger",
+            description: "Custom color for the burger lines",
         },
         PropRow {
             name: "aria_label",
             r#type: "String",
             default: "\"Toggle navigation\"",
-            description: "Etichetta accessibile per screen reader",
+            description: "Accessible label for screen readers",
         },
     ];
 
@@ -40,7 +40,7 @@ pub fn BurgerPage() -> Element {
 Burger {
     opened: opened,
     size: BurgerSize::Md,
-    aria_label: "Menu di navigazione".to_string(),
+    aria_label: "Navigation menu".to_string(),
 }"#
     .to_string();
 
@@ -48,7 +48,7 @@ Burger {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Burger" }
-                Text { dimmed: true, size: TextSize::Sm, "Pulsante hamburger animato a 3 linee con transizione ottica fluida in icona di chiusura 'X', ideale per trigger di navigazione mobile e sidebar." }
+                Text { dimmed: true, size: TextSize::Sm, "Animated 3-line hamburger button with smooth optical transition into an 'X' close icon, ideal for mobile navigation and sidebar triggers." }
             }
 
             FeatureBanner { feature_name: "burger" }
@@ -86,10 +86,10 @@ Burger {
                         }
 
                         div { class: "flex items-center gap-2 text-xs font-mono text-zinc-400",
-                            span { "Stato corrente: " }
+                            span { "Current state: " }
                             span {
                                 class: if *opened.read() { "sd-text-accent-bright font-bold" } else { "text-zinc-500" },
-                                if *opened.read() { "Aperto (X)" } else { "Chiuso (Hamburger)" }
+                                if *opened.read() { "Open (X)" } else { "Closed (Hamburger)" }
                             }
                         }
                     }

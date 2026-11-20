@@ -24,37 +24,37 @@ pub fn ChipPage() -> Element {
             name: "checked",
             r#type: "Option<Signal<bool>>",
             default: "None",
-            description: "Signal booleano reattivo per l'uso standalone controllato",
+            description: "Reactive boolean signal for controlled standalone usage",
         },
         PropRow {
             name: "value",
             r#type: "Option<String>",
             default: "None",
-            description: "Identificatore univoco del chip all'interno di un ChipGroup",
+            description: "Unique identifier of the chip within a ChipGroup",
         },
         PropRow {
             name: "variant",
             r#type: "ChipVariant",
             default: "ChipVariant::Filled",
-            description: "Variante visiva del componente: Filled, Outline, Light o Subtle",
+            description: "Visual variant of the component: Filled, Outline, Light, or Subtle",
         },
         PropRow {
             name: "size",
             r#type: "ControlSize",
             default: "ControlSize::Md",
-            description: "Dimensione del chip: Sm (26px), Md (32px), Lg (38px)",
+            description: "Chip size: Sm (26px), Md (32px), Lg (38px)",
         },
         PropRow {
             name: "icon",
             r#type: "Option<IconKind>",
             default: "None",
-            description: "Icona vettoriale personalizzata visualizzata prima dell'etichetta",
+            description: "Custom vector icon displayed before the label",
         },
         PropRow {
             name: "show_check",
             r#type: "bool",
             default: "true",
-            description: "Mostra automaticamente l'icona di spunta con micro-animazione quando selezionato",
+            description: "Automatically shows the animated checkmark icon when selected",
         },
         PropRow {
             name: "disabled",
@@ -66,11 +66,11 @@ pub fn ChipPage() -> Element {
             name: "on_toggle",
             r#type: "Option<EventHandler<bool>>",
             default: "None",
-            description: "Callback invocato ad ogni variazione dello stato di selezione",
+            description: "Callback invoked whenever the selection state changes",
         },
     ];
 
-    let code_snippet = r##"// ChipGroup a selezione multipla
+    let code_snippet = r##"// Multi-select ChipGroup
 let mut tags = use_signal(|| vec!["rust".to_string(), "dioxus".to_string()]);
 
 ChipGroup {
@@ -84,14 +84,14 @@ ChipGroup {
     Chip { value: "web".to_string(), "WebAssembly" }
 }
 
-// Chip Standalone
+// Standalone Chip
 let mut auto_save = use_signal(|| true);
 
 Chip {
     checked: auto_save,
     variant: ChipVariant::Outline,
     icon: Some(IconKind::Sparkles),
-    "Salvataggio Automatico"
+    "Auto Save"
 }"##
         .to_string();
 
@@ -103,9 +103,9 @@ Chip {
             div {
                 Heading { order: HeadingOrder::H2, "Chip & ChipGroup" }
                 Text { dimmed: true, size: TextSize::Sm,
-                    "Elementi interattivi compatti a capsula per filtri, tag, etichette e selezioni categoriche. "
-                    "Supportano micro-glow neon coerente, animazione di spunta, varianti visive (Filled, Outline, Light, Subtle) "
-                    "e raggruppamento singolo o multiplo con ChipGroup."
+                    "Compact interactive pill elements for filters, tags, labels, and categorical selections. "
+                    "Supports theme-coordinated micro-glow, checkmark animation, visual variants (Filled, Outline, Light, Subtle), "
+                    "and single or multiple grouping via ChipGroup."
                 }
             }
 
@@ -123,7 +123,7 @@ Chip {
 
                                 div { class: "flex flex-wrap gap-4 items-center p-4 bg-zinc-950/60 rounded-lg border border-white/5",
                                     div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Variante:" }
+                                        span { class: "text-xs text-zinc-400 mr-2", "Variant:" }
                                         for (v, name) in [
                                             (ChipVariant::Filled, "Filled"),
                                             (ChipVariant::Outline, "Outline"),
@@ -159,7 +159,7 @@ Chip {
 
                                     Checkbox {
                                         checked: play_disabled,
-                                        label: "Disabilitato".to_string(),
+                                        label: "Disabled".to_string(),
                                         size: CheckboxSize::Sm,
                                     }
                                 }
@@ -172,12 +172,12 @@ Chip {
                                             size: *play_size.read(),
                                             disabled: *play_disabled.read(),
                                             icon: Some(IconKind::Sparkles),
-                                            "Chip Interattivo"
+                                            "Interactive Chip"
                                         }
                                     }
 
                                     div { class: "text-xs text-zinc-400 font-mono mt-2",
-                                        "Stato selezionato: "
+                                        "Selected state: "
                                         span { class: "sd-text-accent font-bold", "{play_checked}" }
                                     }
                                 }
@@ -189,9 +189,9 @@ Chip {
                             // Single Select Group
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "ChipGroup (Selezione Singola)" }
+                                    Heading { order: HeadingOrder::H4, "ChipGroup (Single Select)" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Consente la selezione esclusiva di un unico elemento alla volta (radio-style)."
+                                        "Enables exclusive selection of a single item at a time (radio-style)."
                                     }
                                     div { class: "py-2",
                                         ChipGroup {
@@ -205,7 +205,7 @@ Chip {
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
-                                        "Selezionato: [{single_sel_str}]"
+                                        "Selected: [{single_sel_str}]"
                                     }
                                 }
                             }
@@ -213,9 +213,9 @@ Chip {
                             // Multi Select Group
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "ChipGroup (Selezione Multipla)" }
+                                    Heading { order: HeadingOrder::H4, "ChipGroup (Multi Select)" }
                                     Text { dimmed: true, size: TextSize::Sm,
-                                        "Ideale per filtri di ricerca e preferenze con toggle indipendente."
+                                        "Ideal for search filters and preferences with independent toggling."
                                     }
                                     div { class: "py-2",
                                         ChipGroup {
@@ -229,7 +229,7 @@ Chip {
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
-                                        "Selezionati: [{multi_sel_str}]"
+                                        "Selected: [{multi_sel_str}]"
                                     }
                                 }
                             }
@@ -237,7 +237,7 @@ Chip {
                             // Style Variants Matrix
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Varianti di Stile" }
+                                    Heading { order: HeadingOrder::H4, "Style Variants" }
                                     div { class: "flex flex-wrap gap-2.5 pt-2",
                                         Chip { default_checked: true, variant: ChipVariant::Filled, "Filled" }
                                         Chip { default_checked: true, variant: ChipVariant::Outline, "Outline" }
@@ -250,11 +250,11 @@ Chip {
                             // Standalone Toggles & Sizing
                             Card {
                                 div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Scala Dimensionale & Standalone" }
+                                    Heading { order: HeadingOrder::H4, "Size Scale & Standalone" }
                                     div { class: "flex flex-wrap items-center gap-3 pt-2",
-                                        Chip { checked: notify_chip, size: ControlSize::Sm, icon: Some(IconKind::Flame), "Notifiche (Sm)" }
+                                        Chip { checked: notify_chip, size: ControlSize::Sm, icon: Some(IconKind::Flame), "Notifications (Sm)" }
                                         Chip { checked: dark_mode_chip, size: ControlSize::Md, icon: Some(IconKind::Moon), "Dark Mode (Md)" }
-                                        Chip { default_checked: true, size: ControlSize::Lg, icon: Some(IconKind::Shield), "Protetto (Lg)" }
+                                        Chip { default_checked: true, size: ControlSize::Lg, icon: Some(IconKind::Shield), "Protected (Lg)" }
                                     }
                                 }
                             }

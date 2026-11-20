@@ -12,44 +12,44 @@ pub fn CoachmarkPage() -> Element {
         PropRow {
             name: "step",
             r#type: "usize",
-            default: "-",
-            description: "Numero del passo corrente nella sequenza di onboarding (1-indexed)",
+            default: "1",
+            description: "Current step number in the onboarding sequence (1-indexed)",
         },
         PropRow {
             name: "total_steps",
             r#type: "usize",
-            default: "-",
-            description: "Numero totale di passi compresi nel tour guidato",
+            default: "1",
+            description: "Total number of steps included in the guided tour",
         },
         PropRow {
             name: "title",
             r#type: "String",
-            default: "-",
-            description: "Titolo primario del passo di guida",
+            default: "\"\"",
+            description: "Primary title of the guide step",
         },
         PropRow {
             name: "headline",
             r#type: "Option<String>",
             default: "None",
-            description: "Sottotitolo o categoria contestuale evidenziata",
+            description: "Highlighted contextual subtitle or category",
         },
         PropRow {
             name: "on_next",
             r#type: "Option<EventHandler<()>>",
             default: "None",
-            description: "Callback richiamato alla pressione del tasto Avanti o Completa",
+            description: "Callback triggered when pressing Next or Finish",
         },
         PropRow {
             name: "on_prev",
             r#type: "Option<EventHandler<()>>",
             default: "None",
-            description: "Callback richiamato alla pressione del tasto Indietro",
+            description: "Callback triggered when pressing Back",
         },
         PropRow {
             name: "on_dismiss",
             r#type: "Option<EventHandler<()>>",
             default: "None",
-            description: "Callback richiamato quando l'utente chiude la bolla con la X",
+            description: "Callback triggered when the user closes the bubble with the X button",
         },
     ];
 
@@ -58,30 +58,30 @@ pub fn CoachmarkPage() -> Element {
 Coachmark {
     step: step(),
     total_steps: 3,
-    title: "Esplora i Componenti".to_string(),
+    title: "Explore Components".to_string(),
     headline: Some("Quick Navigation".to_string()),
     on_next: move |_| step.set((step() + 1).min(3)),
     on_prev: move |_| step.set((step() - 1).max(1)),
-    on_dismiss: move |_| println!("Guida chiusa"),
-    p { "Usa la barra laterale o la palette Ctrl+K per saltare rapidamente tra le sezioni." }
+    on_dismiss: move |_| println!("Guide closed"),
+    p { "Use the sidebar or the Ctrl+K palette to jump quickly between sections." }
 }"#
     .to_string();
 
     let step_info = match *current_step.read() {
         1 => (
-            "Nuova Esperienza Modulare",
-            "Benvenuto in Shadow Design",
-            "Tutti i componenti sono isolati da feature flags Cargo per consentire bundle WASM estremamente leggeri.",
+            "Modular Experience",
+            "Welcome to Shadow Design",
+            "Every component is isolated behind Cargo feature flags for ultra-lightweight WASM bundles.",
         ),
         2 => (
-            "Palette & Tema Mantine",
-            "Personalizzazione Runtime",
-            "Puoi testare i 5 preset cromatici integrati e modificare border-radius e glow direttamente dalla barra superiore.",
+            "Palette & Theme Engine",
+            "Runtime Customization",
+            "Test the built-in color presets and adjust border-radius and glow directly from the top toolbar.",
         ),
         _ => (
-            "Navigazione & Scorciatoie",
+            "Navigation & Shortcuts",
             "Immediate Productivity",
-            "Premi la scorciatoia Ctrl+K o Cmd+K in qualsiasi momento per filtrare tutti i 50+ componenti ed entrare subito nella demo.",
+            "Press Ctrl+K or Cmd+K at any time to filter all components and jump straight to their demo.",
         ),
     };
 
@@ -89,7 +89,7 @@ Coachmark {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Coachmark / TeachingBubble" }
-                Text { dimmed: true, size: TextSize::Sm, "Bolla di guida passo-passo ancorata a elementi specifici per onboarding utenti, con puntatore, pulsanti Avanti/Indietro e contatore di step." }
+                Text { dimmed: true, size: TextSize::Sm, "Step-by-step teaching bubble anchored to target elements for user onboarding, with pointer, Next/Back buttons, and step counter." }
             }
 
             FeatureBanner { feature_name: "coachmark" }
@@ -107,7 +107,7 @@ Coachmark {
                                         current_step.set(1);
                                         is_tour_active.set(true);
                                     },
-                                    "Riavvia Guida Interattiva"
+                                    "Restart Guided Tour"
                                 }
                             }
                         } else {
