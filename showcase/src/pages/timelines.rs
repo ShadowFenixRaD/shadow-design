@@ -11,46 +11,58 @@ pub fn TimelinesPage() -> Element {
 
     let props = vec![
         PropRow {
+            name: "active",
+            r#type: "usize",
+            default: "0",
+            description: "Index of the currently active milestone in the timeline",
+        },
+        PropRow {
             name: "align",
             r#type: "TimelineAlign",
             default: "TimelineAlign::Left",
-            description: "Allineamento della linea e del testo: Left o Right",
+            description: "Line and content alignment: Left or Right",
         },
         PropRow {
             name: "bullet_size",
             r#type: "u32",
             default: "24",
-            description: "Diametro in pixel del bullet circolare",
+            description: "Diameter in pixels of the circular marker bullet",
+        },
+        PropRow {
+            name: "line_width",
+            r#type: "u32",
+            default: "2",
+            description: "Stroke width in pixels of the connecting line",
         },
         PropRow {
             name: "line_variant",
             r#type: "TimelineLineVariant",
             default: "TimelineLineVariant::Solid",
-            description: "Stile della linea di connessione: Solid o Dashed",
+            description: "Connector line style: Solid or Dashed",
         },
         PropRow {
             name: "state",
             r#type: "Option<TimelineBulletState>",
             default: "None (Default)",
-            description: "Stato del singolo item: Default, Active, Completed, Pending, Error",
+            description: "State of an individual item: Default, Active, Completed, Pending, or Error",
         },
         PropRow {
             name: "bullet",
             r#type: "Option<Element>",
             default: "None",
-            description: "Icona personalizzata renderizzata al centro del bullet",
+            description: "Custom icon rendered at the center of the bullet",
         },
         PropRow {
             name: "title",
             r#type: "Option<String>",
             default: "None",
-            description: "Titolo o intestazione principale dell'evento",
+            description: "Primary title or heading for the timeline event",
         },
         PropRow {
             name: "time",
             r#type: "Option<String>",
             default: "None",
-            description: "Data, orario o badge temporale posizionato a destra",
+            description: "Date, timestamp, or badge positioned to the right",
         },
     ];
 
@@ -58,24 +70,24 @@ pub fn TimelinesPage() -> Element {
     align: TimelineAlign::Left,
     line_variant: TimelineLineVariant::Solid,
     TimelineItem {
-        title: Some("Inizializzazione Nodo Mesh".to_string()),
+        title: Some("Mesh Node Initialization".to_string()),
         time: Some("14:32:01".to_string()),
         state: Some(TimelineBulletState::Completed),
         bullet: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-3.5 h-3.5" } },
-        "Handshake TLS 1.3 completato con il peer gateway."
+        "TLS 1.3 handshake completed with the gateway peer."
     }
     TimelineItem {
-        title: Some("Sincronizzazione Snapshot".to_string()),
-        time: Some("In corso".to_string()),
+        title: Some("Snapshot Synchronization".to_string()),
+        time: Some("In progress".to_string()),
         state: Some(TimelineBulletState::Active),
         bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 sd-text-accent animate-pulse" } },
-        "Verifica crittografica dei blocchi in memoria volatile."
+        "Cryptographic verification of blocks in volatile memory."
     }
     TimelineItem {
-        title: Some("Attivazione Canale Segreto".to_string()),
-        time: Some("In attesa".to_string()),
+        title: Some("Secret Channel Activation".to_string()),
+        time: Some("Pending".to_string()),
         state: Some(TimelineBulletState::Pending),
-        "In attesa del raggiungimento del quorum decentralizzato."
+        "Waiting for decentralized quorum consensus."
     }
 }"#
     .to_string();
@@ -83,8 +95,8 @@ pub fn TimelinesPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Timeline & Cronologia Eventi" }
-                Text { dimmed: true, size: TextSize::Sm, "Tracciamento cronologico di stati ed eventi con connettori continui o tratteggiati, stati di avanzamento e icone contestuali." }
+                Heading { order: HeadingOrder::H2, "Timeline & Event History" }
+                Text { dimmed: true, size: TextSize::Sm, "Chronological tracking of states and events with solid or dashed connectors, progress states, and contextual icons." }
             }
 
             FeatureBanner { feature_name: "timeline" }
@@ -99,87 +111,87 @@ pub fn TimelinesPage() -> Element {
                                 line_variant: line_variant(),
                                 bullet_size: bullet_size(),
                                 TimelineItem {
-                                    title: Some("Nodo Master Connesso".to_string()),
+                                    title: Some("Master Node Connected".to_string()),
                                     time: Some("10:45:00".to_string()),
                                     state: Some(TimelineBulletState::Completed),
                                     bullet: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-3.5 h-3.5" } },
-                                    "Inizializzazione cluster crittografico e generazione chiavi di sessione."
+                                    "Cryptographic cluster initialized and session keys generated."
                                 }
                                 TimelineItem {
-                                    title: Some("Handshake Peer P2P".to_string()),
+                                    title: Some("P2P Peer Handshake".to_string()),
                                     time: Some("10:45:12".to_string()),
                                     state: Some(TimelineBulletState::Completed),
                                     bullet: rsx! { Icon { kind: IconKind::Lock, class: "w-3.5 h-3.5" } },
-                                    "Autenticazione mutua con 8 nodi vicini tramite ED25519."
+                                    "Mutual authentication with 8 neighboring nodes via Ed25519."
                                 }
                                 TimelineItem {
-                                    title: Some("Sincronizzazione Ledger".to_string()),
-                                    time: Some("In corso".to_string()),
+                                    title: Some("Ledger Synchronization".to_string()),
+                                    time: Some("In progress".to_string()),
                                     state: Some(TimelineBulletState::Active),
                                     bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 animate-pulse" } },
-                                    "Download dei blocchi mancanti dal quorum di rete decentralizzato."
+                                    "Downloading missing blocks from the decentralized network quorum."
                                 }
                                 TimelineItem {
-                                    title: Some("Verifica Integrità Snapshot".to_string()),
-                                    time: Some("In coda".to_string()),
+                                    title: Some("Snapshot Integrity Check".to_string()),
+                                    time: Some("Queued".to_string()),
                                     state: Some(TimelineBulletState::Pending),
-                                    "Calcolo checksum SHA-256 e verifica di consistenza."
+                                    "SHA-256 checksum computation and consistency verification."
                                 }
                                 TimelineItem {
-                                    title: Some("Canale Anonimo Compromesso".to_string()),
-                                    time: Some("Segnalato".to_string()),
+                                    title: Some("Anonymous Channel Compromised".to_string()),
+                                    time: Some("Flagged".to_string()),
                                     state: Some(TimelineBulletState::Error),
                                     bullet: rsx! { Icon { kind: IconKind::AlertTriangle, class: "w-3.5 h-3.5 text-rose-400" } },
-                                    "Rilevata incoerenza di firma sul relay #07: isolamento immediato."
+                                    "Signature mismatch detected on relay #07: immediate isolation triggered."
                                 }
                             }
                         }
 
                         // Controls
                         div { class: "p-6 rounded-xl bg-zinc-950/60 border border-white/[0.08] space-y-5 text-sm",
-                            div { class: "font-semibold text-zinc-200 border-b border-white/[0.06] pb-2", "Configurazione Live" }
+                            div { class: "font-semibold text-zinc-200 border-b border-white/[0.06] pb-2", "Live Configuration" }
 
                             // Align
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Allineamento" }
+                                label { class: "text-xs font-mono text-zinc-400", "Alignment" }
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
                                             if align() == TimelineAlign::Left { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| align.set(TimelineAlign::Left),
-                                        "Sinistra (Standard)"
+                                        "Left (Default)"
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
                                             if align() == TimelineAlign::Right { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| align.set(TimelineAlign::Right),
-                                        "Destra"
+                                        "Right"
                                     }
                                 }
                             }
 
                             // Line Variant
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Stile Linea" }
+                                label { class: "text-xs font-mono text-zinc-400", "Line Style" }
                                 div { class: "flex gap-2",
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
                                             if line_variant() == TimelineLineVariant::Solid { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| line_variant.set(TimelineLineVariant::Solid),
-                                        "Continua (Solid)"
+                                        "Solid"
                                     }
                                     button {
                                         class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
                                             if line_variant() == TimelineLineVariant::Dashed { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
                                         onclick: move |_| line_variant.set(TimelineLineVariant::Dashed),
-                                        "Tratteggiata (Dashed)"
+                                        "Dashed"
                                     }
                                 }
                             }
 
                             // Bullet Size
                             div { class: "space-y-1.5",
-                                label { class: "text-xs font-mono text-zinc-400", "Dimensione Bullet: {bullet_size}px" }
+                                label { class: "text-xs font-mono text-zinc-400", "Bullet Size: {bullet_size}px" }
                                 div { class: "flex gap-2",
                                     for sz in [20u32, 24u32, 28u32, 32u32] {
                                         button {

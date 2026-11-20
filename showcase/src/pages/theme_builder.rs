@@ -54,7 +54,7 @@ pub fn ThemeBuilderPage() -> Element {
     // Editor local controls
     let mut active_section = use_signal(|| BuilderSection::Palette);
     let auto_save = use_signal(|| true);
-    let test_input_val = use_signal(|| "Valore di test reattivo".to_string());
+    let test_input_val = use_signal(|| "Reactive test value".to_string());
     let test_checkbox = use_signal(|| true);
     let test_switch = use_signal(|| true);
     let mut test_dropdown_open = use_signal(|| false);
@@ -66,14 +66,14 @@ pub fn ThemeBuilderPage() -> Element {
     let mut json_input = use_signal(String::new);
     let mut json_parse_error = use_signal(|| Option::<String>::None);
 
-    // Funzione helper per sincronizzare le modifiche e applicare auto-save
+    // Helper to sync theme edits and trigger auto-save
     let apply_change = move || {
         if *auto_save.read() {
             save_theme_to_storage(&theme());
         }
     };
 
-    // Generazione codice Rust dinamico
+    // Dynamic Rust code generation
     let generated_rust_code = {
         let t = theme();
         let primary_code = match &t.primary_color {
@@ -151,7 +151,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
         .build()
 }}
 
-// Per renderlo attivo in tutta l'applicazione Dioxus:
+// To activate across your Dioxus application:
 // use_context_provider(|| Signal::new(build_my_custom_theme()));"#,
             name = t.name,
             primary = primary_code,
@@ -172,24 +172,24 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
     rsx! {
         div { class: "max-w-6xl space-y-8 pb-12",
-            // Header e Toolbar Azioni
+            // Header & Action Toolbar
             div { class: "flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]",
                 div { class: "space-y-1",
                     div { class: "flex items-center gap-2.5",
                         Heading { order: HeadingOrder::H2, "Theme Builder & Live Studio" }
                         Badge {
-                            label: "Multi-Pagina • Persistente".to_string(),
+                            label: "Multi-Page • Persistent".to_string(),
                             variant: BadgeVariant::Success,
                             dot: true,
                             pill: true,
                         }
                     }
                     Text { dimmed: true, size: TextSize::Sm,
-                        "Crea, personalizza e collauda in tempo reale il tuo tema multi-livello. Le modifiche persistono automaticamente attraverso riavvii, ricaricamenti di pagina e navigazione in tutto lo showcase."
+                        "Create, customize, and test your multi-level theme in real time across 6 built-in presets (starting from pure black #000000 void). Changes persist automatically across reloads and showcase navigation."
                     }
                 }
 
-                // Azioni rapide: Salva, Reset, Export
+                // Quick actions: Save, Copy Rust, Reset
                 div { class: "flex flex-wrap items-center gap-2.5 shrink-0",
                     Button {
                         variant: ButtonVariant::Primary,
@@ -319,8 +319,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
             // Tabbed Editor Section (Theme Configuration)
             Card {
-                title: "Configurazione Parametri Tema".to_string(),
-                subtitle: "Modifica i parametri e osserva i componenti aggiornarsi all'istante in tutto il sito".to_string(),
+                title: "Theme Parameter Configuration".to_string(),
+                subtitle: "Modify tokens and watch components update instantaneously across the entire app".to_string(),
                 shadow: CardShadow::Md,
 
                 // Editor Tab Selector
@@ -334,7 +334,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Palette,
                         Icon { kind: IconKind::Palette, size: 14 }
-                        "1. Palette & Superfici"
+                        "1. Palette & Surfaces"
                     }
                     button {
                         r#type: "button",
@@ -345,7 +345,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Shape,
                         Icon { kind: IconKind::Box, size: 14 }
-                        "2. Raggi & Elevazione"
+                        "2. Radius & Elevation"
                     }
                     button {
                         r#type: "button",
@@ -367,7 +367,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Json,
                         Icon { kind: IconKind::Code, size: 14 }
-                        "4. JSON / Import-Export"
+                        "4. JSON Import / Export"
                     }
                 }
 
@@ -378,7 +378,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             // Left Column: Name and Primary Color
                             div { class: "space-y-5",
                                 div { class: "space-y-1.5",
-                                    label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Nome Tema:" }
+                                    label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Theme Name:" }
                                     input {
                                         class: "sd-input",
                                         value: "{theme().name}",
@@ -386,7 +386,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                             theme.write().name = e.value();
                                             apply_change();
                                         },
-                                        placeholder: "Es. Cyber Amber Studio...",
+                                        placeholder: "E.g. Cyber Amber Studio...",
                                     }
                                 }
 
@@ -430,7 +430,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                                     div { class: "grid grid-cols-1 sm:grid-cols-3 gap-3 items-end",
                                         div { class: "space-y-1",
-                                            span { class: "text-[11px] font-mono text-zinc-400 block", "Selettore / HEX:" }
+                                            span { class: "text-[11px] font-mono text-zinc-400 block", "Picker / HEX:" }
                                             div { class: "flex items-center gap-2",
                                                 input {
                                                     r#type: "color",
@@ -497,15 +497,15 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 }
                             }
 
-                            // Colonna Destra: Token di Superficie a 4 Livelli
+                            // Right Column: 4-Level Surface Tokens
                             div { class: "space-y-4",
-                                label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "Token Superfici a 4 Livelli (CSS Variables):" }
+                                label { class: "text-xs font-mono uppercase tracking-wider text-zinc-400 block", "4-Level Surface Tokens (CSS Variables):" }
 
                                 div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
                                     // surface_0
                                     div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
-                                            span { class: "text-xs font-mono text-zinc-300", "surface_0 (Void / Sfondo)" }
+                                            span { class: "text-xs font-mono text-zinc-300", "surface_0 (Pure Black Void #000000)" }
                                             input {
                                                 r#type: "color",
                                                 class: "w-6 h-6 rounded cursor-pointer border border-white/20 bg-transparent p-0",
@@ -553,7 +553,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                     // surface_2
                                     div { class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-1.5",
                                         div { class: "flex items-center justify-between",
-                                            span { class: "text-xs font-mono text-zinc-300", "surface_2 (Elevata)" }
+                                            span { class: "text-xs font-mono text-zinc-300", "surface_2 (Elevated)" }
                                             input {
                                                 r#type: "color",
                                                 class: "w-6 h-6 rounded cursor-pointer border border-white/20 bg-transparent p-0",
@@ -604,9 +604,9 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                     BuilderSection::Shape => rsx! {
                         div { class: "grid grid-cols-1 md:grid-cols-3 gap-6",
-                            // Raggi di Curvatura
+                            // Corner Radius
                             div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3",
-                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Raggio di Curvatura (Radius):" }
+                                span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Corner Radius (RadiusScale):" }
                                 div { class: "flex flex-col gap-2",
                                     for r in [RadiusScale::Sharp, RadiusScale::Medium, RadiusScale::Soft] {
                                         button {
@@ -638,10 +638,10 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Elevation Style (Shadows):" }
                                 div { class: "flex flex-col gap-2",
                                     for (e, label, desc) in [
-                                        (ElevationStyle::NeonGlow, "Neon Glow", "Specular halo sfumato"),
-                                        (ElevationStyle::HardBlock, "Hard Block", "Ombra netta comic/manga"),
-                                        (ElevationStyle::SoftElevated, "Soft Elevated", "Ombre morbide neutre"),
-                                        (ElevationStyle::Flat, "Flat Minimal", "Zero ombre"),
+                                        (ElevationStyle::NeonGlow, "Neon Glow", "Soft specular halo"),
+                                        (ElevationStyle::HardBlock, "Hard Block", "Crisp comic/manga shadow"),
+                                        (ElevationStyle::SoftElevated, "Soft Elevated", "Neutral soft shadows"),
+                                        (ElevationStyle::Flat, "Flat Minimal", "Zero shadows"),
                                     ] {
                                         button {
                                             r#type: "button",
@@ -722,10 +722,10 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Card Overrides:" }
                                     div { class: "space-y-2",
-                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
+                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Additional Base Class:" }
                                         input {
                                             class: "sd-input font-mono text-xs",
-                                            placeholder: "Es. sd-card--comic",
+                                            placeholder: "E.g. sd-card--comic",
                                             value: theme().components.get("card").and_then(|c| c.base_class.clone()).unwrap_or_default(),
                                             oninput: move |e| {
                                                 let val = e.value();
@@ -742,10 +742,10 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block", "Badge Overrides:" }
                                     div { class: "space-y-2",
-                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Classe Base Aggiuntiva:" }
+                                        span { class: "text-[11px] font-mono text-zinc-400 block", "Additional Base Class:" }
                                         input {
                                             class: "sd-input font-mono text-xs",
-                                            placeholder: "Es. sd-badge--comic",
+                                            placeholder: "E.g. sd-badge--comic",
                                             value: theme().components.get("badge").and_then(|c| c.base_class.clone()).unwrap_or_default(),
                                             oninput: move |e| {
                                                 let val = e.value();
@@ -764,7 +764,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     BuilderSection::Json => rsx! {
                         div { class: "space-y-4",
                             div { class: "flex items-center justify-between",
-                                span { class: "text-xs font-mono uppercase tracking-wider text-zinc-400", "Rappresentazione JSON Serializzata:" }
+                                span { class: "text-xs font-mono uppercase tracking-wider text-zinc-400", "Serialized JSON Representation:" }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
@@ -779,7 +779,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                             }
                                         });
                                     },
-                                    "Copia JSON"
+                                    "Copy JSON"
                                 }
                             }
 
@@ -787,12 +787,12 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 code { "{theme_json}" }
                             }
 
-                            // Importazione manuale
+                            // Manual Import
                             div { class: "pt-4 border-t border-white/[0.08] space-y-2",
-                                span { class: "text-xs font-mono text-zinc-400 block", "Incolla JSON per importare:" }
+                                span { class: "text-xs font-mono text-zinc-400 block", "Paste JSON to import:" }
                                 textarea {
                                     class: "sd-input font-mono text-xs w-full min-h-[100px]",
-                                    placeholder: "Incolla qui JSON valido...",
+                                    placeholder: "Paste valid JSON here...",
                                     value: "{json_input}",
                                     oninput: move |e| {
                                         json_input.set(e.value());
@@ -816,13 +816,13 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                                     toast.success("Theme imported successfully!");
                                                 }
                                                 Err(err) => {
-                                                    let err_msg = format!("Errore parsing JSON: {}", err);
+                                                    let err_msg = format!("JSON parse error: {}", err);
                                                     json_parse_error.set(Some(err_msg.clone()));
                                                     toast.danger(err_msg);
                                                 }
                                             }
                                         },
-                                        "Importa"
+                                        "Import"
                                     }
                                 }
                             }
@@ -832,7 +832,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
             }
 
             // ==============================================================================
-            // LIVE COMPONENT PLAYGROUND & VERIFICA INTEGRATA
+            // LIVE COMPONENT PLAYGROUND & INTEGRATED VERIFICATION
             // ==============================================================================
             div { class: "space-y-6 pt-4",
                 div { class: "flex items-center justify-between pb-2 border-b border-white/[0.08]",
@@ -840,13 +840,13 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                         Icon { kind: IconKind::Sparkles, size: 18 }
                         Heading { order: HeadingOrder::H3, "Live Component Playground" }
                     }
-                    span { class: "text-xs font-mono text-zinc-500", "Collaudo simultaneo di tutte le componenti" }
+                    span { class: "text-xs font-mono text-zinc-500", "Simultaneous testing across all components" }
                 }
 
                 // 1. Buttons Arena
                 Card {
-                    title: "Pulsanti (Button Suite)".to_string(),
-                    subtitle: "Tutte le varianti cromatiche, taglie dimensionali e stati tattili".to_string(),
+                    title: "Buttons (Button Suite)".to_string(),
+                    subtitle: "All color variants, sizes, and tactile states".to_string(),
                     shadow: CardShadow::Md,
                     div { class: "space-y-4",
                         div { class: "flex flex-wrap items-center gap-3",
@@ -863,19 +863,19 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 size: ButtonSize::Sm,
                                 variant: ButtonVariant::Primary,
                                 left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 13 } },
-                                "Taglia Sm"
+                                "Size Sm"
                             }
                             Button {
                                 size: ButtonSize::Md,
                                 variant: ButtonVariant::Secondary,
                                 right_icon: rsx! { Icon { kind: IconKind::ExternalLink, size: 14 } },
-                                "Taglia Md"
+                                "Size Md"
                             }
                             Button {
                                 size: ButtonSize::Lg,
                                 variant: ButtonVariant::Secondary,
                                 left_icon: rsx! { Icon { kind: IconKind::Check, size: 16 } },
-                                "Taglia Lg"
+                                "Size Lg"
                             }
                             Button {
                                 variant: ButtonVariant::Primary,
@@ -888,12 +888,12 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                 // 2. Cards & Metrics
                 div { class: "grid grid-cols-1 md:grid-cols-3 gap-5",
                     Card {
-                        title: "Card Standard".to_string(),
-                        subtitle: "Contenitore base ad alto contrasto".to_string(),
+                        title: "Standard Card".to_string(),
+                        subtitle: "High-contrast base container".to_string(),
                         footer: rsx! {
                             div { class: "flex items-center justify-between text-xs text-zinc-400",
-                                span { "Footer Card" }
-                                Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Azione" }
+                                span { "Card Footer" }
+                                Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Action" }
                             }
                         },
                         p { class: "text-xs text-zinc-300 leading-relaxed",
@@ -1035,11 +1035,11 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
             }
 
             // ==============================================================================
-            // SNIPPET RUST GENERATO (PRONTO DA COPIARE)
+            // GENERATED RUST SNIPPET (READY TO COPY)
             // ==============================================================================
             Card {
-                title: "Codice Rust Generato per il Tuo Progetto".to_string(),
-                subtitle: "Incolla questo codice nella tua applicazione Dioxus (es. nakasa o app desktop/web)".to_string(),
+                title: "Generated Rust Code for Your Project".to_string(),
+                subtitle: "Paste this code into your Dioxus application (desktop or web)".to_string(),
                 shadow: CardShadow::Lg,
                 CodeBlock {
                     code: generated_rust_code,

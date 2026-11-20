@@ -37,18 +37,18 @@ pub fn TablesPage() -> Element {
     ];
 
     let columns = vec![
-        DataTableColumn::text("id", "ID Nodo", |r: &PeerRecord| r.id.to_string())
+        DataTableColumn::text("id", "Node ID", |r: &PeerRecord| r.id.to_string())
             .with_width("110px"),
-        DataTableColumn::new("name", "Nome Dispositivo", |r: &PeerRecord| {
+        DataTableColumn::new("name", "Device Name", |r: &PeerRecord| {
             let name = r.name;
             rsx! {
                 span { class: "font-semibold text-zinc-100", "{name}" }
             }
         })
         .with_sort_by(|r: &PeerRecord| r.name),
-        DataTableColumn::text("region", "Regione", |r: &PeerRecord| r.region.to_string())
+        DataTableColumn::text("region", "Region", |r: &PeerRecord| r.region.to_string())
             .with_width("130px"),
-        DataTableColumn::new("latency", "Latenza", |r: &PeerRecord| {
+        DataTableColumn::new("latency", "Latency", |r: &PeerRecord| {
             let lat = r.latency;
             let badge_variant = if lat < 30 {
                 BadgeVariant::Success
@@ -94,61 +94,61 @@ pub fn TablesPage() -> Element {
             name: "striped",
             r#type: "bool",
             default: "false",
-            description: "Alterna il colore di sfondo delle righe pari per una migliore leggibilità",
+            description: "Alternates even row background colors for improved readability",
         },
         PropRow {
             name: "bordered",
             r#type: "bool",
             default: "false",
-            description: "Aggiunge bordi verticali e orizzontali tra tutte le celle",
+            description: "Adds vertical and horizontal borders between all cells",
         },
         PropRow {
             name: "hoverable",
             r#type: "bool",
             default: "true",
-            description: "Evidenzia con micro-glow e accento viola le righe al passaggio del mouse",
+            description: "Highlights rows on hover with a subtle accent micro-glow",
         },
         PropRow {
             name: "compact",
             r#type: "bool",
             default: "false",
-            description: "Riduce il padding delle celle per tabelle ad alta densità informativa",
+            description: "Reduces cell padding for high-density data tables",
         },
         PropRow {
             name: "sticky_header",
             r#type: "bool",
             default: "false",
-            description: "Mantiene l'intestazione fissa durante lo scorrimento verticale",
+            description: "Keeps the table header pinned during vertical scrolling",
         },
         PropRow {
             name: "page",
             r#type: "Option<Signal<usize>>",
             default: "None",
-            description: "Signal della pagina corrente per paginazione attiva",
+            description: "Current page signal for active pagination",
         },
         PropRow {
             name: "sort_key",
             r#type: "Option<Signal<Option<String>>>",
             default: "None",
-            description: "Signal con la chiave della colonna attualmente ordinata",
+            description: "Signal holding the currently sorted column key",
         },
         PropRow {
             name: "sort_direction",
             r#type: "Option<Signal<SortDirection>>",
             default: "None",
-            description: "Signal con la direzione attiva dell'ordinamento (None, Ascending, Descending)",
+            description: "Signal holding the active sort direction (None, Ascending, Descending)",
         },
         PropRow {
             name: "on_sort",
             r#type: "Option<EventHandler<(String, SortDirection)>>",
             default: "None",
-            description: "Callback invocato al cambio di colonna o direzione di ordinamento",
+            description: "Callback invoked when sort column or direction changes",
         },
         PropRow {
             name: "loading",
             r#type: "bool",
             default: "false",
-            description: "Mostra overlay semitrasparente con blur e spinner di caricamento",
+            description: "Displays a blurred semi-transparent overlay with a loading spinner",
         },
     ];
 
@@ -168,7 +168,7 @@ pub fn TablesPage() -> Element {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Table & DataTable" }
-                Text { dimmed: true, size: TextSize::Sm, "Tabelle semantiche responsive ad alte prestazioni con ordinamento interattivo, paginazione, overlay di caricamento e righe selezionabili." }
+                Text { dimmed: true, size: TextSize::Sm, "High-performance responsive semantic tables with interactive sorting, pagination, loading overlays, and selectable rows." }
             }
 
             FeatureBanner { feature_name: "table" }
@@ -195,27 +195,27 @@ pub fn TablesPage() -> Element {
                         div { class: "p-5 rounded-xl bg-zinc-950/60 border border-white/[0.08] flex flex-wrap gap-6 items-center text-xs text-zinc-300",
                             Checkbox {
                                 checked: striped,
-                                label: "Righe Alternate (Striped)".to_string(),
+                                label: "Striped Rows".to_string(),
                                 size: CheckboxSize::Sm,
                             }
                             Checkbox {
                                 checked: bordered,
-                                label: "Bordi Celle (Bordered)".to_string(),
+                                label: "Cell Borders (Bordered)".to_string(),
                                 size: CheckboxSize::Sm,
                             }
                             Checkbox {
                                 checked: hoverable,
-                                label: "Hover Righe".to_string(),
+                                label: "Hover Rows".to_string(),
                                 size: CheckboxSize::Sm,
                             }
                             Checkbox {
                                 checked: compact,
-                                label: "Compatta (Compact)".to_string(),
+                                label: "Compact".to_string(),
                                 size: CheckboxSize::Sm,
                             }
                             Checkbox {
                                 checked: loading,
-                                label: "Stato di Caricamento (Loading)".to_string(),
+                                label: "Loading State".to_string(),
                                 size: CheckboxSize::Sm,
                             }
                         }
@@ -225,19 +225,19 @@ pub fn TablesPage() -> Element {
                 props: props,
             }
 
-            // Sezione Primitivi Semplici Table
+            // Simple Table Primitives Section
             div { class: "space-y-4 pt-4 border-t border-white/[0.06]",
-                Heading { order: HeadingOrder::H3, "Costruzione con Primitive Semantiche" }
-                Text { dimmed: true, size: TextSize::Sm, "Uso diretto dei componenti Table, TableHeader, TableBody, TableRow e TableCell per layout personalizzati." }
+                Heading { order: HeadingOrder::H3, "Building with Semantic Primitives" }
+                Text { dimmed: true, size: TextSize::Sm, "Direct usage of Table, TableHeader, TableBody, TableRow, and TableCell for custom layouts." }
 
                 Table {
                     striped: true,
                     hoverable: true,
                     TableHeader {
                         TableRow {
-                            TableCell { is_header: true, "Pacchetto Algoritmo" }
-                            TableCell { is_header: true, align: TableAlign::Center, "Standard Post-Quantico" }
-                            TableCell { is_header: true, align: TableAlign::Right, "Dimensione Chiave" }
+                            TableCell { is_header: true, "Algorithm Suite" }
+                            TableCell { is_header: true, align: TableAlign::Center, "Post-Quantum Standard" }
+                            TableCell { is_header: true, align: TableAlign::Right, "Key Size" }
                         }
                     }
                     TableBody {
@@ -246,21 +246,21 @@ pub fn TablesPage() -> Element {
                             TableCell { align: TableAlign::Center,
                                 Badge { variant: BadgeVariant::Success, label: "NIST Round 4".to_string() }
                             }
-                            TableCell { align: TableAlign::Right, "1.184 byte" }
+                            TableCell { align: TableAlign::Right, "1,184 bytes" }
                         }
                         TableRow {
                             TableCell { "Dilithium-3" }
                             TableCell { align: TableAlign::Center,
                                 Badge { variant: BadgeVariant::Success, label: "NIST Round 4".to_string() }
                             }
-                            TableCell { align: TableAlign::Right, "4.000 byte" }
+                            TableCell { align: TableAlign::Right, "4,000 bytes" }
                         }
                         TableRow {
                             TableCell { "Falcon-512" }
                             TableCell { align: TableAlign::Center,
                                 Badge { variant: BadgeVariant::Warning, label: "NIST FIPS".to_string() }
                             }
-                            TableCell { align: TableAlign::Right, "897 byte" }
+                            TableCell { align: TableAlign::Right, "897 bytes" }
                         }
                     }
                 }

@@ -17,9 +17,9 @@ pub fn TextareaPage() -> Element {
     let props = vec![
         PropRow {
             name: "value",
-            r#type: "Signal<String>",
-            default: "-",
-            description: "Dioxus 0.7 two-way reactive signal for multiline text",
+            r#type: "Option<Signal<String>>",
+            default: "None",
+            description: "Optional Dioxus 0.7 two-way reactive signal for multiline text",
         },
         PropRow {
             name: "label",
@@ -95,34 +95,34 @@ pub fn TextareaPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut bio = use_signal(|| "Testo iniziale...".to_string());
+    let code_snippet = r#"let mut bio = use_signal(|| "Initial text...".to_string());
 let mut log_message = use_signal(String::new);
 let mut note_resize = use_signal(String::new);
 
-// 1. Textarea standard con contatore caratteri e clearable
+// 1. Standard Textarea with character counter and clearable button
 Textarea {
     value: bio,
-    label: Some("Biografia Utente".to_string()),
-    placeholder: Some("Descrivi la tua attività...".to_string()),
+    label: Some("User Biography".to_string()),
+    placeholder: Some("Describe your work...".to_string()),
     show_count: true,
     max_length: Some(250),
     clearable: true,
 }
 
-// 2. AutoResizeTextarea a espansione verticale dinamica
+// 2. AutoResizeTextarea with dynamic vertical expansion
 AutoResizeTextarea {
     value: log_message,
-    label: Some("Log Note di Sistema".to_string()),
-    placeholder: Some("Digita per vedere l'espansione automatica delle righe...".to_string()),
+    label: Some("System Log Notes".to_string()),
+    placeholder: Some("Type to see automatic row expansion...".to_string()),
     min_rows: 2,
     max_rows: Some(6),
     clearable: true,
 }
 
-// 3. Textarea con ridimensionamento manuale di larghezza e altezza
+// 3. Textarea with manual width and height resize handles
 Textarea {
     value: note_resize,
-    label: Some("Note con Resize Manuale".to_string()),
+    label: Some("Manually Resizable Notes".to_string()),
     resize_width: true,
     resize_height: true,
     min_rows: 3,
@@ -136,7 +136,7 @@ Textarea {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Textarea" }
-                Text { dimmed: true, size: TextSize::Sm, "Aree di testo multilinea ad alta precisione con espansione verticale dinamica proporzionale al contenuto (AutoResizeTextarea), ridimensionamento manuale configurabile (resize_width, resize_height), conteggio caratteri, cancellazione rapida (clearable) e supporto al tema Mantine." }
+                Text { dimmed: true, size: TextSize::Sm, "High-precision multiline text areas with content-proportional vertical expansion (AutoResizeTextarea), configurable manual resizing (resize_width, resize_height), character counter, quick clearable button, and Shadow theme support." }
             }
 
             FeatureBanner { feature_name: "textarea" }
@@ -146,32 +146,32 @@ Textarea {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         // Live Controls
                         div { class: "space-y-6",
-                            // 1. Standard Textarea con contatore e clearable
+                            // 1. Standard Textarea with counter and clearable
                             Textarea {
                                 value: bio,
-                                label: Some("Biografia Utente".to_string()),
-                                placeholder: Some("Scrivi una breve introduzione...".to_string()),
-                                help_text: Some("Massimo 200 caratteri ammessi".to_string()),
+                                label: Some("User Biography".to_string()),
+                                placeholder: Some("Write a short introduction...".to_string()),
+                                help_text: Some("Maximum 200 characters allowed".to_string()),
                                 show_count: true,
                                 max_length: Some(200),
                                 clearable: true,
                             }
 
-                            // 2. AutoResizeTextarea dinamica
+                            // 2. Dynamic AutoResizeTextarea
                             AutoResizeTextarea {
                                 value: auto_note,
-                                label: Some("Appunti Live (AutoResizeTextarea)".to_string()),
-                                placeholder: Some("Aggiungi righe per vedere l'espansione automatica dell'altezza...".to_string()),
-                                help_text: Some("Minimo 2 righe, si adatta fedelmente al testo senza spazio morto".to_string()),
+                                label: Some("Live Notes (AutoResizeTextarea)".to_string()),
+                                placeholder: Some("Add lines to see automatic height expansion...".to_string()),
+                                help_text: Some("Minimum 2 rows, adapts cleanly to text without dead space".to_string()),
                                 min_rows: 2,
                                 max_rows: Some(6),
                                 clearable: true,
                             }
 
-                            // 3. Textarea per messaggio commit
+                            // 3. Textarea for commit message
                             Textarea {
                                 value: commit_msg,
-                                label: Some("Messaggio di Commit / Release".to_string()),
+                                label: Some("Commit / Release Message".to_string()),
                                 min_rows: 2,
                                 show_count: true,
                                 max_length: Some(72),
@@ -188,7 +188,7 @@ Textarea {
                                 }
                                 div { class: "text-cyan-300",
                                      span { class: "text-zinc-500", "auto_note.lines = " }
-                                    "{auto_lines} righe calcolate"
+                                    "{auto_lines} calculated lines"
                                 }
                                 div { class: "text-emerald-300",
                                      span { class: "text-zinc-500", "commit_msg = " }
@@ -196,7 +196,7 @@ Textarea {
                                 }
                             }
                             span { class: "text-[11px] text-zinc-500 block leading-normal",
-                                "La digitazione aggiorna istantaneamente lo stato reattivo e ricalcola le righe visibili in tempo reale senza flickering."
+                                "Typing updates reactive state immediately and recalculates visible rows in real time without flickering."
                             }
                         }
                     }
@@ -205,22 +205,22 @@ Textarea {
                 props: props,
             }
 
-            // Sezione Ridimensionamento Manuale
+            // Manual Resize Section
             Card {
-                title: "Ridimensionamento Manuale (Resize Width & Height)".to_string(),
-                subtitle: "Parametri opzionali 'resize_width' e 'resize_height' per abilitare il trascinamento manuale dall'angolo in basso a destra".to_string(),
+                title: "Manual Resizing (Resize Width & Height)".to_string(),
+                subtitle: "Optional 'resize_width' and 'resize_height' props to enable manual dragging from the bottom-right corner".to_string(),
                 div { class: "grid grid-cols-1 md:grid-cols-2 gap-6 pt-2",
                     Textarea {
                         value: height_only_text,
-                        label: Some("Resize Solo Altezza (resize_height: true)".to_string()),
+                        label: Some("Height-Only Resize (resize_height: true)".to_string()),
                         resize_height: true,
                         min_rows: 3,
                     }
 
                     Textarea {
                         value: resize_demo_text,
-                        label: Some("Resize Completo (resize_width: true, resize_height: true)".to_string()),
-                        help_text: Some("Trascina l'angolo in basso a destra in orizzontale o in verticale".to_string()),
+                        label: Some("Full Resize (resize_width: true, resize_height: true)".to_string()),
+                        help_text: Some("Drag the bottom-right corner horizontally or vertically".to_string()),
                         resize_width: true,
                         resize_height: true,
                         min_rows: 3,

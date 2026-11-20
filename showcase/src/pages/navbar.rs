@@ -8,9 +8,27 @@ pub fn NavbarDemoPage() -> Element {
     let props = vec![
         PropRow {
             name: "brand",
-            r#type: "Element",
-            default: "-",
-            description: "Main slot for application logo, title, or identifier",
+            r#type: "Option<Element>",
+            default: "None",
+            description: "Optional left slot for application logo, title, or brand identifier",
+        },
+        PropRow {
+            name: "aria_label",
+            r#type: "Option<String>",
+            default: "None (locale.navbar_landmark)",
+            description: "Accessible navigation landmark label for screen readers",
+        },
+        PropRow {
+            name: "collapsible",
+            r#type: "bool",
+            default: "false",
+            description: "Renders a responsive mobile disclosure menu toggle below 640px viewport width",
+        },
+        PropRow {
+            name: "toggle_aria_label",
+            r#type: "Option<String>",
+            default: "None",
+            description: "Custom accessible label for the mobile toggle button",
         },
         PropRow {
             name: "class",
@@ -21,7 +39,7 @@ pub fn NavbarDemoPage() -> Element {
         PropRow {
             name: "children",
             r#type: "Element",
-            default: "-",
+            default: "Element::default()",
             description: "Right navigation slot (links, action buttons, theme switcher)",
         },
     ];
