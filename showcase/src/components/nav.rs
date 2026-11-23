@@ -1,3 +1,4 @@
+use shadow_icons::*;
 use crate::Route;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;

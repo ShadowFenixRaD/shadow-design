@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
-use crate::icon::{IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{IconKind, RenderSvgIcon, SvgIcon};
 
 /// Props for a single item or destination in [`BottomNavItem`].
 #[derive(Props, Clone, PartialEq)]

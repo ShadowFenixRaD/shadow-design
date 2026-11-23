@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Specialized file attachment card built on top of the unified `Card` engine.
 /// Provides a clean, focused API for displaying attachments and documents in chat:

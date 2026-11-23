@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::icon::{RenderSvgIcon, SvgIcon};
+use shadow_icons::{RenderSvgIcon, SvgIcon};
 
 /// Size of the SegmentedControl.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]

@@ -1,10 +1,10 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 pub use shadow_design::VERSION;
 
 mod components;
 mod pages;
-pub mod phosphor;
 
 use components::Layout;
 use pages::{
@@ -211,8 +211,7 @@ pub const STYLES: Asset = shadow_design::STYLES;
 pub const HEADER_SVG: Asset = asset!("/assets/header.svg");
 
 fn main() {
-    shadow_design::icon::set_default_icon_pack(shadow_design::icon::IconPack::DioxusIconComponent);
-    shadow_design::icon::dioxus_icon_component::set_translator(phosphor::translate);
+    shadow_icons::set_default_icon_pack(shadow_icons::IconPack::Phosphor);
     dioxus::launch(App);
 }
 

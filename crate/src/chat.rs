@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 #[cfg(feature = "icon")]
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Direction of the message bubble (sent or received).
 #[derive(Clone, Copy, PartialEq, Debug, Default)]

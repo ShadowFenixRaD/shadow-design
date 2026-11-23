@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Responsive column configuration for the Masonry grid.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

@@ -1,3 +1,4 @@
+use shadow_icons::*;
 use crate::components::props_table::{PropRow, PropsTable};
 use dioxus::prelude::*;
 use shadow_design::prelude::*;

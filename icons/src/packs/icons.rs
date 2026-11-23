@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::IconKind;
+use crate::IconKind;
 
 /// Translates an `IconKind` into an `icons::DioxusIcon` element when available.
 pub fn translate(kind: IconKind, class: String) -> Option<Element> {

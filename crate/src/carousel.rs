@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 #[cfg(feature = "theme")]
 use crate::theme::use_theme;
 use dioxus::prelude::*;

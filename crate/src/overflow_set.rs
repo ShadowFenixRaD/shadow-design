@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::dropdown::{Dropdown, DropdownItem, DropdownPlacement};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Single action or button for the toolbar.
 #[derive(Clone, PartialEq, Debug)]

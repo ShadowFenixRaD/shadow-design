@@ -43,9 +43,9 @@ pub fn Navbar(
         #[cfg(feature = "icon")]
         {
             if *is_open.read() {
-                rsx! { crate::icon::Icon { kind: crate::icon::IconKind::X, size: 18 } }
+                rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::X, size: 18 } }
             } else {
-                rsx! { crate::icon::Icon { kind: crate::icon::IconKind::Menu, size: 18 } }
+                rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::Menu, size: 18 } }
             }
         }
         #[cfg(not(feature = "icon"))]

@@ -4,7 +4,7 @@ pub use control::{
 };
 
 use crate::a11y::ControlSize;
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 /// Props for the [`Pagination`] component.

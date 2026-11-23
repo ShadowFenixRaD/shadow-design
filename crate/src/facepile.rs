@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Compact cluster of overlapping collaborator avatars with a "+N more" badge.
 #[component]

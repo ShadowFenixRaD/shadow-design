@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 #[cfg(feature = "icon")]
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Orientation for the radio group layout.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -83,7 +83,7 @@ pub fn RadioGroup(
                 p {
                     class: "sd-radio-group-error",
                     role: "alert",
-                    crate::icon::Icon { kind: crate::icon::IconKind::AlertCircle, size: 14 }
+                    shadow_icons::Icon { kind: shadow_icons::IconKind::AlertCircle, size: 14 }
                     span { "{err}" }
                 }
             } else if let Some(help) = &help_text {

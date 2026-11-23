@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 #[cfg(feature = "icon")]
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Data structure for a single node in the tree hierarchy.
 #[derive(Clone, PartialEq, Debug)]

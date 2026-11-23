@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Rich card for documents and files with thumbnail preview, author metadata, and action buttons.
 #[component]

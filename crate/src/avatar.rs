@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 #[cfg(feature = "icon")]
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Available sizes for the `Avatar` component.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]

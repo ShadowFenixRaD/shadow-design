@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 use dioxus::prelude::*;
-use crate::icon::IconKind;
+use crate::IconKind;
 
 /// Translator function from `IconKind` to a `dioxus-icon-component` `Element`.
 pub type TranslatorFn = fn(IconKind) -> Option<Element>;

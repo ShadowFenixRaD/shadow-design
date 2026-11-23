@@ -1,3 +1,4 @@
+use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::dropzone::FileMetadata;
 use shadow_design::prelude::*;

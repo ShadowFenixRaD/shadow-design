@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ButtonVariant {

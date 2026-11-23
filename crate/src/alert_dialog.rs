@@ -1,5 +1,5 @@
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 /// Modal alert dialog for critical confirmations and destructive actions.

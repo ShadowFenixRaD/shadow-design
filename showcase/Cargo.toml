@@ -9,8 +9,8 @@ publish = false
 
 [dependencies]
 dioxus = { workspace = true, features = ["router", "launch", "logger", "devtools"] }
-shadow-design = { path = "../crate", features = ["all", "serde", "dioxus_icon_component"] }
-dioxus-icons-phosphor = "0.2.1"
+shadow-design = { path = "../crate", features = ["all", "serde"] }
+shadow-icons = { path = "../icons" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

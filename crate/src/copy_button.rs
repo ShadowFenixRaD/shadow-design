@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use crate::util::sleep_ms;
 use dioxus::prelude::*;
 

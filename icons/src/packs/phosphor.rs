@@ -1,6 +1,6 @@
 use dioxus::prelude::Element;
 use dioxus_icons_phosphor::regular;
-use shadow_design::prelude::{IconKind, SvgIcon};
+use crate::{IconKind, SvgIcon};
 
 /// Translator function registered with `shadow_design::icon::dioxus_icon_component::set_translator`.
 pub fn translate(kind: IconKind) -> Option<Element> {
@@ -82,11 +82,5 @@ pub fn phosphor(kind: IconKind) -> SvgIcon {
         IconKind::Quote => SvgIcon::from_icon_shape(regular::Quotes),
         IconKind::Link => SvgIcon::from_icon_shape(regular::Link),
         IconKind::RemoveFormatting => SvgIcon::from_icon_shape(regular::TextTSlash),
-        IconKind::Wifi => SvgIcon::from_icon_shape(regular::WifiHigh),
-        IconKind::Bluetooth => SvgIcon::from_icon_shape(regular::Bluetooth),
-        IconKind::Radio => SvgIcon::from_icon_shape(regular::Radio),
-        IconKind::SignalHigh => SvgIcon::from_icon_shape(regular::CellSignalHigh),
-        IconKind::Spinner => SvgIcon::from_icon_shape(regular::Spinner),
-        _ => SvgIcon::Kind(kind),
     }
 }

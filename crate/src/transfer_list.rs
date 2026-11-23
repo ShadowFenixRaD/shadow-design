@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use std::collections::BTreeSet;
 
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Singolo elemento trasferibile tra due colonne.
 #[derive(Clone, PartialEq, Debug)]
