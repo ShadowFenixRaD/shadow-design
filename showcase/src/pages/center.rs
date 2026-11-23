@@ -34,7 +34,7 @@ pub fn CenterPage() -> Element {
     let code_snippet = r#"Center {
     class: "h-48 w-full rounded-xl bg-white/[0.03] border sd-border-accent",
     div { class: "flex flex-col items-center gap-2",
-        Icon { kind: IconKind::Check, size: 28 }
+        CheckIcon { size: 28 }
         span { class: "font-mono text-sm sd-text-accent-bright font-bold", "Allineato al centro" }
     }
 }"#
@@ -60,7 +60,7 @@ pub fn CenterPage() -> Element {
                                     Center {
                                         inline: true,
                                         class: "px-4 py-2 rounded-lg bg-white/[0.04] border sd-border-accent sd-text-accent-bright gap-2 align-middle",
-                                        Icon { kind: IconKind::Layers, size: 16 }
+                                        LayersIcon { size: 16 }
                                         span { class: "text-xs font-mono font-bold", "Inline Centered" }
                                     }
                                     span { class: "text-zinc-400 text-sm align-middle", "Text after element" }
@@ -70,7 +70,7 @@ pub fn CenterPage() -> Element {
                                     class: "h-56 w-full rounded-2xl border border-white/10 bg-zinc-950 shadow-inner",
                                     div { class: "p-6 rounded-xl bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center max-w-xs",
                                         span { class: "p-3 rounded-full bg-white/[0.06] border sd-border-accent sd-text-accent-bright mb-2 flex items-center justify-center",
-                                            Icon { kind: IconKind::Check, size: 28 }
+                                            CheckIcon { size: 28 }
                                         }
                                         span { class: "text-sm font-bold text-white font-mono", "Perfettamente Centrato" }
                                         span { class: "text-xs sd-text-accent-bright font-mono mt-1", "display: flex; justify-center; items-center;" }

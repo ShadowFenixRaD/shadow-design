@@ -150,7 +150,7 @@ pub fn SpeedDialPage() -> Element {
                         }
 
                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
-                            Icon { kind: IconKind::Sparkles, size: 14 }
+                            SparklesIcon { size: 14 }
                             span { "Last action executed: " }
                             span { class: "sd-text-accent-bright font-semibold", "{last_action}" }
                         }

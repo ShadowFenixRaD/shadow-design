@@ -9,7 +9,7 @@ pub fn FeatureBanner(feature_name: &'static str) -> Element {
         div { class: "{theme().banner} flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm",
             div { class: "flex items-center gap-2",
                 span { class: "{theme().text_accent} flex items-center gap-1.5 font-semibold",
-                    Icon { kind: IconKind::Box, size: 15 }
+                    BoxIcon { size: 15 }
                     "Cargo Feature:"
                 }
                 Code {

@@ -126,7 +126,7 @@ CommandPalette {
                                     let cur = *opened.read();
                                     opened.set(!cur);
                                 },
-                                Icon { kind: IconKind::Search, size: 16 }
+                                SearchIcon { size: 16 }
                                 "Open Command Palette"
                             }
                             div { class: "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-zinc-950/80 text-xs font-mono",

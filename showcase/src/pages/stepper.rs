@@ -261,7 +261,7 @@ pub fn StepperPage() -> Element {
                                             div {
                                                 class: "w-12 h-12 rounded-full bg-white/[0.08] border sd-border-accent sd-text-accent-bright flex items-center justify-center mx-auto shadow-lg",
                                                 style: "box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);",
-                                                Icon { kind: IconKind::Check, size: 24 }
+                                                CheckIcon { size: 24 }
                                             }
                                             div {
                                                 Heading { order: HeadingOrder::H3, "Provisioning Complete!" }

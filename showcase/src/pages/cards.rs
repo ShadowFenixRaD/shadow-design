@@ -305,12 +305,12 @@ pub fn CardsPage() -> Element {
                             span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Average Latency" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "1.2 ms" }
                             span { class: "text-[11px] text-emerald-400 font-mono flex items-center gap-1",
-                                Icon { kind: IconKind::Check, size: 12 }
+                                CheckIcon { size: 12 }
                                 "+14% performance"
                             }
                         }
                         span { class: "p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0",
-                            Icon { kind: IconKind::Sparkles, size: 18 }
+                            SparklesIcon { size: 18 }
                         }
                     }
                 }
@@ -323,12 +323,12 @@ pub fn CardsPage() -> Element {
                             span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Total Requests" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "4.8M" }
                             span { class: "text-[11px] sd-text-accent-bright font-mono flex items-center gap-1",
-                                Icon { kind: IconKind::Layers, size: 12 }
+                                LayersIcon { size: 12 }
                                 "Hover for micro-glow"
                             }
                         }
                         span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
-                            Icon { kind: IconKind::Layers, size: 18 }
+                            LayersIcon { size: 18 }
                         }
                     }
                 }
@@ -339,12 +339,12 @@ pub fn CardsPage() -> Element {
                             span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Reliability" }
                             div { class: "text-2xl font-extrabold text-white tracking-tight", "99.99%" }
                             span { class: "text-[11px] text-zinc-400 font-mono flex items-center gap-1",
-                                Icon { kind: IconKind::CheckCircle, size: 12 }
+                                CheckCircleIcon { size: 12 }
                                 "Surface Level 2"
                             }
                         }
                         span { class: "p-2.5 rounded-xl bg-zinc-800/60 border border-white/10 text-zinc-300 flex items-center justify-center shrink-0",
-                            Icon { kind: IconKind::CheckCircle, size: 18 }
+                            CheckCircleIcon { size: 18 }
                         }
                     }
                 }

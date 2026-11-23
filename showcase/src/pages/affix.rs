@@ -41,7 +41,7 @@ Affix {
     scroll_threshold: Some(250),
     Button {
         variant: ButtonVariant::Primary,
-        left_icon: rsx! { Icon { kind: IconKind::Terminal, size: 14 } },
+        left_icon: rsx! { TerminalIcon { size: 14 } },
         "Terminale Rapido"
     }
 }
@@ -93,7 +93,7 @@ BackToTop {
                                     let eval = document::eval("window.scrollTo({ top: 0, behavior: 'smooth' });");
                                     spawn(async move { let _ = eval.await; });
                                 },
-                                Icon { kind: IconKind::ChevronUp, size: 16 }
+                                ChevronUpIcon { size: 16 }
                                 span { "Anteprima BackToTop" }
                             }
                         }

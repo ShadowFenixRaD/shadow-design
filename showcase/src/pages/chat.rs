@@ -85,7 +85,7 @@ pub fn ChatPage() -> Element {
                                 badge: if with_pq_badge() {
                                     Some(rsx! {
                                         span { class: "flex items-center gap-1",
-                                            Icon { kind: IconKind::ShieldCheck, size: 10 }
+                                            ShieldCheckIcon { size: 10 }
                                             "PQ"
                                         }
                                     })

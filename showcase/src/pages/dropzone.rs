@@ -101,7 +101,7 @@ pub fn DropzonePage() -> Element {
                         if let Some(name) = last_selected_file.read().as_ref() {
                             div { class: "p-3.5 rounded-xl border sd-border-accent bg-white/[0.04] flex items-center justify-between text-xs font-mono shadow-md",
                                 div { class: "flex items-center gap-2.5",
-                                    Icon { kind: IconKind::CheckCircle, size: 16, class: "text-emerald-400 flex-shrink-0" }
+                                    CheckCircleIcon { size: 16, class: "text-emerald-400 flex-shrink-0" }
                                     span { class: "text-zinc-400", "File selezionato:" }
                                     span { class: "sd-text-accent-bright font-bold", "{name}" }
                                 }
@@ -134,12 +134,12 @@ pub fn DropzonePage() -> Element {
                                             key: "{i}",
                                             class: "flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/[0.04] text-xs font-mono",
                                             div { class: "flex items-center gap-3 min-width-0 truncate",
-                                                Icon { kind: IconKind::Paperclip, size: 14, class: "sd-text-accent flex-shrink-0" }
+                                                PaperclipIcon { size: 14, class: "sd-text-accent flex-shrink-0" }
                                                 span { class: "text-zinc-200 truncate", "{file.name}" }
                                             }
                                             div { class: "flex items-center gap-4 flex-shrink-0",
                                                 span { class: "text-zinc-500 text-[11px]", "{file.format_size()}" }
-                                                Icon { kind: IconKind::CheckCircle, size: 14, class: "text-emerald-400" }
+                                                CheckCircleIcon { size: 14, class: "text-emerald-400" }
                                             }
                                         }
                                     }

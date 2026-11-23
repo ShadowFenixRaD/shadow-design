@@ -93,7 +93,7 @@ pub fn ContextMenuPage() -> Element {
                             ContextMenuTrigger {
                                 div { class: "w-full max-w-lg p-16 rounded-2xl border-2 border-dashed border-white/[0.12] bg-white/[0.01] hover:bg-white/[0.03] transition-all flex flex-col items-center justify-center gap-3 cursor-context-menu text-center group",
                                     div { class: "p-3 rounded-full bg-white/[0.04] sd-text-accent group-hover:scale-110 transition-transform",
-                                        Icon { kind: IconKind::Terminal, size: 24 }
+                                        TerminalIcon { size: 24 }
                                     }
                                     h4 { class: "font-semibold text-sm text-zinc-100", "Area di Test Menu Contestuale" }
                                     p { class: "text-xs text-zinc-400 max-w-xs",
@@ -148,7 +148,7 @@ pub fn ContextMenuPage() -> Element {
                         }
 
                         div { class: "p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
-                            Icon { kind: IconKind::CheckCircle, size: 14 }
+                            CheckCircleIcon { size: 14 }
                             span { "Ultima azione: " }
                             span { class: "sd-text-accent-bright font-semibold", "{last_action}" }
                         }

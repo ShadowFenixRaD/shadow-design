@@ -103,7 +103,7 @@ Coachmark {
                                 p { class: "text-xs text-zinc-400", "The guided tour has been completed or closed." }
                                 Button {
                                     variant: ButtonVariant::Primary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 15 } },
+                                    left_icon: rsx! { SparklesIcon { size: 15 } },
                                     onclick: move |_| {
                                         current_step.set(1);
                                         is_tour_active.set(true);

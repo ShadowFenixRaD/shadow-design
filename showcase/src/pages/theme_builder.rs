@@ -195,7 +195,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     Button {
                         variant: ButtonVariant::Primary,
                         size: ButtonSize::Sm,
-                        left_icon: rsx! { Icon { kind: IconKind::Check, size: 14 } },
+                        left_icon: rsx! { CheckIcon { size: 14 } },
                         onclick: move |_| {
                             save_theme_to_storage(&theme());
                             toast.success("Theme saved to browser! It will remain active across navigation and reboots.");
@@ -206,7 +206,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     Button {
                         variant: ButtonVariant::Secondary,
                         size: ButtonSize::Sm,
-                        left_icon: rsx! { Icon { kind: IconKind::Copy, size: 14 } },
+                        left_icon: rsx! { CopyIcon { size: 14 } },
                         onclick: move |_| {
                             let text = rust_to_copy.clone();
                             spawn(async move {
@@ -223,7 +223,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                     Button {
                         variant: ButtonVariant::Ghost,
                         size: ButtonSize::Sm,
-                        left_icon: rsx! { Icon { kind: IconKind::X, size: 14 } },
+                        left_icon: rsx! { XIcon { size: 14 } },
                         onclick: move |_| {
                             clear_theme_from_storage();
                             *theme.write() = Theme::shadow();
@@ -334,7 +334,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Palette,
-                        Icon { kind: IconKind::Palette, size: 14 }
+                        PaletteIcon { size: 14 }
                         "1. Palette & Surfaces"
                     }
                     button {
@@ -345,7 +345,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Shape,
-                        Icon { kind: IconKind::Box, size: 14 }
+                        BoxIcon { size: 14 }
                         "2. Radius & Elevation"
                     }
                     button {
@@ -356,7 +356,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Overrides,
-                        Icon { kind: IconKind::Layers, size: 14 }
+                        LayersIcon { size: 14 }
                         "3. Component Overrides (L2)"
                     }
                     button {
@@ -367,7 +367,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             "px-3 py-1.5 text-xs font-mono rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors flex items-center gap-1.5"
                         },
                         onclick: move |_| *active_section.write() = BuilderSection::Json,
-                        Icon { kind: IconKind::Code, size: 14 }
+                        CodeIcon { size: 14 }
                         "4. JSON Import / Export"
                     }
                 }
@@ -425,7 +425,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 // Custom HEX Color Customization
                                 div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-4",
                                     span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider block flex items-center gap-2",
-                                        Icon { kind: IconKind::Palette, size: 14 }
+                                        PaletteIcon { size: 14 }
                                         "Custom Primary Color (Free HEX):"
                                     }
 
@@ -769,7 +769,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Copy, size: 12 } },
+                                    left_icon: rsx! { CopyIcon { size: 12 } },
                                     onclick: move |_| {
                                         let text = json_to_copy.clone();
                                         spawn(async move {
@@ -838,7 +838,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
             div { class: "space-y-6 pt-4",
                 div { class: "flex items-center justify-between pb-2 border-b border-white/[0.08]",
                     div { class: "flex items-center gap-2",
-                        Icon { kind: IconKind::Sparkles, size: 18 }
+                        SparklesIcon { size: 18 }
                         Heading { order: HeadingOrder::H3, "Live Component Playground" }
                     }
                     span { class: "text-xs font-mono text-zinc-500", "Simultaneous testing across all components" }
@@ -863,19 +863,19 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             Button {
                                 size: ButtonSize::Sm,
                                 variant: ButtonVariant::Primary,
-                                left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 13 } },
+                                left_icon: rsx! { SparklesIcon { size: 13 } },
                                 "Size Sm"
                             }
                             Button {
                                 size: ButtonSize::Md,
                                 variant: ButtonVariant::Secondary,
-                                right_icon: rsx! { Icon { kind: IconKind::ExternalLink, size: 14 } },
+                                right_icon: rsx! { ExternalLinkIcon { size: 14 } },
                                 "Size Md"
                             }
                             Button {
                                 size: ButtonSize::Lg,
                                 variant: ButtonVariant::Secondary,
-                                left_icon: rsx! { Icon { kind: IconKind::Check, size: 16 } },
+                                left_icon: rsx! { CheckIcon { size: 16 } },
                                 "Size Lg"
                             }
                             Button {
@@ -919,12 +919,12 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                 span { class: "text-[11px] font-mono uppercase tracking-wider text-zinc-400 block", "Active Metric" }
                                 div { class: "text-2xl font-extrabold text-white tracking-tight", "99.98%" }
                                 span { class: "text-[11px] text-emerald-400 font-mono flex items-center gap-1",
-                                    Icon { kind: IconKind::Check, size: 12 }
+                                    CheckIcon { size: 12 }
                                     "Optimized Runtime"
                                 }
                             }
                             span { class: "p-2.5 rounded-xl bg-white/[0.06] border sd-border-accent sd-text-accent-bright flex items-center justify-center shrink-0",
-                                Icon { kind: IconKind::Sparkles, size: 18 }
+                                SparklesIcon { size: 18 }
                             }
                         }
                     }
@@ -954,7 +954,7 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                                         Button {
                                             variant: ButtonVariant::Primary,
                                             size: ButtonSize::Sm,
-                                            right_icon: rsx! { Icon { kind: IconKind::ChevronDown, size: 14 } },
+                                            right_icon: rsx! { ChevronDownIcon { size: 14 } },
                                             "Open Dropdown"
                                         }
                                     },

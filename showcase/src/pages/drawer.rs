@@ -71,13 +71,13 @@ Drawer {
                     div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-4",
                         Button {
                             variant: ButtonVariant::Primary,
-                            left_icon: rsx! { Icon { kind: IconKind::Settings, size: 15 } },
+                            left_icon: rsx! { SettingsIcon { size: 15 } },
                             onclick: move |_| right_open.set(true),
                             "Open Right Drawer"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
-                            left_icon: rsx! { Icon { kind: IconKind::Menu, size: 15 } },
+                            left_icon: rsx! { MenuIcon { size: 15 } },
                             onclick: move |_| left_open.set(true),
                             "Open Left Drawer"
                         }

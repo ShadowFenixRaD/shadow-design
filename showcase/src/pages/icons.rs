@@ -18,7 +18,7 @@ pub fn IconsPage() -> Element {
         .filter(|k| k.name().to_lowercase().contains(&search_term))
         .collect();
 
-    let code_snippet = r#"Icon { kind: IconKind::Sparkles,
+    let code_snippet = r#"SparklesIcon {
     size: 20,
 }"#;
 
@@ -111,13 +111,13 @@ pub fn IconsPage() -> Element {
                 }
                 div { class: "flex items-center gap-4 mt-2",
                     span { class: "sd-text-accent",
-                        Icon { kind: IconKind::Sparkles, size: 24 }
+                        SparklesIcon { size: 24 }
                     }
                     span { class: "text-emerald-400",
-                        Icon { kind: IconKind::CheckCircle, size: 24 }
+                        CheckCircleIcon { size: 24 }
                     }
                     span { class: "text-cyan-400",
-                        Icon { kind: IconKind::Code, size: 24 }
+                        CodeIcon { size: 24 }
                     }
                 }
             }

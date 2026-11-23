@@ -218,7 +218,7 @@ Button {
                             if let Some(ref submitted) = last_submission() {
                                 div { class: "p-4 rounded-lg border border-emerald-500/50 bg-emerald-950/30 text-emerald-200 text-xs font-mono space-y-1 shadow-md animate-fade-in",
                                     div { class: "font-semibold text-emerald-300 flex items-center gap-2",
-                                        Icon { kind: IconKind::CheckCircle, size: 14 }
+                                        CheckCircleIcon { size: 14 }
                                         "Form Validated and Submitted Successfully!"
                                     }
                                     div { class: "text-zinc-400 text-[11px]", "Username: {submitted.username} | Email: {submitted.email}" }

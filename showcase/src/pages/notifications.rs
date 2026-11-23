@@ -92,7 +92,7 @@ Button {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Primary,
-                                    left_icon: rsx! { Icon { kind: IconKind::CheckCircle, size: 14 } },
+                                    left_icon: rsx! { CheckCircleIcon { size: 14 } },
                                     onclick: move |_| {
                                         notify.success("Operation registered and executed correctly.");
                                     },
@@ -101,7 +101,7 @@ Button {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Primary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Info, size: 14 } },
+                                    left_icon: rsx! { InfoIcon { size: 14 } },
                                     onclick: move |_| {
                                         notify.info("New design system update installed.");
                                     },
@@ -110,7 +110,7 @@ Button {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
-                                    left_icon: rsx! { Icon { kind: IconKind::AlertTriangle, size: 14 } },
+                                    left_icon: rsx! { AlertTriangleIcon { size: 14 } },
                                     onclick: move |_| {
                                         notify.warning("Warning: weak connection toward node.");
                                     },
@@ -119,7 +119,7 @@ Button {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Destructive,
-                                    left_icon: rsx! { Icon { kind: IconKind::XCircle, size: 14 } },
+                                    left_icon: rsx! { XCircleIcon { size: 14 } },
                                     onclick: move |_| {
                                         notify.danger("Error 500: unable to complete request.");
                                     },
@@ -130,7 +130,7 @@ Button {
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: ButtonVariant::Secondary,
-                                    left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 14 } },
+                                    left_icon: rsx! { SparklesIcon { size: 14 } },
                                     onclick: move |_| {
                                         notify.show_with_title(
                                             "Rust Compilation OK",

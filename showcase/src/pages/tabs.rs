@@ -140,7 +140,7 @@ Tabs {
                                             Button {
                                                 size: ButtonSize::Sm,
                                                 variant: ButtonVariant::Primary,
-                                                left_icon: rsx! { Icon { kind: IconKind::Check, size: 14 } },
+                                                left_icon: rsx! { CheckIcon { size: 14 } },
                                                 "Verify Active Sessions"
                                             }
                                         }

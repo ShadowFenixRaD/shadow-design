@@ -33,7 +33,7 @@ pub fn TooltipPage() -> Element {
     position: TooltipPosition::Top,
     Button {
         variant: ButtonVariant::Secondary,
-        left_icon: rsx! { Icon { kind: IconKind::Copy, size: 14 } },
+        left_icon: rsx! { CopyIcon { size: 14 } },
         "Copia"
     }
 }"#

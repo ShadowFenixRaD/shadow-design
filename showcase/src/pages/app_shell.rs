@@ -84,7 +84,7 @@ AppShell {
                         size: ButtonSize::Sm,
                         variant: ButtonVariant::Ghost,
                         onclick: move |_| nav_collapsed.set(!nav_collapsed()),
-                        Icon { kind: IconKind::Menu, size: 16 }
+                        MenuIcon { size: 16 }
                     }
                     span { class: "font-bold text-white text-sm", "ShadowStudio" }
                 }
@@ -93,7 +93,7 @@ AppShell {
                         size: ButtonSize::Sm,
                         variant: ButtonVariant::Ghost,
                         onclick: move |_| aside_collapsed.set(!aside_collapsed()),
-                        Icon { kind: IconKind::Settings, size: 16 }
+                        SettingsIcon { size: 16 }
                     }
                 }
             }
@@ -155,14 +155,14 @@ AppShell {
                                     size: ButtonSize::Sm,
                                     variant: if nav_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| nav_collapsed.set(!nav_collapsed()),
-                                    left_icon: rsx! { Icon { kind: IconKind::Menu, size: 14 } },
+                                    left_icon: rsx! { MenuIcon { size: 14 } },
                                     if nav_collapsed() { "Espandi Navbar" } else { "Comprimi Navbar" }
                                 }
                                 Button {
                                     size: ButtonSize::Sm,
                                     variant: if aside_collapsed() { ButtonVariant::Secondary } else { ButtonVariant::Primary },
                                     onclick: move |_| aside_collapsed.set(!aside_collapsed()),
-                                    left_icon: rsx! { Icon { kind: IconKind::Settings, size: 14 } },
+                                    left_icon: rsx! { SettingsIcon { size: 14 } },
                                     if aside_collapsed() { "Espandi Aside" } else { "Comprimi Aside" }
                                 }
                             }
@@ -189,11 +189,11 @@ AppShell {
                                                     size: ButtonSize::Sm,
                                                     variant: ButtonVariant::Ghost,
                                                     onclick: move |_| nav_collapsed.set(!nav_collapsed()),
-                                                    Icon { kind: IconKind::Menu, size: 16 }
+                                                    MenuIcon { size: 16 }
                                                 }
                                                 div { class: "flex items-center gap-2",
                                                     div { class: "w-7 h-7 rounded-lg bg-white/[0.08] border sd-border-accent flex items-center justify-center sd-text-accent-bright",
-                                                        Icon { kind: IconKind::Layers, size: 16 }
+                                                        LayersIcon { size: 16 }
                                                     }
                                                     span { class: "font-bold text-white text-sm tracking-tight", "ShadowStudio" }
                                                 }
@@ -202,14 +202,14 @@ AppShell {
                                                 Button {
                                                     size: ButtonSize::Sm,
                                                     variant: ButtonVariant::Ghost,
-                                                    left_icon: rsx! { Icon { kind: IconKind::Search, size: 13 } },
+                                                    left_icon: rsx! { SearchIcon { size: 13 } },
                                                     "Search"
                                                 }
                                                 Button {
                                                     size: ButtonSize::Sm,
                                                     variant: ButtonVariant::Ghost,
                                                     onclick: move |_| aside_collapsed.set(!aside_collapsed()),
-                                                    Icon { kind: IconKind::Settings, size: 16 }
+                                                    SettingsIcon { size: 16 }
                                                 }
                                             }
                                         }
@@ -222,19 +222,19 @@ AppShell {
                                             div { class: "text-xs font-semibold text-zinc-400 uppercase tracking-wider", "Workspace" }
                                             div { class: "space-y-1",
                                                 div { class: "flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-white text-sm font-medium cursor-pointer transition-colors",
-                                                    Icon { kind: IconKind::Box, size: 15 }
+                                                    BoxIcon { size: 15 }
                                                     span { "Dashboard" }
                                                 }
                                                 div { class: "flex items-center gap-2 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] text-sm font-medium cursor-pointer transition-colors",
-                                                    Icon { kind: IconKind::Layers, size: 15 }
+                                                    LayersIcon { size: 15 }
                                                     span { "Progetti" }
                                                 }
                                                 div { class: "flex items-center gap-2 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] text-sm font-medium cursor-pointer transition-colors",
-                                                    Icon { kind: IconKind::Terminal, size: 15 }
+                                                    TerminalIcon { size: 15 }
                                                     span { "Console" }
                                                 }
                                                 div { class: "flex items-center gap-2 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] text-sm font-medium cursor-pointer transition-colors",
-                                                    Icon { kind: IconKind::Settings, size: 15 }
+                                                    SettingsIcon { size: 15 }
                                                     span { "Impostazioni" }
                                                 }
                                             }
@@ -282,7 +282,7 @@ AppShell {
                                             Button {
                                                 size: ButtonSize::Sm,
                                                 variant: ButtonVariant::Primary,
-                                                left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 14 } },
+                                                left_icon: rsx! { SparklesIcon { size: 14 } },
                                                 "New Deploy"
                                             }
                                         }
@@ -291,7 +291,7 @@ AppShell {
                                             div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "flex items-center justify-between",
                                                     span { class: "text-xs text-zinc-400", "Rete Peer-to-Peer" }
-                                                    Icon { kind: IconKind::Server, size: 16 }
+                                                    ServerIcon { size: 16 }
                                                 }
                                                 div { class: "text-2xl font-bold text-white", "128 Nodi" }
                                                 div { class: "text-xs text-emerald-400", "+14% rispetto a ieri" }
@@ -299,7 +299,7 @@ AppShell {
                                             div { class: "p-4 rounded-xl sd-surface border border-white/[0.08] space-y-2",
                                                 div { class: "flex items-center justify-between",
                                                     span { class: "text-xs text-zinc-400", "Throughput Rete" }
-                                                    Icon { kind: IconKind::Wifi, size: 16 }
+                                                    WifiIcon { size: 16 }
                                                 }
                                                 div { class: "text-2xl font-bold text-white", "1.42 GB/s" }
                                                 div { class: "text-xs sd-text-accent", "Latenza media: 4.8ms" }

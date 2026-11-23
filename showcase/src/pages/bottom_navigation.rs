@@ -226,8 +226,8 @@ pub fn BottomNavigationPage() -> Element {
                                         span { "09:41" }
                                         div { class: "w-16 h-3.5 bg-zinc-900 rounded-full" }
                                         div { class: "flex items-center space-x-2",
-                                            Icon { kind: IconKind::Wifi, size: 11 }
-                                            Icon { kind: IconKind::SignalHigh, size: 11 }
+                                            WifiIcon { size: 11 }
+                                            SignalHighIcon { size: 11 }
                                         }
                                     }
 

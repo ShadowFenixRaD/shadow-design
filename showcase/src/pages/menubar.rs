@@ -230,7 +230,7 @@ pub fn MenubarPage() -> Element {
                             // Command search bar positioned immediately below
                             div { class: "px-4 py-2 bg-black/60 border-b border-white/[0.06] flex items-center justify-between",
                                 div { class: "px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-zinc-400 flex items-center space-x-2 cursor-pointer hover:bg-white/[0.06] transition-colors",
-                                    Icon { kind: IconKind::Search, size: 12 }
+                                    SearchIcon { size: 12 }
                                     span { "Search Commands..." }
                                     span { class: "px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-zinc-300", "Ctrl+K" }
                                 }
