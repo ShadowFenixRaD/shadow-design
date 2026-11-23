@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use std::sync::atomic::{AtomicU8, Ordering};
 
+pub mod components;
 pub mod packs;
+pub use components::*;
 
 /// Supported icon packs for `Icon`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
