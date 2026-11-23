@@ -416,7 +416,17 @@ pub fn Icon(
         IconPack::DioxusIconComponent => {
             #[cfg(feature = "dioxus_icon_component")]
             if let Some(elem) = dioxus_icon_component::translate(kind) {
-                return elem;
+                let color_style = color.map(|c| format!("color: {c};")).unwrap_or_default();
+                return rsx! {
+                    span {
+                        class: "shrink-0 inline-flex items-center justify-center {class}",
+                        style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
+                        aria_hidden: if label.is_none() { "true" } else { "false" },
+                        role: if label.is_some() { "img" } else { "" },
+                        aria_label: label.unwrap_or_default(),
+                        {elem}
+                    }
+                };
             }
         }
         IconPack::Shadows => {}

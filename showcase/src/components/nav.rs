@@ -27,13 +27,13 @@ pub struct ComponentCategory {
 pub const CATEGORIES: &[ComponentCategory] = &[
     ComponentCategory { name: "Overview & Foundations", icon: IconKind::Layers, is_accent: false },
     ComponentCategory { name: "Layout & Surfaces", icon: IconKind::Box, is_accent: false },
-    ComponentCategory { name: "Navigation", icon: IconKind::ChevronRight, is_accent: false },
-    ComponentCategory { name: "Inputs & Forms", icon: IconKind::Terminal, is_accent: false },
+    ComponentCategory { name: "Navigation", icon: IconKind::ExternalLink, is_accent: false },
+    ComponentCategory { name: "Inputs & Forms", icon: IconKind::Highlighter, is_accent: false },
     ComponentCategory { name: "Data Display", icon: IconKind::Table, is_accent: false },
     ComponentCategory { name: "Feedback & Status", icon: IconKind::Info, is_accent: false },
     ComponentCategory { name: "Overlays & Floating", icon: IconKind::Eye, is_accent: false },
     ComponentCategory { name: "Rich Content & Collaboration", icon: IconKind::MessageSquare, is_accent: true },
-    ComponentCategory { name: "Hooks & Utilities", icon: IconKind::Sparkles, is_accent: false },
+    ComponentCategory { name: "Hooks & Utilities", icon: IconKind::Settings, is_accent: false },
 ];
 
 pub const COMPONENTS: &[ComponentItem] = &[
