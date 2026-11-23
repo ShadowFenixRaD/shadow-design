@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.7.0] — 2026-11-23
+
+### Added
+- **New Crate `shadow-icons` (`0.1.0`)**: Extracted all icon types, rendering primitives, and external icon-pack adapters into a standalone Dioxus library crate at `icons/`.
+  - **Per-pack Cargo features**: `pack-dioxus-icons-phosphor` (default), `pack-icons`, `pack-dioxus-icons`, and `pack-dioxus-icon-component`.
+  - **Global default pack & proxy API**: `set_default_icon_pack`, `default_icon_pack`, `get_icon`, `Icon`, `SvgIcon`, and `RenderSvgIcon` with automatic fallback to a 404 icon when a pack feature is disabled.
+  - **98 Dead-Code-Eliminated Icon Components**: Added 98 standalone `<XxxIcon />` components (`ChevronRightIcon`, `CheckCircleIcon`, `SunIcon`, etc.) with `pack`, `size`, `width`, `height`, `filled`, `color`, `class`, and `label` props, allowing unused icons to be eliminated at link time.
+- **Showcase**: Migrated all 98 sidebar entries to unique icons, switched showcase to `IconPack::Phosphor` via `shadow-icons`, and added installation & architecture docs on `/icons`.
+
+### Changed (Breaking)
+- Removed `shadow_design::icon` and its `prelude` re-export; `shadow-design` now depends on `shadow-icons` when the `icon` feature is enabled.
+
+---
+
 ## [0.6.0] — 2026-11-20
 
 ### Added & Improved
