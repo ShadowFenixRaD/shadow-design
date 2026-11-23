@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use crate::locale::use_locale;
 use crate::a11y::AriaHeading;
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};

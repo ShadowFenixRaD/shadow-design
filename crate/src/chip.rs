@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use crate::a11y::ControlSize;
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use crate::util::cx;
 
 /// Visual variant styles for [`Chip`].

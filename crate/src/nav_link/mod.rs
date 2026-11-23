@@ -3,7 +3,7 @@ pub use group::{SidebarMenu, SidebarMenuProps};
 
 use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Props for the [`NavLink`] component.
 #[derive(Props, Clone, PartialEq)]

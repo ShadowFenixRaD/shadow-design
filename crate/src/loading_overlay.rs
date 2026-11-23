@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 /// Semi-transparent backdrop with animated spinner positioned over containers to block interaction during async operations.

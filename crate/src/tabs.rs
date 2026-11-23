@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 /// Shared context providing base IDs and active state for coordinating `Tab` and `TabPanel` associations.

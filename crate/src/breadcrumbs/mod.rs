@@ -1,7 +1,7 @@
 pub(crate) mod item;
 pub use item::{BreadcrumbItem, BreadcrumbItemProps};
 
-use crate::icon::{Icon, IconKind, SvgIcon};
+use shadow_icons::{Icon, IconKind, SvgIcon};
 use dioxus::prelude::*;
 
 /// Data structure defining a step in the breadcrumb hierarchy in data-driven mode.

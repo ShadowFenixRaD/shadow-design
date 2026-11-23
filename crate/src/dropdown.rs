@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]

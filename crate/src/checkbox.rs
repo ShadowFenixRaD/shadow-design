@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 pub type CheckboxSize = crate::a11y::ControlSize;

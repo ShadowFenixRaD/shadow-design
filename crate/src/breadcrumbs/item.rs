@@ -1,4 +1,4 @@
-use crate::icon::{RenderSvgIcon, SvgIcon};
+use shadow_icons::{RenderSvgIcon, SvgIcon};
 use dioxus::prelude::*;
 
 /// Single navigation item inside [`Breadcrumbs`].

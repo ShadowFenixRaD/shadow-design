@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Expandable container component that clamps excessive vertical content
 /// behind a customizable max-height threshold, featuring a bottom surface-fade gradient

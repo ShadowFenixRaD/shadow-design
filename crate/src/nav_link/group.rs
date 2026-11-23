@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Props for the grouping container or section for sidebar navigation items.
 #[derive(Props, Clone, PartialEq)]

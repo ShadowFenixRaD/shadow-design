@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Helper to compute the clamped and rounded value based on count and fractions.
 #[must_use]

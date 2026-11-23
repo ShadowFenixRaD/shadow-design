@@ -1,7 +1,7 @@
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::locale::use_locale;
 use dioxus::prelude::*;
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Multiline `Textarea` component with reactive autosize, character count,
 /// quick clear (clearable), and Shadow theme integration.

@@ -1,4 +1,4 @@
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::a11y::ControlSize;
 use dioxus::prelude::*;

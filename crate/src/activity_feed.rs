@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::avatar::{Avatar, AvatarSize, PersonaProps};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Single comment or reply within an activity event.
 #[derive(Clone, PartialEq, Debug)]

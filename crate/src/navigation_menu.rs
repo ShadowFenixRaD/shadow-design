@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 
 /// Navigation link or item inside a mega-menu panel.
 #[derive(Clone, PartialEq, Debug)]

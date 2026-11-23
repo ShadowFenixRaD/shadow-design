@@ -282,8 +282,7 @@ pub mod dropdown;
 pub mod grid;
 #[cfg(feature = "group")]
 pub mod group;
-#[cfg(feature = "icon")]
-pub mod icon;
+
 #[cfg(feature = "input")]
 pub mod input;
 #[cfg(feature = "list")]
@@ -464,8 +463,7 @@ pub mod prelude {
     pub use crate::grid::*;
     #[cfg(feature = "group")]
     pub use crate::group::*;
-    #[cfg(feature = "icon")]
-    pub use crate::icon::*;
+
     #[cfg(feature = "input")]
     pub use crate::input::*;
     #[cfg(feature = "list")]

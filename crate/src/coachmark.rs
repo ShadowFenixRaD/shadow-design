@@ -1,5 +1,5 @@
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::icon::{Icon, IconKind};
+use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
 /// Position of the coachmark relative to the target element.

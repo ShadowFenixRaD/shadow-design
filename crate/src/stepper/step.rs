@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use crate::icon::{Icon, IconKind, RenderSvgIcon, SvgIcon};
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::stepper::{StepperCtx, StepperOrientation};
 
 /// Progress state of an individual step.

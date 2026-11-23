@@ -1,12 +1,7 @@
 use dioxus::prelude::*;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-#[cfg(feature = "icons")]
-pub mod icons;
-#[cfg(feature = "dioxus_icons")]
-pub mod dioxus_icons;
-#[cfg(feature = "dioxus_icon_component")]
-pub mod dioxus_icon_component;
+pub mod packs;
 
 /// Supported icon packs for `Icon`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -15,12 +10,14 @@ pub enum IconPack {
     /// Built-in Shadow Design 1.5px-stroke geometric icons.
     #[default]
     Shadows = 0,
-    /// `icons` crate (`icons` feature).
+    /// `icons` crate (`pack-icons` feature).
     Icons = 1,
-    /// `dioxus-icons` crate (`dioxus_icons` feature).
+    /// `dioxus-icons` crate (`pack-dioxus-icons` feature).
     DioxusIcons = 2,
-    /// `dioxus-icon-component` crate (`dioxus_icon_component` feature).
+    /// `dioxus-icon-component` crate (`pack-dioxus-icon-component` feature).
     DioxusIconComponent = 3,
+    /// `dioxus-icons-phosphor` crate (`pack-dioxus-icons-phosphor` feature).
+    Phosphor = 4,
 }
 
 static DEFAULT_ICON_PACK: AtomicU8 = AtomicU8::new(IconPack::Shadows as u8);
@@ -37,6 +34,7 @@ pub fn default_icon_pack() -> IconPack {
         1 => IconPack::Icons,
         2 => IconPack::DioxusIcons,
         3 => IconPack::DioxusIconComponent,
+        4 => IconPack::Phosphor,
         _ => IconPack::Shadows,
     }
 }
@@ -306,7 +304,7 @@ impl From<Element> for SvgIcon {
     }
 }
 
-#[cfg(feature = "icons")]
+#[cfg(feature = "pack-icons")]
 impl From<::icons::IconType> for SvgIcon {
     fn from(icon: ::icons::IconType) -> Self {
         Self::Custom(rsx! {
@@ -315,7 +313,7 @@ impl From<::icons::IconType> for SvgIcon {
     }
 }
 
-#[cfg(feature = "icons")]
+#[cfg(feature = "pack-icons")]
 impl SvgIcon {
     /// Creates an `SvgIcon` from an `icons::IconType`.
     #[must_use]
@@ -326,7 +324,7 @@ impl SvgIcon {
 
 
 
-#[cfg(feature = "dioxus_icons")]
+#[cfg(feature = "pack-dioxus-icons")]
 impl SvgIcon {
     /// Creates an `SvgIcon` from a `dioxus-icons` component element.
     #[must_use]
@@ -335,7 +333,7 @@ impl SvgIcon {
     }
 }
 
-#[cfg(feature = "dioxus_icon_component")]
+#[cfg(feature = "pack-dioxus-icon-component")]
 impl SvgIcon {
     /// Creates an `SvgIcon` from a `dioxus-icon-component` `IconShape`.
     #[must_use]
@@ -396,24 +394,73 @@ pub fn Icon(
     #[props(default)] class: String,
     #[props(default)] label: Option<String>,
 ) -> Element {
+    get_icon(kind, pack, size, width, height, filled, color, class, label)
+}
+
+/// Resolves and renders an icon for the given `kind`, optional `pack` (falling back to
+/// `default_icon_pack()`), and styling props.
+#[allow(clippy::too_many_arguments)]
+pub fn get_icon(
+    kind: IconKind,
+    pack: Option<IconPack>,
+    size: u32,
+    width: Option<u32>,
+    height: Option<u32>,
+    filled: bool,
+    color: Option<String>,
+    class: String,
+    label: Option<String>,
+) -> Element {
     let active_pack = pack.unwrap_or_else(default_icon_pack);
     let w = width.unwrap_or(size);
     let h = height.unwrap_or(size);
 
     match active_pack {
         IconPack::Icons => {
-            #[cfg(feature = "icons")]
-            if let Some(elem) = icons::translate(kind, class.clone()) {
+            #[cfg(feature = "pack-icons")]
+            if let Some(elem) = packs::icons::translate(kind, class.clone()) {
                 return elem;
             }
         }
         IconPack::DioxusIcons => {
-            #[cfg(feature = "dioxus_icons")]
-            if let Some(elem) = dioxus_icons::translate(kind) {
+            #[cfg(feature = "pack-dioxus-icons")]
+            if let Some(elem) = packs::dioxus_icons::translate(kind) {
                 return elem;
             }
         }
-        IconPack::DioxusIconComponent | IconPack::Shadows => {}
+        IconPack::DioxusIconComponent => {
+            #[cfg(feature = "pack-dioxus-icon-component")]
+            if let Some(elem) = packs::dioxus_icon_component::translate(kind) {
+                let color_style = color.map(|c| format!("color: {c};")).unwrap_or_default();
+                return rsx! {
+                    span {
+                        class: "shrink-0 inline-flex items-center justify-center {class}",
+                        style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
+                        aria_hidden: if label.is_none() { "true" } else { "false" },
+                        role: if label.is_some() { "img" } else { "" },
+                        aria_label: label.unwrap_or_default(),
+                        {elem}
+                    }
+                };
+            }
+        }
+        IconPack::Phosphor => {
+            #[cfg(feature = "pack-dioxus-icons-phosphor")]
+            if let Some(elem) = packs::phosphor::translate(kind) {
+                let color_style = color.map(|c| format!("color: {c};")).unwrap_or_default();
+                return rsx! {
+                    span {
+                        class: "shrink-0 inline-flex items-center justify-center {class}",
+                        style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
+                        aria_hidden: if label.is_none() { "true" } else { "false" },
+                        role: if label.is_some() { "img" } else { "" },
+                        aria_label: label.unwrap_or_default(),
+                        {elem}
+                    }
+                };
+            }
+        }
+        IconPack::Shadows => {}
     }
 
     let size_str = w.to_string();
