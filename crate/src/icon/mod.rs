@@ -413,7 +413,13 @@ pub fn Icon(
                 return elem;
             }
         }
-        IconPack::DioxusIconComponent | IconPack::Shadows => {}
+        IconPack::DioxusIconComponent => {
+            #[cfg(feature = "dioxus_icon_component")]
+            if let Some(elem) = dioxus_icon_component::translate(kind) {
+                return elem;
+            }
+        }
+        IconPack::Shadows => {}
     }
 
     let size_str = w.to_string();

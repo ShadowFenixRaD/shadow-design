@@ -40,7 +40,7 @@ Affix {
     scroll_threshold: Some(250),
     Button {
         variant: ButtonVariant::Primary,
-        left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Terminal), size: 14 } },
+        left_icon: rsx! { Icon { kind: IconKind::Terminal, size: 14 } },
         "Terminale Rapido"
     }
 }
@@ -92,7 +92,7 @@ BackToTop {
                                     let eval = document::eval("window.scrollTo({ top: 0, behavior: 'smooth' });");
                                     spawn(async move { let _ = eval.await; });
                                 },
-                                RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronUp), size: 16 }
+                                Icon { kind: IconKind::ChevronUp, size: 16 }
                                 span { "Anteprima BackToTop" }
                             }
                         }

@@ -211,6 +211,8 @@ pub const STYLES: Asset = shadow_design::STYLES;
 pub const HEADER_SVG: Asset = asset!("/assets/header.svg");
 
 fn main() {
+    shadow_design::icon::set_default_icon_pack(shadow_design::icon::IconPack::DioxusIconComponent);
+    shadow_design::icon::dioxus_icon_component::set_translator(phosphor::translate);
     dioxus::launch(App);
 }
 

@@ -74,7 +74,7 @@ Modal {
                         }
                         Button {
                             variant: ButtonVariant::Primary,
-                            left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Eye), size: 15 } },
+                            left_icon: rsx! { Icon { kind: IconKind::Eye, size: 15 } },
                             onclick: move |_| is_modal_open.set(true),
                             "Open Modal Window"
                         }
@@ -94,7 +94,7 @@ Modal {
                         " elevation, 1px top specular highlight refinement, and smart event propagation blocking."
                     }
                     div { class: "p-3 rounded-lg sd-surface border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400",
-                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 14 }
+                        Icon { kind: IconKind::Sparkles, size: 14 }
                         span { "Color and radius adapt in real time to the active theme." }
                     }
                     div { class: "flex justify-end gap-2.5 pt-3 border-t border-white/[0.06]",

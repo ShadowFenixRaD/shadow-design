@@ -36,7 +36,7 @@ pub fn App() -> Element {
             p { "Tactile dark mode interface ready for production." }
             Button {
                 variant: ButtonVariant::Primary,
-                left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Check), size: 15 } },
+                left_icon: rsx! { Icon { kind: IconKind::Check, size: 15 } },
                 "Save Changes"
             }
         }
@@ -67,13 +67,13 @@ pub fn App() -> Element {
                     div { class: "flex flex-wrap items-center gap-3 pt-2",
                         Button {
                             variant: ButtonVariant::Primary,
-                            left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 15 } },
+                            left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 15 } },
                             onclick: move |_| { nav.push(crate::Route::ButtonsPage {}); },
                             "Explore Components"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
-                            left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Code), size: 15 } },
+                            left_icon: rsx! { Icon { kind: IconKind::Code, size: 15 } },
                             onclick: move |_| { nav.push(crate::Route::TypographyPage {}); },
                             "Geist Typography"
                         }
@@ -95,7 +95,7 @@ pub fn App() -> Element {
                     div { class: "p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
                         div { class: "flex flex-wrap items-center justify-between gap-2",
                             span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5",
-                                RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Palette), size: 14 }
+                                Icon { kind: IconKind::Palette, size: 14 }
                                 "Live Theme Reactivity Collaudo (Live Preview)"
                             }
                             span { class: "text-xs font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent",
@@ -142,7 +142,7 @@ pub fn App() -> Element {
                             Button {
                                 size: ButtonSize::Sm,
                                 variant: ButtonVariant::Secondary,
-                                left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Settings), size: 13 } },
+                                left_icon: rsx! { Icon { kind: IconKind::Settings, size: 13 } },
                                 onclick: move |_| { nav.push(crate::Route::ThemeBuilderPage {}); },
                                 "Theme Builder Studio"
                             }

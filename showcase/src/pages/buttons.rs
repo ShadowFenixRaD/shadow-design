@@ -87,7 +87,7 @@ pub fn ButtonsPage() -> Element {
     let code_snippet = r#"Button {
     variant: ButtonVariant::Primary,
     size: ButtonSize::Md,
-    left_icon: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 16 } },
+    left_icon: rsx! { Icon { kind: IconKind::Sparkles, size: 16 } },
     onclick: move |_| println!("Button clicked!"),
     "Primary Action"
 }"#
@@ -117,12 +117,12 @@ pub fn ButtonsPage() -> Element {
                                     full_width: is_full_width(),
                                     glow: if enable_glow() { Some(true) } else { None },
                                     left_icon: if show_left_icon() {
-                                        Some(rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 15 } })
+                                        Some(rsx! { Icon { kind: IconKind::Sparkles, size: 15 } })
                                     } else {
                                         None
                                     },
                                     right_icon: if show_right_icon() {
-                                        Some(rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::ChevronRight), size: 15 } })
+                                        Some(rsx! { Icon { kind: IconKind::ChevronRight, size: 15 } })
                                     } else {
                                         None
                                     },

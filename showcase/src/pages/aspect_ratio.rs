@@ -55,7 +55,7 @@ pub fn AspectRatioPage() -> Element {
     let code_snippet = r#"AspectRatio {
     ratio: 16.0 / 9.0,
     div { class: "p-6 rounded-xl bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center",
-        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Layers), size: 32 }
+        Icon { kind: IconKind::Layers, size: 32 }
         span { class: "mt-2 font-mono text-sm sd-text-accent-bright font-bold", "Video Stream Player" }
         span { class: "text-xs sd-text-accent", "Guaranteed 16:9 Aspect Ratio with zero CLS" }
     }
@@ -81,7 +81,7 @@ pub fn AspectRatioPage() -> Element {
                                 class: "rounded-2xl border border-white/10 shadow-lg overflow-hidden bg-zinc-950",
                                 div { class: "p-6 bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center",
                                     span { class: "p-3 rounded-full bg-white/[0.06] border sd-border-accent sd-text-accent-bright mb-2 flex items-center justify-center",
-                                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Layers), size: 28 }
+                                        Icon { kind: IconKind::Layers, size: 28 }
                                     }
                                     span { class: "text-sm font-bold text-white font-mono", "{selected_preset().label()}" }
                                     span { class: "text-xs sd-text-accent-bright font-mono mt-1", "ratio = {selected_preset().value():.3}" }

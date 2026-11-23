@@ -86,7 +86,7 @@ pub fn AnimationsPage() -> Element {
                     variant: ButtonVariant::Primary,
                     size: ButtonSize::Sm,
                     onclick: move |_| replay_counter += 1,
-                    RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 14 }
+                    Icon { kind: IconKind::Sparkles, size: 14 }
                     "Riproduci Animazione"
                 }
             }
@@ -99,7 +99,7 @@ pub fn AnimationsPage() -> Element {
                         variant: selected_variant(),
                         class: "cursor-pointer",
                         div { class: "p-8 rounded-2xl border sd-border-accent bg-white/[0.04] sd-text-accent-bright specular-top-accent flex flex-col items-center gap-2 select-none",
-                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sparkles), size: 28 }
+                            Icon { kind: IconKind::Sparkles, size: 28 }
                             span { class: "font-semibold text-sm", "Animation: {selected_variant():?}" }
                             span { class: "text-xs font-mono sd-text-accent", "{selected_variant().classes()}" }
                         }

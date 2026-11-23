@@ -73,14 +73,14 @@ pub fn TimelinesPage() -> Element {
         title: Some("Mesh Node Initialization".to_string()),
         time: Some("14:32:01".to_string()),
         state: Some(TimelineBulletState::Completed),
-        bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), class: "w-3.5 h-3.5" } },
+        bullet: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-3.5 h-3.5" } },
         "TLS 1.3 handshake completed with the gateway peer."
     }
     TimelineItem {
         title: Some("Snapshot Synchronization".to_string()),
         time: Some("In progress".to_string()),
         state: Some(TimelineBulletState::Active),
-        bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Radio), class: "w-3.5 h-3.5 sd-text-accent animate-pulse" } },
+        bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 sd-text-accent animate-pulse" } },
         "Cryptographic verification of blocks in volatile memory."
     }
     TimelineItem {
@@ -114,21 +114,21 @@ pub fn TimelinesPage() -> Element {
                                     title: Some("Master Node Connected".to_string()),
                                     time: Some("10:45:00".to_string()),
                                     state: Some(TimelineBulletState::Completed),
-                                    bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::CheckCircle), class: "w-3.5 h-3.5" } },
+                                    bullet: rsx! { Icon { kind: IconKind::CheckCircle, class: "w-3.5 h-3.5" } },
                                     "Cryptographic cluster initialized and session keys generated."
                                 }
                                 TimelineItem {
                                     title: Some("P2P Peer Handshake".to_string()),
                                     time: Some("10:45:12".to_string()),
                                     state: Some(TimelineBulletState::Completed),
-                                    bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Lock), class: "w-3.5 h-3.5" } },
+                                    bullet: rsx! { Icon { kind: IconKind::Lock, class: "w-3.5 h-3.5" } },
                                     "Mutual authentication with 8 neighboring nodes via Ed25519."
                                 }
                                 TimelineItem {
                                     title: Some("Ledger Synchronization".to_string()),
                                     time: Some("In progress".to_string()),
                                     state: Some(TimelineBulletState::Active),
-                                    bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Radio), class: "w-3.5 h-3.5 animate-pulse" } },
+                                    bullet: rsx! { Icon { kind: IconKind::Radio, class: "w-3.5 h-3.5 animate-pulse" } },
                                     "Downloading missing blocks from the decentralized network quorum."
                                 }
                                 TimelineItem {
@@ -141,7 +141,7 @@ pub fn TimelinesPage() -> Element {
                                     title: Some("Anonymous Channel Compromised".to_string()),
                                     time: Some("Flagged".to_string()),
                                     state: Some(TimelineBulletState::Error),
-                                    bullet: rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::AlertTriangle), class: "w-3.5 h-3.5 text-rose-400" } },
+                                    bullet: rsx! { Icon { kind: IconKind::AlertTriangle, class: "w-3.5 h-3.5 text-rose-400" } },
                                     "Signature mismatch detected on relay #07: immediate isolation triggered."
                                 }
                             }

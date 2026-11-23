@@ -1,5 +1,14 @@
+use dioxus::prelude::Element;
 use dioxus_icons_phosphor::regular;
 use shadow_design::prelude::{IconKind, SvgIcon};
+
+/// Translator function registered with `shadow_design::icon::dioxus_icon_component::set_translator`.
+pub fn translate(kind: IconKind) -> Option<Element> {
+    match phosphor(kind) {
+        SvgIcon::Custom(elem) => Some(elem),
+        SvgIcon::Kind(_) => None,
+    }
+}
 
 /// Remaps a native `IconKind` to the corresponding `dioxus-icons-phosphor` regular icon.
 pub fn phosphor(kind: IconKind) -> SvgIcon {

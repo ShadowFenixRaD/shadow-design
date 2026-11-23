@@ -47,7 +47,7 @@ pub fn Layout() -> Element {
                         size: ButtonSize::Sm,
                         class: "p-1.5 text-zinc-300 hover:text-white",
                         onclick: move |_| is_sidebar_collapsed.toggle(),
-                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Menu), size: 18 }
+                        Icon { kind: IconKind::Menu, size: 18 }
                     }
 
                     Link {
@@ -84,7 +84,7 @@ pub fn Layout() -> Element {
                         r#type: "button",
                         class: "flex items-center gap-2 px-2.5 py-1 text-xs font-mono rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm",
                         onclick: move |_| is_search_open.set(true),
-                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Search), size: 13 }
+                        Icon { kind: IconKind::Search, size: 13 }
                         span { class: "hidden sm:inline", "Search..." }
                         kbd { class: "hidden md:inline text-[9px] px-1 py-0.5 rounded bg-white/[0.08] text-zinc-400 font-mono", "Ctrl K" }
                     }
@@ -187,8 +187,8 @@ pub fn Layout() -> Element {
                                 theme.write().color_scheme = next;
                             },
                             match color_scheme {
-                                ColorScheme::Dark => rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Moon), size: 12 } },
-                                ColorScheme::Light => rsx! { RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Sun), size: 12 } },
+                                ColorScheme::Dark => rsx! { Icon { kind: IconKind::Moon, size: 12 } },
+                                ColorScheme::Light => rsx! { Icon { kind: IconKind::Sun, size: 12 } },
                             }
                             span { class: "hidden xl:inline", "{color_scheme.name()}" }
                         }
@@ -199,7 +199,7 @@ pub fn Layout() -> Element {
                         Link {
                             to: Route::ThemeBuilderPage {},
                             class: format!("flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-semibold rounded transition-all shadow-sm {}", seg_active_class),
-                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Palette), size: 12 }
+                            Icon { kind: IconKind::Palette, size: 12 }
                             span { class: "hidden sm:inline", "Custom Builder" }
                         }
                     }
@@ -301,14 +301,14 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                         to: Route::ThemeBuilderPage {},
                         class: "text-zinc-400 hover:text-white transition-colors cursor-pointer p-1",
                         title: "Active theme: {theme().name} ({primary.name()})",
-                        RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Palette), size: 16 }
+                        Icon { kind: IconKind::Palette, size: 16 }
                     }
                 }
             } else {
                 div { class: "{theme().surface} rounded-xl p-3.5 text-xs text-zinc-400 mt-auto",
                     div { class: "flex items-center justify-between mb-2 pb-2 border-b border-white/[0.06] gap-2",
                         div { class: "flex items-center gap-1.5 font-semibold text-zinc-200 shrink-0",
-                            RenderSvgIcon { icon: crate::phosphor::phosphor(IconKind::Palette), size: 14 }
+                            Icon { kind: IconKind::Palette, size: 14 }
                             span { "Mantine Engine" }
                         }
                         Link {
