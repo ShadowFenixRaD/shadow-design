@@ -59,7 +59,7 @@ pub fn IconsPage() -> Element {
     let mut toast = use_notification();
 
     let search_term = search().to_lowercase();
-    let filtered_icons: Vec<IconKind> = USED_ICONS
+    let filtered_icons: Vec<IconKind> = IconKind::ALL
         .iter()
         .copied()
         .filter(|k| k.name().to_lowercase().contains(&search_term))
