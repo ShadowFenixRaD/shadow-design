@@ -113,7 +113,7 @@ pub fn IconsPage() -> Element {
                     ", and falls back to a 404 icon if a pack feature is not enabled."
                 }
                 div { class: "text-xs font-mono text-zinc-300 bg-black/50 border border-white/[0.06] rounded-lg p-3 overflow-x-auto",
-                    "shadow-icons = {{ path = \"../icons\", features = [\"pack-dioxus-icons-phosphor\"] }}"
+                    "shadow-icons = {{ version = \"0.1.0\", features = [\"pack-dioxus-icons-phosphor\"] }}"
                 }
             }
             // Controls
