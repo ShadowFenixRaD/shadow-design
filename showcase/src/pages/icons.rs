@@ -5,6 +5,53 @@ use crate::components::clipboard::copy_text;
 use crate::components::ShowcaseTabs;
 use crate::components::props_table::PropRow;
 
+const USED_ICONS: &[IconKind] = &[
+    IconKind::Layers,
+    IconKind::Palette,
+    IconKind::Box,
+    IconKind::ExternalLink,
+    IconKind::Highlighter,
+    IconKind::Table,
+    IconKind::Info,
+    IconKind::Eye,
+    IconKind::MessageSquare,
+    IconKind::Settings,
+    IconKind::Search,
+    IconKind::Check,
+    IconKind::CheckCircle,
+    IconKind::X,
+    IconKind::XCircle,
+    IconKind::AlertTriangle,
+    IconKind::AlertCircle,
+    IconKind::ChevronRight,
+    IconKind::ChevronDown,
+    IconKind::ChevronLeft,
+    IconKind::ChevronUp,
+    IconKind::Sun,
+    IconKind::Moon,
+    IconKind::Menu,
+    IconKind::Sparkles,
+    IconKind::Copy,
+    IconKind::Plus,
+    IconKind::Trash2,
+    IconKind::Key,
+    IconKind::Lock,
+    IconKind::Shield,
+    IconKind::ShieldCheck,
+    IconKind::Calendar,
+    IconKind::Upload,
+    IconKind::Download,
+    IconKind::Code,
+    IconKind::Terminal,
+    IconKind::Send,
+    IconKind::Paperclip,
+    IconKind::Share2,
+    IconKind::Flame,
+    IconKind::Image,
+    IconKind::Server,
+    IconKind::Radio,
+];
+
 #[component]
 pub fn IconsPage() -> Element {
     let search = use_signal(String::new);
@@ -12,7 +59,7 @@ pub fn IconsPage() -> Element {
     let mut toast = use_notification();
 
     let search_term = search().to_lowercase();
-    let filtered_icons: Vec<IconKind> = IconKind::ALL
+    let filtered_icons: Vec<IconKind> = USED_ICONS
         .iter()
         .copied()
         .filter(|k| k.name().to_lowercase().contains(&search_term))
@@ -45,6 +92,30 @@ pub fn IconsPage() -> Element {
 
     let preview = rsx! {
         div { class: "flex flex-col gap-6",
+            // How shadow-icons works & installation
+            div { class: "p-5 rounded-xl border border-white/[0.08] sd-panel flex flex-col gap-3",
+                h3 { class: "text-sm font-semibold text-white", "How shadow-icons works" }
+                p { class: "text-xs text-zinc-300 leading-relaxed",
+                    "shadow-icons is an agnostic Dioxus icon proxy crate. Set a global default pack once at startup with "
+                    code { class: "text-purple-300 font-mono", "shadow_icons::set_default_icon_pack(IconPack::Phosphor)" }
+                    ", then render individual dead-code-eliminated icon components (e.g. "
+                    code { class: "text-purple-300 font-mono", "SparklesIcon {{ size: 20 }}" }
+                    "). Each component resolves the requested pack (or the global default), respects "
+                    code { class: "text-purple-300 font-mono", "size" }
+                    ", "
+                    code { class: "text-purple-300 font-mono", "width" }
+                    ", "
+                    code { class: "text-purple-300 font-mono", "height" }
+                    ", "
+                    code { class: "text-purple-300 font-mono", "filled" }
+                    ", and "
+                    code { class: "text-purple-300 font-mono", "color" }
+                    ", and falls back to a 404 icon if a pack feature is not enabled."
+                }
+                div { class: "text-xs font-mono text-zinc-300 bg-black/50 border border-white/[0.06] rounded-lg p-3 overflow-x-auto",
+                    "shadow-icons = {{ path = \"../icons\", features = [\"pack-dioxus-icons-phosphor\"] }}"
+                }
+            }
             // Controls
             div { class: "flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl border border-white/[0.08] sd-panel",
                 div { class: "flex-1 max-w-sm",
