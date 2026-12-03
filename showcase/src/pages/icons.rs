@@ -5,53 +5,6 @@ use crate::components::clipboard::copy_text;
 use crate::components::ShowcaseTabs;
 use crate::components::props_table::PropRow;
 
-const USED_ICONS: &[IconKind] = &[
-    IconKind::Layers,
-    IconKind::Palette,
-    IconKind::Box,
-    IconKind::ExternalLink,
-    IconKind::Highlighter,
-    IconKind::Table,
-    IconKind::Info,
-    IconKind::Eye,
-    IconKind::MessageSquare,
-    IconKind::Settings,
-    IconKind::Search,
-    IconKind::Check,
-    IconKind::CheckCircle,
-    IconKind::X,
-    IconKind::XCircle,
-    IconKind::AlertTriangle,
-    IconKind::AlertCircle,
-    IconKind::ChevronRight,
-    IconKind::ChevronDown,
-    IconKind::ChevronLeft,
-    IconKind::ChevronUp,
-    IconKind::Sun,
-    IconKind::Moon,
-    IconKind::Menu,
-    IconKind::Sparkles,
-    IconKind::Copy,
-    IconKind::Plus,
-    IconKind::Trash2,
-    IconKind::Key,
-    IconKind::Lock,
-    IconKind::Shield,
-    IconKind::ShieldCheck,
-    IconKind::Calendar,
-    IconKind::Upload,
-    IconKind::Download,
-    IconKind::Code,
-    IconKind::Terminal,
-    IconKind::Send,
-    IconKind::Paperclip,
-    IconKind::Share2,
-    IconKind::Flame,
-    IconKind::Image,
-    IconKind::Server,
-    IconKind::Radio,
-];
-
 #[component]
 pub fn IconsPage() -> Element {
     let search = use_signal(String::new);
