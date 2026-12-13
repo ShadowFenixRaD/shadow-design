@@ -117,6 +117,7 @@ pub fn Layout() -> Element {
                     }
                     button {
                         r#type: "button",
+                        title: "Toggle theme tools",
                         aria_label: "Toggle theme controls",
                         class: format!(
                             "p-1.5 rounded-lg border transition-colors cursor-pointer {}",
@@ -128,7 +129,8 @@ pub fn Layout() -> Element {
                 }
 
                 // Desktop Toolbar and Search (>= 768px)
-                div { class: "sd-toolbar hidden md:flex items-center gap-2 flex-wrap max-w-full",
+                if !is_mobile() {
+                    div { class: "sd-toolbar hidden md:flex items-center gap-2 flex-wrap max-w-full",
                     // Search Palette button
                     button {
                         r#type: "button",
@@ -252,6 +254,7 @@ pub fn Layout() -> Element {
                             PaletteIcon { size: 12 }
                             span { class: "hidden sm:inline", "Custom Builder" }
                         }
+                    }
                     }
                 }
 

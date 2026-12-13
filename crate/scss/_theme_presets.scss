@@ -394,6 +394,13 @@
   }
 }
 
+.sd-swatch-active {
+  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
+  transform: scale(1.1);
+}
+}
+
+@layer sd-components {
 .sd-toolbar {
   display: flex;
   align-items: center;
@@ -403,10 +410,5 @@
   border-radius: var(--sd-radius-md, 12px);
   border: $border-hairline;
   box-shadow: var(--sd-shadow-sm);
-}
-
-.sd-swatch-active {
-  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
-  transform: scale(1.1);
 }
 }
