@@ -44,6 +44,66 @@ impl CardVariant {
     }
 }
 
+/// Computes the header layout modifier class based on avatar and title/subtitle presence.
+#[must_use]
+fn card_header_layout_class(has_avatar: bool, has_title_or_sub: bool) -> &'static str {
+    if has_avatar && has_title_or_sub {
+        "sd-card__header--with-avatar"
+    } else if has_avatar {
+        "sd-card__header--avatar-only"
+    } else if has_title_or_sub {
+        "sd-card__header--title-only"
+    } else {
+        ""
+    }
+}
+
+/// Builds the CSS class string for `Card`.
+#[must_use]
+fn build_card_classes(
+    variant: CardVariant,
+    shadow: CardShadow,
+    is_actionable: bool,
+    hover_glow: bool,
+    glow: Option<bool>,
+    overflow_hidden: bool,
+    class: &str,
+) -> String {
+    let actionable_class = if is_actionable { "sd-card--actionable" } else { "" };
+    let overflow_class = if overflow_hidden { "sd-card--overflow-hidden" } else { "" };
+
+    let resolved = crate::util::resolve_component_theme(
+        "card",
+        crate::a11y::ControlSize::Md,
+        glow,
+        class,
+        "sd-card--glow",
+    );
+    let hover_glow_class = if glow.is_none() && (hover_glow || variant == CardVariant::Interactive) {
+        "sd-card--hover-glow"
+    } else {
+        ""
+    };
+
+    [
+        "sd-card",
+        resolved.base_override.as_str(),
+        variant.scss_class(),
+        actionable_class,
+        shadow.scss_class(),
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+        hover_glow_class,
+        overflow_class,
+        resolved.class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 /// Card component with support for multiple visual variants, elevations, media, and interactive models.
 ///
 /// ### Accessibility & Interactive Behavior
@@ -85,34 +145,11 @@ pub fn Card(
     let is_button = !is_link && effective_onclick.is_some();
     let is_actionable = is_link || is_button;
 
-    let actionable_class = if is_actionable {
-        "sd-card--actionable"
-    } else {
-        ""
-    };
-
-    let variant_class = variant.scss_class();
-    let shadow_class = shadow.scss_class();
-    let overflow_class = if overflow_hidden {
-        "sd-card--overflow-hidden"
-    } else {
-        ""
-    };
-
     let has_avatar = avatar.is_some();
     let has_title_or_sub = title.is_some() || subtitle.is_some();
-    let header_layout_class = if has_avatar && has_title_or_sub {
-        "sd-card__header--with-avatar"
-    } else if has_avatar {
-        "sd-card__header--avatar-only"
-    } else if has_title_or_sub {
-        "sd-card__header--title-only"
-    } else {
-        ""
-    };
+    let header_layout_class = card_header_layout_class(has_avatar, has_title_or_sub);
 
     let alt_str = image_alt.as_deref().unwrap_or_default();
-
     let img_style = image_height
         .as_deref()
         .map(|h| format!("height: {h};"))
@@ -132,36 +169,15 @@ pub fn Card(
         rsx! {}
     };
 
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("card", &class);
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let glow_class = match glow {
-        Some(true) => format!("sd-card--glow-{}", theme_val.primary_color.css_prefix()),
-        Some(false) => "".to_string(),
-        None => {
-            if hover_glow
-                || (theme_val.glow_mode != crate::theme::GlowMode::Off
-                    && variant == CardVariant::Interactive)
-            {
-                theme_val.resolve_elevation_class("card", None)
-            } else {
-                "".to_string()
-            }
-        }
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if hover_glow || glow == Some(true) {
-        "sd-card--hover-glow".to_string()
-    } else {
-        "".to_string()
-    };
+    let card_class = build_card_classes(
+        variant,
+        shadow,
+        is_actionable,
+        hover_glow,
+        glow,
+        overflow_hidden,
+        &class,
+    );
 
     let card_id_kd = card_id.clone();
     let handle_keydown = move |evt: KeyboardEvent| {
@@ -175,7 +191,7 @@ pub fn Card(
     rsx! {
         div {
             id: "{card_id}",
-            class: "sd-card {base_override} {variant_class} {actionable_class} {shadow_class} {radius_class} {glow_class} {overflow_class} {class_modifiers} {class}",
+            class: "{card_class}",
             role: if is_button { Some("button") } else { None },
             tabindex: if is_button { Some("0") } else { None },
             "aria-labelledby": if is_button && title.is_some() { Some(title_id.as_str()) } else { None },

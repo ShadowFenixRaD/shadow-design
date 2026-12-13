@@ -11,6 +11,57 @@ pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     steps * step
 }
 
+/// Builds the CSS class string for the `Rating` wrapper element.
+#[must_use]
+fn build_rating_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) = crate::util::resolve_component_base_and_modifiers("rating", class);
+    ["sd-rating-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `Rating` interactive group.
+#[must_use]
+fn build_rating_classes(disabled: bool, readonly: bool, class: &str) -> String {
+    let (base_override, _) = crate::util::resolve_component_base_and_modifiers("rating", class);
+    let disabled_class = if disabled { "sd-rating--disabled" } else { "" };
+    let readonly_class = if readonly { "sd-rating--readonly" } else { "" };
+    [
+        "sd-rating",
+        disabled_class,
+        readonly_class,
+        base_override.as_str(),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Computes the CSS state class and SVG fill value for a single rating star.
+#[must_use]
+fn rating_star_appearance(
+    display_val: f64,
+    star_idx: f64,
+    fractions: usize,
+    grad_id: &str,
+) -> (&'static str, String) {
+    let is_full = display_val >= star_idx;
+    let is_half = !is_full && fractions == 2 && display_val >= (star_idx - 0.5);
+    if is_full {
+        ("sd-rating__item--full", "currentColor".to_string())
+    } else if is_half {
+        ("sd-rating__item--half", format!("url(#{grad_id})"))
+    } else {
+        (
+            "sd-rating__item--empty",
+            "rgba(255, 255, 255, 0.04)".to_string(),
+        )
+    }
+}
+
 /// Star or vector-icon `Rating` component supporting half-ratings (0.5 fractions),
 /// dynamic hover preview, and keyboard accessibility.
 #[component]
@@ -34,28 +85,8 @@ pub fn Rating(
     let active_val = *value.read();
     let display_val = hover_val().unwrap_or(active_val);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("rating", &class);
-    #[cfg(feature = "theme")]
-    let active_color_class = match theme_val.primary_color {
-        crate::theme::PrimaryColor::Violet => "sd-rating--violet",
-        crate::theme::PrimaryColor::Obsidian => "sd-rating--obsidian",
-        crate::theme::PrimaryColor::Crimson => "sd-rating--crimson",
-        crate::theme::PrimaryColor::Cyan => "sd-rating--cyan",
-        crate::theme::PrimaryColor::Emerald => "sd-rating--emerald",
-        _ => "sd-rating--violet",
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let active_color_class = "sd-rating--violet";
-
-    let disabled_class = if disabled { "sd-rating--disabled" } else { "" };
-    let readonly_class = if readonly { "sd-rating--readonly" } else { "" };
-
+    let wrapper_class = build_rating_wrapper_classes(&class);
+    let rating_class = build_rating_classes(disabled, readonly, &class);
     let step = if fractions == 2 { 0.5 } else { 1.0 };
 
     let do_select = move |val: f64| {
@@ -70,7 +101,7 @@ pub fn Rating(
 
     rsx! {
         div {
-            class: "sd-rating-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = &label {
                 label {
                     r#for: "{rating_id}",
@@ -88,7 +119,7 @@ pub fn Rating(
                 "aria-valuemax": "{count}",
                 "aria-readonly": if readonly { "true" } else { "false" },
                 tabindex: if disabled || readonly { "-1" } else { "0" },
-                class: "sd-rating {active_color_class} {disabled_class} {readonly_class} {base_override}",
+                class: "{rating_class}",
                 onmouseleave: move |_| {
                     if !readonly && !disabled {
                         hover_val.set(None);
@@ -125,24 +156,9 @@ pub fn Rating(
                 for i in 1..=count {
                     {
                         let star_idx = i as f64;
-                        let is_full = display_val >= star_idx;
-                        let is_half = !is_full && fractions == 2 && display_val >= (star_idx - 0.5);
-
-                        let fill_color = if is_full {
-                            "currentColor".to_string()
-                        } else if is_half {
-                            format!("url(#{rating_id}-grad-{i})")
-                        } else {
-                            "rgba(255, 255, 255, 0.04)".to_string()
-                        };
-
-                        let fill_state = if is_full {
-                            "sd-rating__item--full"
-                        } else if is_half {
-                            "sd-rating__item--half"
-                        } else {
-                            "sd-rating__item--empty"
-                        };
+                        let grad_id = format!("{rating_id}-grad-{i}");
+                        let (fill_state, fill_color) =
+                            rating_star_appearance(display_val, star_idx, fractions, &grad_id);
 
                         rsx! {
                             div {
@@ -199,7 +215,7 @@ pub fn Rating(
                                         class: "sd-rating__star-svg",
                                         defs {
                                             linearGradient {
-                                                id: "{rating_id}-grad-{i}",
+                                                id: "{grad_id}",
                                                 x1: "0%", y1: "0%", x2: "100%", y2: "0%",
                                                 stop { offset: "50%", stop_color: "currentColor" }
                                                 stop { offset: "50%", stop_color: "transparent" }

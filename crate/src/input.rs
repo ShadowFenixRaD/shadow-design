@@ -3,6 +3,77 @@ use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::a11y::ControlSize;
 use dioxus::prelude::*;
 
+/// Combines optional help and error IDs for `aria-describedby`.
+#[must_use]
+fn build_described_by(help_id: Option<&str>, err_id: Option<&str>) -> Option<String> {
+    match (help_id, err_id) {
+        (Some(h), Some(e)) => Some(format!("{h} {e}")),
+        (Some(h), None) => Some(h.to_string()),
+        (None, Some(e)) => Some(e.to_string()),
+        (None, None) => None,
+    }
+}
+
+/// Returns the BEM modifier class for leading/trailing icon padding.
+#[must_use]
+fn input_icon_class(has_left: bool, has_right: bool) -> &'static str {
+    match (has_left, has_right) {
+        (true, true) => "sd-input--has-both-icons",
+        (true, false) => "sd-input--has-left-icon",
+        (false, true) => "sd-input--has-right-icon",
+        (false, false) => "",
+    }
+}
+
+/// Returns the pointer-events CSS style for non-interactive icon wrappers.
+#[must_use]
+fn icon_pointer_style(is_custom: bool) -> &'static str {
+    if is_custom {
+        "pointer-events: auto;"
+    } else {
+        "pointer-events: none;"
+    }
+}
+
+/// Builds the CSS class string for the `TextInput` wrapper element.
+#[must_use]
+fn build_input_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) = crate::util::resolve_component_base_and_modifiers("input", class);
+    ["sd-input-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `<input>` element inside `TextInput`.
+#[must_use]
+fn build_input_classes(
+    size: ControlSize,
+    has_left: bool,
+    has_right: bool,
+    has_error: bool,
+    glow: Option<bool>,
+    class: &str,
+) -> String {
+    let resolved = crate::util::resolve_component_theme("input", size, glow, class, "sd-input--glow");
+    let error_class = if has_error { "sd-input--error" } else { "" };
+    let size_class = format!("sd-input{}", size.class_modifier());
+    [
+        "sd-input",
+        size_class.as_str(),
+        resolved.base_override.as_str(),
+        input_icon_class(has_left, has_right),
+        error_class,
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 #[component]
 pub fn TextInput(
     #[props(optional)] value: Option<Signal<String>>,
@@ -27,63 +98,23 @@ pub fn TextInput(
     let mut value = crate::util::use_controllable_signal(value, String::new);
     let itype = input_type.unwrap_or_else(|| "text".to_string());
     let input_id = crate::a11y::use_unique_id("sd-input", id);
-    let help_id = if help_text.is_some() {
-        Some(format!("{}-help", input_id))
-    } else {
-        None
-    };
-    let err_id = if error.is_some() {
-        Some(format!("{}-err", input_id))
-    } else {
-        None
-    };
-    let described_by = match (&help_id, &err_id) {
-        (Some(h), Some(e)) => Some(format!("{} {}", h, e)),
-        (Some(h), None) => Some(h.clone()),
-        (None, Some(e)) => Some(e.clone()),
-        (None, None) => None,
-    };
-
-    let resolved = crate::util::resolve_component_theme("input", size, glow, &class, "sd-input--glow");
-    let base_override = resolved.base_override;
-    let class_modifiers = resolved.class_modifiers;
-    let radius_class = resolved.radius_class;
-    let glow_class = resolved.glow_class;
-
-    #[cfg(feature = "theme")]
-    let error_class = crate::theme::use_theme().read().input_border_class(error.is_some()).to_string();
-    #[cfg(not(feature = "theme"))]
-    let error_class = if error.is_some() { "sd-input--error".to_string() } else { String::new() };
+    let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
+    let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
+    let described_by = build_described_by(help_id.as_deref(), err_id.as_deref());
 
     let has_clear = clearable && !value().is_empty() && !disabled;
     let has_left = left_icon.is_some();
     let has_right = right_icon.is_some() || has_clear;
-    let is_left_custom = matches!(&left_icon, Some(SvgIcon::Custom(_)));
-    let is_right_custom = matches!(&right_icon, Some(SvgIcon::Custom(_)));
-    let left_pointer_style = if is_left_custom {
-        "pointer-events: auto;"
-    } else {
-        "pointer-events: none;"
-    };
-    let right_pointer_style = if is_right_custom {
-        "pointer-events: auto;"
-    } else {
-        "pointer-events: none;"
-    };
+    let left_pointer_style = icon_pointer_style(matches!(&left_icon, Some(SvgIcon::Custom(_))));
+    let right_pointer_style = icon_pointer_style(matches!(&right_icon, Some(SvgIcon::Custom(_))));
 
-    let icon_class = match (has_left, has_right) {
-        (true, true) => "sd-input--has-both-icons",
-        (true, false) => "sd-input--has-left-icon",
-        (false, true) => "sd-input--has-right-icon",
-        (false, false) => "",
-    };
-
-    let size_class = format!("sd-input{}", size.class_modifier());
+    let wrapper_class = build_input_wrapper_classes(&class);
+    let input_class = build_input_classes(size, has_left, has_right, error.is_some(), glow, &class);
     let locale = crate::locale::use_locale();
 
     rsx! {
         div {
-            class: "sd-input-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = label {
                 label {
                     r#for: "{input_id}",
@@ -122,7 +153,7 @@ pub fn TextInput(
                     disabled,
                     "aria-invalid": if error.is_some() { "true" } else { "false" },
                     "aria-describedby": described_by.as_deref(),
-                    class: "sd-input {size_class} {base_override} {icon_class} {error_class} {radius_class} {glow_class}",
+                    class: "{input_class}",
                     oninput: move |e| {
                         *value.write() = e.value();
                     },

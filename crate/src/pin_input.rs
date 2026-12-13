@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use crate::a11y::{use_unique_id, ControlSize};
-use crate::util::cx;
 
 /// Visual size of individual PIN/OTP input cells.
 pub type PinInputSize = ControlSize;
@@ -73,6 +72,115 @@ pub fn sanitize_pin_value(raw: &str, length: usize, numeric_only: bool) -> Strin
     filtered.chars().take(length).collect()
 }
 
+/// Builds the CSS class string for the `PinInput` container.
+#[must_use]
+fn build_pin_container_classes(
+    size: ControlSize,
+    error: bool,
+    disabled: bool,
+    extra_class: Option<&str>,
+) -> String {
+    let size_modifier = match size {
+        ControlSize::Sm => "sd-pin-input--sm",
+        ControlSize::Md => "sd-pin-input--md",
+        ControlSize::Lg => "sd-pin-input--lg",
+    };
+    let error_modifier = if error { "sd-pin-input--error" } else { "" };
+    let disabled_modifier = if disabled { "sd-pin-input--disabled" } else { "" };
+    [
+        "sd-pin-input",
+        size_modifier,
+        error_modifier,
+        disabled_modifier,
+        extra_class.unwrap_or(""),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Returns the CSS class string for an individual PIN cell.
+#[must_use]
+fn build_pin_cell_classes(is_filled: bool) -> &'static str {
+    if is_filled {
+        "sd-pin-input__cell sd-pin-input__cell--filled"
+    } else {
+        "sd-pin-input__cell"
+    }
+}
+
+/// Applies sanitized input at `index`, returning `(next_value, optional_focus_cell_index)`.
+#[must_use]
+fn apply_pin_input(
+    chars: &[char],
+    index: usize,
+    filtered: &str,
+    length: usize,
+) -> (String, Option<usize>) {
+    if filtered.is_empty() {
+        let mut new_chars = chars.to_vec();
+        if index < new_chars.len() {
+            new_chars.remove(index);
+        }
+        return (new_chars.into_iter().collect(), None);
+    }
+
+    let in_chars: Vec<char> = filtered.chars().collect();
+    let mut new_chars = chars.to_vec();
+    if in_chars.len() == 1 {
+        while new_chars.len() < index {
+            new_chars.push(' ');
+        }
+        if index < new_chars.len() {
+            new_chars[index] = in_chars[0];
+        } else {
+            new_chars.push(in_chars[0]);
+        }
+        let next_focus = if index + 1 < length {
+            Some(index + 1)
+        } else {
+            None
+        };
+        (new_chars.into_iter().take(length).collect(), next_focus)
+    } else {
+        for (offset, ch) in in_chars.iter().copied().enumerate() {
+            let target = index + offset;
+            if target < length {
+                if target < new_chars.len() {
+                    new_chars[target] = ch;
+                } else {
+                    new_chars.push(ch);
+                }
+            }
+        }
+        let target_focus = (index + in_chars.len()).min(length.saturating_sub(1));
+        (new_chars.into_iter().take(length).collect(), Some(target_focus))
+    }
+}
+
+/// Removes the character at `index` from `chars` and returns the updated string.
+#[must_use]
+fn remove_pin_char_at(chars: &[char], index: usize) -> String {
+    let mut new_chars = chars.to_vec();
+    if index < new_chars.len() {
+        new_chars.remove(index);
+    }
+    new_chars.into_iter().collect()
+}
+
+/// Builds a JS snippet to focus and optionally select a cell element by ID.
+#[must_use]
+fn focus_cell_script(cell_id: &str, select: bool) -> String {
+    if select {
+        format!(
+            "const el = document.getElementById(\"{cell_id}\"); if (el) {{ el.focus(); el.select(); }}"
+        )
+    } else {
+        format!("const el = document.getElementById(\"{cell_id}\"); if (el) {{ el.focus(); }}")
+    }
+}
+
 /// Tactile, segmented PIN and OTP code input component.
 ///
 /// Supports automatic next-cell focus advance, backspace navigation,
@@ -82,37 +190,16 @@ pub fn PinInput(props: PinInputProps) -> Element {
     let value = crate::util::use_controllable_signal(props.value, String::new);
     let group_id = use_unique_id("pin-input", None);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "rounded-lg";
-
-    let size_modifier = match props.size {
-        ControlSize::Sm => "sd-pin-input--sm",
-        ControlSize::Md => "sd-pin-input--md",
-        ControlSize::Lg => "sd-pin-input--lg",
-    };
-
-    let error_modifier = if props.error { "sd-pin-input--error" } else { "" };
-    let disabled_modifier = if props.disabled { "sd-pin-input--disabled" } else { "" };
-
-    let container_class = cx([
-        "sd-pin-input",
-        size_modifier,
-        error_modifier,
-        disabled_modifier,
-        props.class.as_deref().unwrap_or(""),
-    ]);
-
+    let container_class = build_pin_container_classes(
+        props.size,
+        props.error,
+        props.disabled,
+        props.class.as_deref(),
+    );
     let aria_label = props
         .aria_label
         .clone()
         .unwrap_or_else(|| "PIN code input".to_string());
-
     let default_ph = props.placeholder.clone().unwrap_or_else(|| "○".to_string());
 
     let auto_focus = props.auto_focus;
@@ -121,14 +208,7 @@ pub fn PinInput(props: PinInputProps) -> Element {
     use_effect(move || {
         if auto_focus && !disabled {
             let first_cell = format!("{gid_clone}-cell-0");
-            let _ = document::eval(&format!(
-                r#"
-                const el = document.getElementById("{first_cell}");
-                if (el) {{
-                    el.focus();
-                }}
-                "#
-            ));
+            let _ = document::eval(&focus_cell_script(&first_cell, false));
         }
     });
 
@@ -149,13 +229,7 @@ pub fn PinInput(props: PinInputProps) -> Element {
                     let cell_id = format!("{group_id}-cell-{i}");
                     let cell_char = chars.get(i).copied();
                     let cell_value = cell_char.map(|c| c.to_string()).unwrap_or_default();
-                    let is_filled = cell_char.is_some();
-                    let filled_class = if is_filled { "sd-pin-input__cell--filled" } else { "" };
-                    let cell_class = cx([
-                        "sd-pin-input__cell",
-                        radius_class,
-                        filled_class,
-                    ]);
+                    let cell_class = build_pin_cell_classes(cell_char.is_some());
 
                     let cell_type = if props.mask { "password" } else { "text" };
                     let input_mode = if props.numeric_only { "numeric" } else { "text" };
@@ -190,100 +264,28 @@ pub fn PinInput(props: PinInputProps) -> Element {
                             onclick: move |_| {
                                 let cid = cell_id_click.clone();
                                 let _ = document::eval(&format!(
-                                    r#"
-                                    const el = document.getElementById("{cid}");
-                                    if (el) {{
-                                        el.select();
-                                    }}
-                                    "#
+                                    "const el = document.getElementById(\"{cid}\"); if (el) {{ el.select(); }}"
                                 ));
                             },
 
                             oninput: move |evt: FormEvent| {
                                 let raw = evt.value();
                                 let filtered = sanitize_pin_value(&raw, props.length, props.numeric_only);
+                                let (new_val, focus_idx) = apply_pin_input(&chars_input, i, &filtered, props.length);
+                                let is_complete = !filtered.is_empty() && new_val.chars().count() == props.length;
 
-                                if filtered.is_empty() {
-                                    let mut new_chars = chars_input.clone();
-                                    if i < new_chars.len() {
-                                        new_chars.remove(i);
-                                    }
-                                    let new_val: String = new_chars.into_iter().collect();
-                                    val_input.set(new_val.clone());
-                                    if let Some(handler) = on_change_prop.as_ref() {
-                                        handler.call(new_val);
-                                    }
-                                    return;
+                                val_input.set(new_val.clone());
+                                if let Some(handler) = on_change_prop.as_ref() {
+                                    handler.call(new_val.clone());
                                 }
-
-                                let in_chars: Vec<char> = filtered.chars().collect();
-                                if in_chars.len() == 1 {
-                                    let mut new_chars = chars_input.clone();
-                                    while new_chars.len() < i {
-                                        new_chars.push(' ');
+                                if is_complete {
+                                    if let Some(complete) = on_complete_prop.as_ref() {
+                                        complete.call(new_val);
                                     }
-                                    if i < new_chars.len() {
-                                        new_chars[i] = in_chars[0];
-                                    } else {
-                                        new_chars.push(in_chars[0]);
-                                    }
-                                    let new_val: String = new_chars.iter().take(props.length).collect();
-                                    val_input.set(new_val.clone());
-                                    if let Some(handler) = on_change_prop.as_ref() {
-                                        handler.call(new_val.clone());
-                                    }
-                                    if new_val.chars().count() == props.length {
-                                        if let Some(complete) = on_complete_prop.as_ref() {
-                                            complete.call(new_val);
-                                        }
-                                    }
-                                    if i + 1 < props.length {
-                                        let next_id = format!("{gid_input}-cell-{}", i + 1);
-                                        let _ = document::eval(&format!(
-                                            r#"
-                                            const el = document.getElementById("{next_id}");
-                                            if (el) {{
-                                                el.focus();
-                                                el.select();
-                                            }}
-                                            "#
-                                        ));
-                                    }
-                                } else {
-                                    // Multi-character paste / autofill
-                                    let mut final_chars = chars_input.clone();
-                                    for (offset, ch) in in_chars.into_iter().enumerate() {
-                                        let target = i + offset;
-                                        if target < props.length {
-                                            if target < final_chars.len() {
-                                                final_chars[target] = ch;
-                                            } else {
-                                                final_chars.push(ch);
-                                            }
-                                        }
-                                    }
-                                    let new_val: String = final_chars.iter().take(props.length).collect();
-                                    let count = new_val.chars().count();
-                                    val_input.set(new_val.clone());
-                                    if let Some(handler) = on_change_prop.as_ref() {
-                                        handler.call(new_val.clone());
-                                    }
-                                    if count == props.length {
-                                        if let Some(complete) = on_complete_prop.as_ref() {
-                                            complete.call(new_val);
-                                        }
-                                    }
-                                    let target_focus = (i + filtered.chars().count()).min(props.length - 1);
-                                    let target_id = format!("{gid_input}-cell-{target_focus}");
-                                    let _ = document::eval(&format!(
-                                        r#"
-                                        const el = document.getElementById("{target_id}");
-                                        if (el) {{
-                                            el.focus();
-                                            el.select();
-                                        }}
-                                        "#
-                                    ));
+                                }
+                                if let Some(target) = focus_idx {
+                                    let target_id = format!("{gid_input}-cell-{target}");
+                                    let _ = document::eval(&focus_cell_script(&target_id, true));
                                 }
                             },
 
@@ -292,60 +294,30 @@ pub fn PinInput(props: PinInputProps) -> Element {
                                     Key::Backspace => {
                                         if cell_value.is_empty() && i > 0 {
                                             evt.prevent_default();
-                                            let prev_id = format!("{gid_keydown}-cell-{}", i - 1);
-                                            let mut new_chars = chars_keydown.clone();
-                                            if i - 1 < new_chars.len() {
-                                                new_chars.remove(i - 1);
-                                                let new_val: String = new_chars.into_iter().collect();
+                                            if i - 1 < chars_keydown.len() {
+                                                let new_val = remove_pin_char_at(&chars_keydown, i - 1);
                                                 val_keydown.set(new_val.clone());
                                                 if let Some(handler) = on_change_prop.as_ref() {
                                                     handler.call(new_val);
                                                 }
                                             }
-                                            let _ = document::eval(&format!(
-                                                r#"
-                                                const el = document.getElementById("{prev_id}");
-                                                if (el) {{
-                                                    el.focus();
-                                                    el.select();
-                                                }}
-                                                "#
-                                            ));
-                                        } else if !cell_value.is_empty() {
-                                            let mut new_chars = chars_keydown.clone();
-                                            if i < new_chars.len() {
-                                                new_chars.remove(i);
-                                                let new_val: String = new_chars.into_iter().collect();
-                                                val_keydown.set(new_val.clone());
-                                                if let Some(handler) = on_change_prop.as_ref() {
-                                                    handler.call(new_val);
-                                                }
+                                            let prev_id = format!("{gid_keydown}-cell-{}", i - 1);
+                                            let _ = document::eval(&focus_cell_script(&prev_id, true));
+                                        } else if !cell_value.is_empty() && i < chars_keydown.len() {
+                                            let new_val = remove_pin_char_at(&chars_keydown, i);
+                                            val_keydown.set(new_val.clone());
+                                            if let Some(handler) = on_change_prop.as_ref() {
+                                                handler.call(new_val);
                                             }
                                         }
                                     }
                                     Key::ArrowLeft if i > 0 => {
                                         let prev_id = format!("{gid_keydown}-cell-{}", i - 1);
-                                        let _ = document::eval(&format!(
-                                            r#"
-                                            const el = document.getElementById("{prev_id}");
-                                            if (el) {{
-                                                el.focus();
-                                                el.select();
-                                            }}
-                                            "#
-                                        ));
+                                        let _ = document::eval(&focus_cell_script(&prev_id, true));
                                     }
                                     Key::ArrowRight if i + 1 < props.length => {
                                         let next_id = format!("{gid_keydown}-cell-{}", i + 1);
-                                        let _ = document::eval(&format!(
-                                            r#"
-                                            const el = document.getElementById("{next_id}");
-                                            if (el) {{
-                                                el.focus();
-                                                el.select();
-                                            }}
-                                            "#
-                                        ));
+                                        let _ = document::eval(&focus_cell_script(&next_id, true));
                                     }
                                     _ => {}
                                 }

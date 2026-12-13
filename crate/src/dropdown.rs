@@ -1,5 +1,16 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
+
+async fn sleep_ms(ms: u64) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        gloo_timers::future::TimeoutFuture::new(ms as u32).await;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum DropdownPlacement {
@@ -27,6 +38,59 @@ impl DropdownPlacement {
 pub struct DropdownCtx {
     pub is_open: Signal<bool>,
     pub close_on_click: bool,
+}
+
+#[must_use]
+fn dropdown_container_class(open: bool, class_modifiers: &str, extra_class: &str) -> String {
+    let open_class = if open { "sd-dropdown-container--open" } else { "" };
+    format!("sd-dropdown-container {open_class} {class_modifiers} {extra_class}")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[must_use]
+fn dropdown_menu_class(
+    base_override: &str,
+    placement: DropdownPlacement,
+    glow_class: &str,
+    anim_class: &str,
+) -> String {
+    let placement_class = placement.scss_class();
+    format!("sd-dropdown-menu {base_override} {placement_class} {glow_class} {anim_class}")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[must_use]
+fn dropdown_item_class(
+    base_override: &str,
+    danger: bool,
+    disabled: bool,
+    class_modifiers: &str,
+    extra_class: &str,
+) -> String {
+    let danger_class = if danger { "sd-dropdown-item--danger" } else { "" };
+    let disabled_class = if disabled { "sd-dropdown-item--disabled" } else { "" };
+    format!(
+        "sd-dropdown-item {base_override} {danger_class} {disabled_class} {class_modifiers} {extra_class}"
+    )
+    .split_whitespace()
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+fn dropdown_focusout_check_script(container_id: &str) -> String {
+    format!(
+        r#"
+        const el = document.getElementById("{container_id}");
+        if (el && !el.contains(document.activeElement)) {{
+            return true;
+        }}
+        return false;
+        "#
+    )
 }
 
 /// Dropdown menu container adhering to the APG Menu Button pattern.
@@ -74,31 +138,30 @@ pub fn Dropdown(
 
     use_context_provider(|| DropdownCtx { is_open, close_on_click });
 
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("dropdown", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("dropdown", glow);
-
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) {
-        "sd-dropdown-menu--glow".to_string()
-    } else {
-        String::new()
-    };
+    let resolved = crate::util::resolve_component_theme(
+        "dropdown",
+        crate::a11y::ControlSize::Md,
+        glow,
+        &class,
+        "sd-dropdown-menu--glow",
+    );
 
     let dropdown_id = crate::a11y::use_unique_id("sd-dropdown", id);
     let trigger_id = format!("{dropdown_id}-trigger");
     let menu_id = format!("{dropdown_id}-menu");
 
-    let open_container_class = if open { "sd-dropdown-container--open" } else { "" };
-    let placement_class = placement.scss_class();
-
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::DROPDOWN_ENTER;
     #[cfg(not(feature = "animation"))]
     let anim_class = "animate-dropdown-enter";
+
+    let container_class = dropdown_container_class(open, &resolved.class_modifiers, &class);
+    let menu_class = dropdown_menu_class(
+        &resolved.base_override,
+        placement,
+        &resolved.glow_class,
+        anim_class,
+    );
 
     let focus_trigger = move || {
         if let Some(m) = trigger_mount() {
@@ -108,38 +171,27 @@ pub fn Dropdown(
         }
     };
 
-    let handle_menu_keydown = move |e: KeyboardEvent| {
-        match e.key() {
-            Key::Escape => {
-                e.prevent_default();
-                *is_open.write() = false;
-                focus_trigger();
-            }
-            Key::Tab => {
-                *is_open.write() = false;
-            }
-            _ => {}
+    let handle_menu_keydown = move |e: KeyboardEvent| match e.key() {
+        Key::Escape => {
+            e.prevent_default();
+            *is_open.write() = false;
+            focus_trigger();
         }
+        Key::Tab => {
+            *is_open.write() = false;
+        }
+        _ => {}
     };
 
     rsx! {
         div {
             id: "{dropdown_id}",
-            class: "sd-dropdown-container {open_container_class} {class_modifiers} {class}",
+            class: "{container_class}",
             onfocusout: move |_| {
                 let cid = dropdown_id.clone();
                 spawn(async move {
-                    crate::util::sleep_ms(50).await;
-                    let script = format!(
-                        r#"
-                        const el = document.getElementById("{}");
-                        if (el && !el.contains(document.activeElement)) {{
-                            return true;
-                        }}
-                        return false;
-                        "#,
-                        cid
-                    );
+                    sleep_ms(50).await;
+                    let script = dropdown_focusout_check_script(&cid);
                     if let Ok(res) = document::eval(&script).await {
                         if res.as_bool().unwrap_or(false) {
                             *is_open.write() = false;
@@ -162,7 +214,7 @@ pub fn Dropdown(
                     id: "{menu_id}",
                     tabindex: "-1",
                     "aria-labelledby": "{trigger_id}",
-                    class: "sd-dropdown-menu {base_override} {placement_class} {glow_class} {anim_class}",
+                    class: "{menu_class}",
                     onclick: move |e| e.stop_propagation(),
                     onkeydown: handle_menu_keydown,
                     {children}
@@ -195,10 +247,9 @@ pub fn DropdownItem(
     children: Element,
 ) -> Element {
     let ctx = try_use_context::<DropdownCtx>();
-    let danger_class = if danger { "sd-dropdown-item--danger" } else { "" };
-    let disabled_class = if disabled { "sd-dropdown-item--disabled" } else { "" };
-
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("dropdown-item", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("dropdown-item", &class);
+    let item_class = dropdown_item_class(&base_override, danger, disabled, &class_modifiers, &class);
 
     rsx! {
         button {
@@ -207,7 +258,7 @@ pub fn DropdownItem(
             tabindex: "-1",
             disabled: disabled,
             "aria-disabled": if disabled { "true" } else { "false" },
-            class: "sd-dropdown-item {base_override} {danger_class} {disabled_class} {class_modifiers} {class}",
+            class: "{item_class}",
             onmousedown: move |e| e.prevent_default(),
             onclick: move |e| {
                 if !disabled {

@@ -1,6 +1,4 @@
 use crate::copy_button::CopyButton;
-#[cfg(feature = "theme")]
-use crate::theme::use_theme;
 use dioxus::prelude::*;
 
 /// Categoria sintattica del token evidenziato.
@@ -40,6 +38,60 @@ pub struct SyntaxToken {
     pub text: String,
 }
 
+const RUST_KEYWORDS: &[&str] = &[
+    "pub", "fn", "let", "mut", "const", "static", "struct", "enum", "impl", "trait", "type",
+    "match", "if", "else", "for", "in", "while", "loop", "return", "use", "mod", "as", "async",
+    "await", "move", "where", "self", "Self", "rsx", "component",
+];
+
+const JS_KEYWORDS: &[&str] = &[
+    "const", "let", "var", "function", "return", "if", "else", "for", "while", "import",
+    "export", "from", "default", "class", "async", "await", "new", "this", "typeof",
+];
+
+const PY_KEYWORDS: &[&str] = &[
+    "def", "class", "return", "if", "elif", "else", "for", "while", "import", "from", "as",
+    "try", "except", "with", "async", "await", "self",
+];
+
+fn is_keyword_for_lang(word: &str, lower_lang: &str) -> bool {
+    let is_rust = lower_lang.contains("rust") || lower_lang == "rs";
+    let is_js = lower_lang.contains("js") || lower_lang.contains("ts");
+    let is_py = lower_lang.contains("py");
+
+    (is_rust && RUST_KEYWORDS.contains(&word))
+        || (is_js && JS_KEYWORDS.contains(&word))
+        || (is_py && PY_KEYWORDS.contains(&word))
+}
+
+fn scan_string_literal(chars: &[char], start: usize) -> (String, usize) {
+    let quote = chars[start];
+    let mut s = String::new();
+    s.push(quote);
+    let mut i = start + 1;
+    let len = chars.len();
+
+    while i < len {
+        let c = chars[i];
+        s.push(c);
+        if c == quote {
+            let mut backslashes = 0;
+            let mut b = i;
+            while b > 0 && chars[b - 1] == '\\' {
+                backslashes += 1;
+                b -= 1;
+            }
+            if backslashes % 2 == 0 {
+                i += 1;
+                break;
+            }
+        }
+        i += 1;
+    }
+
+    (s, i)
+}
+
 /// Tokenizer sintattico leggero a zero dipendenze per linguaggi comuni.
 #[must_use]
 pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
@@ -56,27 +108,6 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
         return tokens;
     }
 
-    let is_rust = lower_lang.contains("rust") || lower_lang == "rs";
-    let is_js = lower_lang.contains("js") || lower_lang.contains("ts");
-    let is_py = lower_lang.contains("py");
-
-    let rust_keywords = [
-        "pub", "fn", "let", "mut", "const", "static", "struct", "enum", "impl", "trait", "type",
-        "match", "if", "else", "for", "in", "while", "loop", "return", "use", "mod", "as",
-        "async", "await", "move", "where", "self", "Self", "rsx", "component",
-    ];
-
-    let js_keywords = [
-        "const", "let", "var", "function", "return", "if", "else", "for", "while", "import",
-        "export", "from", "default", "class", "async", "await", "new", "this", "typeof",
-    ];
-
-    let py_keywords = [
-        "def", "class", "return", "if", "elif", "else", "for", "while", "import", "from",
-        "as", "try", "except", "with", "async", "await", "self",
-    ];
-
-    // Tokenizer a scansione di caratteri
     let chars: Vec<char> = line.chars().collect();
     let len = chars.len();
     let mut i = 0;
@@ -84,37 +115,16 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
     while i < len {
         let ch = chars[i];
 
-        // Stringhe letterali
         if ch == '"' || ch == '\'' || ch == '`' {
-            let quote = ch;
-            let mut s = String::new();
-            s.push(quote);
-            i += 1;
-            while i < len {
-                let c = chars[i];
-                s.push(c);
-                if c == quote {
-                    let mut backslashes = 0;
-                    let mut b = i;
-                    while b > 0 && chars[b - 1] == '\\' {
-                        backslashes += 1;
-                        b -= 1;
-                    }
-                    if backslashes % 2 == 0 {
-                        i += 1;
-                        break;
-                    }
-                }
-                i += 1;
-            }
+            let (text, next_i) = scan_string_literal(&chars, i);
             tokens.push(SyntaxToken {
                 kind: SyntaxTokenKind::String,
-                text: s,
+                text,
             });
+            i = next_i;
             continue;
         }
 
-        // Commenti inline //
         if ch == '/' && i + 1 < len && chars[i + 1] == '/' {
             let comment_text: String = chars[i..].iter().collect();
             tokens.push(SyntaxToken {
@@ -124,7 +134,6 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             break;
         }
 
-        // Numeri
         if ch.is_ascii_digit() && (i == 0 || !chars[i - 1].is_alphanumeric()) {
             let mut num = String::new();
             while i < len && (chars[i].is_ascii_digit() || chars[i] == '.' || chars[i] == '_') {
@@ -138,7 +147,6 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             continue;
         }
 
-        // Identificatori / Parole chiave
         if ch.is_alphabetic() || ch == '_' {
             let mut word = String::new();
             while i < len && (chars[i].is_alphanumeric() || chars[i] == '_') {
@@ -146,11 +154,7 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
                 i += 1;
             }
 
-            let is_keyword = (is_rust && rust_keywords.contains(&word.as_str()))
-                || (is_js && js_keywords.contains(&word.as_str()))
-                || (is_py && py_keywords.contains(&word.as_str()));
-
-            let kind = if is_keyword {
+            let kind = if is_keyword_for_lang(&word, &lower_lang) {
                 SyntaxTokenKind::Keyword
             } else if word.chars().next().is_some_and(|c| c.is_uppercase()) {
                 SyntaxTokenKind::Type
@@ -164,7 +168,6 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             continue;
         }
 
-        // Operatori o punteggiatura
         if "=+-*/<>!&|:;,.(){}[]".contains(ch) {
             tokens.push(SyntaxToken {
                 kind: SyntaxTokenKind::Operator,
@@ -174,7 +177,6 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
             continue;
         }
 
-        // Spaces or other characters
         tokens.push(SyntaxToken {
             kind: SyntaxTokenKind::Plain,
             text: ch.to_string(),
@@ -183,6 +185,28 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
     }
 
     tokens
+}
+
+#[must_use]
+fn code_block_root_class(extra_class: &str) -> String {
+    format!("sd-code-block {extra_class}").trim().to_string()
+}
+
+#[must_use]
+fn code_line_class(is_highlighted: bool) -> &'static str {
+    if is_highlighted {
+        "sd-code-line sd-code-line--highlighted"
+    } else {
+        "sd-code-line"
+    }
+}
+
+#[must_use]
+fn code_display_title(filename: Option<&str>, language: &str) -> String {
+    match filename {
+        Some(name) => name.to_string(),
+        None => language.to_uppercase(),
+    }
 }
 
 /// Source code display block with multi-language syntax highlighting,
@@ -212,14 +236,11 @@ pub fn CodeBlock(
     class: String,
 ) -> Element {
     let lines: Vec<&str> = code.lines().collect();
-
-    #[cfg(feature = "theme")]
-    let _theme = use_theme();
-
-    let display_title = filename.unwrap_or_else(|| language.to_uppercase());
+    let root_class = code_block_root_class(&class);
+    let display_title = code_display_title(filename.as_deref(), &language);
 
     rsx! {
-        div { class: "sd-code-block {class}",
+        div { class: "{root_class}",
             // Barra superiore del blocco codice
             div { class: "sd-code-block-header",
                 div { class: "sd-code-block-title-group",
@@ -242,8 +263,7 @@ pub fn CodeBlock(
                         for (idx, line_str) in lines.iter().enumerate() {
                             {
                                 let line_num = idx + 1;
-                                let is_hl = highlight_lines.contains(&line_num);
-                                let line_class = if is_hl { "sd-code-line sd-code-line--highlighted" } else { "sd-code-line" };
+                                let line_class = code_line_class(highlight_lines.contains(&line_num));
                                 let tokens = tokenize_line(line_str, &language);
 
                                 rsx! {

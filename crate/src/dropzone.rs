@@ -1,7 +1,5 @@
-use shadow_icons::{Icon, IconKind};
-#[cfg(feature = "theme")]
-use crate::theme::use_theme;
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Metadata of a file uploaded or dropped into [`Dropzone`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,17 +16,116 @@ impl FileMetadata {
     /// Formats the file size in a human-readable format (B, KB, MB, GB).
     #[must_use]
     pub fn format_size(&self) -> String {
-        let b = self.size_bytes;
-        if b < 1024 {
-            format!("{b} B")
-        } else if b < 1024 * 1024 {
-            format!("{:.1} KB", b as f64 / 1024.0)
-        } else if b < 1024 * 1024 * 1024 {
-            format!("{:.1} MB", b as f64 / (1024.0 * 1024.0))
-        } else {
-            format!("{:.2} GB", b as f64 / (1024.0 * 1024.0 * 1024.0))
-        }
+        format_byte_size(self.size_bytes)
     }
+}
+
+#[must_use]
+fn format_byte_size(bytes: u64) -> String {
+    if bytes < 1024 {
+        format!("{bytes} B")
+    } else if bytes < 1024 * 1024 {
+        format!("{:.1} KB", bytes as f64 / 1024.0)
+    } else if bytes < 1024 * 1024 * 1024 {
+        format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0))
+    } else {
+        format!("{:.2} GB", bytes as f64 / (1024.0 * 1024.0 * 1024.0))
+    }
+}
+
+#[must_use]
+fn build_dropzone_class(
+    is_dragging: bool,
+    is_rejected: bool,
+    loading: bool,
+    disabled: bool,
+    extra_class: &str,
+) -> String {
+    let mut root_class = String::from("sd-dropzone");
+    if is_dragging {
+        root_class.push_str(" sd-dropzone--active");
+    }
+    if is_rejected {
+        root_class.push_str(" sd-dropzone--reject");
+    }
+    if loading {
+        root_class.push_str(" sd-dropzone--loading");
+    }
+    if disabled {
+        root_class.push_str(" sd-dropzone--disabled");
+    }
+    if !extra_class.is_empty() {
+        root_class.push(' ');
+        root_class.push_str(extra_class);
+    }
+    root_class
+}
+
+#[must_use]
+fn format_default_constraints(accept: &[String], max_size_bytes: Option<u64>) -> String {
+    let base = format!("Formati accettati: {}", accept.join(", "));
+    match max_size_bytes {
+        Some(max_b) => format!("{base} (Max {} MB)", max_b / (1024 * 1024)),
+        None => base,
+    }
+}
+
+#[must_use]
+fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> {
+    items
+        .into_iter()
+        .map(|item| {
+            let name = item["name"].as_str().unwrap_or("file").to_string();
+            let size_bytes = item["size"].as_u64().unwrap_or(1024 * 256);
+            let mime_type = item["type"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .map(String::from);
+            FileMetadata {
+                name,
+                size_bytes,
+                mime_type,
+            }
+        })
+        .collect()
+}
+
+fn dropzone_init_script(dropzone_id: &str) -> String {
+    format!(
+        r#"
+        const el = document.getElementById("{dropzone_id}");
+        const inp = document.getElementById("{dropzone_id}-input");
+        if (!el || !inp) return;
+
+        function sendFiles(fileList) {{
+            const arr = [];
+            for (let i = 0; i < fileList.length; i++) {{
+                const f = fileList[i];
+                arr.push({{
+                    name: f.name,
+                    size: f.size,
+                    type: f.type || ""
+                }});
+            }}
+            if (arr.length > 0) {{
+                dioxus.send(arr);
+            }}
+        }}
+
+        inp.onchange = function(e) {{
+            if (inp.files && inp.files.length > 0) {{
+                sendFiles(inp.files);
+            }}
+        }};
+
+        el.ondrop = function(e) {{
+            e.preventDefault();
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {{
+                sendFiles(e.dataTransfer.files);
+            }}
+        }};
+        "#
+    )
 }
 
 /// Interactive area for uploading files via drag-and-drop or manual selection,
@@ -67,10 +164,6 @@ pub fn Dropzone(
     let mut is_rejected = use_signal(|| false);
 
     let accept_str = accept.join(", ");
-
-    #[cfg(feature = "theme")]
-    let _theme = use_theme();
-
     let dropzone_id = crate::a11y::use_unique_id("dropzone", None);
 
     use_effect(use_reactive((&dropzone_id, &disabled, &loading), move |(zid, dis, load)| {
@@ -80,54 +173,10 @@ pub fn Dropzone(
 
         let on_drop_handler = on_drop;
         spawn(async move {
-            let mut eval = document::eval(&format!(
-                r#"
-                const el = document.getElementById("{zid}");
-                const inp = document.getElementById("{zid}-input");
-                if (!el || !inp) return;
-
-                function sendFiles(fileList) {{
-                    const arr = [];
-                    for (let i = 0; i < fileList.length; i++) {{
-                        const f = fileList[i];
-                        arr.push({{
-                            name: f.name,
-                            size: f.size,
-                            type: f.type || ""
-                        }});
-                    }}
-                    if (arr.length > 0) {{
-                        dioxus.send(arr);
-                    }}
-                }}
-
-                inp.onchange = function(e) {{
-                    if (inp.files && inp.files.length > 0) {{
-                        sendFiles(inp.files);
-                    }}
-                }};
-
-                el.ondrop = function(e) {{
-                    e.preventDefault();
-                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {{
-                        sendFiles(e.dataTransfer.files);
-                    }}
-                }};
-                "#
-            ));
+            let mut eval = document::eval(&dropzone_init_script(&zid));
 
             while let Ok(serde_json::Value::Array(items)) = eval.recv::<serde_json::Value>().await {
-                let mut files = Vec::new();
-                for item in items {
-                    let name = item["name"].as_str().unwrap_or("file").to_string();
-                    let size = item["size"].as_u64().unwrap_or(1024 * 256);
-                    let mime = item["type"].as_str().filter(|s| !s.is_empty()).map(String::from);
-                    files.push(FileMetadata {
-                        name,
-                        size_bytes: size,
-                        mime_type: mime,
-                    });
-                }
+                let files = parse_dropped_files_json(items);
                 if !files.is_empty() {
                     if let Some(ref handler) = on_drop_handler {
                         handler.call(files);
@@ -137,23 +186,13 @@ pub fn Dropzone(
         });
     }));
 
-    let mut root_class = String::from("sd-dropzone");
-    if *is_dragging.read() {
-        root_class.push_str(" sd-dropzone--active");
-    }
-    if *is_rejected.read() {
-        root_class.push_str(" sd-dropzone--reject");
-    }
-    if loading {
-        root_class.push_str(" sd-dropzone--loading");
-    }
-    if disabled {
-        root_class.push_str(" sd-dropzone--disabled");
-    }
-    if !class.is_empty() {
-        root_class.push(' ');
-        root_class.push_str(&class);
-    }
+    let root_class = build_dropzone_class(
+        *is_dragging.read(),
+        *is_rejected.read(),
+        loading,
+        disabled,
+        &class,
+    );
 
     rsx! {
         div {
@@ -175,7 +214,7 @@ pub fn Dropzone(
                 is_dragging.set(false);
             },
 
-            // Input nativo invisibile per click-to-browse
+            // Native hidden input for click-to-browse
             input {
                 id: "{dropzone_id}-input",
                 r#type: "file",
@@ -211,7 +250,7 @@ pub fn Dropzone(
                 },
             }
 
-            // Contenuto visuale centrato
+            // Centered visual content
             div { class: "sd-dropzone-content",
                 if loading {
                     div { class: "sd-dropzone-icon sd-dropzone-icon--loading",
@@ -237,10 +276,7 @@ pub fn Dropzone(
                         span { class: "sd-dropzone-desc", "{desc}" }
                     } else if !accept.is_empty() {
                         span { class: "sd-dropzone-desc",
-                            "Formati accettati: {accept.join(\", \")}"
-                            if let Some(max_b) = max_size_bytes {
-                                " (Max {max_b / (1024 * 1024)} MB)"
-                            }
+                            "{format_default_constraints(&accept, max_size_bytes)}"
                         }
                     }
                 }

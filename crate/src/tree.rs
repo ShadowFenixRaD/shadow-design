@@ -18,9 +18,13 @@ pub struct TreeNode {
 
 impl TreeNode {
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self::new_inner(id.into(), label.into())
+    }
+
+    fn new_inner(id: String, label: String) -> Self {
         Self {
-            id: id.into(),
-            label: label.into(),
+            id,
+            label,
             sublabel: None,
             badge: None,
             #[cfg(feature = "icon")]
@@ -31,14 +35,22 @@ impl TreeNode {
     }
 
     #[must_use]
-    pub fn with_sublabel(mut self, sublabel: impl Into<String>) -> Self {
-        self.sublabel = Some(sublabel.into());
+    pub fn with_sublabel(self, sublabel: impl Into<String>) -> Self {
+        self.with_sublabel_inner(sublabel.into())
+    }
+
+    fn with_sublabel_inner(mut self, sublabel: String) -> Self {
+        self.sublabel = Some(sublabel);
         self
     }
 
     #[must_use]
-    pub fn with_badge(mut self, badge: impl Into<String>) -> Self {
-        self.badge = Some(badge.into());
+    pub fn with_badge(self, badge: impl Into<String>) -> Self {
+        self.with_badge_inner(badge.into())
+    }
+
+    fn with_badge_inner(mut self, badge: String) -> Self {
+        self.badge = Some(badge);
         self
     }
 
@@ -62,6 +74,46 @@ impl TreeNode {
     }
 }
 
+#[must_use]
+fn tree_view_class(base_override: &str, class_modifiers: &str, extra_class: &str) -> String {
+    format!("sd-tree-view {base_override} {class_modifiers} {extra_class}")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[must_use]
+fn tree_node_class(is_selected: bool) -> &'static str {
+    if is_selected {
+        "sd-tree-node sd-tree-node--selected"
+    } else {
+        "sd-tree-node"
+    }
+}
+
+#[must_use]
+fn tree_node_chevron_class(is_expanded: bool) -> &'static str {
+    if is_expanded {
+        "sd-tree-node__chevron sd-tree-node__chevron--open"
+    } else {
+        "sd-tree-node__chevron"
+    }
+}
+
+#[must_use]
+fn tree_node_indent_style(level: usize) -> String {
+    format!("padding-left: {}px;", level * 18)
+}
+
+#[must_use]
+fn tree_node_aria_expanded(has_children: bool, is_expanded: bool) -> Option<&'static str> {
+    if has_children {
+        Some(if is_expanded { "true" } else { "false" })
+    } else {
+        None
+    }
+}
+
 /// Recursive component for rendering a tree node.
 #[component]
 fn TreeNodeRow(
@@ -74,18 +126,11 @@ fn TreeNodeRow(
     let has_children = !node.children.is_empty();
 
     let node_id = node.id.clone();
-    let is_selected = selected_id
-        .map(|sig| sig().as_deref() == Some(&node_id))
-        .unwrap_or(false);
+    let is_selected = selected_id.is_some_and(|sig| sig().as_deref() == Some(&node_id));
 
-    let selected_class = if is_selected { "sd-tree-node--selected" } else { "" };
-    let indent_px = level * 18;
-
-    let aria_expanded = if has_children {
-        Some(if is_expanded() { "true" } else { "false" })
-    } else {
-        None
-    };
+    let node_class = tree_node_class(is_selected);
+    let indent_style = tree_node_indent_style(level);
+    let aria_expanded = tree_node_aria_expanded(has_children, is_expanded());
 
     rsx! {
         div {
@@ -94,9 +139,9 @@ fn TreeNodeRow(
             aria_expanded: aria_expanded,
             aria_selected: if is_selected { "true" } else { "false" },
 
-                div {
-                    class: "sd-tree-node {selected_class}",
-                    style: "padding-left: {indent_px}px;",
+            div {
+                class: "{node_class}",
+                style: "{indent_style}",
                 onclick: {
                     let id_click = node.id.clone();
                     move |_| {
@@ -120,13 +165,21 @@ fn TreeNodeRow(
                             *is_expanded.write() = !current;
                         },
                         {
-                            let chevron_class = if is_expanded() { "sd-tree-node__chevron sd-tree-node__chevron--open" } else { "sd-tree-node__chevron" };
-                            rsx! {
-                                Icon {
-                                    kind: IconKind::ChevronRight,
-                                    size: 14,
-                                    class: "{chevron_class}",
+                            #[cfg(feature = "icon")]
+                            {
+                                let chevron_class = tree_node_chevron_class(is_expanded());
+                                rsx! {
+                                    Icon {
+                                        kind: IconKind::ChevronRight,
+                                        size: 14,
+                                        class: "{chevron_class}",
+                                    }
                                 }
+                            }
+                            #[cfg(not(feature = "icon"))]
+                            {
+                                let _ = tree_node_chevron_class(is_expanded());
+                                rsx! {}
                             }
                         }
                     }
@@ -152,13 +205,13 @@ fn TreeNodeRow(
                     }
                 }
 
-                // Badge opzionale
+                // Optional badge
                 if let Some(b) = &node.badge {
                     span { class: "sd-tree-node__badge", "{b}" }
                 }
             }
 
-            // Figli ricorsivi se espanso
+            // Recursive children if expanded
             if has_children && is_expanded() {
                 div {
                     class: "sd-tree-node__children",
@@ -185,19 +238,13 @@ pub fn TreeView(
     #[props(default)] on_select: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("tree_view", &class);
-    #[cfg(feature = "theme")]
-    let radius = theme_val.radius_scale.sm();
-
-    #[cfg(not(feature = "theme"))]
-    let radius = "";
+    let root_class = tree_view_class(&base_override, &class_modifiers, &class);
 
     rsx! {
         div {
-            class: "sd-tree-view {radius} {base_override} {class_modifiers} {class}",
+            class: "{root_class}",
             role: "tree",
 
             for node in nodes {

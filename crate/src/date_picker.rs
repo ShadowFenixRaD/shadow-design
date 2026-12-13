@@ -1,7 +1,5 @@
-use shadow_icons::{Icon, IconKind};
-#[cfg(feature = "theme")]
-use crate::theme::use_theme;
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Pure, lightweight, dependency-free representation for calendar dates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -57,10 +55,10 @@ impl Date {
         if m < 3 {
             y -= 1;
         }
-        let dow_sun_zero = (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] + self.day as i32).rem_euclid(7);
+        let dow_sun_zero =
+            (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] + self.day as i32).rem_euclid(7);
         // Convert from Sunday=0 to Monday=0 ... Sunday=6
-        let res = (dow_sun_zero + 6).rem_euclid(7);
-        res as u32
+        ((dow_sun_zero + 6).rem_euclid(7)) as u32
     }
 
     /// Formats the date as an ISO string (`YYYY-MM-DD`).
@@ -165,6 +163,112 @@ pub enum CalendarViewMode {
     Year,
 }
 
+#[must_use]
+fn is_date_disabled(date: Date, min_date: Option<Date>, max_date: Option<Date>) -> bool {
+    min_date.is_some_and(|min| date < min) || max_date.is_some_and(|max| date > max)
+}
+
+#[must_use]
+fn is_date_in_range(date: Date, range: Option<(Date, Date)>) -> bool {
+    range.is_some_and(|(s, e)| {
+        let (start, end) = if s <= e { (s, e) } else { (e, s) };
+        date >= start && date <= end
+    })
+}
+
+#[must_use]
+fn is_range_boundary(date: Date, range: Option<(Date, Date)>) -> bool {
+    range.is_some_and(|(s, e)| date == s || date == e)
+}
+
+#[must_use]
+fn calendar_day_class(disabled: bool, is_selected: bool, in_range: bool) -> String {
+    let mut day_class = String::from("sd-calendar-day");
+    if disabled {
+        day_class.push_str(" sd-calendar-day--disabled");
+    }
+    if is_selected {
+        day_class.push_str(" sd-calendar-day--selected");
+    } else if in_range {
+        day_class.push_str(" sd-calendar-day--in-range");
+    }
+    day_class
+}
+
+#[must_use]
+fn calendar_item_btn_class(is_selected: bool) -> &'static str {
+    if is_selected {
+        "sd-calendar-item-btn sd-calendar-item-btn--selected"
+    } else {
+        "sd-calendar-item-btn"
+    }
+}
+
+#[must_use]
+fn calendar_root_class(extra_class: &str) -> String {
+    format!("sd-calendar {extra_class}").trim().to_string()
+}
+
+#[must_use]
+fn date_picker_wrap_class(extra_class: &str) -> String {
+    format!("sd-date-picker-wrap {extra_class}").trim().to_string()
+}
+
+#[must_use]
+fn date_picker_box_class(disabled: bool) -> &'static str {
+    if disabled {
+        "sd-date-picker-input-box sd-date-picker-input-box--disabled"
+    } else {
+        "sd-date-picker-input-box"
+    }
+}
+
+#[must_use]
+fn year_range_start_for(year: i32) -> i32 {
+    (year / 12) * 12
+}
+
+#[must_use]
+fn format_single_date(value: Option<Date>) -> String {
+    value.map(|d| d.format_it()).unwrap_or_default()
+}
+
+#[must_use]
+fn format_date_range(start: Option<Date>, end: Option<Date>) -> String {
+    match (start, end) {
+        (Some(s), Some(e)) => format!("{} — {}", s.format_it(), e.format_it()),
+        (Some(s), None) => format!("{} — ...", s.format_it()),
+        _ => String::new(),
+    }
+}
+
+#[must_use]
+fn compute_range_tuple(start: Option<Date>, end: Option<Date>) -> Option<(Date, Date)> {
+    match (start, end) {
+        (Some(s), Some(e)) => Some((s, e)),
+        (Some(s), None) => Some((s, s)),
+        _ => None,
+    }
+}
+
+#[must_use]
+fn apply_range_selection(
+    cur_start: Option<Date>,
+    cur_end: Option<Date>,
+    picked: Date,
+) -> (Option<Date>, Option<Date>, bool) {
+    match (cur_start, cur_end) {
+        (None, _) | (Some(_), Some(_)) => (Some(picked), None, false),
+        (Some(s), None) => {
+            if picked < s {
+                (Some(picked), Some(s), true)
+            } else {
+                (Some(s), Some(picked), true)
+            }
+        }
+    }
+}
+
 /// Interactive monthly calendar grid with navigation and date or range selection.
 #[component]
 pub fn Calendar(
@@ -196,100 +300,52 @@ pub fn Calendar(
         .unwrap_or(Date::new(2026, 10, 1));
 
     let mut current_view = use_signal(|| initial_view);
-
     let view = *current_view.read();
     let year = view.year;
     let month = view.month;
 
     let days_in_cur_month = Date::days_in_month(year, month);
-    let first_day_of_month = Date::new(year, month, 1);
-    let start_dow = first_day_of_month.day_of_week(); // 0 = Monday
-
+    let start_dow = Date::new(year, month, 1).day_of_week();
     let prev = view.prev_month();
     let days_in_prev_month = Date::days_in_month(prev.year, prev.month);
 
     let mut view_mode = use_signal(|| CalendarViewMode::Day);
-    let mut year_range_start = use_signal(|| (year / 12) * 12);
+    let mut year_range_start = use_signal(|| year_range_start_for(year));
+    let root_class = calendar_root_class(&class);
 
-    let handle_prev = move |_| {
-        match *view_mode.read() {
-            CalendarViewMode::Day => {
-                let prev_val = current_view.read().prev_month();
-                current_view.set(prev_val);
-            }
-            CalendarViewMode::Month => {
-                let cur = *current_view.read();
-                current_view.set(Date::new(cur.year.saturating_sub(1), cur.month, 1.min(cur.day)));
-            }
-            CalendarViewMode::Year => {
-                let start = *year_range_start.read();
-                year_range_start.set(start.saturating_sub(12));
-            }
+    let handle_prev = move |_| match *view_mode.read() {
+        CalendarViewMode::Day => {
+            let prev_val = current_view.read().prev_month();
+            current_view.set(prev_val);
+        }
+        CalendarViewMode::Month => {
+            let cur = *current_view.read();
+            current_view.set(Date::new(cur.year.saturating_sub(1), cur.month, 1.min(cur.day)));
+        }
+        CalendarViewMode::Year => {
+            let start = *year_range_start.read();
+            year_range_start.set(start.saturating_sub(12));
         }
     };
 
-    let handle_next = move |_| {
-        match *view_mode.read() {
-            CalendarViewMode::Day => {
-                let next_val = current_view.read().next_month();
-                current_view.set(next_val);
-            }
-            CalendarViewMode::Month => {
-                let cur = *current_view.read();
-                current_view.set(Date::new(cur.year + 1, cur.month, 1.min(cur.day)));
-            }
-            CalendarViewMode::Year => {
-                let start = *year_range_start.read();
-                year_range_start.set(start + 12);
-            }
+    let handle_next = move |_| match *view_mode.read() {
+        CalendarViewMode::Day => {
+            let next_val = current_view.read().next_month();
+            current_view.set(next_val);
+        }
+        CalendarViewMode::Month => {
+            let cur = *current_view.read();
+            current_view.set(Date::new(cur.year + 1, cur.month, 1.min(cur.day)));
+        }
+        CalendarViewMode::Year => {
+            let start = *year_range_start.read();
+            year_range_start.set(start + 12);
         }
     };
-
-    let is_disabled = move |d: Date| -> bool {
-        if let Some(min) = min_date {
-            if d < min {
-                return true;
-            }
-        }
-        if let Some(max) = max_date {
-            if d > max {
-                return true;
-            }
-        }
-        false
-    };
-
-    let is_in_range = move |d: Date| -> bool {
-        if let Some((s, e)) = range {
-            let (start, end) = if s <= e { (s, e) } else { (e, s) };
-            d >= start && d <= end
-        } else {
-            false
-        }
-    };
-
-    let is_range_start = move |d: Date| -> bool {
-        if let Some((s, _)) = range {
-            d == s
-        } else {
-            false
-        }
-    };
-
-    let is_range_end = move |d: Date| -> bool {
-        if let Some((_, e)) = range {
-            d == e
-        } else {
-            false
-        }
-    };
-
-    #[cfg(feature = "theme")]
-    let _theme = use_theme();
 
     rsx! {
-        div { class: "sd-calendar {class}",
-            // Header del calendario (controlli e titoli condizionali in base a view_mode)
+        div { class: "{root_class}",
+            // Calendar header (controls and titles conditional on view_mode)
             div { class: "sd-calendar-header",
                 button {
                     r#type: "button",
@@ -312,7 +368,7 @@ pub fn Calendar(
                                 r#type: "button",
                                 class: "sd-calendar-title-btn",
                                 onclick: move |_| {
-                                    year_range_start.set((year / 12) * 12);
+                                    year_range_start.set(year_range_start_for(year));
                                     view_mode.set(CalendarViewMode::Year);
                                 },
                                 "{year}"
@@ -324,7 +380,7 @@ pub fn Calendar(
                             r#type: "button",
                             class: "sd-calendar-title-btn",
                             onclick: move |_| {
-                                year_range_start.set((year / 12) * 12);
+                                year_range_start.set(year_range_start_for(year));
                                 view_mode.set(CalendarViewMode::Year);
                             },
                             "{year}"
@@ -368,25 +424,14 @@ pub fn Calendar(
                             }
                         }
 
-                        // Giorni del mese corrente
+                        // Days of the current month
                         for day_num in 1..=days_in_cur_month {
                             {
                                 let cell_date = Date::new(year, month, day_num);
-                                let disabled = is_disabled(cell_date);
-                                let is_sel = selected == Some(cell_date);
-                                let in_rng = is_in_range(cell_date);
-                                let rng_start = is_range_start(cell_date);
-                                let rng_end = is_range_end(cell_date);
-
-                                let mut day_class = String::from("sd-calendar-day");
-                                if disabled {
-                                    day_class.push_str(" sd-calendar-day--disabled");
-                                }
-                                if is_sel || rng_start || rng_end {
-                                    day_class.push_str(" sd-calendar-day--selected");
-                                } else if in_rng {
-                                    day_class.push_str(" sd-calendar-day--in-range");
-                                }
+                                let disabled = is_date_disabled(cell_date, min_date, max_date);
+                                let is_sel = selected == Some(cell_date) || is_range_boundary(cell_date, range);
+                                let in_rng = is_date_in_range(cell_date, range);
+                                let day_class = calendar_day_class(disabled, is_sel, in_rng);
 
                                 rsx! {
                                     button {
@@ -412,8 +457,7 @@ pub fn Calendar(
                     div { class: "sd-calendar-grid--items",
                         for m in 1..=12 {
                             {
-                                let is_cur_month = m == month;
-                                let btn_cls = if is_cur_month { "sd-calendar-item-btn sd-calendar-item-btn--selected" } else { "sd-calendar-item-btn" };
+                                let btn_cls = calendar_item_btn_class(m == month);
                                 rsx! {
                                     button {
                                         key: "{m}",
@@ -435,8 +479,7 @@ pub fn Calendar(
                     div { class: "sd-calendar-grid--items",
                         for y in *year_range_start.read()..=(*year_range_start.read() + 11) {
                             {
-                                let is_cur_year = y == year;
-                                let btn_cls = if is_cur_year { "sd-calendar-item-btn sd-calendar-item-btn--selected" } else { "sd-calendar-item-btn" };
+                                let btn_cls = calendar_item_btn_class(y == year);
                                 rsx! {
                                     button {
                                         key: "{y}",
@@ -489,10 +532,9 @@ pub fn DatePicker(
     let placeholder_text = placeholder.unwrap_or(locale.select_date);
     let mut is_open = use_signal(|| false);
 
-    let display_text = match *value.read() {
-        Some(d) => d.format_it(),
-        None => String::new(),
-    };
+    let display_text = format_single_date(*value.read());
+    let wrap_class = date_picker_wrap_class(&class);
+    let box_class = date_picker_box_class(disabled);
 
     let toggle_open = move |_| {
         if !disabled {
@@ -500,13 +542,10 @@ pub fn DatePicker(
         }
     };
 
-    #[cfg(feature = "theme")]
-    let _theme = use_theme();
-
     rsx! {
-        div { class: "sd-date-picker-wrap {class}",
+        div { class: "{wrap_class}",
             div {
-                class: format!("sd-date-picker-input-box {}", if disabled { "sd-date-picker-input-box--disabled" } else { "" }),
+                class: "{box_class}",
                 onclick: toggle_open,
                 Icon { kind: IconKind::Calendar, size: 16, class: "sd-date-picker-icon" }
                 input {
@@ -533,12 +572,10 @@ pub fn DatePicker(
             if *is_open.read() {
                 div {
                     class: "sd-date-picker-backdrop",
-                    style: "position: fixed; inset: 0; z-index: 995; background: transparent;",
                     onclick: move |_| is_open.set(false),
                 }
                 div {
                     class: "sd-date-picker-popup",
-                    style: "position: absolute; z-index: 996;",
                     onkeydown: move |e: KeyboardEvent| {
                         if e.key() == Key::Escape {
                             is_open.set(false);
@@ -584,43 +621,27 @@ pub fn DateRangePicker(
     let placeholder_text = placeholder.unwrap_or(locale.select_range);
     let mut is_open = use_signal(|| false);
 
-    let display_text = match (*start_date.read(), *end_date.read()) {
-        (Some(s), Some(e)) => format!("{} — {}", s.format_it(), e.format_it()),
-        (Some(s), None) => format!("{} — ...", s.format_it()),
-        _ => String::new(),
-    };
-
-    let range_tuple = match (*start_date.read(), *end_date.read()) {
-        (Some(s), Some(e)) => Some((s, e)),
-        (Some(s), None) => Some((s, s)),
-        _ => None,
-    };
+    let start_val = *start_date.read();
+    let end_val = *end_date.read();
+    let display_text = format_date_range(start_val, end_val);
+    let range_tuple = compute_range_tuple(start_val, end_val);
+    let wrap_class = date_picker_wrap_class(&class);
+    let box_class = date_picker_box_class(disabled);
 
     let handle_select = move |d: Date| {
-        let cur_start = *start_date.read();
-        let cur_end = *end_date.read();
-
-        match (cur_start, cur_end) {
-            (None, _) | (Some(_), Some(_)) => {
-                start_date.set(Some(d));
-                end_date.set(None);
-            }
-            (Some(s), None) => {
-                if d < s {
-                    start_date.set(Some(d));
-                    end_date.set(Some(s));
-                } else {
-                    end_date.set(Some(d));
-                }
-                is_open.set(false);
-            }
+        let (new_start, new_end, close) =
+            apply_range_selection(*start_date.read(), *end_date.read(), d);
+        start_date.set(new_start);
+        end_date.set(new_end);
+        if close {
+            is_open.set(false);
         }
     };
 
     rsx! {
-        div { class: "sd-date-picker-wrap {class}",
+        div { class: "{wrap_class}",
             div {
-                class: format!("sd-date-picker-input-box {}", if disabled { "sd-date-picker-input-box--disabled" } else { "" }),
+                class: "{box_class}",
                 onclick: move |_| {
                     if !disabled {
                         is_open.toggle();

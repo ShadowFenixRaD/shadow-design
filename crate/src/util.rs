@@ -2,6 +2,19 @@
 
 use dioxus::prelude::{use_signal, Signal};
 
+/// Cross-platform async sleep helper (tokio on native, gloo-timers on wasm32).
+#[allow(dead_code)]
+pub(crate) async fn sleep_ms(ms: u64) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        gloo_timers::future::TimeoutFuture::new(u32::try_from(ms).unwrap_or(u32::MAX)).await;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+    }
+}
+
 /// Returns the external signal if provided, otherwise creates an internal uncontrolled signal.
 /// Calls `use_signal` unconditionally to preserve Dioxus hook ordering.
 #[allow(dead_code)]
