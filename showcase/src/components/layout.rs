@@ -7,13 +7,10 @@ use crate::{Route, HEADER_SVG, VERSION};
 
 #[component]
 pub fn Layout() -> Element {
-    let theme = use_theme();
     let is_mobile = use_media_query("(max-width: 767px)");
     let mut is_sidebar_collapsed = use_signal(|| false);
     let mut is_mobile_menu_open = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
-
-    let primary = theme().primary_color;
 
     // Global native Ctrl+K shortcut (SC-24)
     use_hotkey("Ctrl+K", move || {
@@ -21,11 +18,11 @@ pub fn Layout() -> Element {
     });
 
     rsx! {
-        div { class: "{theme().root}",
+        div { class: "sd-root",
             SearchPalette { is_open: is_search_open }
 
             // Upper Header with Theme Toolbar
-            header { class: "{theme().header} sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4",
+            header { class: "sd-header sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4",
                 // Brand and Sidebar Toggle
                 div { class: "flex items-center gap-2 sm:gap-3 min-w-0",
                     Button {
@@ -48,12 +45,12 @@ pub fn Layout() -> Element {
                         div { class: "relative flex items-center justify-center shrink-0",
                             div {
                                 class: "absolute -inset-1 rounded-full blur-sm transition-all",
-                                style: "background-color: {primary.hex()}; opacity: 0.25;",
+                                style: "background-color: var(--sd-accent); opacity: 0.25;",
                             }
                             img {
                                 src: HEADER_SVG,
                                 class: "relative h-7 sm:h-8 w-auto",
-                                style: "filter: drop-shadow(0 0 8px {primary.hex()});",
+                                style: "filter: drop-shadow(0 0 8px var(--sd-accent));",
                                 alt: "Shadowfenix",
                             }
                         }
@@ -111,8 +108,7 @@ pub fn Layout() -> Element {
                 // Left Desktop Sidebar (hidden on vertical/mobile screens, collapsible on desktop)
                 aside {
                     class: format!(
-                        "{} hidden md:flex flex-col gap-6 shrink-0 sticky top-[64px] h-[calc(100vh-64px)] overflow-y-auto transition-all duration-200 {}",
-                        theme().sidebar,
+                        "sd-sidebar hidden md:flex flex-col gap-6 shrink-0 sticky top-[64px] h-[calc(100vh-64px)] overflow-y-auto transition-all duration-200 {}",
                         if is_sidebar_collapsed() { "w-16 p-2 items-center" } else { "w-64 p-5" }
                     ),
                     SidebarView {
@@ -123,7 +119,7 @@ pub fn Layout() -> Element {
                 }
 
                 // Page Content
-                main { class: "{theme().content} flex-1 min-w-0 p-3 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden",
+                main { class: "sd-content flex-1 min-w-0 p-3 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden",
                     Outlet::<Route> {}
                 }
             }
@@ -139,9 +135,24 @@ fn SidebarView(
     #[props(optional)] on_navigate: Option<EventHandler<()>>,
 ) -> Element {
     let theme = use_theme();
-    let primary = theme().primary_color;
-    let radius = theme().radius_scale;
-    let glow = theme().glow_mode;
+    let state = theme.read();
+    let kind_label = match state.kind {
+        ThemeKind::Shadow => "Shadow",
+        ThemeKind::Dynamic => "Dynamic",
+    };
+    let scheme_label = state.color_scheme.name();
+    let accent_hex = match state.kind {
+        ThemeKind::Shadow => match state.color_scheme {
+            ColorScheme::Dark => "#a855f7",
+            ColorScheme::Light => "#7c3aed",
+        },
+        ThemeKind::Dynamic => state
+            .dynamic
+            .tokens
+            .get("--sd-accent")
+            .map(String::as_str)
+            .unwrap_or("#a855f7"),
+    };
 
     rsx! {
         div { class: "flex flex-col gap-5 w-full h-full",
@@ -209,36 +220,41 @@ fn SidebarView(
                     Link {
                         to: Route::ThemeBuilderPage {},
                         class: "text-zinc-400 hover:text-white transition-colors cursor-pointer p-1",
-                        title: "Active theme: {theme().name} ({primary.name()})",
+                        title: "Active theme: {kind_label} ({scheme_label})",
                         PaletteIcon { size: 16 }
                     }
                 }
             } else {
-                div { class: "{theme().surface} rounded-xl p-3.5 text-xs text-zinc-400 mt-auto",
+                div { class: "sd-surface rounded-xl p-3.5 text-xs text-zinc-400 mt-auto",
                     div { class: "flex items-center justify-between mb-2 pb-2 border-b border-white/[0.06] gap-2",
                         div { class: "flex items-center gap-1.5 font-semibold text-zinc-200 shrink-0",
                             PaletteIcon { size: 14 }
-                            span { "Mantine Engine" }
+                            span { "Theme Engine" }
                         }
                         Link {
                             to: Route::ThemeBuilderPage {},
                             class: "text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-200 border border-white/[0.1] transition-colors cursor-pointer truncate max-w-[100px]",
                             title: "Open Theme Builder",
-                            "{theme().name}"
+                            "{kind_label}"
                         }
                     }
                     div { class: "space-y-1 font-mono text-[10px] text-zinc-500",
                         div { class: "flex justify-between",
-                            span { "Primary:" }
-                            span { class: "text-zinc-300 font-semibold", "{primary.name()}" }
+                            span { "Kind:" }
+                            span { class: "text-zinc-300 font-semibold", "{kind_label}" }
                         }
                         div { class: "flex justify-between",
-                            span { "Radius:" }
-                            span { class: "text-zinc-300 font-semibold", "{radius.name()}" }
+                            span { "Scheme:" }
+                            span { class: "text-zinc-300 font-semibold", "{scheme_label}" }
                         }
-                        div { class: "flex justify-between",
-                            span { "Glow:" }
-                            span { class: "text-zinc-300 font-semibold", "{glow:?}" }
+                        div { class: "flex justify-between items-center",
+                            span { "Accent:" }
+                            span { class: "text-zinc-300 font-semibold flex items-center gap-1.5",
+                                span {
+                                    style: "width: 7px; height: 7px; border-radius: 9999px; display: inline-block; background-color: var(--sd-accent);"
+                                }
+                                "{accent_hex}"
+                            }
                         }
                     }
                 }
@@ -255,7 +271,6 @@ pub fn SidebarLink(
     #[props(default = false)] collapsed: bool,
     #[props(optional)] on_select: Option<EventHandler<()>>,
 ) -> Element {
-    let theme = use_theme();
     let collapsed_class = if collapsed {
         "justify-center px-0 py-2 w-full"
     } else {
@@ -264,8 +279,8 @@ pub fn SidebarLink(
     rsx! {
         Link {
             to,
-            class: "{theme().sidebar_link} {collapsed_class}",
-            active_class: "{theme().sidebar_link_active}",
+            class: "sd-sidebar-link {collapsed_class}",
+            active_class: "sd-sidebar-link--active",
             title: "{label}",
             onclick: move |_| {
                 if let Some(cb) = &on_select {

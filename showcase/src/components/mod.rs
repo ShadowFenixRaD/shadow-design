@@ -1,5 +1,6 @@
 pub mod banner;
 pub mod clipboard;
+pub mod demo;
 pub mod layout;
 pub mod nav;
 pub mod props_table;

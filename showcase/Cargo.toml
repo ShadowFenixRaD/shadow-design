@@ -15,7 +15,27 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [features]
-default = ["web"]
+default = ["web", "all-pages"]
 web = ["dioxus/web"]
 desktop = ["dioxus/desktop"]
 mobile = ["dioxus/mobile"]
+all-pages = [
+    "page-core",
+    "page-inputs",
+    "page-layout",
+    "page-navigation",
+    "page-overlays",
+    "page-data",
+    "page-charts",
+    "page-rich",
+    "page-utilities",
+]
+page-core = []
+page-inputs = []
+page-layout = []
+page-navigation = []
+page-overlays = []
+page-data = []
+page-charts = []
+page-rich = []
+page-utilities = []

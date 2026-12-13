@@ -223,7 +223,6 @@ fn App() -> Element {
         document::Link { rel: "stylesheet", href: CRITICAL_CSS }
         document::Link { rel: "stylesheet", href: STYLES }
         ThemeProvider {
-            persist_key: "shadow_design_custom_theme".to_string(),
             NotificationProvider {
                 Router::<Route> {}
             }
