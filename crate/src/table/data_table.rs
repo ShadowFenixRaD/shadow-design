@@ -31,8 +31,8 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
     let mut internal_sort_key = use_signal(|| None::<String>);
     let mut internal_sort_dir = use_signal(|| SortDirection::None);
 
-    let active_sort_key = sort_key.map_or_else(|| internal_sort_key(), |s| s());
-    let active_sort_dir = sort_direction.map_or_else(|| internal_sort_dir(), |s| s());
+    let active_sort_key = sort_key.map_or_else(&*internal_sort_key, |s| s());
+    let active_sort_dir = sort_direction.map_or_else(&*internal_sort_dir, |s| s());
     let current_page = page.map_or(1, |p| p());
 
     let sorted_data = sort_data_rows(&data, &columns, active_sort_key.as_deref(), active_sort_dir);

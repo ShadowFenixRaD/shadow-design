@@ -92,6 +92,7 @@ pub fn ThemeProvider(
 }
 
 /// Returns the active `Signal<ThemeState>` from context (or a root fallback).
+#[must_use]
 pub fn use_theme() -> Signal<ThemeState> {
     match try_use_context::<Signal<ThemeState>>() {
         Some(s) => s,

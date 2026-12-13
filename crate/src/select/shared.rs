@@ -31,6 +31,7 @@ pub(crate) fn close_select_menu(
 }
 
 /// Creates and selects a custom item in `Select`.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn commit_single_create(
     mut value: Signal<Option<String>>,
     mut local_created: Signal<Vec<SelectItem>>,
