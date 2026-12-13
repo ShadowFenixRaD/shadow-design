@@ -253,12 +253,45 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
 
                     // Quick Preset Buttons
                     div { class: "flex flex-wrap items-center gap-1.5",
-                        span { class: "text-[11px] font-mono text-zinc-500 uppercase mr-1", "Preset:" }
+                        span { class: "text-[11px] font-mono text-zinc-500 uppercase mr-1", "Scheme:" }
+                        button {
+                            r#type: "button",
+                            class: if theme().color_scheme == ColorScheme::Dark {
+                                "px-2.5 py-1 text-xs font-mono font-bold rounded sd-accent-soft sd-text-accent-bright border sd-border-accent cursor-pointer transition-colors flex items-center gap-1"
+                            } else {
+                                "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 border border-white/[0.08] cursor-pointer transition-colors flex items-center gap-1"
+                            },
+                            onclick: move |_| {
+                                theme.write().apply_color_scheme(ColorScheme::Dark);
+                                apply_change();
+                                toast.info("Switched to Dark mode");
+                            },
+                            MoonIcon { size: 12 }
+                            "Dark"
+                        }
+                        button {
+                            r#type: "button",
+                            class: if theme().color_scheme == ColorScheme::Light {
+                                "px-2.5 py-1 text-xs font-mono font-bold rounded sd-accent-soft sd-text-accent-bright border sd-border-accent cursor-pointer transition-colors flex items-center gap-1"
+                            } else {
+                                "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 border border-white/[0.08] cursor-pointer transition-colors flex items-center gap-1"
+                            },
+                            onclick: move |_| {
+                                theme.write().apply_color_scheme(ColorScheme::Light);
+                                apply_change();
+                                toast.info("Switched to Light mode");
+                            },
+                            SunIcon { size: 12 }
+                            "Light"
+                        }
+
+                        span { class: "text-[11px] font-mono text-zinc-500 uppercase ml-2 mr-1", "Preset:" }
                         button {
                             r#type: "button",
                             class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] sd-text-accent-bright border sd-border-accent cursor-pointer transition-colors",
                             onclick: move |_| {
-                                *theme.write() = Theme::shadow();
+                                let scheme = theme().color_scheme;
+                                *theme.write() = Theme::shadow().with_color_scheme(scheme);
                                 apply_change();
                                 toast.info("Applied preset: Ultraviolet Shadow");
                             },
@@ -268,7 +301,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             r#type: "button",
                             class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/20 cursor-pointer transition-colors",
                             onclick: move |_| {
-                                *theme.write() = Theme::obsidian();
+                                let scheme = theme().color_scheme;
+                                *theme.write() = Theme::obsidian().with_color_scheme(scheme);
                                 apply_change();
                                 toast.info("Applied preset: Obsidian Titanium");
                             },
@@ -278,7 +312,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             r#type: "button",
                             class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 border border-rose-500/30 cursor-pointer transition-colors",
                             onclick: move |_| {
-                                *theme.write() = Theme::crimson();
+                                let scheme = theme().color_scheme;
+                                *theme.write() = Theme::crimson().with_color_scheme(scheme);
                                 apply_change();
                                 toast.info("Applied preset: Crimson Phoenix");
                             },
@@ -288,7 +323,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             r#type: "button",
                             class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-cyan-300 border border-cyan-500/30 cursor-pointer transition-colors",
                             onclick: move |_| {
-                                *theme.write() = Theme::cyan();
+                                let scheme = theme().color_scheme;
+                                *theme.write() = Theme::cyan().with_color_scheme(scheme);
                                 apply_change();
                                 toast.info("Applied preset: Cyber Cyan");
                             },
@@ -298,7 +334,8 @@ pub fn build_my_custom_theme() -> shadow_design::theme::Theme {{
                             r#type: "button",
                             class: "px-2.5 py-1 text-xs font-mono rounded bg-white/[0.04] hover:bg-white/[0.08] text-emerald-300 border border-emerald-500/30 cursor-pointer transition-colors",
                             onclick: move |_| {
-                                *theme.write() = Theme::emerald();
+                                let scheme = theme().color_scheme;
+                                *theme.write() = Theme::emerald().with_color_scheme(scheme);
                                 apply_change();
                                 toast.info("Applied preset: Emerald Matrix");
                             },

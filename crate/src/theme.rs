@@ -557,6 +557,17 @@ impl Theme {
 
         let (accent, accent_strong, accent_soft, accent_soft_bg, accent_border, accent_fg, accent_glow, focus_ring, rgb) =
             match &self.primary_color {
+                PrimaryColor::Violet if is_light => (
+                    "#7c3aed".to_string(),
+                    "#6d28d9".to_string(),
+                    "rgba(124, 58, 237, 0.12)".to_string(),
+                    "rgba(124, 58, 237, 0.08)".to_string(),
+                    "rgba(124, 58, 237, 0.30)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(124, 58, 237, 0.25)".to_string(),
+                    "#7c3aed".to_string(),
+                    (124, 58, 237),
+                ),
                 PrimaryColor::Violet => (
                     "#a855f7".to_string(),
                     "#c084fc".to_string(),
@@ -567,6 +578,17 @@ impl Theme {
                     "rgba(168, 85, 247, 0.4)".to_string(),
                     "#c084fc".to_string(),
                     (168u8, 85u8, 247u8),
+                ),
+                PrimaryColor::Crimson if is_light => (
+                    "#e11d48".to_string(),
+                    "#be123c".to_string(),
+                    "rgba(225, 29, 72, 0.12)".to_string(),
+                    "rgba(225, 29, 72, 0.08)".to_string(),
+                    "rgba(225, 29, 72, 0.30)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(225, 29, 72, 0.25)".to_string(),
+                    "#e11d48".to_string(),
+                    (225, 29, 72),
                 ),
                 PrimaryColor::Crimson => (
                     "#ff1744".to_string(),
@@ -579,6 +601,17 @@ impl Theme {
                     "#ff5277".to_string(),
                     (255, 23, 68),
                 ),
+                PrimaryColor::Cyan if is_light => (
+                    "#0891b2".to_string(),
+                    "#0e7490".to_string(),
+                    "rgba(8, 145, 178, 0.12)".to_string(),
+                    "rgba(8, 145, 178, 0.08)".to_string(),
+                    "rgba(8, 145, 178, 0.30)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(8, 145, 178, 0.25)".to_string(),
+                    "#0891b2".to_string(),
+                    (8, 145, 178),
+                ),
                 PrimaryColor::Cyan => (
                     "#00f0ff".to_string(),
                     "#80f7ff".to_string(),
@@ -589,6 +622,17 @@ impl Theme {
                     "rgba(0, 240, 255, 0.45)".to_string(),
                     "#80f7ff".to_string(),
                     (0, 240, 255),
+                ),
+                PrimaryColor::Emerald if is_light => (
+                    "#059669".to_string(),
+                    "#047857".to_string(),
+                    "rgba(5, 150, 105, 0.12)".to_string(),
+                    "rgba(5, 150, 105, 0.08)".to_string(),
+                    "rgba(5, 150, 105, 0.30)".to_string(),
+                    "#ffffff".to_string(),
+                    "rgba(5, 150, 105, 0.25)".to_string(),
+                    "#059669".to_string(),
+                    (5, 150, 105),
                 ),
                 PrimaryColor::Emerald => (
                     "#00ff9d".to_string(),
@@ -661,7 +705,45 @@ impl Theme {
         };
 
         let surface_vars = if is_light {
-            String::new()
+            let s0 = if self.surface_0 == "#000000" || !is_valid_hex_color(&self.surface_0) {
+                "#f4f4f6"
+            } else {
+                &self.surface_0
+            };
+            let s1 = if self.surface_1 == "#09090d" || !is_valid_hex_color(&self.surface_1) {
+                "#ffffff"
+            } else {
+                &self.surface_1
+            };
+            let s2 = if self.surface_2 == "#111118" || !is_valid_hex_color(&self.surface_2) {
+                "#f8f8fa"
+            } else {
+                &self.surface_2
+            };
+            let s3 = if self.surface_3 == "#181824" || !is_valid_hex_color(&self.surface_3) {
+                "#ededf2"
+            } else {
+                &self.surface_3
+            };
+            format!(
+                " color-scheme: light; \
+                --sd-surface-void: {s0}; \
+                --sd-surface-primary: {s1}; \
+                --sd-surface-secondary: {s2}; \
+                --sd-surface-tertiary: {s3}; \
+                --sd-surface-elevated: {s1}; \
+                --sd-surface-0: {s0}; \
+                --sd-surface-1: {s1}; \
+                --sd-surface-2: {s2}; \
+                --sd-surface-3: {s3}; \
+                --sd-text-primary: #09090b; \
+                --sd-text-secondary: #52525b; \
+                --sd-text-muted: #63636e; \
+                --sd-text-inverse: #ffffff; \
+                --sd-border-subtle: rgba(9, 9, 11, 0.08); \
+                --sd-border-default: rgba(9, 9, 11, 0.16); \
+                --sd-border-strong: rgba(9, 9, 11, 0.28);"
+            )
         } else {
             let safe_s0 = if is_valid_hex_color(&self.surface_0) {
                 &self.surface_0
@@ -1228,6 +1310,89 @@ impl Theme {
         t
     }
 
+    /// Switches `color_scheme` and updates default dark/light surfaces accordingly
+    /// (preserving custom user-defined surfaces).
+    pub fn apply_color_scheme(&mut self, scheme: ColorScheme) {
+        self.color_scheme = scheme;
+        match scheme {
+            ColorScheme::Light => {
+                if self.surface_0 == "#000000" {
+                    self.surface_0 = "#f4f4f6".to_string();
+                }
+                if self.surface_1 == "#09090d" {
+                    self.surface_1 = "#ffffff".to_string();
+                }
+                if self.surface_2 == "#111118" {
+                    self.surface_2 = "#f8f8fa".to_string();
+                }
+                if self.surface_3 == "#181824" {
+                    self.surface_3 = "#ededf2".to_string();
+                }
+            }
+            ColorScheme::Dark => {
+                if self.surface_0 == "#f4f4f6" {
+                    self.surface_0 = "#000000".to_string();
+                }
+                if self.surface_1 == "#ffffff" {
+                    self.surface_1 = "#09090d".to_string();
+                }
+                if self.surface_2 == "#f8f8fa" {
+                    self.surface_2 = "#111118".to_string();
+                }
+                if self.surface_3 == "#ededf2" {
+                    self.surface_3 = "#181824".to_string();
+                }
+            }
+        }
+    }
+
+    /// Fluent helper to set the `ColorScheme` (Dark or Light) on a `Theme`.
+    #[must_use]
+    pub fn with_color_scheme(mut self, scheme: ColorScheme) -> Self {
+        self.apply_color_scheme(scheme);
+        self
+    }
+
+    /// Light variant of the Ultraviolet Shadow preset.
+    #[must_use]
+    pub fn shadow_light() -> Self {
+        let mut t = Self::shadow().with_color_scheme(ColorScheme::Light);
+        t.name = "Ultraviolet Shadow (Light)".to_string();
+        t
+    }
+
+    /// Light variant of the Obsidian Titanium preset.
+    #[must_use]
+    pub fn obsidian_light() -> Self {
+        let mut t = Self::obsidian().with_color_scheme(ColorScheme::Light);
+        t.name = "Obsidian Titanium (Light)".to_string();
+        t
+    }
+
+    /// Light variant of the Crimson Phoenix preset.
+    #[must_use]
+    pub fn crimson_light() -> Self {
+        let mut t = Self::crimson().with_color_scheme(ColorScheme::Light);
+        t.name = "Crimson Phoenix (Light)".to_string();
+        t
+    }
+
+    /// Light variant of the Cyber Cyan preset.
+    #[must_use]
+    pub fn cyan_light() -> Self {
+        let mut t = Self::cyan().with_color_scheme(ColorScheme::Light);
+        t.name = "Cyber Cyan (Light)".to_string();
+        t
+    }
+
+    /// Light variant of the Emerald Matrix preset.
+    #[must_use]
+    pub fn emerald_light() -> Self {
+        let mut t = Self::emerald().with_color_scheme(ColorScheme::Light);
+        t.name = "Emerald Matrix (Light)".to_string();
+        t
+    }
+
     /// Native Preset: Cartoon Pop / Manga Neo-Brutalist (DS-09).
     #[must_use]
     pub fn cartoon() -> Self {
@@ -1490,6 +1655,12 @@ impl ThemeBuilder {
     #[must_use]
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.theme.name = name.into();
+        self
+    }
+
+    #[must_use]
+    pub fn color_scheme(mut self, scheme: ColorScheme) -> Self {
+        self.theme.apply_color_scheme(scheme);
         self
     }
 
@@ -1829,14 +2000,45 @@ mod tests {
     #[test]
     fn test_css_variables_respects_light_scheme() {
         let mut theme = Theme::shadow();
-        theme.color_scheme = ColorScheme::Light;
+        theme.apply_color_scheme(ColorScheme::Light);
         let css = theme.to_css_variables();
         let inline = theme.to_inline_css_variables();
-        assert!(!css.contains("--sd-surface-void:"));
-        assert!(!css.contains("--sd-surface-0:"));
-        assert!(!inline.contains("--sd-surface-void:"));
-        assert!(!inline.contains("--sd-surface-0:"));
-        assert!(css.contains("--sd-accent: #a855f7;"));
+        assert!(css.contains("color-scheme: light;"));
+        assert!(css.contains("--sd-surface-void: #f4f4f6;"));
+        assert!(css.contains("--sd-surface-primary: #ffffff;"));
+        assert!(inline.contains("--sd-surface-void: #f4f4f6;"));
+        assert!(css.contains("--sd-accent: #7c3aed;"));
+    }
+
+    #[test]
+    fn test_light_presets_and_color_scheme_toggle() {
+        let obs_light = Theme::obsidian_light();
+        assert_eq!(obs_light.color_scheme, ColorScheme::Light);
+        assert_eq!(obs_light.surface_0, "#f4f4f6");
+        assert_eq!(obs_light.surface_1, "#ffffff");
+        let obs_css = obs_light.to_css_variables();
+        assert!(obs_css.contains("--sd-accent: #18181b;"));
+        assert!(obs_css.contains("--sd-surface-void: #f4f4f6;"));
+
+        let mut toggled = Theme::obsidian();
+        toggled.apply_color_scheme(ColorScheme::Light);
+        assert_eq!(toggled.surface_0, "#f4f4f6");
+        toggled.apply_color_scheme(ColorScheme::Dark);
+        assert_eq!(toggled.surface_0, "#000000");
+
+        for preset in [
+            Theme::shadow_light(),
+            Theme::crimson_light(),
+            Theme::cyan_light(),
+            Theme::emerald_light(),
+        ] {
+            assert_eq!(preset.color_scheme, ColorScheme::Light);
+            assert_eq!(preset.surface_0, "#f4f4f6");
+        }
+
+        let built = Theme::builder().color_scheme(ColorScheme::Light).build();
+        assert_eq!(built.color_scheme, ColorScheme::Light);
+        assert_eq!(built.surface_0, "#f4f4f6");
     }
 
     #[test]
