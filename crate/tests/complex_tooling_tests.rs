@@ -4,7 +4,7 @@ use shadow_design::code_highlight::{tokenize_line, SyntaxTokenKind};
 use shadow_design::command_palette::CommandAction;
 use shadow_design::date_picker::Date;
 use shadow_design::dropzone::FileMetadata;
-use shadow_design::icon::IconKind;
+use shadow_icons::IconKind;
 use shadow_design::resizable::ResizableDirection;
 
 #[test]

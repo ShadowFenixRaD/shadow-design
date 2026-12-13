@@ -1,7 +1,7 @@
 #![cfg(feature = "rich_text")]
 
 use dioxus::prelude::*;
-use shadow_design::icon::IconKind;
+use shadow_icons::IconKind;
 use shadow_design::rich_text::{html_to_markdown, markdown_to_html, RichTextCommand, RichTextEditor, RichTextMode};
 
 fn assert_roundtrip_idempotent(md: &str) {
