@@ -394,21 +394,4 @@
   }
 }
 
-.sd-swatch-active {
-  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
-  transform: scale(1.1);
-}
-}
-
-@layer sd-components {
-.sd-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--sd-space-3, 12px);
-  background-color: var(--sd-surface-primary, $color-surface-1);
-  padding: var(--sd-space-2, 8px) var(--sd-space-3, 12px);
-  border-radius: var(--sd-radius-md, 12px);
-  border: $border-hairline;
-  box-shadow: var(--sd-shadow-sm);
-}
 }

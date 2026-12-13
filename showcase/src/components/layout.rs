@@ -7,36 +7,18 @@ use crate::{Route, HEADER_SVG, VERSION};
 
 #[component]
 pub fn Layout() -> Element {
-    let mut theme = use_theme();
+    let theme = use_theme();
     let is_mobile = use_media_query("(max-width: 767px)");
     let mut is_sidebar_collapsed = use_signal(|| false);
     let mut is_mobile_menu_open = use_signal(|| false);
-    let mut is_mobile_theme_open = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
 
     let primary = theme().primary_color;
-    let radius = theme().radius_scale;
-    let glow = theme().glow_mode;
-    let color_scheme = theme().color_scheme;
 
     // Global native Ctrl+K shortcut (SC-24)
     use_hotkey("Ctrl+K", move || {
         is_search_open.set(true);
     });
-
-    let seg_active_class = match primary {
-        PrimaryColor::Crimson => "bg-rose-950/80 text-rose-200 border border-rose-500/40 shadow-sm",
-        PrimaryColor::Cyan => "bg-cyan-950/80 text-cyan-200 border border-cyan-500/40 shadow-sm",
-        PrimaryColor::Emerald => {
-            "bg-emerald-950/80 text-emerald-200 border border-emerald-500/40 shadow-sm"
-        }
-        PrimaryColor::Obsidian => {
-            "bg-zinc-800/80 text-zinc-100 border border-zinc-600/50 shadow-sm"
-        }
-        _ => "sd-accent-soft sd-text-accent sd-border-accent shadow-sm",
-    };
-
-    let seg_inactive_class = "bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] transition-colors";
 
     rsx! {
         div { class: "{theme().root}",
@@ -89,261 +71,23 @@ pub fn Layout() -> Element {
                     }
                 }
 
-                // Compact Mobile Action Bar (< 768px)
-                div { class: "flex md:hidden items-center gap-1.5 shrink-0",
+                // Header Actions: Search & Theme Builder Link
+                div { class: "flex items-center gap-2 shrink-0",
                     button {
                         r#type: "button",
                         aria_label: "Search components",
-                        class: "p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer",
+                        class: "flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm",
                         onclick: move |_| is_search_open.set(true),
-                        SearchIcon { size: 15 }
-                    }
-                    button {
-                        r#type: "button",
-                        title: "Toggle color scheme (Dark / Light)",
-                        aria_label: "Toggle color scheme (Dark / Light)",
-                        class: "p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer",
-                        onclick: move |_| {
-                            let next = match color_scheme {
-                                ColorScheme::Dark => ColorScheme::Light,
-                                ColorScheme::Light => ColorScheme::Dark,
-                            };
-                            theme.write().color_scheme = next;
-                        },
-                        match color_scheme {
-                            ColorScheme::Dark => rsx! { MoonIcon { size: 15 } },
-                            ColorScheme::Light => rsx! { SunIcon { size: 15 } },
-                        }
-                    }
-                    button {
-                        r#type: "button",
-                        title: "Toggle theme tools",
-                        aria_label: "Toggle theme controls",
-                        class: format!(
-                            "p-1.5 rounded-lg border transition-colors cursor-pointer {}",
-                            if is_mobile_theme_open() { seg_active_class } else { seg_inactive_class }
-                        ),
-                        onclick: move |_| is_mobile_theme_open.toggle(),
-                        PaletteIcon { size: 15 }
-                    }
-                }
-
-                // Desktop Toolbar and Search (>= 768px)
-                if !is_mobile() {
-                    div { class: "sd-toolbar hidden md:flex items-center gap-2 flex-wrap max-w-full",
-                    // Search Palette button
-                    button {
-                        r#type: "button",
-                        class: "flex items-center gap-2 px-2.5 py-1 text-xs font-mono rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm",
-                        onclick: move |_| is_search_open.set(true),
-                        SearchIcon { size: 13 }
+                        SearchIcon { size: 14 }
                         span { class: "hidden sm:inline", "Search..." }
                         kbd { class: "hidden md:inline text-[9px] px-1 py-0.5 rounded bg-white/[0.08] text-zinc-400 font-mono", "Ctrl K" }
                     }
-
-                    // Primary Color Swatches
-                    div { class: "flex items-center gap-1.5 pr-2 border-r border-white/[0.08]",
-                        span { class: "text-[10px] font-mono text-zinc-400 uppercase mr-0.5 hidden md:inline", "Color:" }
-                        ColorSwatchButton {
-                            color: PrimaryColor::Violet,
-                            is_active: primary == PrimaryColor::Violet,
-                            title: "Violet Ultraviolet",
-                            onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
-                        }
-                        ColorSwatchButton {
-                            color: PrimaryColor::Obsidian,
-                            is_active: primary == PrimaryColor::Obsidian,
-                            title: "Obsidian Titanium",
-                            onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Obsidian),
-                        }
-                        ColorSwatchButton {
-                            color: PrimaryColor::Crimson,
-                            is_active: primary == PrimaryColor::Crimson,
-                            title: "Crimson Phoenix",
-                            onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Crimson),
-                        }
-                        ColorSwatchButton {
-                            color: PrimaryColor::Cyan,
-                            is_active: primary == PrimaryColor::Cyan,
-                            title: "Cyber Cyan",
-                            onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Cyan),
-                        }
-                        ColorSwatchButton {
-                            color: PrimaryColor::Emerald,
-                            is_active: primary == PrimaryColor::Emerald,
-                            title: "Emerald Matrix",
-                            onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Emerald),
-                        }
-                    }
-
-                    // Global Radius Selector (Border Radius)
-                    div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
-                        span { class: "text-[10px] font-mono text-zinc-400 uppercase mr-0.5 hidden lg:inline", "Radius:" }
-                        button {
-                            r#type: "button",
-                            class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Sharp { seg_active_class } else { seg_inactive_class }),
-                            onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Sharp),
-                            "Sharp"
-                        }
-                        button {
-                            r#type: "button",
-                            class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Medium { seg_active_class } else { seg_inactive_class }),
-                            onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Medium),
-                            "Medium"
-                        }
-                        button {
-                            r#type: "button",
-                            class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Soft { seg_active_class } else { seg_inactive_class }),
-                            onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Soft),
-                            "Soft"
-                        }
-                    }
-
-                    // Toggle Glow
-                    div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
-                        span { class: "text-[10px] font-mono text-zinc-400 uppercase mr-0.5 hidden xl:inline", "Glow:" }
-                        button {
-                            r#type: "button",
-                            class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", match glow {
-                                GlowMode::Off => seg_inactive_class,
-                                GlowMode::Subtle | GlowMode::Expressive => seg_active_class,
-                            }),
-                            onclick: move |_| {
-                                let next_glow = match glow {
-                                    GlowMode::Off => GlowMode::Subtle,
-                                    GlowMode::Subtle => GlowMode::Expressive,
-                                    GlowMode::Expressive => GlowMode::Off,
-                                };
-                                theme.write().apply_glow_mode(next_glow);
-                            },
-                            match glow {
-                                GlowMode::Off => "Off",
-                                GlowMode::Subtle => "Subtle",
-                                GlowMode::Expressive => "Expressive",
-                            }
-                        }
-                    }
-
-                    // Toggle Color Scheme (Dark / Light)
-                    div { class: "flex items-center gap-1 pr-2 border-r border-white/[0.08]",
-                        button {
-                            r#type: "button",
-                            title: "Toggle color scheme (Dark / Light)",
-                            aria_label: "Toggle color scheme (Dark / Light)",
-                            class: format!("flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", seg_inactive_class),
-                            onclick: move |_| {
-                                let next = match color_scheme {
-                                    ColorScheme::Dark => ColorScheme::Light,
-                                    ColorScheme::Light => ColorScheme::Dark,
-                                };
-                                theme.write().color_scheme = next;
-                            },
-                            match color_scheme {
-                                ColorScheme::Dark => rsx! { MoonIcon { size: 12 } },
-                                ColorScheme::Light => rsx! { SunIcon { size: 12 } },
-                            }
-                            span { class: "hidden xl:inline", "{color_scheme.name()}" }
-                        }
-                    }
-
-                    // Quick Link to Theme Builder
-                    div { class: "pl-1",
-                        Link {
-                            to: Route::ThemeBuilderPage {},
-                            class: format!("flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-semibold rounded transition-all shadow-sm {}", seg_active_class),
-                            PaletteIcon { size: 12 }
-                            span { class: "hidden sm:inline", "Custom Builder" }
-                        }
-                    }
-                    }
-                }
-
-                // Collapsible Mobile Theme Panel (< 768px)
-                if is_mobile_theme_open() {
-                    div { class: "w-full md:hidden pt-2 mt-1 border-t border-white/[0.08] flex flex-col gap-2",
-                        div { class: "flex items-center justify-between gap-2",
-                            div { class: "flex items-center gap-1.5",
-                                ColorSwatchButton {
-                                    color: PrimaryColor::Violet,
-                                    is_active: primary == PrimaryColor::Violet,
-                                    title: "Violet Ultraviolet",
-                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
-                                }
-                                ColorSwatchButton {
-                                    color: PrimaryColor::Obsidian,
-                                    is_active: primary == PrimaryColor::Obsidian,
-                                    title: "Obsidian Titanium",
-                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Obsidian),
-                                }
-                                ColorSwatchButton {
-                                    color: PrimaryColor::Crimson,
-                                    is_active: primary == PrimaryColor::Crimson,
-                                    title: "Crimson Phoenix",
-                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Crimson),
-                                }
-                                ColorSwatchButton {
-                                    color: PrimaryColor::Cyan,
-                                    is_active: primary == PrimaryColor::Cyan,
-                                    title: "Cyber Cyan",
-                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Cyan),
-                                }
-                                ColorSwatchButton {
-                                    color: PrimaryColor::Emerald,
-                                    is_active: primary == PrimaryColor::Emerald,
-                                    title: "Emerald Matrix",
-                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Emerald),
-                                }
-                            }
-                            Link {
-                                to: Route::ThemeBuilderPage {},
-                                onclick: move |_| is_mobile_theme_open.set(false),
-                                class: format!("flex items-center gap-1 px-2 py-1 text-[10px] font-mono font-semibold rounded transition-all {}", seg_active_class),
-                                PaletteIcon { size: 12 }
-                                span { "Builder" }
-                            }
-                        }
-                        div { class: "flex items-center justify-between gap-2 flex-wrap",
-                            div { class: "flex items-center gap-1",
-                                button {
-                                    r#type: "button",
-                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Sharp { seg_active_class } else { seg_inactive_class }),
-                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Sharp),
-                                    "Sharp"
-                                }
-                                button {
-                                    r#type: "button",
-                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Medium { seg_active_class } else { seg_inactive_class }),
-                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Medium),
-                                    "Medium"
-                                }
-                                button {
-                                    r#type: "button",
-                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Soft { seg_active_class } else { seg_inactive_class }),
-                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Soft),
-                                    "Soft"
-                                }
-                            }
-                            button {
-                                r#type: "button",
-                                class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", match glow {
-                                    GlowMode::Off => seg_inactive_class,
-                                    GlowMode::Subtle | GlowMode::Expressive => seg_active_class,
-                                }),
-                                onclick: move |_| {
-                                    let next_glow = match glow {
-                                        GlowMode::Off => GlowMode::Subtle,
-                                        GlowMode::Subtle => GlowMode::Expressive,
-                                        GlowMode::Expressive => GlowMode::Off,
-                                    };
-                                    theme.write().apply_glow_mode(next_glow);
-                                },
-                                match glow {
-                                    GlowMode::Off => "Glow: Off",
-                                    GlowMode::Subtle => "Glow: Subtle",
-                                    GlowMode::Expressive => "Glow: Expressive",
-                                }
-                            }
-                        }
+                    Link {
+                        to: Route::ThemeBuilderPage {},
+                        aria_label: "Theme Builder",
+                        class: "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg sd-accent-soft sd-text-accent border sd-border-accent transition-all shadow-sm",
+                        PaletteIcon { size: 14 }
+                        span { class: "hidden sm:inline", "Theme Builder" }
                     }
                 }
             }
@@ -499,31 +243,6 @@ fn SidebarView(
                     }
                 }
             }
-        }
-    }
-}
-
-#[component]
-fn ColorSwatchButton(
-    color: PrimaryColor,
-    is_active: bool,
-    title: &'static str,
-    onclick: EventHandler<MouseEvent>,
-) -> Element {
-    let hex = color.hex();
-    let ring_class = if is_active {
-        "sd-swatch-active"
-    } else {
-        "hover:scale-105 opacity-80 hover:opacity-100"
-    };
-
-    rsx! {
-        button {
-            r#type: "button",
-            class: "w-5 h-5 rounded-full border border-white/20 cursor-pointer transition-all duration-150 {ring_class}",
-            style: "background-color: {hex};",
-            title,
-            onclick: move |e| onclick.call(e),
         }
     }
 }
