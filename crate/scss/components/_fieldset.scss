@@ -1,22 +1,18 @@
-// ==============================================================================
-// Shadow Design — Fieldset Component
-// ==============================================================================
-@use '../variables' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
   .sd-fieldset {
     display: block;
     margin: 0;
-    padding: 1.25rem 1.5rem;
+    padding: 20px var(--sd-space-6);
     border-radius: var(--sd-radius-md);
-    border: 1px solid var(--sd-border-subtle);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
     background: transparent;
-    transition: border-color 0.15s ease;
+    transition: border-color var(--sd-duration-micro) var(--sd-ease-out);
     @include specular-top(0.06);
 
     &:focus-within {
-      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      border-color: var(--sd-accent-border);
     }
 
     &:disabled {
@@ -25,9 +21,9 @@
     }
 
     &--filled {
-      background: $color-surface-1;
+      background: var(--sd-surface-primary);
       border-color: var(--sd-border-default);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: var(--sd-shadow-md);
     }
 
     &--ungrouped {
@@ -37,7 +33,7 @@
       box-shadow: none;
 
       .sd-fieldset-legend {
-        padding: 0 0 0.5rem 0;
+        padding: 0 0 var(--sd-space-2) 0;
       }
     }
   }
@@ -46,24 +42,24 @@
     display: table;
     float: none;
     width: auto;
-    padding: 0 0.5rem;
+    padding: 0 var(--sd-space-2);
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--sd-text-primary, #f4f4f5);
+    color: var(--sd-text-primary);
     letter-spacing: -0.01em;
   }
 
   .sd-fieldset-desc {
     font-size: 0.75rem;
-    color: var(--sd-text-secondary, #a1a1aa);
-    margin: 0.25rem 0 1rem 0;
+    color: var(--sd-text-secondary);
+    margin: var(--sd-space-1) 0 var(--sd-space-4) 0;
     line-height: 1.4;
   }
 
   .sd-fieldset-content {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-top: 0.5rem;
+    gap: var(--sd-space-4);
+    margin-top: var(--sd-space-2);
   }
 }

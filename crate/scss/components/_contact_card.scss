@@ -1,22 +1,18 @@
-// ==============================================================================
 // Shadow Design — ContactCard Component Styles
-// ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
   .sd-contact-card {
     transition:
-      border-color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-      box-shadow var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-      transform var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+      border-color var(--sd-duration-micro) var(--sd-ease-out),
+      box-shadow var(--sd-duration-micro) var(--sd-ease-out),
+      transform var(--sd-duration-micro) var(--sd-ease-out);
 
     &:hover {
-      border-color: var(--sd-accent-border, var(--sd-border-strong));
+      border-color: var(--sd-accent-border);
     }
 
     &__desc {
-      margin: 0 0 var(--sd-space-1, 4px) 0;
+      margin: 0 0 var(--sd-space-1) 0;
       font-family: var(--sd-font-sans);
       font-size: 0.75rem;
       line-height: 1.5;

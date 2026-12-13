@@ -1,96 +1,90 @@
-// ==============================================================================
-// Shadow Design — Navbar Styles
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
-.sd-navbar {
-  position: sticky;
-  top: 0;
-  z-index: z('header');
-  width: 100%;
-  background-color: rgba(3, 3, 5, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: $border-hairline;
-  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.85);
-  padding: 12px 24px;
-  @include specular-top(0.08);
+  .sd-navbar {
+    position: sticky;
+    top: 0;
+    z-index: z('header');
+    width: 100%;
+    background-color: var(--sd-surface-primary);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: var(--sd-border-width) solid var(--sd-border-default);
+    box-shadow: var(--sd-shadow-md);
+    padding: var(--sd-space-3) var(--sd-space-6);
+    @include specular-top(0.08);
 
-  &__inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  &__brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  &__toggle {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 1px solid var(--sd-border-default);
-    border-radius: $radius-md;
-    color: $zinc-200;
-    padding: 8px;
-    cursor: pointer;
-    transition: background-color $duration-fast ease, border-color $duration-fast ease;
-
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.08);
-      border-color: var(--sd-border-strong);
-      color: var(--sd-text-primary, #ffffff);
+    &__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sd-space-4);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring);
-      outline-offset: 2px;
+    &__brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sd-space-3);
     }
-  }
 
-  &--collapsible {
-    @media (max-width: 640px) {
-      .sd-navbar__toggle {
-        display: inline-flex;
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sd-space-4);
+    }
+
+    &__toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-md);
+      color: var(--sd-text-primary);
+      padding: var(--sd-space-2);
+      cursor: pointer;
+      transition:
+        background-color var(--sd-duration-micro) var(--sd-ease-out),
+        border-color var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        background-color: var(--sd-surface-hover);
+        border-color: var(--sd-border-strong);
       }
 
-      .sd-navbar__actions {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        background-color: rgba(3, 3, 5, 0.96);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-bottom: $border-hairline;
-        padding: 16px 24px;
-        gap: 12px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      @include focus-ring;
+    }
 
-        &--open {
-          display: flex;
+    &--collapsible {
+      @media (max-width: 640px) {
+        .sd-navbar__toggle {
+          display: inline-flex;
+        }
+
+        .sd-navbar__actions {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          align-items: stretch;
+          background-color: var(--sd-surface-elevated);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-bottom: var(--sd-border-width) solid var(--sd-border-default);
+          padding: var(--sd-space-4) var(--sd-space-6);
+          gap: var(--sd-space-3);
+          box-shadow: var(--sd-shadow-lg);
+
+          &--open {
+            display: flex;
+          }
         }
       }
     }
   }
-}
 }

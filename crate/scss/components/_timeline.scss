@@ -1,10 +1,6 @@
 // ==============================================================================
 // Shadow Design — Component: Timeline & TimelineItem
 // ==============================================================================
-@use '../layers' as *;
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-timeline {
     display: flex;
@@ -12,7 +8,6 @@
     box-sizing: border-box;
     width: 100%;
 
-    // --- Allineamento ---
     &--align-left {
       text-align: left;
     }
@@ -24,13 +19,13 @@
         flex-direction: row-reverse;
 
         &__line {
-          left: auto !important;
+          left: auto;
           right: 12px;
         }
 
         &__body {
           margin-left: 0;
-          margin-right: 1rem;
+          margin-right: var(--sd-space-4);
         }
 
         &__header {
@@ -40,12 +35,11 @@
     }
   }
 
-  // --- Singola Voce TimelineItem ---
   .sd-timeline-item {
     position: relative;
     display: flex;
     align-items: flex-start;
-    padding-bottom: 1.5rem;
+    padding-bottom: var(--sd-space-6);
     box-sizing: border-box;
 
     &:last-child {
@@ -56,14 +50,13 @@
       }
     }
 
-    // --- Linea di congiunzione verticale ---
     &__line {
       position: absolute;
       top: 24px;
       bottom: 0;
       transform: translateX(-50%);
       width: 2px;
-      background: $zinc-800;
+      background: var(--sd-border-subtle);
       z-index: 1;
     }
 
@@ -74,18 +67,17 @@
       width: 0;
     }
 
-    // --- Bullet circolare ---
     &__bullet {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--sd-radius-full);
-      background: $color-surface-2;
+      background: var(--sd-surface-secondary);
       border: 2px solid var(--sd-border-default);
-      color: $zinc-300;
+      color: var(--sd-text-secondary);
       z-index: 2;
-      transition: all 0.2s ease-in-out;
+      transition: all var(--sd-duration-overlay) var(--sd-ease-out);
       flex-shrink: 0;
 
       svg {
@@ -98,13 +90,12 @@
       width: 8px;
       height: 8px;
       border-radius: var(--sd-radius-full);
-      background: $zinc-500;
+      background: var(--sd-text-muted);
     }
 
-    // --- Corpo Informativo ---
     &__body {
       flex: 1 1 auto;
-      margin-left: 1rem;
+      margin-left: var(--sd-space-4);
       min-width: 0;
     }
 
@@ -112,59 +103,58 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.25rem;
+      gap: var(--sd-space-3);
+      margin-bottom: var(--sd-space-1);
     }
 
     &__title {
       font-size: 0.9375rem;
       font-weight: 600;
-      color: $zinc-100;
+      color: var(--sd-text-primary);
     }
 
     &__time {
       font-size: 0.75rem;
       font-family: var(--sd-font-mono);
-      color: $zinc-500;
+      color: var(--sd-text-muted);
       white-space: nowrap;
     }
 
     &__content {
       font-size: 0.875rem;
-      color: $zinc-400;
+      color: var(--sd-text-secondary);
       line-height: 1.5;
     }
 
-    // --- Stati Operativi del Bullet ---
     &--state-completed {
       .sd-timeline-item__bullet {
         border-color: var(--sd-accent);
         background: var(--sd-accent);
-        color: var(--sd-text-primary, #ffffff);
+        color: var(--sd-accent-fg);
         box-shadow: 0 0 12px var(--sd-accent-glow);
 
         .sd-timeline-item__dot {
-          background: #ffffff;
+          background: var(--sd-accent-fg);
         }
       }
 
       .sd-timeline-item__line {
-        background: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+        background: var(--sd-accent-border);
       }
 
       &.sd-timeline--line-dashed .sd-timeline-item__line,
       .sd-timeline--line-dashed & .sd-timeline-item__line {
-        background: transparent !important;
-        border-left: 2px dashed color-mix(in srgb, var(--sd-accent) 60%, transparent);
+        background: transparent;
+        border-left: 2px dashed var(--sd-accent);
       }
     }
 
     &--state-active {
       .sd-timeline-item__bullet {
         border-color: var(--sd-accent-strong);
-        background: $color-surface-3;
+        background: var(--sd-surface-tertiary);
         color: var(--sd-accent-strong);
-        box-shadow: 0 0 16px var(--sd-accent-glow), inset 0 0 8px color-mix(in srgb, var(--sd-accent) 30%, transparent);
+        box-shadow: 0 0 16px var(--sd-accent-glow);
 
         .sd-timeline-item__dot {
           background: var(--sd-accent-strong);
@@ -173,54 +163,51 @@
       }
 
       .sd-timeline-item__title {
-        color: var(--sd-text-primary, #ffffff);
+        color: var(--sd-text-primary);
       }
     }
 
     &--state-pending {
       .sd-timeline-item__bullet {
         border-color: var(--sd-border-subtle);
-        background: $color-void;
-        color: $zinc-600;
+        background: var(--sd-surface-void);
+        color: var(--sd-text-muted);
 
         .sd-timeline-item__dot {
-          background: $zinc-700;
+          background: var(--sd-border-default);
         }
       }
 
-      .sd-timeline-item__title {
-        color: $zinc-500;
-      }
-
+      .sd-timeline-item__title,
       .sd-timeline-item__content {
-        color: $zinc-600;
+        color: var(--sd-text-muted);
       }
     }
 
     &--state-error {
       .sd-timeline-item__bullet {
-        border-color: $crimson-primary;
-        background: rgba(255, 23, 68, 0.15);
-        color: $crimson-highlight;
-        box-shadow: 0 0 14px $crimson-glow;
+        border-color: var(--sd-status-danger);
+        background: var(--sd-status-danger-bg);
+        color: var(--sd-status-danger-text);
+        box-shadow: 0 0 14px var(--sd-status-danger-glow);
 
         .sd-timeline-item__dot {
-          background: $crimson-primary;
+          background: var(--sd-status-danger);
         }
       }
 
       .sd-timeline-item__title {
-        color: $crimson-highlight;
+        color: var(--sd-status-danger-text);
       }
 
       .sd-timeline-item__line {
-        background: rgba(255, 23, 68, 0.3);
+        background: var(--sd-status-danger-border);
       }
 
       &.sd-timeline--line-dashed .sd-timeline-item__line,
       .sd-timeline--line-dashed & .sd-timeline-item__line {
-        background: transparent !important;
-        border-left: 2px dashed rgba(255, 23, 68, 0.6);
+        background: transparent;
+        border-left: 2px dashed var(--sd-status-danger);
       }
     }
   }

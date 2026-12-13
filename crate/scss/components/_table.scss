@@ -1,137 +1,105 @@
 // ==============================================================================
 // Shadow Design — Component: Table & DataTable
 // ==============================================================================
-@use '../layers' as *;
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
   .sd-table-container {
     width: 100%;
     overflow-x: auto;
-    border-radius: var(--sd-radius-md, 8px);
-    background: var(--sd-surface-primary, $color-surface-1);
-    border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: var(--sd-radius-md);
+    background: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
     box-sizing: border-box;
-
-    // Scrollbar sottile ultra-dark
     scrollbar-width: thin;
-    scrollbar-color: var(--sd-border-default, rgba(255, 255, 255, 0.15)) transparent;
+    scrollbar-color: var(--sd-border-default) transparent;
   }
 
   .sd-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
-    color: var(--sd-text-primary, $zinc-200);
+    color: var(--sd-text-primary);
     box-sizing: border-box;
 
-    // --- Allineamenti celle globali ---
-    &--align-left {
-      text-align: left;
+    &--align-left { text-align: left; }
+    &--align-center { text-align: center; }
+    &--align-right { text-align: right; }
+
+    &--sticky-header thead th {
+      position: sticky;
+      top: 0;
+      z-index: z('local-overlay');
     }
 
-    &--align-center {
-      text-align: center;
-    }
-
-    &--align-right {
-      text-align: right;
-    }
-
-    // --- Sticky Header ---
-    &--sticky-header {
-      thead th {
-        position: sticky;
-        top: 0;
-        z-index: z('local-overlay');
-      }
-    }
-
-    // --- Densità Compatta ---
     &--compact {
       font-size: 0.8125rem;
 
       .sd-table-cell {
-        padding: 0.4rem 0.75rem;
+        padding: 0.4rem var(--sd-space-3);
       }
     }
 
-    // --- Righe Alternate (Striped) ---
-    &--striped {
-      tbody tr:nth-child(even) {
-        background: var(--sd-surface-hover, rgba(255, 255, 255, 0.02));
-      }
+    &--striped tbody tr:nth-child(even):not(.sd-table-row--selected) {
+      background: var(--sd-surface-hover);
     }
 
-    // --- Hover interattivo ---
-    &--hoverable {
-      tbody tr:hover {
-        background: var(--sd-accent-soft);
-      }
+    &--hoverable tbody tr:hover:not(.sd-table-row--selected) {
+      background: var(--sd-accent-soft);
     }
 
-    // --- Bordi tra celle ---
     &--bordered {
       th, td {
-        border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.06));
+        border: var(--sd-border-width) solid var(--sd-border-subtle);
       }
     }
   }
 
-  // --- Intestazione TableHeader ---
   .sd-table-header {
-    background: var(--sd-surface-secondary, $color-surface-2);
-    border-bottom: 1px solid var(--sd-border-default, rgba(255, 255, 255, 0.1));
+    background: var(--sd-surface-secondary);
+    border-bottom: var(--sd-border-width) solid var(--sd-border-default);
 
     th {
       font-size: 0.75rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--sd-text-secondary, $zinc-400);
+      color: var(--sd-text-secondary);
       white-space: nowrap;
     }
   }
 
-  // --- Corpo TableBody ---
-  .sd-table-body {
-    tr {
-      border-bottom: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.05));
-      transition: background 0.15s ease-in-out;
+  .sd-table-body tr {
+    border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
+    transition: background var(--sd-duration-micro) var(--sd-ease-out);
 
-      &:last-child {
-        border-bottom: none;
-      }
+    &:last-child {
+      border-bottom: none;
     }
   }
 
-  // --- Piè di pagina TableFooter ---
   .sd-table-footer {
-    background: var(--sd-surface-secondary, $color-surface-2);
-    border-top: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
+    background: var(--sd-surface-secondary);
+    border-top: var(--sd-border-width) solid var(--sd-border-subtle);
     font-weight: 600;
-    color: var(--sd-text-secondary, $zinc-300);
+    color: var(--sd-text-secondary);
   }
 
-  // --- Singola Riga TableRow ---
   .sd-table-row {
-    transition: background-color var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+    transition: background-color var(--sd-duration-micro) var(--sd-ease-out);
 
     &--clickable {
       cursor: pointer;
     }
 
     &--selected {
-      background: var(--sd-accent-soft) !important;
-      color: var(--sd-text-primary, #ffffff);
+      background: var(--sd-accent-soft);
+      color: var(--sd-text-primary);
     }
   }
 
-  // --- Cella TableCell ---
   .sd-table-cell {
-    padding: 0.75rem 1rem;
+    padding: var(--sd-space-3) var(--sd-space-4);
     vertical-align: middle;
     box-sizing: border-box;
 
@@ -149,7 +117,7 @@
 
     &--empty {
       text-align: center;
-      padding: var(--sd-space-8, 32px) var(--sd-space-4, 16px);
+      padding: var(--sd-space-8) var(--sd-space-4);
       color: var(--sd-text-muted);
     }
 
@@ -170,13 +138,13 @@
       display: inline-flex;
       align-items: center;
       font-size: 0.6875rem;
-      color: $zinc-500;
-      transition: color 0.15s ease-in-out;
+      color: var(--sd-text-muted);
+      transition: color var(--sd-duration-micro) var(--sd-ease-out);
     }
 
     &--sort-asc,
     &--sort-desc {
-      color: var(--sd-text-primary, #ffffff);
+      color: var(--sd-text-primary);
 
       .sd-table-cell__sort-icon {
         color: var(--sd-accent);
@@ -184,33 +152,25 @@
       }
     }
 
-    // Allineamenti specifici della cella
-    &.sd-table--align-left {
-      text-align: left;
-    }
+    &.sd-table--align-left { text-align: left; }
 
     &.sd-table--align-center {
       text-align: center;
-      .sd-table-cell__inner {
-        justify-content: center;
-      }
+      .sd-table-cell__inner { justify-content: center; }
     }
 
     &.sd-table--align-right {
       text-align: right;
-      .sd-table-cell__inner {
-        justify-content: flex-end;
-      }
+      .sd-table-cell__inner { justify-content: flex-end; }
     }
   }
 
-  // --- Wrapper DataTable ---
   .sd-data-table-wrapper {
     position: relative;
     width: 100%;
-    border-radius: var(--sd-radius-md, 8px);
-    background: var(--sd-surface-primary, $color-surface-1);
-    border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: var(--sd-radius-md);
+    background: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
     overflow: hidden;
 
     .sd-table-container {
@@ -218,24 +178,23 @@
       border-radius: 0;
     }
 
-    // Overlay di caricamento con blur
     .sd-data-table__loading-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(3, 3, 5, 0.7);
+      background: var(--sd-surface-backdrop);
       backdrop-filter: blur(2px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: var(--sd-space-3);
       z-index: z('sticky');
     }
 
     .sd-data-table__loading-spinner {
       width: 28px;
       height: 28px;
-      border: 3px solid color-mix(in srgb, var(--sd-accent) 20%, transparent);
+      border: 3px solid var(--sd-accent-soft);
       border-top-color: var(--sd-accent);
       border-radius: var(--sd-radius-full);
       animation: sd-spin 0.8s linear infinite;
@@ -244,15 +203,15 @@
     .sd-data-table__loading-text {
       font-size: 0.8125rem;
       font-family: var(--sd-font-mono);
-      color: $zinc-400;
+      color: var(--sd-text-secondary);
     }
 
     .sd-data-table__pagination {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: var(--sd-space-3, 12px) var(--sd-space-4, 16px);
-      border-top: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
+      padding: var(--sd-space-3) var(--sd-space-4);
+      border-top: var(--sd-border-width) solid var(--sd-border-subtle);
       font-size: 0.75rem;
       font-family: var(--sd-font-mono);
       color: var(--sd-text-secondary);

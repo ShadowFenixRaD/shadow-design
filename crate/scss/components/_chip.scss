@@ -1,35 +1,25 @@
-// ==============================================================================
 // Shadow Design — Chip & ChipGroup Styles
-// ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
-@keyframes sd-chip-check-in {
-  from {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
 
 @layer sd-components {
-  // ----------------------------------------------------------------------------
-  // ChipGroup Container
-  // ----------------------------------------------------------------------------
+  @keyframes sd-chip-check-in {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
   .sd-chip-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--sd-space-2);
     box-sizing: border-box;
   }
 
-  // ----------------------------------------------------------------------------
-  // Chip Button Item
-  // ----------------------------------------------------------------------------
   .sd-chip {
     display: inline-flex;
     align-items: center;
@@ -43,118 +33,111 @@
     user-select: none;
     outline: none;
     text-decoration: none;
-    border: 1px solid transparent;
-    transition: all $duration-fast ease;
+    border: var(--sd-border-width) solid transparent;
+    transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
     &:active:not(:disabled) {
       transform: scale(0.96);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring);
-      outline-offset: 2px;
+      outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+      outline-offset: var(--sd-focus-ring-offset);
     }
 
-    // Size variants
     &--sm {
-      height: var(--sd-control-h-sm, 32px);
-      padding: 0 var(--sd-space-2, 8px);
+      height: var(--sd-control-h-sm);
+      padding: 0 var(--sd-space-2);
       font-size: 0.75rem;
-      gap: var(--sd-space-1, 4px);
+      gap: var(--sd-space-1);
     }
 
     &--md {
-      height: var(--sd-control-h-md, 40px);
-      padding: 0 var(--sd-space-4, 16px);
+      height: var(--sd-control-h-md);
+      padding: 0 var(--sd-space-4);
       font-size: 0.875rem;
-      gap: var(--sd-space-2, 8px);
+      gap: var(--sd-space-2);
     }
 
     &--lg {
-      height: var(--sd-control-h-lg, 48px);
-      padding: 0 var(--sd-space-4, 16px);
+      height: var(--sd-control-h-lg);
+      padding: 0 var(--sd-space-4);
       font-size: 0.875rem;
-      gap: var(--sd-space-2, 8px);
+      gap: var(--sd-space-2);
     }
 
-    // Visual Style Variants
-    // 1. Filled (Default)
     &--filled {
-      background-color: var(--sd-surface-secondary, #0c0c12);
+      background-color: var(--sd-surface-secondary);
       border-color: var(--sd-border-default);
-      color: $zinc-300;
+      color: var(--sd-text-secondary);
 
       &:hover:not(:disabled) {
         border-color: var(--sd-border-strong);
-        background-color: #14141e;
-        color: #ffffff;
+        background-color: var(--sd-surface-tertiary);
+        color: var(--sd-text-primary);
       }
 
       &.sd-chip--checked {
         background-color: var(--sd-accent);
         border-color: var(--sd-border-strong);
-        color: #ffffff;
+        color: var(--sd-accent-fg);
         box-shadow: 0 0 14px var(--sd-accent-glow);
       }
     }
 
-    // 2. Outline
     &--outline {
       background-color: transparent;
       border-color: var(--sd-border-default);
-      color: $zinc-400;
+      color: var(--sd-text-secondary);
 
       &:hover:not(:disabled) {
         border-color: var(--sd-border-strong);
-        color: var(--sd-text-primary, #ffffff);
-        background-color: rgba(255, 255, 255, 0.03);
+        color: var(--sd-text-primary);
+        background-color: var(--sd-surface-hover);
       }
 
       &.sd-chip--checked {
         border-color: var(--sd-accent);
-        color: #ffffff;
-        background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+        color: var(--sd-text-primary);
+        background-color: var(--sd-accent-soft);
         box-shadow: 0 0 12px var(--sd-accent-glow);
       }
     }
 
-    // 3. Light
     &--light {
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: var(--sd-surface-hover);
       border-color: transparent;
-      color: $zinc-300;
+      color: var(--sd-text-secondary);
 
       &:hover:not(:disabled) {
-        background-color: rgba(255, 255, 255, 0.08);
-        color: var(--sd-text-primary, #ffffff);
+        background-color: var(--sd-surface-active);
+        color: var(--sd-text-primary);
       }
 
       &.sd-chip--checked {
         background-color: color-mix(in srgb, var(--sd-accent) 22%, transparent);
-        border-color: color-mix(in srgb, var(--sd-accent) 45%, transparent);
-        color: #ffffff;
+        border-color: var(--sd-accent-border);
+        color: var(--sd-text-primary);
         box-shadow: 0 0 10px var(--sd-accent-glow);
       }
     }
 
-    // 4. Subtle
     &--subtle {
       background-color: transparent;
       border-color: transparent;
-      color: $zinc-400;
+      color: var(--sd-text-secondary);
 
       &:hover:not(:disabled) {
-        background-color: rgba(255, 255, 255, 0.06);
-        color: var(--sd-text-primary, #ffffff);
+        background-color: var(--sd-surface-hover);
+        color: var(--sd-text-primary);
       }
 
       &.sd-chip--checked {
-        background-color: rgba(255, 255, 255, 0.12);
-        color: #ffffff;
+        background-color: var(--sd-surface-active);
+        color: var(--sd-text-primary);
       }
     }
 
-    // Icons
     &__icon {
       display: inline-flex;
       align-items: center;
@@ -162,7 +145,7 @@
       flex-shrink: 0;
 
       &--check {
-        animation: sd-chip-check-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: sd-chip-check-in 0.18s var(--sd-ease-out);
       }
     }
 
@@ -172,7 +155,6 @@
       line-height: normal;
     }
 
-    // Disabled state
     &--disabled {
       opacity: 0.4;
       cursor: not-allowed;

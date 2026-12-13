@@ -1,42 +1,36 @@
-// ==============================================================================
 // Shadow Design — Burger Component
-// ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
   .sd-burger {
+    --sd-burger-w: 24px;
+    --sd-burger-h: 18px;
+    --sd-burger-line-h: 2px;
+    --sd-burger-color: var(--sd-text-primary);
+    --sd-burger-translate: 8px;
+
     position: relative;
     display: inline-flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
+    width: var(--sd-burger-w);
+    height: var(--sd-burger-h);
     border: none;
     background: transparent;
     cursor: pointer;
     padding: 0;
     user-select: none;
     outline: none;
-    transition: opacity 0.15s ease;
+    transition: opacity var(--sd-duration-micro) var(--sd-ease-out);
 
     &:hover {
       opacity: 0.85;
     }
 
     &:focus-visible {
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sd-accent) 50%, transparent);
+      box-shadow: 0 0 0 var(--sd-focus-ring-width) var(--sd-focus-ring);
       border-radius: var(--sd-radius-xs);
     }
-
-    // Default sizing variables
-    --sd-burger-w: 24px;
-    --sd-burger-h: 18px;
-    --sd-burger-line-h: 2px;
-    --sd-burger-color: #f4f4f5;
-    --sd-burger-translate: 8px;
-
-    width: var(--sd-burger-w);
-    height: var(--sd-burger-h);
 
     &--sm {
       --sd-burger-w: 18px;
@@ -66,8 +60,7 @@
     height: var(--sd-burger-line-h);
     background-color: var(--sd-burger-color);
     border-radius: var(--sd-radius-full);
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.18s ease;
+    transition: transform var(--sd-duration-overlay) var(--sd-ease-out), opacity var(--sd-duration-micro) var(--sd-ease-out);
     transform-origin: center;
 
     .sd-burger--open &--top {

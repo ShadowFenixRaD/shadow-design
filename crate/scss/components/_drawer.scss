@@ -1,110 +1,107 @@
-// ==============================================================================
-// Shadow Design — Drawer Styles
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
-.sd-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: z('drawer-back');
-  background-color: var(--sd-surface-backdrop);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity var(--sd-duration-modal, 320ms) var(--sd-ease-out);
-}
-
-.sd-drawer-panel {
-  position: fixed;
-  inset-block: 0;
-  z-index: z('drawer');
-  background-color: var(--sd-surface-primary, $color-surface-1);
-  color: var(--sd-text-primary, $zinc-100);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: var(--sd-shadow-xl);
-  font-family: var(--sd-font-sans, $font-sans);
-
-  &--left {
-    left: 0;
-    border-right: $border-hairline;
+  .sd-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: z('drawer-back');
+    background-color: var(--sd-surface-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity var(--sd-duration-modal) var(--sd-ease-out);
   }
 
-  &--right {
-    right: 0;
-    border-left: $border-hairline;
-  }
-
-  &--sm {
-    width: min(288px, 100vw);
-    @media (min-width: 640px) { width: 320px; }
-  }
-
-  &--md {
-    width: min(320px, 100vw);
-    @media (min-width: 640px) { width: 384px; }
-  }
-
-  &--lg {
-    width: min(384px, 100vw);
-    @media (min-width: 640px) { width: 512px; }
-  }
-
-  &--glow {
-    box-shadow: 0 0 40px var(--sd-accent-glow), 0 25px 50px rgba(0, 0, 0, 0.9);
-  }
-}
-
-.sd-drawer,
-.sd-drawer-panel {
-  &__header {
+  .sd-drawer-panel {
+    position: fixed;
+    inset-block: 0;
+    z-index: z('drawer');
+    background-color: var(--sd-surface-primary);
+    color: var(--sd-text-primary);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    border-bottom: $border-hairline-subtle;
-    background-color: var(--sd-surface-secondary, #0e0e14);
-  }
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--sd-shadow-xl);
+    font-family: var(--sd-font-sans);
 
-  &__title {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--sd-text-primary, #ffffff);
-    letter-spacing: -0.01em;
-  }
-
-  &__close {
-    padding: 8px;
-    color: $zinc-400;
-    border-radius: var(--sd-radius-sm);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all $duration-fast ease;
-
-    &:hover {
-      color: var(--sd-text-primary, #ffffff);
-      background-color: rgba(255, 255, 255, 0.08);
+    &--left {
+      left: 0;
+      border-right: var(--sd-border-width) solid var(--sd-border-default);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--sd-focus-ring);
-      outline-offset: 2px;
+    &--right {
+      right: 0;
+      border-left: var(--sd-border-width) solid var(--sd-border-default);
+    }
+
+    &--sm {
+      width: min(288px, 100vw);
+      @media (min-width: 640px) { width: 320px; }
+    }
+
+    &--md {
+      width: min(320px, 100vw);
+      @media (min-width: 640px) { width: 384px; }
+    }
+
+    &--lg {
+      width: min(384px, 100vw);
+      @media (min-width: 640px) { width: 512px; }
+    }
+
+    &--glow {
+      box-shadow:
+        var(--sd-shadow-xl),
+        0 0 calc(40px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
   }
 
-  &__body {
-    flex: 1;
-    padding: 24px;
-    overflow-y: auto;
-    color: $zinc-200;
+  .sd-drawer,
+  .sd-drawer-panel {
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sd-space-4) var(--sd-space-6);
+      border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
+      background-color: var(--sd-surface-secondary);
+    }
+
+    &__title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--sd-text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    &__close {
+      padding: var(--sd-space-2);
+      color: var(--sd-text-secondary);
+      border-radius: var(--sd-radius-sm);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        color: var(--sd-text-primary);
+        background-color: var(--sd-surface-hover);
+      }
+
+      &:focus-visible {
+        outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+        outline-offset: var(--sd-focus-ring-offset);
+      }
+    }
+
+    &__body {
+      flex: 1;
+      padding: var(--sd-space-6);
+      overflow-y: auto;
+      color: var(--sd-text-primary);
+    }
   }
-}
 }

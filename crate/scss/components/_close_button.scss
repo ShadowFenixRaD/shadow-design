@@ -1,7 +1,4 @@
-// ==============================================================================
 // Shadow Design — CloseButton Component
-// ==============================================================================
-@use '../variables' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -10,18 +7,22 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--sd-radius-sm);
-    border: 1px solid transparent;
+    border: var(--sd-border-width) solid transparent;
     cursor: pointer;
     user-select: none;
     outline: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    transition:
+      background-color var(--sd-duration-micro) var(--sd-ease-out),
+      border-color var(--sd-duration-micro) var(--sd-ease-out),
+      color var(--sd-duration-micro) var(--sd-ease-out),
+      transform var(--sd-duration-micro) var(--sd-ease-out);
 
     &:active:not(:disabled) {
       transform: scale(0.94);
     }
 
     &:focus-visible {
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sd-accent) 50%, transparent);
+      box-shadow: 0 0 0 var(--sd-focus-ring-width) var(--sd-focus-ring);
     }
 
     &:disabled {
@@ -30,52 +31,38 @@
       pointer-events: none;
     }
 
-    // Sizes
-    &--sm {
-      width: var(--sd-control-h-sm, 32px);
-      height: var(--sd-control-h-sm, 32px);
-    }
+    &--sm { width: var(--sd-control-h-sm); height: var(--sd-control-h-sm); }
+    &--md { width: var(--sd-control-h-md); height: var(--sd-control-h-md); }
+    &--lg { width: var(--sd-control-h-lg); height: var(--sd-control-h-lg); }
 
-    &--md {
-      width: var(--sd-control-h-md, 40px);
-      height: var(--sd-control-h-md, 40px);
-    }
-
-    &--lg {
-      width: var(--sd-control-h-lg, 48px);
-      height: var(--sd-control-h-lg, 48px);
-    }
-
-    // Variants
     &--subtle {
       background: transparent;
-      color: var(--sd-text-secondary, #a1a1aa);
+      color: var(--sd-text-secondary);
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.08);
-        color: var(--sd-text-primary, #ffffff);
+        background: var(--sd-surface-hover);
+        color: var(--sd-text-primary);
       }
     }
 
     &--filled {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--sd-surface-hover);
       border-color: var(--sd-border-subtle);
-      color: var(--sd-text-primary, #e4e4e7);
+      color: var(--sd-text-primary);
       @include specular-top(0.06);
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.12);
-        color: #ffffff;
-        border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+        background: var(--sd-surface-active);
+        border-color: var(--sd-accent-border);
       }
     }
 
     &--transparent {
       background: transparent;
-      color: var(--sd-text-muted, #71717a);
+      color: var(--sd-text-muted);
 
       &:hover:not(:disabled) {
-        color: var(--sd-text-primary, #f4f4f5);
+        color: var(--sd-text-primary);
       }
     }
   }

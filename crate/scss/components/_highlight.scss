@@ -1,24 +1,17 @@
-// ==============================================================================
-// Shadow Design — Highlight Component
-// ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-highlight-container {
     display: inline;
   }
 
   .sd-highlight {
-    --sd-highlight-color: color-mix(in srgb, var(--sd-accent) 28%, transparent);
     background-color: var(--sd-highlight-color);
-    color: var(--sd-text-primary, #ffffff);
+    color: var(--sd-text-primary);
     font-weight: 600;
-    padding: 0.125rem 0.25rem;
+    padding: 2px var(--sd-space-1);
     border-radius: var(--sd-radius-xs);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    box-shadow: 0 0 8px color-mix(in srgb, var(--sd-accent) 30%, transparent);
-    transition: background-color 0.15s ease;
+    box-shadow: 0 0 8px var(--sd-accent-soft);
+    transition: background-color var(--sd-duration-micro) var(--sd-ease-out);
   }
 }

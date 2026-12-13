@@ -1,295 +1,288 @@
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
-
-// DatePicker & Calendar Styling
 
 @layer sd-components {
-.sd-date-picker-wrap {
-  position: relative;
-  display: inline-block;
-  width: 100%;
-}
-
-.sd-date-picker-input-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--sd-control-h-md, 40px);
-  padding: 0 12px;
-  box-sizing: border-box;
-  background-color: var(--sd-surface-primary, #09090b);
-  border: 1px solid var(--sd-border-default, rgba(255, 255, 255, 0.12));
-  border-radius: var(--sd-radius-md, 8px);
-  cursor: pointer;
-  transition: all var(--sd-duration-fast, 150ms) var(--sd-ease-out);
-
-  &--sm {
-    min-height: var(--sd-control-h-sm, 32px);
-    padding: 0 8px;
+  .sd-date-picker-wrap {
+    position: relative;
+    display: inline-block;
+    width: 100%;
   }
 
-  &--lg {
-    min-height: var(--sd-control-h-lg, 48px);
-    padding: 0 16px;
-  }
-
-  &:hover:not(&--disabled) {
-    border-color: var(--sd-accent-border);
-  }
-
-  &:focus-within {
-    border-color: var(--sd-accent-default);
-    box-shadow: 0 0 0 2px var(--sd-accent-soft);
-  }
-
-  &--disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  .sd-date-picker-icon {
-    color: var(--sd-text-secondary, #a1a1aa);
-    flex-shrink: 0;
-  }
-
-  .sd-date-picker-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    outline: none;
-    font-size: 0.875rem;
-    font-family: inherit;
-    color: var(--sd-text-primary, #f4f4f5);
+  .sd-date-picker-input-box {
+    display: flex;
+    align-items: center;
+    gap: var(--sd-space-2);
+    min-height: var(--sd-control-h-md);
+    padding: 0 var(--sd-space-3);
+    box-sizing: border-box;
+    background-color: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-md);
     cursor: pointer;
+    transition:
+      border-color var(--sd-duration-micro) var(--sd-ease-out),
+      box-shadow var(--sd-duration-micro) var(--sd-ease-out);
 
-    &::placeholder {
-      color: var(--sd-text-muted, #71717a);
-    }
-  }
-
-  .sd-date-picker-clear-btn {
-    background: transparent;
-    border: none;
-    color: var(--sd-text-muted, #71717a);
-    cursor: pointer;
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--sd-radius-xs);
-    transition: color 0.15s ease;
-
-    &:hover {
-      color: var(--sd-text-primary, #f4f4f5);
-    }
-  }
-}
-
-.sd-date-picker-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: z('dropdown-back');
-  background: transparent;
-}
-
-.sd-date-picker-popup {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: z('calendar');
-  background-color: var(--sd-surface-elevated, #09090b);
-  border: 1px solid var(--sd-border-default, rgba(255, 255, 255, 0.14));
-  border-radius: var(--sd-radius-lg, 12px);
-  padding: 12px;
-  box-shadow: var(--sd-shadow-lg), 0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
-  animation: sd-scale-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sd-calendar {
-  width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  user-select: none;
-
-  &-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px;
-  }
-
-  &-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--sd-text-primary, #f4f4f5);
-  }
-
-  &-title-buttons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  &-title-btn {
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: max(4px, calc(var(--sd-radius-lg, 12px) - 8px));
-    padding: 4px 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--sd-text-primary, #f4f4f5);
-    cursor: pointer;
-    transition: all var(--sd-duration-fast, 150ms) var(--sd-ease-out);
-
-    &:hover {
-      background: var(--sd-accent-soft);
-      border-color: var(--sd-accent-border);
-      color: var(--sd-text-primary, #ffffff);
+    &--sm {
+      min-height: var(--sd-control-h-sm);
+      padding: 0 var(--sd-space-2);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--sd-accent-default);
-      outline-offset: 2px;
+    &--lg {
+      min-height: var(--sd-control-h-lg);
+      padding: 0 var(--sd-space-4);
     }
-  }
-
-  &-grid--items {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    padding: 8px 0;
-  }
-
-  &-item-btn {
-    height: var(--sd-control-h-md, 40px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 500;
-    font-family: inherit;
-    border-radius: var(--sd-radius-sm, 8px);
-    background: var(--sd-surface-hover);
-    border: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
-    color: var(--sd-text-primary, #e4e4e7);
-    cursor: pointer;
-    transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
-
-    &:hover {
-      background: color-mix(in srgb, var(--sd-accent) 20%, transparent);
-      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
-      color: var(--sd-text-primary, #ffffff);
-    }
-
-    &--selected {
-      background: linear-gradient(135deg, var(--sd-accent), var(--sd-accent)) !important;
-      color: #ffffff !important;
-      font-weight: 600;
-      border-color: var(--sd-accent) !important;
-      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 40%, transparent);
-    }
-  }
-
-  &-nav-btn {
-    background: var(--sd-surface-hover, rgba(255, 255, 255, 0.04));
-    border: 1px solid var(--sd-border-subtle, rgba(255, 255, 255, 0.08));
-    border-radius: max(4px, calc(var(--sd-radius-lg, 12px) - 8px));
-    color: var(--sd-text-primary, #d4d4d8);
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all var(--sd-duration-fast, 150ms) var(--sd-ease-out);
-
-    &:hover {
-      background: var(--sd-surface-active, rgba(255, 255, 255, 0.08));
-      color: var(--sd-text-primary, #ffffff);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--sd-accent-default);
-      outline-offset: 2px;
-    }
-  }
-
-  &-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--sd-text-muted, #71717a);
-    padding-bottom: 4px;
-  }
-
-  &-weekday {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--sd-space-1, 4px) 0;
-  }
-
-  &-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
-
-  &-day {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-family: inherit;
-    border-radius: max(4px, calc(var(--sd-radius-lg, 12px) - 8px));
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--sd-text-primary, #e4e4e7);
-    cursor: pointer;
-    transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
 
     &:hover:not(&--disabled) {
-      background: var(--sd-accent-soft);
       border-color: var(--sd-accent-border);
-      color: var(--sd-text-primary, #ffffff);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--sd-accent-default);
-      outline-offset: 1px;
-    }
-
-    &--outside {
-      color: var(--sd-text-muted, #52525b);
-      pointer-events: none;
+    &:focus-within {
+      border-color: var(--sd-accent);
+      box-shadow: 0 0 0 2px var(--sd-accent-soft);
     }
 
     &--disabled {
-      color: var(--sd-text-muted, #52525b);
+      opacity: 0.5;
       cursor: not-allowed;
-      opacity: 0.4;
+      pointer-events: none;
     }
 
-    &--selected {
-      background: var(--sd-accent-default, var(--sd-accent)) !important;
-      color: var(--sd-accent-fg, #ffffff) !important;
-      font-weight: 600;
-      border-color: var(--sd-accent-border) !important;
-      box-shadow: 0 0 calc(12px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
+    .sd-date-picker-icon {
+      color: var(--sd-text-secondary);
+      flex-shrink: 0;
     }
 
-    &--in-range {
-      background: var(--sd-accent-soft);
-      border-radius: 0;
-      color: var(--sd-accent-strong);
+    .sd-date-picker-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: var(--sd-text-primary);
+      cursor: pointer;
+
+      &::placeholder {
+        color: var(--sd-text-muted);
+      }
+    }
+
+    .sd-date-picker-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--sd-text-muted);
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--sd-radius-xs);
+      transition: color var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        color: var(--sd-text-primary);
+      }
     }
   }
-}
 
+  .sd-date-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: z('dropdown-back');
+    background: transparent;
+  }
+
+  .sd-date-picker-popup {
+    position: absolute;
+    top: calc(100% + var(--sd-space-2));
+    left: 0;
+    z-index: z('calendar');
+    background-color: var(--sd-surface-elevated);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-lg);
+    padding: var(--sd-space-3);
+    box-shadow: var(--sd-shadow-lg), 0 0 calc(20px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
+    animation: sd-scale-in var(--sd-duration-micro) var(--sd-ease-out);
+  }
+
+  .sd-calendar {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sd-space-2);
+    user-select: none;
+
+    &-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sd-space-1);
+    }
+
+    &-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sd-text-primary);
+    }
+
+    &-title-buttons {
+      display: flex;
+      align-items: center;
+      gap: var(--sd-space-1);
+    }
+
+    &-title-btn {
+      background: transparent;
+      border: var(--sd-border-width) solid transparent;
+      border-radius: var(--sd-radius-xs);
+      padding: var(--sd-space-1) var(--sd-space-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sd-text-primary);
+      cursor: pointer;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        background: var(--sd-accent-soft);
+        border-color: var(--sd-accent-border);
+      }
+
+      &:focus-visible {
+        outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+        outline-offset: var(--sd-focus-ring-offset);
+      }
+    }
+
+    &-grid--items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sd-space-2);
+      padding: var(--sd-space-2) 0;
+    }
+
+    &-item-btn {
+      height: var(--sd-control-h-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: var(--sd-radius-sm);
+      background: var(--sd-surface-hover);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
+      color: var(--sd-text-primary);
+      cursor: pointer;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover:not(&--selected) {
+        background: var(--sd-accent-soft);
+        border-color: var(--sd-accent-border);
+      }
+
+      &--selected {
+        background: var(--sd-accent);
+        color: var(--sd-accent-fg);
+        font-weight: 600;
+        border-color: var(--sd-accent);
+        box-shadow: 0 0 calc(12px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
+      }
+    }
+
+    &-nav-btn {
+      background: var(--sd-surface-hover);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
+      border-radius: var(--sd-radius-xs);
+      color: var(--sd-text-primary);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        background: var(--sd-surface-active);
+      }
+
+      &:focus-visible {
+        outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+        outline-offset: var(--sd-focus-ring-offset);
+      }
+    }
+
+    &-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--sd-text-muted);
+      padding-bottom: var(--sd-space-1);
+    }
+
+    &-weekday {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sd-space-1) 0;
+    }
+
+    &-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: var(--sd-space-1);
+    }
+
+    &-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-family: inherit;
+      border-radius: var(--sd-radius-xs);
+      background: transparent;
+      border: var(--sd-border-width) solid transparent;
+      color: var(--sd-text-primary);
+      cursor: pointer;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover:not(&--disabled):not(&--selected) {
+        background: var(--sd-accent-soft);
+        border-color: var(--sd-accent-border);
+      }
+
+      &:focus-visible {
+        outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+        outline-offset: 1px;
+      }
+
+      &--outside {
+        color: var(--sd-text-muted);
+        pointer-events: none;
+      }
+
+      &--disabled {
+        color: var(--sd-text-muted);
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      &--selected {
+        background: var(--sd-accent);
+        color: var(--sd-accent-fg);
+        font-weight: 600;
+        border-color: var(--sd-accent-border);
+        box-shadow: 0 0 calc(12px * var(--sd-glow-strength, 1)) var(--sd-accent-soft);
+      }
+
+      &--in-range {
+        background: var(--sd-accent-soft);
+        border-radius: 0;
+        color: var(--sd-accent-strong);
+      }
+    }
+  }
 }

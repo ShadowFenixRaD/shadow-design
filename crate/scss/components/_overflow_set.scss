@@ -1,10 +1,3 @@
-// ==============================================================================
-// Shadow Design — OverflowSet & ResponsiveToolbar Component Styles
-// ==============================================================================
-@use 'sass:color';
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-overflow-set {
     display: flex;
@@ -12,7 +5,7 @@
 
     &__item {
       white-space: nowrap;
-      transition: all $duration-fast ease;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:active:not(:disabled) {
         transform: scale(0.97);
@@ -22,13 +15,13 @@
     &__more-btn {
       display: inline-flex;
       align-items: center;
-      gap: var(--sd-space-1, 4px);
+      gap: var(--sd-space-1);
       border-radius: var(--sd-radius-sm);
       color: var(--sd-text-secondary);
       cursor: pointer;
       transition:
-        color var(--sd-duration-micro, 120ms) var(--sd-ease-out),
-        background-color var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+        color var(--sd-duration-micro) var(--sd-ease-out),
+        background-color var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover {
         color: var(--sd-text-primary);

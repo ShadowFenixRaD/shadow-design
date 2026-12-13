@@ -1,37 +1,34 @@
-@use '../variables' as *;
-@use '../mixins' as *;
-
-// VirtualList virtualized scroller
-
+// ==============================================================================
+// Shadow Design — VirtualList Component Styles
+// ==============================================================================
 @layer sd-components {
-.sd-virtual-list {
-  width: 100%;
-  background-color: #050507;
-  border: 1px solid var(--sd-border-subtle);
-  border-radius: var(--sd-radius-sm);
-  box-sizing: border-box;
-
-  &-spacer {
-    display: block;
-    visibility: hidden;
-  }
-
-  &-content {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-  }
-
-  &-item {
-    display: flex;
-    align-items: center;
+  .sd-virtual-list {
+    width: 100%;
+    background-color: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
+    border-radius: var(--sd-radius-sm);
     box-sizing: border-box;
-    border-bottom: 1px solid var(--sd-border-subtle);
 
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.02);
+    &-spacer {
+      display: block;
+      visibility: hidden;
+    }
+
+    &-content {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    &-item {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
+
+      &:hover {
+        background-color: var(--sd-surface-hover);
+      }
     }
   }
-}
-
 }

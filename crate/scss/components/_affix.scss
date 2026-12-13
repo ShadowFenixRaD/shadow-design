@@ -1,7 +1,4 @@
-// ==============================================================================
 // Shadow Design — Affix & BackToTop Component
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
 @use '../mixins' as *;
 
@@ -10,27 +7,12 @@
     position: fixed;
     z-index: z('affix');
     display: inline-flex;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity var(--sd-duration-overlay) var(--sd-ease-out), transform var(--sd-duration-overlay) var(--sd-ease-out);
 
-    &--bottom-right {
-      bottom: 1.5rem;
-      right: 1.5rem;
-    }
-
-    &--bottom-left {
-      bottom: 1.5rem;
-      left: 1.5rem;
-    }
-
-    &--top-right {
-      top: 1.5rem;
-      right: 1.5rem;
-    }
-
-    &--top-left {
-      top: 1.5rem;
-      left: 1.5rem;
-    }
+    &--bottom-right { bottom: var(--sd-space-6); right: var(--sd-space-6); }
+    &--bottom-left  { bottom: var(--sd-space-6); left: var(--sd-space-6); }
+    &--top-right    { top: var(--sd-space-6); right: var(--sd-space-6); }
+    &--top-left     { top: var(--sd-space-6); left: var(--sd-space-6); }
 
     &--hidden {
       opacity: 0;
@@ -41,7 +23,7 @@
     &--visible {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transform: none;
     }
   }
 
@@ -49,28 +31,32 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.625rem 1rem;
+    gap: var(--sd-space-2);
+    padding: 0.625rem var(--sd-space-4);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--sd-text-primary, #ffffff);
-    background: var(--sd-surface-tertiary, #18181b);
-    border: 1px solid var(--sd-border-default);
+    color: var(--sd-text-primary);
+    background: var(--sd-surface-tertiary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
     border-radius: var(--sd-radius-full);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 16px color-mix(in srgb, var(--sd-accent) 20%, transparent);
+    box-shadow: var(--sd-shadow-md), 0 0 16px color-mix(in srgb, var(--sd-accent) 20%, transparent);
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      background-color var(--sd-duration-micro) var(--sd-ease-out),
+      border-color var(--sd-duration-micro) var(--sd-ease-out),
+      transform var(--sd-duration-micro) var(--sd-ease-out),
+      box-shadow var(--sd-duration-micro) var(--sd-ease-out);
     @include specular-top(0.08);
 
     &:hover {
-      background: var(--sd-surface-tertiary, #27272a);
+      background: var(--sd-surface-elevated);
       border-color: color-mix(in srgb, var(--sd-accent) 50%, transparent);
       transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 24px color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      box-shadow: var(--sd-shadow-lg), 0 0 24px color-mix(in srgb, var(--sd-accent) 40%, transparent);
     }
 
     &:active {
-      transform: translateY(0);
+      transform: none;
     }
 
     &--icon-only {

@@ -1,35 +1,26 @@
 // ==============================================================================
 // Shadow Design — Stack Component SCSS
 // ==============================================================================
-@use '../layers' as *;
-@use '../variables' as *;
-
 @layer sd-components {
-  // ----------------------------------------------------------------------------
-  // Stack Container (Flex Column Layout)
-  // ----------------------------------------------------------------------------
   .sd-stack {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
 
-    // Gaps
-    &--gap-none { gap: 0px; }
-    &--gap-xs   { gap: 4px; }
-    &--gap-sm   { gap: 8px; }
-    &--gap-md   { gap: 16px; }
-    &--gap-lg   { gap: 24px; }
-    &--gap-xl   { gap: 32px; }
+    &--gap-none { gap: 0; }
+    &--gap-xs   { gap: var(--sd-space-1); }
+    &--gap-sm   { gap: var(--sd-space-2); }
+    &--gap-md   { gap: var(--sd-space-4); }
+    &--gap-lg   { gap: var(--sd-space-6); }
+    &--gap-xl   { gap: var(--sd-space-8); }
 
-    // Align Items (Cross-Axis)
     &--align-start    { align-items: flex-start; }
     &--align-center   { align-items: center; }
     &--align-end      { align-items: flex-end; }
     &--align-stretch  { align-items: stretch; }
     &--align-baseline { align-items: baseline; }
 
-    // Justify Content (Main-Axis)
     &--justify-start   { justify-content: flex-start; }
     &--justify-center  { justify-content: center; }
     &--justify-end     { justify-content: flex-end; }

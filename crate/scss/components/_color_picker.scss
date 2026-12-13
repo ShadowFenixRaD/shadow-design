@@ -1,69 +1,53 @@
-// ==============================================================================
 // Shadow Design — ColorPicker & ColorInput Styles
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
-  // ----------------------------------------------------------------------------
-  // ColorPicker standalone component
-  // ----------------------------------------------------------------------------
+  @mixin cp-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 2px solid var(--sd-surface-primary);
+    box-shadow: var(--sd-shadow-sm);
+    cursor: grab;
+    transition: transform var(--sd-duration-micro) var(--sd-ease-out);
+
+    &:active {
+      cursor: grabbing;
+      transform: scale(1.2);
+    }
+  }
+
   .sd-color-picker {
+    --sd-cp-h: var(--sd-control-h-md);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    background-color: var(--sd-surface-secondary, #0c0c12);
-    border: 1px solid var(--sd-border-default);
-    border-radius: var(--sd-radius-md, $radius-md);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 16px color-mix(in srgb, var(--sd-accent) 15%, transparent);
+    gap: var(--sd-space-3);
+    padding: var(--sd-space-4);
+    background-color: var(--sd-surface-secondary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-md);
+    box-shadow: var(--sd-shadow-lg), 0 0 16px var(--sd-accent-glow);
     box-sizing: border-box;
     width: 270px;
     user-select: none;
 
     &--sm {
+      --sd-cp-h: var(--sd-control-h-sm);
       width: 240px;
-      padding: var(--sd-space-2, 8px);
-      gap: var(--sd-space-2, 8px);
-
-      .sd-color-picker__preview {
-        width: var(--sd-control-h-sm, 32px);
-        height: var(--sd-control-h-sm, 32px);
-      }
-
-      .sd-color-picker__hex-input,
-      .sd-color-picker__format-btn {
-        height: var(--sd-control-h-sm, 32px);
-      }
+      padding: var(--sd-space-2);
+      gap: var(--sd-space-2);
     }
 
     &--md {
-      .sd-color-picker__preview {
-        width: var(--sd-control-h-md, 40px);
-        height: var(--sd-control-h-md, 40px);
-      }
-
-      .sd-color-picker__hex-input,
-      .sd-color-picker__format-btn {
-        height: var(--sd-control-h-md, 40px);
-      }
+      --sd-cp-h: var(--sd-control-h-md);
     }
 
     &--lg {
+      --sd-cp-h: var(--sd-control-h-lg);
       width: 310px;
-      padding: var(--sd-space-4, 16px);
-      gap: var(--sd-space-4, 16px);
-
-      .sd-color-picker__preview {
-        width: var(--sd-control-h-lg, 48px);
-        height: var(--sd-control-h-lg, 48px);
-      }
-
-      .sd-color-picker__hex-input,
-      .sd-color-picker__format-btn {
-        height: var(--sd-control-h-lg, 48px);
-      }
+      padding: var(--sd-space-4);
+      gap: var(--sd-space-4);
     }
 
     &--disabled {
@@ -72,32 +56,32 @@
       cursor: not-allowed;
     }
 
-    // 2D Saturation / Value Gradient Box
     &__saturation {
       position: relative;
       width: 100%;
       height: 130px;
-      border-radius: var(--sd-radius-sm, $radius-sm);
+      border-radius: var(--sd-radius-sm);
       cursor: crosshair;
       overflow: hidden;
       box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.7);
-      border: 1px solid var(--sd-border-default);
+      border: var(--sd-border-width) solid var(--sd-border-default);
       user-select: none;
       touch-action: none;
     }
 
-    &__saturation-white {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to right, #ffffff, transparent);
-      pointer-events: none;
-    }
-
+    &__saturation-white,
     &__saturation-black {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, var(--sd-surface-void, #000000), transparent);
       pointer-events: none;
+    }
+
+    &__saturation-white {
+      background: linear-gradient(to right, #ffffff, transparent);
+    }
+
+    &__saturation-black {
+      background: linear-gradient(to top, #000000, transparent);
     }
 
     &__saturation-thumb {
@@ -109,21 +93,20 @@
       box-shadow: 0 0 4px rgba(0, 0, 0, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.6);
       transform: translate(-50%, -50%);
       pointer-events: none;
-      transition: box-shadow $duration-fast ease;
+      transition: box-shadow var(--sd-duration-micro) var(--sd-ease-out);
     }
 
-    // Header with color swatch preview, editable string and format switch
     &__header {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--sd-space-2);
     }
 
     &__preview {
-      width: var(--sd-control-h-md, 40px);
-      height: var(--sd-control-h-md, 40px);
-      border-radius: var(--sd-radius-sm, $radius-sm);
-      border: 1px solid var(--sd-border-strong);
+      width: var(--sd-cp-h);
+      height: var(--sd-cp-h);
+      border-radius: var(--sd-radius-sm);
+      border: var(--sd-border-width) solid var(--sd-border-strong);
       flex-shrink: 0;
       box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5);
       position: relative;
@@ -135,19 +118,19 @@
 
     &__hex-input {
       width: 100%;
-      height: var(--sd-control-h-md, 40px);
-      background-color: var(--sd-surface-primary, #08080c);
-      border: 1px solid var(--sd-border-default);
-      border-radius: var(--sd-radius-sm, $radius-sm);
-      color: $zinc-100;
+      height: var(--sd-cp-h);
+      background-color: var(--sd-surface-primary);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-sm);
+      color: var(--sd-text-primary);
       font-family: var(--sd-font-mono);
       font-size: 0.875rem;
       font-weight: 500;
-      padding: 0 8px;
+      padding: 0 var(--sd-space-2);
       outline: none;
       box-sizing: border-box;
       text-align: center;
-      transition: all $duration-fast ease;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:focus {
         border-color: var(--sd-focus-ring);
@@ -156,57 +139,57 @@
     }
 
     &__format-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--sd-border-default);
-      border-radius: var(--sd-radius-xs, $radius-xs);
-      color: $zinc-300;
+      background: var(--sd-surface-hover);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-xs);
+      color: var(--sd-text-secondary);
       font-family: var(--sd-font-mono);
       font-size: 0.75rem;
       font-weight: 700;
-      padding: 0 8px;
-      height: var(--sd-control-h-md, 40px);
+      padding: 0 var(--sd-space-2);
+      height: var(--sd-cp-h);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all $duration-fast ease;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.14);
-        color: var(--sd-text-primary, #ffffff);
+        background: var(--sd-surface-active);
+        color: var(--sd-text-primary);
         border-color: var(--sd-border-strong);
       }
     }
 
-    // Sliders
     &__sliders {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: var(--sd-space-2);
     }
 
     &__slider-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--sd-space-2);
+    }
+
+    &__slider-label,
+    &__slider-value {
+      font-size: 0.75rem;
+      color: var(--sd-text-secondary);
+      font-family: var(--sd-font-mono);
     }
 
     &__slider-label {
-      font-size: 0.75rem;
       font-weight: 700;
-      color: $zinc-400;
       width: 14px;
       text-align: center;
-      font-family: var(--sd-font-mono);
     }
 
     &__slider-value {
-      font-size: 0.75rem;
       font-weight: 500;
-      color: $zinc-400;
       width: 36px;
       text-align: right;
-      font-family: var(--sd-font-mono);
     }
 
     &__range {
@@ -222,34 +205,11 @@
       &::-webkit-slider-thumb {
         appearance: none;
         -webkit-appearance: none;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background-color: #ffffff;
-        border: 2px solid var(--sd-surface-primary, #08080c);
-        box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
-        cursor: grab;
-        transition: transform $duration-fast ease;
-
-        &:active {
-          cursor: grabbing;
-          transform: scale(1.2);
-        }
+        @include cp-slider-thumb;
       }
 
       &::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background-color: #ffffff;
-        border: 2px solid var(--sd-surface-primary, #08080c);
-        box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
-        cursor: grab;
-
-        &:active {
-          cursor: grabbing;
-          transform: scale(1.2);
-        }
+        @include cp-slider-thumb;
       }
 
       &--hue {
@@ -265,36 +225,18 @@
         );
       }
 
-      &--sat {
-        background: linear-gradient(to right, #6b7280 0%, var(--sd-accent) 100%);
-      }
-
-      &--light {
-        background: linear-gradient(to right, var(--sd-surface-void, #000000) 0%, var(--sd-accent) 50%, #ffffff 100%);
-      }
-
-      &--alpha {
-        background: linear-gradient(to right, transparent, var(--sd-accent));
-      }
-
-      &--red {
-        background: linear-gradient(to right, var(--sd-surface-void, #000000) 0%, #ef4444 100%);
-      }
-
-      &--green {
-        background: linear-gradient(to right, var(--sd-surface-void, #000000) 0%, #22c55e 100%);
-      }
-
-      &--blue {
-        background: linear-gradient(to right, var(--sd-surface-void, #000000) 0%, #3b82f6 100%);
-      }
+      &--sat   { background: linear-gradient(to right, #6b7280 0%, var(--sd-accent) 100%); }
+      &--light { background: linear-gradient(to right, #000000 0%, var(--sd-accent) 50%, #ffffff 100%); }
+      &--alpha { background: linear-gradient(to right, transparent, var(--sd-accent)); }
+      &--red   { background: linear-gradient(to right, #000000 0%, #ef4444 100%); }
+      &--green { background: linear-gradient(to right, #000000 0%, #22c55e 100%); }
+      &--blue  { background: linear-gradient(to right, #000000 0%, #3b82f6 100%); }
     }
 
-    // Direct numeric channel inputs (RGB mode)
     &__channels {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: var(--sd-space-2);
       margin-top: 2px;
     }
 
@@ -307,18 +249,18 @@
 
     &__channel-input {
       width: 100%;
-      height: var(--sd-control-h-sm, 32px);
-      background-color: var(--sd-surface-primary, #08080c);
-      border: 1px solid var(--sd-border-default);
-      border-radius: var(--sd-radius-xs, 4px);
-      color: $zinc-100;
+      height: var(--sd-control-h-sm);
+      background-color: var(--sd-surface-primary);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-xs);
+      color: var(--sd-text-primary);
       font-family: var(--sd-font-mono);
       font-size: 0.75rem;
       text-align: center;
       outline: none;
-      padding: 0 4px;
+      padding: 0 var(--sd-space-1);
       box-sizing: border-box;
-      transition: all $duration-fast ease;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:focus {
         border-color: var(--sd-focus-ring);
@@ -328,39 +270,37 @@
 
     &__channel-label {
       font-size: 0.75rem;
-      color: $zinc-400;
+      color: var(--sd-text-secondary);
       font-weight: 600;
       font-family: var(--sd-font-mono);
     }
 
-    // Swatches grid
     &__swatches {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: 8px;
-      padding-top: 4px;
-      border-top: 1px solid var(--sd-border-subtle);
+      gap: var(--sd-space-2);
+      padding-top: var(--sd-space-1);
+      border-top: var(--sd-border-width) solid var(--sd-border-subtle);
     }
 
     &__swatch {
       width: 100%;
       aspect-ratio: 1;
-      border-radius: var(--sd-radius-xs, 4px);
-      border: 1px solid var(--sd-border-default);
+      border-radius: var(--sd-radius-xs);
+      border: var(--sd-border-width) solid var(--sd-border-default);
       padding: 0;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-      transition: all $duration-fast ease;
+      box-shadow: var(--sd-shadow-sm);
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover:not(:disabled) {
         transform: scale(1.18);
         border-color: var(--sd-border-strong);
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
         z-index: 1;
       }
 
       &--active {
-        outline: 2px solid #ffffff;
+        outline: var(--sd-focus-ring-width) solid var(--sd-text-primary);
         outline-offset: 1px;
         transform: scale(1.12);
         z-index: 2;
@@ -368,13 +308,10 @@
     }
   }
 
-  // ----------------------------------------------------------------------------
-  // ColorInput form control
-  // ----------------------------------------------------------------------------
   .sd-color-input {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--sd-space-2);
     width: 100%;
     position: relative;
     font-family: var(--sd-font-sans);
@@ -382,7 +319,7 @@
     &__label {
       font-size: 0.875rem;
       font-weight: 500;
-      color: $zinc-300;
+      color: var(--sd-text-secondary);
       user-select: none;
     }
 
@@ -395,50 +332,50 @@
 
     &__swatch-btn {
       position: absolute;
-      left: 8px;
+      left: var(--sd-space-2);
       width: 26px;
       height: 26px;
-      border-radius: var(--sd-radius-sm, 5px);
-      border: 1px solid var(--sd-border-strong);
+      border-radius: var(--sd-radius-sm);
+      border: var(--sd-border-width) solid var(--sd-border-strong);
       cursor: pointer;
       padding: 0;
       z-index: 2;
       box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5);
-      transition: transform $duration-fast ease, box-shadow $duration-fast ease;
+      transition: transform var(--sd-duration-micro) var(--sd-ease-out), box-shadow var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover:not(:disabled) {
         transform: scale(1.08);
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+        box-shadow: var(--sd-shadow-sm);
       }
     }
 
     &__field {
       width: 100%;
-      height: var(--sd-control-h-md, 40px);
-      background-color: var(--sd-surface-primary, #08080c);
-      border: 1px solid var(--sd-border-default);
-      border-radius: var(--sd-radius-md, $radius-md);
-      color: $zinc-100;
+      height: var(--sd-control-h-md);
+      background-color: var(--sd-surface-primary);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-md);
+      color: var(--sd-text-primary);
       font-family: var(--sd-font-mono);
       font-size: 0.875rem;
       padding: 0 40px 0 44px;
       outline: none;
       box-sizing: border-box;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
-      transition: all $duration-fast ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:focus {
         border-color: var(--sd-focus-ring);
-        background-color: var(--sd-surface-2, $color-surface-2);
+        background-color: var(--sd-surface-secondary);
         box-shadow: 0 0 16px var(--sd-accent-glow);
       }
 
       &--error {
-        border-color: rgba(244, 63, 94, 0.7);
+        border-color: var(--sd-status-danger-border);
 
         &:focus {
-          border-color: var(--sd-status-danger-text, #fb7185);
-          box-shadow: 0 0 16px rgba(244, 63, 94, 0.4);
+          border-color: var(--sd-status-danger);
+          box-shadow: 0 0 16px var(--sd-status-danger-glow);
         }
       }
     }
@@ -451,26 +388,26 @@
       justify-content: center;
       background: none;
       border: none;
-      color: $zinc-400;
+      color: var(--sd-text-muted);
       cursor: pointer;
-      padding: 4px;
+      padding: var(--sd-space-1);
       border-radius: var(--sd-radius-xs);
       z-index: 2;
-      transition: color $duration-fast ease;
+      transition: color var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover {
-        color: var(--sd-text-primary, #ffffff);
+        color: var(--sd-text-primary);
       }
     }
 
     &__desc-text {
       font-size: 0.75rem;
-      color: $zinc-500;
+      color: var(--sd-text-muted);
     }
 
     &__error-text {
       font-size: 0.75rem;
-      color: var(--sd-status-danger-text, #fb7185);
+      color: var(--sd-status-danger-text);
     }
 
     &__backdrop {

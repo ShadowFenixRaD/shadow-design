@@ -1,9 +1,6 @@
 // ==============================================================================
 // Shadow Design — ScrollArea Component Styles (BEM)
 // ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-scroll-area {
     position: relative;
@@ -22,10 +19,8 @@
       box-sizing: border-box;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-
-      // Micro-scrollbar standard
       scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+      scrollbar-color: var(--sd-border-default) transparent;
 
       &::-webkit-scrollbar {
         width: 6px;
@@ -37,14 +32,14 @@
       }
 
       &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.28);
+        background: var(--sd-border-default);
         border-radius: var(--sd-radius-xs);
         border: 1px solid transparent;
         background-clip: padding-box;
-        transition: background-color 0.2s ease;
+        transition: background-color var(--sd-duration-overlay) var(--sd-ease-out);
 
         &:hover {
-          background: rgba(255, 255, 255, 0.55);
+          background: var(--sd-border-strong);
         }
       }
 
@@ -58,21 +53,11 @@
       min-width: 100%;
     }
 
-    // Scroll axis controls
-    &--scroll-y > &__viewport {
-      overflow-y: auto;
-    }
-    &--no-scroll-y > &__viewport {
-      overflow-y: hidden;
-    }
-    &--scroll-x > &__viewport {
-      overflow-x: auto;
-    }
-    &--no-scroll-x > &__viewport {
-      overflow-x: hidden;
-    }
+    &--scroll-y > &__viewport { overflow-y: auto; }
+    &--no-scroll-y > &__viewport { overflow-y: hidden; }
+    &--scroll-x > &__viewport { overflow-x: auto; }
+    &--no-scroll-x > &__viewport { overflow-x: hidden; }
 
-    // ScrollType: Hover (scrollbar invisibile fino all'hover)
     &--hover {
       & > .sd-scroll-area__viewport {
         scrollbar-color: transparent transparent;
@@ -84,19 +69,18 @@
 
       &:hover > .sd-scroll-area__viewport,
       &:focus-within > .sd-scroll-area__viewport {
-        scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+        scrollbar-color: var(--sd-border-default) transparent;
 
         &::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.35);
+          background: var(--sd-border-default);
 
           &:hover {
-            background: rgba(255, 255, 255, 0.6);
+            background: var(--sd-border-strong);
           }
         }
       }
     }
 
-    // ScrollType: Never
     &--never > &__viewport {
       scrollbar-width: none;
 
@@ -107,22 +91,19 @@
       }
     }
 
-    // ScrollType: Always
     &--always > &__viewport {
-      scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+      scrollbar-color: var(--sd-border-default) transparent;
 
       &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.35);
+        background: var(--sd-border-default);
       }
     }
 
-    // Offset scrollbar per evitare sovrapposizioni al testo
     &--offset > &__viewport > &__content {
-      padding-right: 8px;
-      padding-bottom: 8px;
+      padding-right: var(--sd-space-2);
+      padding-bottom: var(--sd-space-2);
     }
 
-    // Fade edges con gradient mask
     &--fade-edges.sd-scroll-area--scroll-y:not(.sd-scroll-area--scroll-x) > &__viewport {
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);

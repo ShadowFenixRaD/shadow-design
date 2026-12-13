@@ -1,13 +1,6 @@
-// ==============================================================================
-// Shadow Design — MediaCard & CardActionArea Component Styles
-// ==============================================================================
-@use 'sass:color';
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-media-card {
-    transition: all $duration-normal ease;
+    transition: all var(--sd-duration-overlay) var(--sd-ease-out);
 
     &:hover {
       transform: translateY(-2px);
@@ -15,6 +8,6 @@
   }
 
   .sd-card-action-area {
-    transition: all $duration-fast ease;
+    transition: all var(--sd-duration-micro) var(--sd-ease-out);
   }
 }

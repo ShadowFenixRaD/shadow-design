@@ -1,120 +1,115 @@
-@use '../variables' as *;
+// ==============================================================================
+// Shadow Design — Resizable Panel Groups & Handles
+// ==============================================================================
 @use '../zindex' as *;
-@use '../mixins' as *;
-
-// Resizable panel groups and handles
 
 @layer sd-components {
-.sd-resizable-group {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  min-height: 150px;
-  overflow: hidden;
-
-  &--horizontal {
-    flex-direction: row;
-  }
-
-  &--vertical {
-    flex-direction: column;
-  }
-}
-
-.sd-resizable-panel {
-  position: relative;
-  overflow: auto;
-  box-sizing: border-box;
-
-  .sd-resizable-group--horizontal > & {
-    height: 100%;
-    min-width: 0;
-  }
-
-  .sd-resizable-group--vertical > & {
+  .sd-resizable-group {
+    display: flex;
     width: 100%;
-    min-height: 0;
-  }
-}
-
-.sd-resizable-handle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(255, 255, 255, 0.08);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  user-select: none;
-  touch-action: none;
-  flex-shrink: 0;
-  z-index: z('local-overlay');
-
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-  }
-
-  .sd-resizable-group--horizontal > & {
-    width: 6px;
     height: 100%;
-    align-self: stretch;
-    cursor: col-resize;
+    min-height: 150px;
+    overflow: hidden;
 
-    &::after {
-      top: 0;
-      bottom: 0;
-      left: -4px;
-      right: -4px;
-      cursor: col-resize;
+    &--horizontal { flex-direction: row; }
+    &--vertical { flex-direction: column; }
+  }
+
+  .sd-resizable-panel {
+    position: relative;
+    overflow: auto;
+    box-sizing: border-box;
+
+    .sd-resizable-group--horizontal > & {
+      height: 100%;
+      min-width: 0;
+    }
+
+    .sd-resizable-group--vertical > & {
+      width: 100%;
+      min-height: 0;
     }
   }
 
-  .sd-resizable-group--vertical > & {
-    height: 6px;
-    width: 100%;
-    align-self: stretch;
-    cursor: row-resize;
-
-    &::after {
-      left: 0;
-      right: 0;
-      top: -4px;
-      bottom: -4px;
-      cursor: row-resize;
-    }
-
-    > .sd-resizable-handle-grip {
-      transform: rotate(90deg);
-    }
-  }
-
-  &:hover,
-  &--active {
-    background-color: var(--sd-accent);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--sd-accent) 50%, transparent);
-  }
-
-  &--disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
-    pointer-events: none;
-  }
-
-  &-grip {
-    position: absolute;
+  .sd-resizable-handle {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 24px;
-    border-radius: var(--sd-radius-xs);
-    background-color: var(--sd-surface-tertiary, #18181b);
-    border: 1px solid var(--sd-border-default);
-    color: var(--sd-text-secondary, #a1a1aa);
-    pointer-events: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  }
-}
+    background-color: var(--sd-border-subtle);
+    transition:
+      background-color var(--sd-duration-micro) var(--sd-ease-out),
+      box-shadow var(--sd-duration-micro) var(--sd-ease-out);
+    user-select: none;
+    touch-action: none;
+    flex-shrink: 0;
+    z-index: z('local-overlay');
 
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+    }
+
+    .sd-resizable-group--horizontal > & {
+      width: 6px;
+      height: 100%;
+      align-self: stretch;
+      cursor: col-resize;
+
+      &::after {
+        top: 0;
+        bottom: 0;
+        left: -4px;
+        right: -4px;
+        cursor: col-resize;
+      }
+    }
+
+    .sd-resizable-group--vertical > & {
+      height: 6px;
+      width: 100%;
+      align-self: stretch;
+      cursor: row-resize;
+
+      &::after {
+        left: 0;
+        right: 0;
+        top: -4px;
+        bottom: -4px;
+        cursor: row-resize;
+      }
+
+      > .sd-resizable-handle-grip {
+        transform: rotate(90deg);
+      }
+    }
+
+    &:hover,
+    &--active {
+      background-color: var(--sd-accent);
+      box-shadow: 0 0 10px var(--sd-accent-glow);
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    &-grip {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 24px;
+      border-radius: var(--sd-radius-xs);
+      background-color: var(--sd-surface-tertiary);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      color: var(--sd-text-secondary);
+      pointer-events: none;
+      box-shadow: var(--sd-shadow-sm);
+    }
+  }
 }

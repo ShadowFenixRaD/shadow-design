@@ -1,114 +1,104 @@
-@use '../variables' as *;
-@use '../mixins' as *;
-
-// Dropzone file upload styling
-
 @layer sd-components {
-.sd-dropzone {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 36px 24px;
-  background-color: rgba(9, 9, 11, 0.6);
-  border: 1.5px dashed var(--sd-border-default);
-  border-radius: var(--sd-radius-lg);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  overflow: hidden;
-  user-select: none;
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
-    background-color: color-mix(in srgb, var(--sd-accent) 3%, transparent);
-  }
-
-  &--active {
-    border-color: var(--sd-accent);
-    background-color: color-mix(in srgb, var(--sd-accent) 8%, transparent);
-    box-shadow: 0 0 25px color-mix(in srgb, var(--sd-accent) 25%, transparent);
-  }
-
-  &--reject {
-    border-color: var(--sd-status-danger, #f43f5e);
-    background-color: rgba(244, 63, 94, 0.08);
-    box-shadow: 0 0 25px rgba(244, 63, 94, 0.25);
-  }
-
-  &--loading {
-    cursor: wait;
-    opacity: 0.8;
-  }
-
-  &--disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  &-input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  &-content {
+  .sd-dropzone {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    pointer-events: none;
-    text-align: center;
-  }
+    padding: 36px var(--sd-space-6);
+    background-color: var(--sd-surface-primary);
+    border: 1.5px dashed var(--sd-border-default);
+    border-radius: var(--sd-radius-lg);
+    cursor: pointer;
+    transition: all var(--sd-duration-overlay) var(--sd-ease-out);
+    overflow: hidden;
+    user-select: none;
 
-  &-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--sd-border-subtle);
-    transition: all 0.2s ease;
+    &:hover {
+      border-color: var(--sd-accent-border);
+      background-color: var(--sd-surface-hover);
+    }
 
     &--active {
-      background: color-mix(in srgb, var(--sd-accent) 15%, transparent);
-      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      border-color: var(--sd-accent);
+      background-color: var(--sd-accent-soft);
+      box-shadow: 0 0 calc(25px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
     }
 
     &--reject {
-      background: rgba(244, 63, 94, 0.15);
-      border-color: rgba(244, 63, 94, 0.4);
+      border-color: var(--sd-status-danger);
+      background-color: var(--sd-status-danger-bg);
+      box-shadow: 0 0 calc(25px * var(--sd-glow-strength, 1)) var(--sd-status-danger-glow);
     }
 
     &--loading {
-      background: color-mix(in srgb, var(--sd-accent) 12%, transparent);
-      border-color: color-mix(in srgb, var(--sd-accent) 35%, transparent);
+      cursor: wait;
+      opacity: 0.8;
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    &-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sd-space-4);
+      pointer-events: none;
+      text-align: center;
+    }
+
+    &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--sd-radius-full);
+      background: var(--sd-surface-hover);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
+      transition: all var(--sd-duration-overlay) var(--sd-ease-out);
+
+      &--active,
+      &--loading {
+        background: var(--sd-accent-soft);
+        border-color: var(--sd-accent-border);
+      }
+
+      &--reject {
+        background: var(--sd-status-danger-bg);
+        border-color: var(--sd-status-danger-border);
+      }
+    }
+
+    &-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sd-space-1);
+    }
+
+    &-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sd-text-primary);
+    }
+
+    &-desc {
+      font-size: 0.75rem;
+      color: var(--sd-text-muted);
     }
   }
-
-  &-text-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--sd-text-primary, #f4f4f5);
-  }
-
-  &-desc {
-    font-size: 0.75rem;
-    color: var(--sd-text-muted, #71717a);
-  }
-}
-
 }

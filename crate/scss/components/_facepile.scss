@@ -1,10 +1,4 @@
-// ==============================================================================
-// Shadow Design — Facepile Component Styles
-// ==============================================================================
-@use 'sass:color';
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
   .sd-facepile {
@@ -13,7 +7,7 @@
     align-items: center;
 
     &__overflow-btn {
-      transition: all $duration-fast ease;
+      transition: transform var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover {
         transform: scale(1.05);
@@ -22,14 +16,14 @@
 
     &__overflow-menu {
       position: absolute;
-      top: calc(100% + var(--sd-space-2, 8px));
+      top: calc(100% + var(--sd-space-2));
       left: 0;
       z-index: z('dropdown');
       display: flex;
       flex-direction: column;
-      gap: var(--sd-space-1, 4px);
+      gap: var(--sd-space-1);
       background: var(--sd-surface-elevated);
-      border: var(--sd-border-width, 1px) solid var(--sd-border-default);
+      border: var(--sd-border-width) solid var(--sd-border-default);
       border-radius: var(--sd-radius-md);
       box-shadow: var(--sd-shadow-lg);
     }
@@ -39,15 +33,15 @@
       align-items: center;
       justify-content: center;
       border-radius: var(--sd-radius-full);
-      border: var(--sd-border-width, 1px) dashed var(--sd-border-default);
+      border: var(--sd-border-width) dashed var(--sd-border-default);
       background: var(--sd-surface-hover);
       color: var(--sd-text-secondary);
       cursor: pointer;
-      transition: all var(--sd-duration-micro, 120ms) var(--sd-ease-out);
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover {
-        border-color: color-mix(in srgb, var(--sd-accent) 60%, transparent);
-        background: color-mix(in srgb, var(--sd-accent) 15%, transparent);
+        border-color: var(--sd-accent-border);
+        background: var(--sd-accent-soft);
         color: var(--sd-text-primary);
       }
     }
