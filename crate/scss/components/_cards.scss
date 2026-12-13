@@ -104,6 +104,10 @@
     flex-direction: column;
     gap: 4px;
 
+    @media (max-width: 639px) {
+      padding: 14px 16px;
+    }
+
     // Solo avatar: centrato
     &--avatar-only {
       display: flex;
@@ -214,6 +218,10 @@
     padding: 24px 24px;
     flex: 1;
 
+    @media (max-width: 639px) {
+      padding: 14px 16px;
+    }
+
     &:empty {
       display: none;
       padding: 0;
@@ -224,6 +232,10 @@
   &__progress {
     padding: 16px 24px 16px;
     width: 100%;
+
+    @media (max-width: 639px) {
+      padding: 12px 16px;
+    }
   }
 
   &__progress-track {

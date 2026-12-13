@@ -994,7 +994,7 @@ mod tests {
 
     #[test]
     fn test_icon_kind_all_completeness() {
-        assert_eq!(IconKind::ALL.len(), 69);
+        assert_eq!(IconKind::ALL.len(), 98);
         for icon in IconKind::ALL {
             assert!(!icon.name().is_empty());
         }
