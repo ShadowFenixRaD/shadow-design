@@ -35,7 +35,7 @@ pub fn ShowcaseTabs(
                     "API Props"
                 }
             }
-            div { class: "p-5 sm:p-6 rounded-b-2xl overflow-visible",
+            div { class: "p-3 sm:p-6 rounded-b-2xl overflow-visible min-w-0",
                 TabPanel {
                     value: "playground",
                     active: active_tab,

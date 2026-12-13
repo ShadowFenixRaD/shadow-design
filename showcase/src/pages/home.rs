@@ -48,9 +48,9 @@ pub fn App() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-10",
             // Hero Section: Cyber-Industrial Tactile Craft
-            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
+            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-4 sm:p-8 md:p-10 shadow-2xl shadow-black/80 specular-top",
                 div { class: "relative z-10 space-y-5",
-                    div { class: "flex items-center gap-3",
+                    div { class: "flex flex-wrap items-center gap-2 sm:gap-3",
                         Badge {
                             label: "SHADOWFENIX ECOSYSTEM".to_string(),
                             variant: BadgeVariant::Primary,
@@ -93,14 +93,14 @@ pub fn App() -> Element {
                     }
 
                     // Quick Preset Selector
-                    div { class: "p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
+                    div { class: "p-3 sm:p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
                         div { class: "flex flex-wrap items-center justify-between gap-2",
                             span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5",
                                 PaletteIcon { size: 14 }
-                                "Live Theme Reactivity Collaudo (Live Preview)"
+                                "Live Theme Preview"
                             }
                             span { class: "text-xs font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent",
-                                "Attivo: {theme().name}"
+                                "Active: {theme().name}"
                             }
                         }
 

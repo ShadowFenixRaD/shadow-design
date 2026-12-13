@@ -8,7 +8,10 @@ use crate::{Route, HEADER_SVG, VERSION};
 #[component]
 pub fn Layout() -> Element {
     let mut theme = use_theme();
+    let is_mobile = use_media_query("(max-width: 767px)");
     let mut is_sidebar_collapsed = use_signal(|| false);
+    let mut is_mobile_menu_open = use_signal(|| false);
+    let mut is_mobile_theme_open = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
 
     let primary = theme().primary_color;
@@ -40,46 +43,92 @@ pub fn Layout() -> Element {
             SearchPalette { is_open: is_search_open }
 
             // Upper Header with Theme Toolbar
-            header { class: "{theme().header} sticky top-0 z-30 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4",
+            header { class: "{theme().header} sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4",
                 // Brand and Sidebar Toggle
-                div { class: "flex items-center gap-3",
+                div { class: "flex items-center gap-2 sm:gap-3 min-w-0",
                     Button {
                         variant: ButtonVariant::Ghost,
                         size: ButtonSize::Sm,
-                        class: "p-1.5 text-zinc-300 hover:text-white",
-                        onclick: move |_| is_sidebar_collapsed.toggle(),
+                        class: "p-1.5 text-zinc-300 hover:text-white shrink-0",
+                        onclick: move |_| {
+                            if is_mobile() {
+                                is_mobile_menu_open.toggle();
+                            } else {
+                                is_sidebar_collapsed.toggle();
+                            }
+                        },
                         MenuIcon { size: 18 }
                     }
 
                     Link {
                         to: Route::Home {},
-                        class: "flex items-center gap-3 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity group",
-                        div { class: "relative flex items-center justify-center",
+                        class: "flex items-center gap-2.5 sm:gap-3 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity group min-w-0",
+                        div { class: "relative flex items-center justify-center shrink-0",
                             div {
                                 class: "absolute -inset-1 rounded-full blur-sm transition-all",
                                 style: "background-color: {primary.hex()}; opacity: 0.25;",
                             }
                             img {
                                 src: HEADER_SVG,
-                                class: "relative h-8 w-auto",
+                                class: "relative h-7 sm:h-8 w-auto",
                                 style: "filter: drop-shadow(0 0 8px {primary.hex()});",
                                 alt: "Shadowfenix",
                             }
                         }
-                        div { class: "flex flex-col leading-none",
-                            span { class: "text-base font-extrabold tracking-tight text-white sd-text-accent transition-colors", "Shadow Design" }
-                            span { class: "text-[10px] font-mono tracking-widest text-zinc-400 uppercase", "by shadowfenix" }
+                        div { class: "flex flex-col leading-none min-w-0",
+                            span { class: "text-sm sm:text-base font-extrabold tracking-tight text-white sd-text-accent transition-colors truncate", "Shadow Design" }
+                            span { class: "hidden sm:inline text-[10px] font-mono tracking-widest text-zinc-400 uppercase", "by shadowfenix" }
                         }
                     }
-                    Badge {
-                        label: format!("v{VERSION} • Dioxus 0.7"),
-                        variant: BadgeVariant::Primary,
-                        pill: true,
+                    div { class: "hidden sm:flex shrink-0",
+                        Badge {
+                            label: format!("v{VERSION} • Dioxus 0.7"),
+                            variant: BadgeVariant::Primary,
+                            pill: true,
+                        }
                     }
                 }
 
-                // Toolbar and Search (VQA-01, VQA-08, SC-24)
-                div { class: "sd-toolbar flex items-center gap-2 flex-wrap max-w-full",
+                // Compact Mobile Action Bar (< 768px)
+                div { class: "flex md:hidden items-center gap-1.5 shrink-0",
+                    button {
+                        r#type: "button",
+                        aria_label: "Search components",
+                        class: "p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer",
+                        onclick: move |_| is_search_open.set(true),
+                        SearchIcon { size: 15 }
+                    }
+                    button {
+                        r#type: "button",
+                        title: "Toggle color scheme (Dark / Light)",
+                        aria_label: "Toggle color scheme (Dark / Light)",
+                        class: "p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer",
+                        onclick: move |_| {
+                            let next = match color_scheme {
+                                ColorScheme::Dark => ColorScheme::Light,
+                                ColorScheme::Light => ColorScheme::Dark,
+                            };
+                            theme.write().color_scheme = next;
+                        },
+                        match color_scheme {
+                            ColorScheme::Dark => rsx! { MoonIcon { size: 15 } },
+                            ColorScheme::Light => rsx! { SunIcon { size: 15 } },
+                        }
+                    }
+                    button {
+                        r#type: "button",
+                        aria_label: "Toggle theme controls",
+                        class: format!(
+                            "p-1.5 rounded-lg border transition-colors cursor-pointer {}",
+                            if is_mobile_theme_open() { seg_active_class } else { seg_inactive_class }
+                        ),
+                        onclick: move |_| is_mobile_theme_open.toggle(),
+                        PaletteIcon { size: 15 }
+                    }
+                }
+
+                // Desktop Toolbar and Search (>= 768px)
+                div { class: "sd-toolbar hidden md:flex items-center gap-2 flex-wrap max-w-full",
                     // Search Palette button
                     button {
                         r#type: "button",
@@ -205,25 +254,129 @@ pub fn Layout() -> Element {
                         }
                     }
                 }
+
+                // Collapsible Mobile Theme Panel (< 768px)
+                if is_mobile_theme_open() {
+                    div { class: "w-full md:hidden pt-2 mt-1 border-t border-white/[0.08] flex flex-col gap-2",
+                        div { class: "flex items-center justify-between gap-2",
+                            div { class: "flex items-center gap-1.5",
+                                ColorSwatchButton {
+                                    color: PrimaryColor::Violet,
+                                    is_active: primary == PrimaryColor::Violet,
+                                    title: "Violet Ultraviolet",
+                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
+                                }
+                                ColorSwatchButton {
+                                    color: PrimaryColor::Obsidian,
+                                    is_active: primary == PrimaryColor::Obsidian,
+                                    title: "Obsidian Titanium",
+                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Obsidian),
+                                }
+                                ColorSwatchButton {
+                                    color: PrimaryColor::Crimson,
+                                    is_active: primary == PrimaryColor::Crimson,
+                                    title: "Crimson Phoenix",
+                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Crimson),
+                                }
+                                ColorSwatchButton {
+                                    color: PrimaryColor::Cyan,
+                                    is_active: primary == PrimaryColor::Cyan,
+                                    title: "Cyber Cyan",
+                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Cyan),
+                                }
+                                ColorSwatchButton {
+                                    color: PrimaryColor::Emerald,
+                                    is_active: primary == PrimaryColor::Emerald,
+                                    title: "Emerald Matrix",
+                                    onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Emerald),
+                                }
+                            }
+                            Link {
+                                to: Route::ThemeBuilderPage {},
+                                onclick: move |_| is_mobile_theme_open.set(false),
+                                class: format!("flex items-center gap-1 px-2 py-1 text-[10px] font-mono font-semibold rounded transition-all {}", seg_active_class),
+                                PaletteIcon { size: 12 }
+                                span { "Builder" }
+                            }
+                        }
+                        div { class: "flex items-center justify-between gap-2 flex-wrap",
+                            div { class: "flex items-center gap-1",
+                                button {
+                                    r#type: "button",
+                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Sharp { seg_active_class } else { seg_inactive_class }),
+                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Sharp),
+                                    "Sharp"
+                                }
+                                button {
+                                    r#type: "button",
+                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Medium { seg_active_class } else { seg_inactive_class }),
+                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Medium),
+                                    "Medium"
+                                }
+                                button {
+                                    r#type: "button",
+                                    class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", if radius == RadiusScale::Soft { seg_active_class } else { seg_inactive_class }),
+                                    onclick: move |_| theme.write().apply_radius_scale(RadiusScale::Soft),
+                                    "Soft"
+                                }
+                            }
+                            button {
+                                r#type: "button",
+                                class: format!("px-2 py-0.5 text-[10px] font-mono rounded cursor-pointer transition-colors {}", match glow {
+                                    GlowMode::Off => seg_inactive_class,
+                                    GlowMode::Subtle | GlowMode::Expressive => seg_active_class,
+                                }),
+                                onclick: move |_| {
+                                    let next_glow = match glow {
+                                        GlowMode::Off => GlowMode::Subtle,
+                                        GlowMode::Subtle => GlowMode::Expressive,
+                                        GlowMode::Expressive => GlowMode::Off,
+                                    };
+                                    theme.write().apply_glow_mode(next_glow);
+                                },
+                                match glow {
+                                    GlowMode::Off => "Glow: Off",
+                                    GlowMode::Subtle => "Glow: Subtle",
+                                    GlowMode::Expressive => "Glow: Expressive",
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Mobile Navigation Drawer (< 768px)
+            Drawer {
+                is_open: is_mobile_menu_open,
+                position: DrawerPosition::Left,
+                size: DrawerSize::Sm,
+                title: Some(format!("Shadow Design v{VERSION}")),
+                SidebarView {
+                    collapsed: false,
+                    in_drawer: true,
+                    on_toggle: move |_| is_mobile_menu_open.set(false),
+                    on_navigate: move |_| is_mobile_menu_open.set(false),
+                }
             }
 
             // Main Layout with Sidebar and Content (Inline left, non-overlay)
             div { class: "flex-1 flex max-w-7xl w-full mx-auto min-w-0",
-                // Left Desktop/Mobile Sidebar (non-overlay, collapsible)
+                // Left Desktop Sidebar (hidden on vertical/mobile screens, collapsible on desktop)
                 aside {
                     class: format!(
-                        "{} flex flex-col gap-6 shrink-0 sticky top-[64px] h-[calc(100vh-64px)] overflow-y-auto transition-all duration-200 {}",
+                        "{} hidden md:flex flex-col gap-6 shrink-0 sticky top-[64px] h-[calc(100vh-64px)] overflow-y-auto transition-all duration-200 {}",
                         theme().sidebar,
                         if is_sidebar_collapsed() { "w-16 p-2 items-center" } else { "w-64 p-5" }
                     ),
                     SidebarView {
                         collapsed: is_sidebar_collapsed(),
+                        in_drawer: false,
                         on_toggle: move |_| is_sidebar_collapsed.toggle(),
                     }
                 }
 
                 // Page Content
-                main { class: "{theme().content} flex-1 min-w-0 p-4 sm:p-8 overflow-y-auto",
+                main { class: "{theme().content} flex-1 min-w-0 p-3 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden",
                     Outlet::<Route> {}
                 }
             }
@@ -232,7 +385,12 @@ pub fn Layout() -> Element {
 }
 
 #[component]
-fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
+fn SidebarView(
+    collapsed: bool,
+    #[props(default = false)] in_drawer: bool,
+    on_toggle: EventHandler<()>,
+    #[props(optional)] on_navigate: Option<EventHandler<()>>,
+) -> Element {
     let theme = use_theme();
     let primary = theme().primary_color;
     let radius = theme().radius_scale;
@@ -240,20 +398,22 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
 
     rsx! {
         div { class: "flex flex-col gap-5 w-full h-full",
-            // Top sidebar bar with collapse/expand button
-            div {
-                class: format!("flex items-center pb-2 border-b border-white/[0.06] {}", if collapsed { "justify-center" } else { "justify-between" }),
-                if !collapsed {
-                    span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigation" }
-                }
-                button {
-                    r#type: "button",
-                    class: "p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer",
-                    onclick: move |_| on_toggle.call(()),
-                    title: if collapsed { "Expand sidebar" } else { "Collapse sidebar" },
-                    Icon {
-                        kind: if collapsed { IconKind::ChevronRight } else { IconKind::ChevronLeft },
-                        size: 15,
+            // Top sidebar bar with collapse/expand button (desktop only)
+            if !in_drawer {
+                div {
+                    class: format!("flex items-center pb-2 border-b border-white/[0.06] {}", if collapsed { "justify-center" } else { "justify-between" }),
+                    if !collapsed {
+                        span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigation" }
+                    }
+                    button {
+                        r#type: "button",
+                        class: "p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer",
+                        onclick: move |_| on_toggle.call(()),
+                        title: if collapsed { "Expand sidebar" } else { "Collapse sidebar" },
+                        Icon {
+                            kind: if collapsed { IconKind::ChevronRight } else { IconKind::ChevronLeft },
+                            size: 15,
+                        }
                     }
                 }
             }
@@ -286,6 +446,7 @@ fn SidebarView(collapsed: bool, on_toggle: EventHandler<()>) -> Element {
                                             icon: comp.icon,
                                             label: comp.name,
                                             collapsed,
+                                            on_select: on_navigate,
                                         }
                                     }
                                 }
@@ -370,6 +531,7 @@ pub fn SidebarLink(
     icon: IconKind,
     label: &'static str,
     #[props(default = false)] collapsed: bool,
+    #[props(optional)] on_select: Option<EventHandler<()>>,
 ) -> Element {
     let theme = use_theme();
     let collapsed_class = if collapsed {
@@ -383,6 +545,11 @@ pub fn SidebarLink(
             class: "{theme().sidebar_link} {collapsed_class}",
             active_class: "{theme().sidebar_link_active}",
             title: "{label}",
+            onclick: move |_| {
+                if let Some(cb) = &on_select {
+                    cb.call(());
+                }
+            },
             Icon { kind: icon, size: 16 }
             if !collapsed {
                 span { class: "truncate text-xs", "{label}" }

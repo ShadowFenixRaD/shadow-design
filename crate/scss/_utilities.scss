@@ -536,6 +536,8 @@ $spacers: (
 // 9. Responsive Breakpoints (sm, md, lg, xl)
 // ------------------------------------------------------------------------------
 @media (min-width: 640px) {
+  .sm\:hidden      { display: none; }
+  .sm\:block       { display: block; }
   .sm\:inline      { display: inline; }
   .sm\:flex        { display: flex; }
   .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -543,6 +545,8 @@ $spacers: (
   .sm\:w-80        { width: 320px; }
   .sm\:w-96        { width: 384px; }
   .sm\:w-\[32rem\] { width: 32rem; }
+  .sm\:p-4         { padding: 16px; }
+  .sm\:p-5         { padding: 20px; }
   .sm\:p-6         { padding: 24px; }
   .sm\:p-8         { padding: 32px; }
   .sm\:p-10        { padding: 40px; }
@@ -554,6 +558,8 @@ $spacers: (
 }
 
 @media (min-width: 768px) {
+  .md\:hidden      { display: none; }
+  .md\:block       { display: block; }
   .md\:inline      { display: inline; }
   .md\:flex        { display: flex; }
   .md\:flex-row    { flex-direction: row; }
@@ -562,6 +568,8 @@ $spacers: (
   .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .md\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .md\:gap-8       { gap: 32px; }
+  .md\:p-8         { padding: 32px; }
+  .md\:px-6        { padding-left: 24px; padding-right: 24px; }
 }
 
 @media (min-width: 1024px) {
