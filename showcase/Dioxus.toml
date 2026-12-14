@@ -22,3 +22,7 @@ script = []
 # serve: [dev-server] only
 script = []
 
+[web.wasm_opt]
+level = "z"
+memory_packing = true
+

@@ -7,7 +7,7 @@ description = "Agnostic icon proxy crate for Dioxus supporting multiple icon pac
 readme = "README.md"
 
 [features]
-default = ["pack-dioxus-icons-phosphor"]
+default = []
 pack-dioxus-icons-phosphor = ["pack-dioxus-icon-component", "dep:dioxus-icons-phosphor"]
 pack-icons = ["dep:icons"]
 pack-dioxus-icons = ["dep:dioxus-icons"]
