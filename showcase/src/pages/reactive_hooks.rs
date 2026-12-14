@@ -72,14 +72,14 @@ pub fn ReactiveHooksPage() -> Element {
         last_hotkey.set("Escape".to_string());
     });
 
-    let mut search_query = use_signal(|| "".to_string());
+    let search_query = use_signal(|| "".to_string());
     let debounced_query = use_debounced_signal(search_query, 300);
 
     let is_wide = use_media_query("(min-width: 768px)");
 
     let clipboard = use_clipboard(Some(2000));
 
-    let mut local_store = use_local_storage("shadow_hook_demo", "Locally stored value");
+    let local_store = use_local_storage("shadow_hook_demo", "Locally stored value");
 
     let is_user_idle = use_idle(5000);
 
