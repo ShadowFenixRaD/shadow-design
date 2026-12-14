@@ -6,8 +6,7 @@ use shadow_design::prelude::*;
 #[derive(Clone, PartialEq, Debug)]
 pub struct ComponentItem {
     pub name: &'static str,
-    pub route: Route,
-    pub urls: &'static [&'static str],
+    pub slug: &'static str,
     pub class: &'static str,
     pub features: &'static [&'static str],
     pub icon: IconKind,
@@ -15,8 +14,12 @@ pub struct ComponentItem {
     pub keywords: &'static str,
 }
 
-#[allow(dead_code)]
-pub type ComponentNavEntry = ComponentItem;
+impl ComponentItem {
+    #[must_use]
+    pub fn route(&self) -> Route {
+        crate::route_for_slug(self.slug)
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct ComponentCategory {
@@ -41,8 +44,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Overview & Foundations
     ComponentItem {
         name: "Overview",
-        route: Route::Home {},
-        urls: &["/"],
+        slug: "",
         class: "Overview & Foundations",
         features: &[],
         icon: IconKind::Info,
@@ -51,8 +53,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Theme Builder",
-        route: Route::ThemeBuilderPage {},
-        urls: &["/theme-builder"],
+        slug: "theme-builder",
         class: "Overview & Foundations",
         features: &["theme", "serde"],
         icon: IconKind::CheckCircle,
@@ -61,8 +62,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Typography",
-        route: Route::TypographyPage {},
-        urls: &["/typography"],
+        slug: "typography",
         class: "Overview & Foundations",
         features: &["typography"],
         icon: IconKind::XCircle,
@@ -71,8 +71,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Icons",
-        route: Route::IconsPage {},
-        urls: &["/icons"],
+        slug: "icons",
         class: "Overview & Foundations",
         features: &["icon"],
         icon: IconKind::Search,
@@ -81,8 +80,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Animation",
-        route: Route::AnimationsPage {},
-        urls: &["/animations"],
+        slug: "animations",
         class: "Overview & Foundations",
         features: &["animation"],
         icon: IconKind::Sparkles,
@@ -93,8 +91,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Layout & Surfaces
     ComponentItem {
         name: "AppShell",
-        route: Route::AppShellPage {},
-        urls: &["/app-shell"],
+        slug: "app-shell",
         class: "Layout & Surfaces",
         features: &["app_shell"],
         icon: IconKind::Settings,
@@ -103,8 +100,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Grid",
-        route: Route::GridPage {},
-        urls: &["/grid"],
+        slug: "grid",
         class: "Layout & Surfaces",
         features: &["grid"],
         icon: IconKind::Code,
@@ -113,8 +109,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Group",
-        route: Route::GroupPage {},
-        urls: &["/group"],
+        slug: "group",
         class: "Layout & Surfaces",
         features: &["group", "layout_primitives"],
         icon: IconKind::Layers,
@@ -123,8 +118,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Stack",
-        route: Route::StackPage {},
-        urls: &["/stack"],
+        slug: "stack",
         class: "Layout & Surfaces",
         features: &["stack", "layout_primitives"],
         icon: IconKind::Terminal,
@@ -133,8 +127,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Center",
-        route: Route::CenterPage {},
-        urls: &["/center"],
+        slug: "center",
         class: "Layout & Surfaces",
         features: &["center"],
         icon: IconKind::Palette,
@@ -143,8 +136,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "AspectRatio",
-        route: Route::AspectRatioPage {},
-        urls: &["/aspect-ratio"],
+        slug: "aspect-ratio",
         class: "Layout & Surfaces",
         features: &["aspect_ratio"],
         icon: IconKind::Eye,
@@ -153,8 +145,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Resizable",
-        route: Route::ResizablePage {},
-        urls: &["/resizable"],
+        slug: "resizable",
         class: "Layout & Surfaces",
         features: &["resizable"],
         icon: IconKind::EyeOff,
@@ -163,8 +154,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "ScrollArea",
-        route: Route::ScrollAreaPage {},
-        urls: &["/scroll-area"],
+        slug: "scroll-area",
         class: "Layout & Surfaces",
         features: &["scroll_area"],
         icon: IconKind::ExternalLink,
@@ -173,8 +163,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Divider",
-        route: Route::DividersPage {},
-        urls: &["/divider"],
+        slug: "divider",
         class: "Layout & Surfaces",
         features: &["divider"],
         icon: IconKind::Sun,
@@ -183,8 +172,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Card",
-        route: Route::CardsPage {},
-        urls: &["/card"],
+        slug: "card",
         class: "Layout & Surfaces",
         features: &["card"],
         icon: IconKind::Moon,
@@ -193,8 +181,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Fieldset",
-        route: Route::FieldsetPage {},
-        urls: &["/fieldset"],
+        slug: "fieldset",
         class: "Layout & Surfaces",
         features: &["fieldset"],
         icon: IconKind::Box,
@@ -203,8 +190,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "MasonryGrid",
-        route: Route::MasonryPage {},
-        urls: &["/masonry"],
+        slug: "masonry",
         class: "Layout & Surfaces",
         features: &["masonry"],
         icon: IconKind::Menu,
@@ -215,8 +201,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Navigation
     ComponentItem {
         name: "Navbar",
-        route: Route::NavbarDemoPage {},
-        urls: &["/navbar"],
+        slug: "navbar",
         class: "Navigation",
         features: &["navbar"],
         icon: IconKind::Spinner,
@@ -225,8 +210,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "NavigationMenu",
-        route: Route::NavigationMenuPage {},
-        urls: &["/navigation-menu"],
+        slug: "navigation-menu",
         class: "Navigation",
         features: &["navigation_menu"],
         icon: IconKind::Send,
@@ -235,8 +219,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "NavLink",
-        route: Route::NavLinkPage {},
-        urls: &["/nav-link"],
+        slug: "nav-link",
         class: "Navigation",
         features: &["nav_link"],
         icon: IconKind::MessageSquare,
@@ -245,8 +228,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Menubar",
-        route: Route::MenubarPage {},
-        urls: &["/menubar"],
+        slug: "menubar",
         class: "Navigation",
         features: &["menubar"],
         icon: IconKind::Paperclip,
@@ -255,8 +237,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "OverflowSet",
-        route: Route::OverflowSetPage {},
-        urls: &["/overflow-set"],
+        slug: "overflow-set",
         class: "Navigation",
         features: &["overflow_set"],
         icon: IconKind::CheckCheck,
@@ -265,8 +246,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Tabs",
-        route: Route::TabsPage {},
-        urls: &["/tabs"],
+        slug: "tabs",
         class: "Navigation",
         features: &["tabs"],
         icon: IconKind::Clock,
@@ -275,8 +255,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Breadcrumbs",
-        route: Route::BreadcrumbsPage {},
-        urls: &["/breadcrumbs"],
+        slug: "breadcrumbs",
         class: "Navigation",
         features: &["breadcrumbs"],
         icon: IconKind::Lock,
@@ -285,8 +264,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Pagination",
-        route: Route::PaginationPage {},
-        urls: &["/pagination"],
+        slug: "pagination",
         class: "Navigation",
         features: &["pagination"],
         icon: IconKind::Unlock,
@@ -295,8 +273,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Stepper",
-        route: Route::StepperPage {},
-        urls: &["/stepper"],
+        slug: "stepper",
         class: "Navigation",
         features: &["stepper"],
         icon: IconKind::Shield,
@@ -305,8 +282,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "BottomNavigation",
-        route: Route::BottomNavigationPage {},
-        urls: &["/bottom-navigation"],
+        slug: "bottom-navigation",
         class: "Navigation",
         features: &["bottom_navigation"],
         icon: IconKind::ShieldCheck,
@@ -315,8 +291,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Burger",
-        route: Route::BurgerPage {},
-        urls: &["/burger"],
+        slug: "burger",
         class: "Navigation",
         features: &["burger"],
         icon: IconKind::Key,
@@ -325,8 +300,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "CommandPalette",
-        route: Route::CommandPalettePage {},
-        urls: &["/command-palette"],
+        slug: "command-palette",
         class: "Navigation",
         features: &["command_palette"],
         icon: IconKind::QrCode,
@@ -337,8 +311,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Inputs & Forms
     ComponentItem {
         name: "Button",
-        route: Route::ButtonsPage {},
-        urls: &["/button"],
+        slug: "button",
         class: "Inputs & Forms",
         features: &["button"],
         icon: IconKind::Fingerprint,
@@ -347,8 +320,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "CloseButton",
-        route: Route::CloseButtonPage {},
-        urls: &["/close-button"],
+        slug: "close-button",
         class: "Inputs & Forms",
         features: &["close_button"],
         icon: IconKind::Wifi,
@@ -357,8 +329,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "CopyButton",
-        route: Route::CopyButtonPage {},
-        urls: &["/copy-button"],
+        slug: "copy-button",
         class: "Inputs & Forms",
         features: &["copy_button"],
         icon: IconKind::Bluetooth,
@@ -367,8 +338,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "TextInput",
-        route: Route::InputsPage {},
-        urls: &["/input"],
+        slug: "input",
         class: "Inputs & Forms",
         features: &["input"],
         icon: IconKind::Radio,
@@ -377,8 +347,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "NumberInput",
-        route: Route::NumberInputPage {},
-        urls: &["/number-input"],
+        slug: "number-input",
         class: "Inputs & Forms",
         features: &["number_input"],
         icon: IconKind::Signal,
@@ -387,8 +356,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "PinInput",
-        route: Route::PinInputPage {},
-        urls: &["/pin-input"],
+        slug: "pin-input",
         class: "Inputs & Forms",
         features: &["pin_input"],
         icon: IconKind::SignalHigh,
@@ -397,8 +365,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Textarea",
-        route: Route::TextareaPage {},
-        urls: &["/textarea"],
+        slug: "textarea",
         class: "Inputs & Forms",
         features: &["textarea"],
         icon: IconKind::Server,
@@ -407,8 +374,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Select & Combobox",
-        route: Route::SelectPage {},
-        urls: &["/select"],
+        slug: "select",
         class: "Inputs & Forms",
         features: &["select"],
         icon: IconKind::Share2,
@@ -417,8 +383,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Checkbox",
-        route: Route::CheckboxPage {},
-        urls: &["/checkbox"],
+        slug: "checkbox",
         class: "Inputs & Forms",
         features: &["checkbox"],
         icon: IconKind::Trash2,
@@ -427,8 +392,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Radio",
-        route: Route::RadioPage {},
-        urls: &["/radio"],
+        slug: "radio",
         class: "Inputs & Forms",
         features: &["radio"],
         icon: IconKind::Flame,
@@ -437,8 +401,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Switch",
-        route: Route::SwitchPage {},
-        urls: &["/switch"],
+        slug: "switch",
         class: "Inputs & Forms",
         features: &["switch"],
         icon: IconKind::Download,
@@ -447,8 +410,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Slider",
-        route: Route::SliderPage {},
-        urls: &["/slider"],
+        slug: "slider",
         class: "Inputs & Forms",
         features: &["slider"],
         icon: IconKind::Upload,
@@ -457,8 +419,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Rating",
-        route: Route::RatingPage {},
-        urls: &["/rating"],
+        slug: "rating",
         class: "Inputs & Forms",
         features: &["rating"],
         icon: IconKind::Plus,
@@ -467,8 +428,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Chip",
-        route: Route::ChipPage {},
-        urls: &["/chip"],
+        slug: "chip",
         class: "Inputs & Forms",
         features: &["chip"],
         icon: IconKind::Calendar,
@@ -477,8 +437,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "SegmentedControl",
-        route: Route::SegmentedControlsPage {},
-        urls: &["/segmented-control"],
+        slug: "segmented-control",
         class: "Inputs & Forms",
         features: &["segmented_control"],
         icon: IconKind::GripVertical,
@@ -487,8 +446,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "ColorPicker",
-        route: Route::ColorPickerPage {},
-        urls: &["/color-picker"],
+        slug: "color-picker",
         class: "Inputs & Forms",
         features: &["color_picker"],
         icon: IconKind::MoreHorizontal,
@@ -497,8 +455,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "DatePicker",
-        route: Route::DatePickerPage {},
-        urls: &["/date-picker"],
+        slug: "date-picker",
         class: "Inputs & Forms",
         features: &["date_picker"],
         icon: IconKind::Bold,
@@ -507,8 +464,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Dropzone",
-        route: Route::DropzonePage {},
-        urls: &["/dropzone"],
+        slug: "dropzone",
         class: "Inputs & Forms",
         features: &["dropzone"],
         icon: IconKind::Italic,
@@ -517,8 +473,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "TransferList",
-        route: Route::TransferListPage {},
-        urls: &["/transfer-list"],
+        slug: "transfer-list",
         class: "Inputs & Forms",
         features: &["transfer_list"],
         icon: IconKind::Underline,
@@ -527,8 +482,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Form & Validation",
-        route: Route::FormValidationPage {},
-        urls: &["/form"],
+        slug: "form",
         class: "Inputs & Forms",
         features: &["form"],
         icon: IconKind::Strikethrough,
@@ -539,8 +493,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Data Display
     ComponentItem {
         name: "Table",
-        route: Route::TablesPage {},
-        urls: &["/table"],
+        slug: "table",
         class: "Data Display",
         features: &["table"],
         icon: IconKind::Highlighter,
@@ -549,8 +502,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "List",
-        route: Route::ListsPage {},
-        urls: &["/list"],
+        slug: "list",
         class: "Data Display",
         features: &["list"],
         icon: IconKind::Heading1,
@@ -559,8 +511,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "VirtualList",
-        route: Route::VirtualListPage {},
-        urls: &["/virtual-list"],
+        slug: "virtual-list",
         class: "Data Display",
         features: &["virtual_list"],
         icon: IconKind::Heading2,
@@ -569,8 +520,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "TreeView",
-        route: Route::TreesPage {},
-        urls: &["/tree"],
+        slug: "tree",
         class: "Data Display",
         features: &["tree"],
         icon: IconKind::Heading3,
@@ -579,8 +529,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Timeline",
-        route: Route::TimelinesPage {},
-        urls: &["/timeline"],
+        slug: "timeline",
         class: "Data Display",
         features: &["timeline"],
         icon: IconKind::List,
@@ -589,8 +538,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Accordion",
-        route: Route::AccordionPage {},
-        urls: &["/accordion"],
+        slug: "accordion",
         class: "Data Display",
         features: &["accordion"],
         icon: IconKind::ListOrdered,
@@ -599,8 +547,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Spoiler",
-        route: Route::SpoilerPage {},
-        urls: &["/spoiler"],
+        slug: "spoiler",
         class: "Data Display",
         features: &["spoiler"],
         icon: IconKind::Quote,
@@ -609,8 +556,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Carousel",
-        route: Route::CarouselPage {},
-        urls: &["/carousel"],
+        slug: "carousel",
         class: "Data Display",
         features: &["carousel"],
         icon: IconKind::Table,
@@ -619,8 +565,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Charts Suite",
-        route: Route::ChartsPage {},
-        urls: &["/charts"],
+        slug: "charts",
         class: "Data Display",
         features: &["charts", "chart_core", "chart_primitives", "chart_area", "chart_bar", "chart_line", "chart_pie", "chart_radar", "chart_scatter", "chart_sparkline", "chart_gauge", "chart_heatmap"],
         icon: IconKind::Link,
@@ -629,8 +574,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Highlight",
-        route: Route::HighlightPage {},
-        urls: &["/highlight"],
+        slug: "highlight",
         class: "Data Display",
         features: &["highlight"],
         icon: IconKind::Image,
@@ -641,8 +585,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Feedback & Status
     ComponentItem {
         name: "Alert",
-        route: Route::AlertsPage {},
-        urls: &["/alert"],
+        slug: "alert",
         class: "Feedback & Status",
         features: &["alert"],
         icon: IconKind::RemoveFormatting,
@@ -651,8 +594,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Notifications",
-        route: Route::NotificationsPage {},
-        urls: &["/notification"],
+        slug: "notification",
         class: "Feedback & Status",
         features: &["notification"],
         icon: IconKind::Home,
@@ -661,8 +603,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Badge",
-        route: Route::BadgesPage {},
-        urls: &["/badge"],
+        slug: "badge",
         class: "Feedback & Status",
         features: &["badge"],
         icon: IconKind::User,
@@ -671,8 +612,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Indicator",
-        route: Route::IndicatorPage {},
-        urls: &["/indicator"],
+        slug: "indicator",
         class: "Feedback & Status",
         features: &["indicator"],
         icon: IconKind::Users,
@@ -681,8 +621,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Progress",
-        route: Route::ProgressPage {},
-        urls: &["/progress"],
+        slug: "progress",
         class: "Feedback & Status",
         features: &["progress"],
         icon: IconKind::Bell,
@@ -691,8 +630,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Skeleton",
-        route: Route::SkeletonsPage {},
-        urls: &["/skeleton"],
+        slug: "skeleton",
         class: "Feedback & Status",
         features: &["skeleton"],
         icon: IconKind::Bookmark,
@@ -701,8 +639,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "LoadingOverlay",
-        route: Route::LoadingOverlayPage {},
-        urls: &["/loading-overlay"],
+        slug: "loading-overlay",
         class: "Feedback & Status",
         features: &["loading_overlay"],
         icon: IconKind::Tag,
@@ -713,8 +650,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Overlays & Floating
     ComponentItem {
         name: "Modal",
-        route: Route::ModalsPage {},
-        urls: &["/modal"],
+        slug: "modal",
         class: "Overlays & Floating",
         features: &["modal"],
         icon: IconKind::Folder,
@@ -723,8 +659,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "AlertDialog",
-        route: Route::AlertDialogPage {},
-        urls: &["/alert-dialog"],
+        slug: "alert-dialog",
         class: "Overlays & Floating",
         features: &["alert_dialog"],
         icon: IconKind::File,
@@ -733,8 +668,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Drawer",
-        route: Route::DrawerPage {},
-        urls: &["/drawer"],
+        slug: "drawer",
         class: "Overlays & Floating",
         features: &["drawer"],
         icon: IconKind::FileText,
@@ -743,8 +677,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Popover",
-        route: Route::PopoverPage {},
-        urls: &["/popover"],
+        slug: "popover",
         class: "Overlays & Floating",
         features: &["popover"],
         icon: IconKind::Edit,
@@ -753,8 +686,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "HoverCard",
-        route: Route::HoverCardPage {},
-        urls: &["/hover-card"],
+        slug: "hover-card",
         class: "Overlays & Floating",
         features: &["hover_card"],
         icon: IconKind::Filter,
@@ -763,8 +695,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Dropdown",
-        route: Route::DropdownPage {},
-        urls: &["/dropdown"],
+        slug: "dropdown",
         class: "Overlays & Floating",
         features: &["dropdown"],
         icon: IconKind::Sliders,
@@ -773,8 +704,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "ContextMenu",
-        route: Route::ContextMenuPage {},
-        urls: &["/context-menu"],
+        slug: "context-menu",
         class: "Overlays & Floating",
         features: &["context_menu"],
         icon: IconKind::ToggleRight,
@@ -783,8 +713,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Tooltip",
-        route: Route::TooltipPage {},
-        urls: &["/tooltip"],
+        slug: "tooltip",
         class: "Overlays & Floating",
         features: &["tooltip"],
         icon: IconKind::Square,
@@ -793,8 +722,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Coachmark",
-        route: Route::CoachmarkPage {},
-        urls: &["/coachmark"],
+        slug: "coachmark",
         class: "Overlays & Floating",
         features: &["coachmark"],
         icon: IconKind::Grid,
@@ -803,8 +731,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "SpeedDial",
-        route: Route::SpeedDialPage {},
-        urls: &["/speed-dial"],
+        slug: "speed-dial",
         class: "Overlays & Floating",
         features: &["speed_dial"],
         icon: IconKind::Columns,
@@ -813,8 +740,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Affix",
-        route: Route::AffixPage {},
-        urls: &["/affix"],
+        slug: "affix",
         class: "Overlays & Floating",
         features: &["affix"],
         icon: IconKind::Layout,
@@ -823,8 +749,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Keytip",
-        route: Route::KeytipPage {},
-        urls: &["/keytip"],
+        slug: "keytip",
         class: "Overlays & Floating",
         features: &["keytip"],
         icon: IconKind::Maximize2,
@@ -835,8 +760,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Rich Content & Collaboration
     ComponentItem {
         name: "RichTextEditor",
-        route: Route::RichTextPage {},
-        urls: &["/rich-text"],
+        slug: "rich-text",
         class: "Rich Content & Collaboration",
         features: &["rich_text"],
         icon: IconKind::Minimize2,
@@ -845,8 +769,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Code Highlight",
-        route: Route::CodeHighlightPage {},
-        urls: &["/code-highlight"],
+        slug: "code-highlight",
         class: "Rich Content & Collaboration",
         features: &["code_highlight"],
         icon: IconKind::ArrowUp,
@@ -855,8 +778,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Chat Bubble",
-        route: Route::ChatPage {},
-        urls: &["/chat"],
+        slug: "chat",
         class: "Rich Content & Collaboration",
         features: &["chat"],
         icon: IconKind::ArrowDown,
@@ -865,8 +787,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "ActivityFeed",
-        route: Route::ActivityFeedPage {},
-        urls: &["/activity-feed"],
+        slug: "activity-feed",
         class: "Rich Content & Collaboration",
         features: &["activity_feed"],
         icon: IconKind::ArrowLeft,
@@ -875,8 +796,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Avatar",
-        route: Route::AvatarsPage {},
-        urls: &["/avatar"],
+        slug: "avatar",
         class: "Rich Content & Collaboration",
         features: &["avatar"],
         icon: IconKind::ArrowRight,
@@ -885,8 +805,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "Facepile",
-        route: Route::FacepilePage {},
-        urls: &["/facepile"],
+        slug: "facepile",
         class: "Rich Content & Collaboration",
         features: &["facepile"],
         icon: IconKind::RefreshCw,
@@ -895,8 +814,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "DocumentCard",
-        route: Route::DocumentCardPage {},
-        urls: &["/document-card"],
+        slug: "document-card",
         class: "Rich Content & Collaboration",
         features: &["document_card"],
         icon: IconKind::Zap,
@@ -905,8 +823,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "MediaCard",
-        route: Route::MediaCardPage {},
-        urls: &["/media-card"],
+        slug: "media-card",
         class: "Rich Content & Collaboration",
         features: &["media_card"],
         icon: IconKind::Star,
@@ -915,8 +832,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "AttachmentCard",
-        route: Route::AttachmentCardsPage {},
-        urls: &["/attachment-card"],
+        slug: "attachment-card",
         class: "Rich Content & Collaboration",
         features: &["attachment_card", "contact_card"],
         icon: IconKind::Heart,
@@ -927,8 +843,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     // Hooks & Utilities
     ComponentItem {
         name: "Reactive Hooks",
-        route: Route::ReactiveHooksPage {},
-        urls: &["/reactive-hooks"],
+        slug: "reactive-hooks",
         class: "Hooks & Utilities",
         features: &["hooks"],
         icon: IconKind::Award,
@@ -937,8 +852,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
     },
     ComponentItem {
         name: "MarqueeSelection",
-        route: Route::MarqueeSelectionPage {},
-        urls: &["/marquee-selection"],
+        slug: "marquee-selection",
         class: "Hooks & Utilities",
         features: &["marquee_selection"],
         icon: IconKind::Compass,
@@ -983,7 +897,7 @@ pub fn SearchPalette(mut is_open: Signal<bool>) -> Element {
             placeholder: "Search components or navigate... (Ctrl+K)".to_string(),
             on_select: move |action: CommandAction| {
                 if let Some(comp) = COMPONENTS.iter().find(|c| c.name == action.id) {
-                    nav.push(comp.route.clone());
+                    nav.push(comp.route());
                 }
             },
         }

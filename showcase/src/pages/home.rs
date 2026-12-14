@@ -99,13 +99,13 @@ pub fn App() -> Element {
                         Button {
                             variant: ButtonVariant::Primary,
                             left_icon: rsx! { SparklesIcon { size: 15 } },
-                            onclick: move |_| { nav.push(crate::Route::ButtonsPage {}); },
+                            onclick: move |_| { nav.push(crate::route_for_slug("buttons")); },
                             "Explore Components"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
                             left_icon: rsx! { CodeIcon { size: 15 } },
-                            onclick: move |_| { nav.push(crate::Route::TypographyPage {}); },
+                            onclick: move |_| { nav.push(crate::route_for_slug("typography")); },
                             "Geist Typography"
                         }
                     }

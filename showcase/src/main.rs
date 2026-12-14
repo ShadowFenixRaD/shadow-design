@@ -22,187 +22,136 @@ use pages::{
 };
 
 #[derive(Debug, Clone, Routable, PartialEq)]
-#[rustfmt::skip]
 pub enum Route {
     #[layout(Layout)]
     #[route("/")]
     Home {},
     #[route("/theme-builder")]
     ThemeBuilderPage {},
-    #[route("/typography")]
-    TypographyPage {},
-    #[route("/buttons")]
-    ButtonsPage {},
-    #[route("/cards")]
-    CardsPage {},
-    #[route("/inputs")]
-    InputsPage {},
-    #[route("/number-input")]
-    NumberInputPage {},
-    #[route("/radio")]
-    RadioPage {},
-    #[route("/select")]
-    SelectPage {},
-    #[route("/textarea")]
-    TextareaPage {},
-    #[route("/checkbox")]
-    CheckboxPage {},
-    #[route("/slider")]
-    SliderPage {},
-    #[route("/rating")]
-    RatingPage {},
-    #[route("/badges")]
-    BadgesPage {},
-    #[route("/alerts")]
-    AlertsPage {},
-    #[route("/modals")]
-    ModalsPage {},
-    #[route("/navbar")]
-    NavbarDemoPage {},
-    #[route("/app-shell")]
-    AppShellPage {},
-    #[route("/aspect-ratio")]
-    AspectRatioPage {},
-    #[route("/notifications")]
-    NotificationsPage {},
-    #[route("/tabs")]
-    TabsPage {},
-    #[route("/switch")]
-    SwitchPage {},
-    #[route("/tooltip")]
-    TooltipPage {},
-    #[route("/drawer")]
-    DrawerPage {},
-    #[route("/dropdown")]
-    DropdownPage {},
-    #[route("/avatars")]
-    AvatarsPage {},
-    #[route("/chat")]
-    ChatPage {},
-    #[route("/progress")]
-    ProgressPage {},
-    #[route("/attachment-cards")]
-    AttachmentCardsPage {},
-    #[route("/segmented-controls")]
-    SegmentedControlsPage {},
-    #[route("/dividers")]
-    DividersPage {},
-    #[route("/grid")]
-    GridPage {},
-    #[route("/group")]
-    GroupPage {},
-    #[route("/stack")]
-    StackPage {},
-    #[route("/center")]
-    CenterPage {},
-    #[route("/trees")]
-    TreesPage {},
-    #[route("/skeletons")]
-    SkeletonsPage {},
-    #[route("/lists")]
-    ListsPage {},
-    #[route("/timelines")]
-    TimelinesPage {},
-    #[route("/tables")]
-    TablesPage {},
-    #[route("/scroll-area")]
-    ScrollAreaPage {},
-    #[route("/breadcrumbs")]
-    BreadcrumbsPage {},
-    #[route("/pagination")]
-    PaginationPage {},
-    #[route("/nav-link")]
-    NavLinkPage {},
-    #[route("/bottom-navigation")]
-    BottomNavigationPage {},
-    #[route("/stepper")]
-    StepperPage {},
-    #[route("/menubar")]
-    MenubarPage {},
-    #[route("/icons")]
-    IconsPage {},
-    #[route("/animations")]
-    AnimationsPage {},
-    #[route("/pin-input")]
-    PinInputPage {},
-    #[route("/color-picker")]
-    ColorPickerPage {},
-    #[route("/chip")]
-    ChipPage {},
-    #[route("/accordion")]
-    AccordionPage {},
-    #[route("/spoiler")]
-    SpoilerPage {},
-    #[route("/popover")]
-    PopoverPage {},
-    #[route("/hover-card")]
-    HoverCardPage {},
-    #[route("/context-menu")]
-    ContextMenuPage {},
-    #[route("/alert-dialog")]
-    AlertDialogPage {},
-    #[route("/coachmark")]
-    CoachmarkPage {},
-    #[route("/speed-dial")]
-    SpeedDialPage {},
-    #[route("/affix")]
-    AffixPage {},
-    #[route("/burger")]
-    BurgerPage {},
-    #[route("/close-button")]
-    CloseButtonPage {},
-    #[route("/copy-button")]
-    CopyButtonPage {},
-    #[route("/indicator")]
-    IndicatorPage {},
-    #[route("/highlight")]
-    HighlightPage {},
-    #[route("/loading-overlay")]
-    LoadingOverlayPage {},
-    #[route("/fieldset")]
-    FieldsetPage {},
-    #[route("/marquee-selection")]
-    MarqueeSelectionPage {},
-    #[route("/keytip")]
-    KeytipPage {},
-    #[route("/form")]
-    FormValidationPage {},
-    #[route("/reactive-hooks")]
-    ReactiveHooksPage {},
-    #[route("/command-palette")]
-    CommandPalettePage {},
-    #[route("/date-picker")]
-    DatePickerPage {},
-    #[route("/dropzone")]
-    DropzonePage {},
-    #[route("/resizable")]
-    ResizablePage {},
-    #[route("/carousel")]
-    CarouselPage {},
-    #[route("/virtual-list")]
-    VirtualListPage {},
-    #[route("/code-highlight")]
-    CodeHighlightPage {},
-    #[route("/charts")]
-    ChartsPage {},
-    #[route("/rich-text")]
-    RichTextPage {},
-    #[route("/document-card")]
-    DocumentCardPage {},
-    #[route("/masonry")]
-    MasonryPage {},
-    #[route("/media-card")]
-    MediaCardPage {},
-    #[route("/navigation-menu")]
-    NavigationMenuPage {},
-    #[route("/overflow-set")]
-    OverflowSetPage {},
-    #[route("/transfer-list")]
-    TransferListPage {},
-    #[route("/facepile")]
-    FacepilePage {},
-    #[route("/activity-feed")]
-    ActivityFeedPage {},
+    #[route("/:slug")]
+    ComponentPage { slug: String },
+    #[route("/:..segments")]
+    NotFound { segments: Vec<String> },
+}
+
+#[must_use]
+pub fn route_for_slug(slug: &str) -> Route {
+    let s = slug.trim_start_matches('/');
+    match s {
+        "" => Route::Home {},
+        "theme-builder" => Route::ThemeBuilderPage {},
+        _ => Route::ComponentPage { slug: s.to_string() },
+    }
+}
+
+#[component]
+fn ComponentPage(slug: String) -> Element {
+    match slug.as_str() {
+        "typography" => rsx! { TypographyPage {} },
+        "buttons" => rsx! { ButtonsPage {} },
+        "cards" => rsx! { CardsPage {} },
+        "inputs" => rsx! { InputsPage {} },
+        "number-input" => rsx! { NumberInputPage {} },
+        "radio" => rsx! { RadioPage {} },
+        "select" => rsx! { SelectPage {} },
+        "textarea" => rsx! { TextareaPage {} },
+        "checkbox" => rsx! { CheckboxPage {} },
+        "slider" => rsx! { SliderPage {} },
+        "rating" => rsx! { RatingPage {} },
+        "badges" => rsx! { BadgesPage {} },
+        "alerts" => rsx! { AlertsPage {} },
+        "modals" => rsx! { ModalsPage {} },
+        "navbar" => rsx! { NavbarDemoPage {} },
+        "app-shell" => rsx! { AppShellPage {} },
+        "aspect-ratio" => rsx! { AspectRatioPage {} },
+        "notifications" => rsx! { NotificationsPage {} },
+        "tabs" => rsx! { TabsPage {} },
+        "switch" => rsx! { SwitchPage {} },
+        "tooltip" => rsx! { TooltipPage {} },
+        "drawer" => rsx! { DrawerPage {} },
+        "dropdown" => rsx! { DropdownPage {} },
+        "avatars" => rsx! { AvatarsPage {} },
+        "chat" => rsx! { ChatPage {} },
+        "progress" => rsx! { ProgressPage {} },
+        "attachment-cards" => rsx! { AttachmentCardsPage {} },
+        "segmented-controls" => rsx! { SegmentedControlsPage {} },
+        "dividers" => rsx! { DividersPage {} },
+        "grid" => rsx! { GridPage {} },
+        "group" => rsx! { GroupPage {} },
+        "stack" => rsx! { StackPage {} },
+        "center" => rsx! { CenterPage {} },
+        "trees" => rsx! { TreesPage {} },
+        "skeletons" => rsx! { SkeletonsPage {} },
+        "lists" => rsx! { ListsPage {} },
+        "timelines" => rsx! { TimelinesPage {} },
+        "tables" => rsx! { TablesPage {} },
+        "scroll-area" => rsx! { ScrollAreaPage {} },
+        "breadcrumbs" => rsx! { BreadcrumbsPage {} },
+        "pagination" => rsx! { PaginationPage {} },
+        "nav-link" => rsx! { NavLinkPage {} },
+        "bottom-navigation" => rsx! { BottomNavigationPage {} },
+        "stepper" => rsx! { StepperPage {} },
+        "menubar" => rsx! { MenubarPage {} },
+        "icons" => rsx! { IconsPage {} },
+        "animations" => rsx! { AnimationsPage {} },
+        "pin-input" => rsx! { PinInputPage {} },
+        "color-picker" => rsx! { ColorPickerPage {} },
+        "chip" => rsx! { ChipPage {} },
+        "accordion" => rsx! { AccordionPage {} },
+        "spoiler" => rsx! { SpoilerPage {} },
+        "popover" => rsx! { PopoverPage {} },
+        "hover-card" => rsx! { HoverCardPage {} },
+        "context-menu" => rsx! { ContextMenuPage {} },
+        "alert-dialog" => rsx! { AlertDialogPage {} },
+        "coachmark" => rsx! { CoachmarkPage {} },
+        "speed-dial" => rsx! { SpeedDialPage {} },
+        "affix" => rsx! { AffixPage {} },
+        "burger" => rsx! { BurgerPage {} },
+        "close-button" => rsx! { CloseButtonPage {} },
+        "copy-button" => rsx! { CopyButtonPage {} },
+        "indicator" => rsx! { IndicatorPage {} },
+        "highlight" => rsx! { HighlightPage {} },
+        "loading-overlay" => rsx! { LoadingOverlayPage {} },
+        "fieldset" => rsx! { FieldsetPage {} },
+        "marquee-selection" => rsx! { MarqueeSelectionPage {} },
+        "keytip" => rsx! { KeytipPage {} },
+        "form" => rsx! { FormValidationPage {} },
+        "reactive-hooks" => rsx! { ReactiveHooksPage {} },
+        "command-palette" => rsx! { CommandPalettePage {} },
+        "date-picker" => rsx! { DatePickerPage {} },
+        "dropzone" => rsx! { DropzonePage {} },
+        "resizable" => rsx! { ResizablePage {} },
+        "carousel" => rsx! { CarouselPage {} },
+        "virtual-list" => rsx! { VirtualListPage {} },
+        "code-highlight" => rsx! { CodeHighlightPage {} },
+        "charts" => rsx! { ChartsPage {} },
+        "rich-text" => rsx! { RichTextPage {} },
+        "document-card" => rsx! { DocumentCardPage {} },
+        "masonry" => rsx! { MasonryPage {} },
+        "media-card" => rsx! { MediaCardPage {} },
+        "navigation-menu" => rsx! { NavigationMenuPage {} },
+        "overflow-set" => rsx! { OverflowSetPage {} },
+        "transfer-list" => rsx! { TransferListPage {} },
+        "facepile" => rsx! { FacepilePage {} },
+        "activity-feed" => rsx! { ActivityFeedPage {} },
+        _ => rsx! { NotFound { segments: vec![slug] } },
+    }
+}
+
+#[component]
+fn NotFound(segments: Vec<String>) -> Element {
+    let path = segments.join("/");
+    rsx! {
+        div { class: "p-8 max-w-xl mx-auto text-center space-y-4",
+            h1 { class: "text-2xl font-bold text-white", "Page not found" }
+            p { class: "text-zinc-400", "No showcase page matches '/{path}'." }
+            Link {
+                to: Route::Home {},
+                class: "inline-flex items-center px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-medium",
+                "Back to Overview"
+            }
+        }
+    }
 }
 
 pub const CRITICAL_CSS: Asset = asset!("/assets/critical.css");

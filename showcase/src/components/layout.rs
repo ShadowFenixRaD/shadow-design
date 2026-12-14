@@ -200,7 +200,7 @@ fn SidebarView(
                                 div { class: "flex flex-col gap-1",
                                     for comp in items {
                                         SidebarLink {
-                                            to: comp.route.clone(),
+                                            to: comp.route(),
                                             icon: comp.icon,
                                             label: comp.name,
                                             collapsed,
