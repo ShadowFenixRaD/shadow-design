@@ -9,7 +9,7 @@ pub fn CoachmarkPage() -> Element {
     let mut current_step = use_signal(|| 1usize);
     let mut is_tour_active = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "step",
             r#type: "usize",
@@ -54,21 +54,7 @@ pub fn CoachmarkPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut step = use_signal(|| 1usize);
-
-Coachmark {
-    step: step(),
-    total_steps: 3,
-    title: "Explore Components".to_string(),
-    headline: Some("Quick Navigation".to_string()),
-    on_next: move |_| step.set((step() + 1).min(3)),
-    on_prev: move |_| step.set((step() - 1).max(1)),
-    on_dismiss: move |_| println!("Guide closed"),
-    p { "Use the sidebar or the Ctrl+K palette to jump quickly between sections." }
-}"#
-    .to_string();
-
-    let step_info = match *current_step.read() {
+let step_info = match *current_step.read() {
         1 => (
             "Modular Experience",
             "Welcome to Shadow Design",
@@ -137,7 +123,7 @@ Coachmark {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "coachmark_1.rs",
                 props: props,
             }
         }

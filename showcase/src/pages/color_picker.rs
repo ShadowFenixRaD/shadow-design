@@ -16,7 +16,7 @@ pub fn ColorPickerPage() -> Element {
     let play_alpha = use_signal(|| true);
     let play_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Option<Signal<String>>",
@@ -61,26 +61,7 @@ pub fn ColorPickerPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"let mut primary_color = use_signal(|| "#a855f7".to_string());
-
-// Standalone ColorPicker
-ColorPicker {
-    value: primary_color,
-    format: ColorFormat::Hex,
-    with_alpha: true,
-}
-
-// ColorInput Form Control with Popover
-ColorInput {
-    value: primary_color,
-    label: "Brand Accent Color".to_string(),
-    description: "Defines the UI glow and specular highlights".to_string(),
-    with_alpha: true,
-    clearable: true,
-}"##
-    .to_string();
-
-    let cur_play_str = play_color.read().clone();
+let cur_play_str = play_color.read().clone();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -97,7 +78,7 @@ ColorInput {
 
             ShowcaseTabs {
                 props: props,
-                code: code_snippet,
+                snippet: "color_picker_1.rs",
                 preview: rsx! {
                     div { class: "space-y-8",
                         // Live Playground

@@ -16,7 +16,7 @@ pub fn ButtonsPage() -> Element {
     let is_full_width = use_signal(|| false);
     let enable_glow = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "variant",
             r#type: "ButtonVariant",
@@ -85,16 +85,7 @@ pub fn ButtonsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Button {
-    variant: ButtonVariant::Primary,
-    size: ButtonSize::Md,
-    left_icon: rsx! { SparklesIcon { size: 16 } },
-    onclick: move |_| println!("Button clicked!"),
-    "Primary Action"
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Button" }
@@ -212,7 +203,7 @@ pub fn ButtonsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "buttons_1.rs",
                 props: props,
             }
 

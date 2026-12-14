@@ -12,7 +12,7 @@ pub fn ChatPage() -> Element {
     let sender_name = use_signal(|| "TheMind Peer #104".to_string());
     let mut message_text = use_signal(|| "Tunnel P2P cifrato stabilito con Kyber-1024 + Dilithium. Latenza stimata 18ms.".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "direction",
             r#type: "BubbleDirection",
@@ -45,16 +45,7 @@ pub fn ChatPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"MessageBubble {
-    direction: BubbleDirection::Outgoing,
-    timestamp: "14:28".to_string(),
-    status: DeliveryStatus::Delivered,
-    badge: rsx! { span { "PQ" } },
-    "Tunnel P2P cifrato stabilito con Kyber-1024."
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Chat & MessageBubble" }
@@ -160,7 +151,7 @@ pub fn ChatPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "chat_1.rs",
                 props: props,
             }
         }

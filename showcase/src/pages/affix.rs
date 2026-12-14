@@ -8,7 +8,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn AffixPage() -> Element {
     let mut selected_pos = use_signal(|| AffixPosition::BottomRight);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "position",
             r#type: "AffixPosition",
@@ -35,25 +35,7 @@ pub fn AffixPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Affix generico con soglia di scroll
-Affix {
-    position: AffixPosition::BottomRight,
-    scroll_threshold: Some(250),
-    Button {
-        variant: ButtonVariant::Primary,
-        left_icon: rsx! { TerminalIcon { size: 14 } },
-        "Terminale Rapido"
-    }
-}
-
-// Or the dedicated BackToTop component
-BackToTop {
-    scroll_threshold: 200,
-    label: Some("Torna su".to_string()),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Affix & BackToTop" }
@@ -99,7 +81,7 @@ BackToTop {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "affix_1.rs",
                 props: props,
             }
 

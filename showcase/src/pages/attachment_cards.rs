@@ -12,7 +12,7 @@ pub fn AttachmentCardsPage() -> Element {
     let with_description = use_signal(|| true);
     let with_actions = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "title",
             r#type: "String",
@@ -57,17 +57,7 @@ pub fn AttachmentCardsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"AttachmentCard {
-    title: "the_mind_genesis_block.enc".to_string(),
-    subtitle: Some("14.8 MB • Kyber-1024".to_string()),
-    description: Some("Encrypted ledger snapshot with SHA3 integrity verification.".to_string()),
-    progress: Some(74.0),
-    on_download: move |_| println!("Scaricamento avviato..."),
-    on_share: move |_| println!("Condivisione avviata..."),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "AttachmentCard" }
@@ -174,7 +164,7 @@ pub fn AttachmentCardsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "attachment_cards_1.rs",
                 props: props,
             }
         }

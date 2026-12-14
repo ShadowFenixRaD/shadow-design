@@ -89,7 +89,7 @@ pub fn TablesPage() -> Element {
             }),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "striped",
             r#type: "bool",
@@ -152,19 +152,7 @@ pub fn TablesPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"DataTable {
-    data: peer_records,
-    columns: columns,
-    page: Some(page),
-    page_size: 4,
-    sort_key: Some(sort_key),
-    sort_direction: Some(sort_direction),
-    striped: true,
-    hoverable: true,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Table & DataTable" }
@@ -221,7 +209,7 @@ pub fn TablesPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "tables_1.rs",
                 props: props,
             }
 

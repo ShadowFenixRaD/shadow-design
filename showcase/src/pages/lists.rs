@@ -23,7 +23,7 @@ pub fn ListsPage() -> Element {
         }
     });
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "list_type",
             r#type: "ListType",
@@ -74,19 +74,7 @@ pub fn ListsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"List {
-    list_type: ListType::Unordered,
-    marker: Some(ListMarker::Custom),
-    spacing: ListSpacing::Sm,
-    size: ListSize::Md,
-    icon: rsx! { CheckCircleIcon { class: "w-4 h-4 sd-text-accent" } },
-    ListItem { "Post-quantum end-to-end encryption" }
-    ListItem { "Zero-trust P2P mesh routing protocol" }
-    ListItem { "Decentralized node synchronization" }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "List & ListItem" }
@@ -232,7 +220,7 @@ pub fn ListsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "lists_1.rs",
                 props: props,
             }
 

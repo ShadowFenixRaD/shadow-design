@@ -40,7 +40,7 @@ pub fn AnimationsPage() -> Element {
         selected_variant()
     );
 
-    let props_rows = vec![
+    let props_rows: &'static [PropRow] = &[
         PropRow {
             name: "variant",
             r#type: "AnimationVariant",

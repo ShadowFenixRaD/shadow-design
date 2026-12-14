@@ -10,7 +10,7 @@ pub fn AccordionPage() -> Element {
     let is_multiple = use_signal(|| false);
     let mut collapsible_open = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "multiple",
             r#type: "bool",
@@ -61,41 +61,7 @@ pub fn AccordionPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Accordion supporting multiple expansion and separated styles
-Accordion {
-    multiple: true,
-    variant: AccordionVariant::Separated,
-    default_value: vec!["mesh-routing".into()],
-
-    AccordionItem { value: "mesh-routing".into(),
-        AccordionControl { icon: Some(IconKind::Radio), "Mesh & P2P Routing" }
-        AccordionPanel {
-            p { "Encrypted peer-to-peer topology management with Noise key exchange." }
-        }
-    }
-
-    AccordionItem { value: "security".into(),
-        AccordionControl { icon: Some(IconKind::Eye), "Cryptographic Security" }
-        AccordionPanel {
-            p { "Tamper-proof Ed25519 and ChaCha20-Poly1305 algorithms." }
-        }
-    }
-
-    AccordionItem { value: "backup".into(), disabled: true,
-        AccordionControl { icon: Some(IconKind::Terminal), "Cluster Snapshot (Disabled)" }
-        AccordionPanel {
-            p { "Module not active on the current node." }
-        }
-    }
-}
-
-// Standalone Collapsible primitive
-Collapsible { open: is_open,
-    p { "Fluid independent collapsible content..." }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Accordion & Collapsible" }
@@ -207,7 +173,7 @@ Collapsible { open: is_open,
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "accordion_1.rs",
                 props: props,
             }
         }

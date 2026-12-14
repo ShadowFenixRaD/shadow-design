@@ -42,7 +42,7 @@ pub fn FormValidationPage() -> Element {
 
     let mut last_submission = use_signal(|| Option::<UserRegistrationModel>::None);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "initial_values",
             r#type: "T: Clone + 'static",
@@ -81,30 +81,7 @@ pub fn FormValidationPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut form = use_form(
-    UserModel { username: "".to_string(), email: "".to_string() },
-    Some(|values: &UserModel| {
-        let mut errs = HashMap::new();
-        if values.username.is_empty() {
-            errs.insert("username".to_string(), "Required field".to_string());
-        }
-        errs
-    }),
-);
-
-// Inside the submit button
-Button {
-    variant: ButtonVariant::Primary,
-    onclick: move |_| {
-        form.submit(|data| {
-            println!("Valid form: {:?}", data);
-        });
-    },
-    "Submit Form"
-}"#
-    .to_string();
-
-    let is_dirty_val = *form.is_dirty.read();
+let is_dirty_val = *form.is_dirty.read();
     let is_valid_val = form.is_valid();
     let current_values = form.read();
 
@@ -227,7 +204,7 @@ Button {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "form_1.rs",
                 props: props,
             }
         }

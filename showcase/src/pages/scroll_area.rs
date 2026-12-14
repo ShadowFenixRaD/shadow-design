@@ -10,7 +10,7 @@ pub fn ScrollAreaPage() -> Element {
     let fade_edges = use_signal(|| true);
     let mut demo_mode = use_signal(|| 0); // 0: Vertical, 1: Horizontal, 2: Both
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "scroll_type",
             r#type: "ScrollType",
@@ -61,18 +61,7 @@ pub fn ScrollAreaPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ScrollArea {
-    scroll_type: ScrollType::Hover,
-    offset_scrollbars: true,
-    fade_edges: true,
-    height: Some("280px".to_string()),
-    div { class: "space-y-2 p-2",
-        // Contenuto scrollabile con micro-scrollbar
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ScrollArea" }
@@ -298,7 +287,7 @@ pub fn ScrollAreaPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "scroll_area_1.rs",
                 props: props,
             }
         }

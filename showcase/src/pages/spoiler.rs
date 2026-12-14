@@ -8,7 +8,7 @@ pub fn SpoilerPage() -> Element {
     let mut selected_height = use_signal(|| 100u32);
     let mut controlled_expanded = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "max_height",
             r#type: "u32",
@@ -53,24 +53,7 @@ pub fn SpoilerPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut is_expanded = use_signal(|| false);
-
-Spoiler {
-    max_height: 120,
-    show_label: "Expand documentation".to_string(),
-    hide_label: "Collapse documentation".to_string(),
-    expanded: Some(is_expanded),
-
-    div { class: "space-y-3 text-sm text-zinc-300 leading-relaxed",
-        p { "Shadow Design integrates an optical containment system with a progressive surface fade gradient." }
-        p { "The mesh network topology spans distributed layers using Kademlia DHT routing..." }
-        p { "All nodes exchange encrypted heartbeats and dynamically update routing tables." }
-        p { "Automatic Reed-Solomon error correction guarantees decentralized quorum persistence." }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Spoiler" }
@@ -156,7 +139,7 @@ Spoiler {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "spoiler_1.rs",
                 props: props,
             }
         }

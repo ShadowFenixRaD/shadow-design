@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn VirtualListPage() -> Element {
     let item_count = 10_000usize;
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "item_count",
             r#type: "usize",
@@ -40,21 +40,7 @@ pub fn VirtualListPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"VirtualList {
-    item_count: 10_000,
-    item_height: 48,
-    height: 360,
-    overscan: 5,
-    render_item: move |idx| rsx! {
-        div { class: "flex items-center justify-between px-4 w-full h-full text-xs font-mono",
-            span { "Record ID: #{idx + 1}" }
-            span { class: "sd-text-accent", "0x{idx * 1337:08X}" }
-        }
-    },
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "VirtualList (VirtualScroll)" }
@@ -93,7 +79,7 @@ pub fn VirtualListPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "virtual_list_1.rs",
                 props: props,
             }
         }

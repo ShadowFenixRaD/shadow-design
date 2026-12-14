@@ -5,7 +5,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn HoverCardPage() -> Element {
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "open_delay",
             r#type: "u32",
@@ -32,33 +32,7 @@ pub fn HoverCardPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"HoverCard {
-    open_delay: 150,
-    close_delay: 200,
-    HoverCardTrigger {
-        span { class: "sd-text-accent font-semibold cursor-pointer underline underline-offset-4",
-            "@shadowfenix"
-        }
-    }
-    HoverCardDropdown {
-        div { class: "flex items-start gap-3.5",
-            Avatar {
-                name: "Shadow Fenix".to_string(),
-                size: AvatarSize::Md,
-            }
-            div { class: "space-y-1.5 flex-1 min-w-0",
-                div { class: "flex items-center justify-between",
-                    h4 { class: "font-bold text-sm text-white", "Shadowfenix RaD" }
-                    Badge { label: "Core Team".to_string(), variant: BadgeVariant::Primary, pill: true }
-                }
-                p { class: "text-xs text-zinc-400", "High-performance component ecosystem for Dioxus 0.7." }
-            }
-        }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "HoverCard" }
@@ -111,7 +85,7 @@ pub fn HoverCardPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "hover_card_1.rs",
                 props: props,
             }
         }

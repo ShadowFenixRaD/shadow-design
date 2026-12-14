@@ -38,7 +38,7 @@ pub fn ActivityFeedPage() -> Element {
         .with_target("source.shadowfenix.net"),
     ]);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "items",
             r#type: "Vec<ActivityEvent>",
@@ -65,16 +65,7 @@ pub fn ActivityFeedPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ActivityFeed {
-    items: events,
-    allow_replies: true,
-    on_reply: move |(id, text)| {
-        println!("New comment on event {id}: {text}");
-    },
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ActivityFeed / ActivityItem" }
@@ -103,7 +94,7 @@ pub fn ActivityFeedPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "activity_feed_1.rs",
                 props: props,
             }
         }

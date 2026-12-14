@@ -23,7 +23,7 @@ pub fn DropzonePage() -> Element {
     });
     let is_loading = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "on_drop",
             r#type: "Option<EventHandler<Vec<FileMetadata>>>",
@@ -56,19 +56,7 @@ pub fn DropzonePage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Dropzone {
-    accept: vec![".png".into(), ".jpg".into(), ".pdf".into()],
-    max_size_bytes: Some(10 * 1024 * 1024), // 10 MB
-    multiple: true,
-    on_drop: move |files: Vec<FileMetadata>| {
-        for f in files {
-            println!("Caricato: {} ({})", f.name, f.format_size());
-        }
-    },
-}"#
-    .to_string();
-
-    let mut last_selected_file = use_signal(|| None::<String>);
+let mut last_selected_file = use_signal(|| None::<String>);
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -148,7 +136,7 @@ pub fn DropzonePage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "dropzone_1.rs",
                 props: props,
             }
         }

@@ -10,7 +10,7 @@ pub fn ContextMenuPage() -> Element {
     let mut show_minimap = use_signal(|| false);
     let mut last_action = use_signal(|| "No action selected".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "ContextMenuTrigger",
             r#type: "Component",
@@ -43,41 +43,7 @@ pub fn ContextMenuPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ContextMenu {
-    ContextMenuTrigger {
-        div { class: "p-12 border border-dashed rounded-xl text-center",
-            "Fai click destro qui dentro"
-        }
-    }
-    ContextMenuContent {
-        ContextMenuItem {
-            label: "Copia".to_string(),
-            icon: Some(IconKind::Copy),
-            shortcut: Some("Ctrl+C".to_string()),
-            onclick: move |_| println!("Copia"),
-        }
-        ContextMenuItem {
-            label: "Taglia".to_string(),
-            shortcut: Some("Ctrl+X".to_string()),
-        }
-        ContextMenuSeparator {}
-        ContextMenuCheckboxItem {
-            label: "Mostra griglia".to_string(),
-            checked: show_grid(),
-            onchange: move |val| show_grid.set(val),
-        }
-        ContextMenuSeparator {}
-        ContextMenuItem {
-            label: "Elimina".to_string(),
-            icon: Some(IconKind::Trash2),
-            danger: true,
-            shortcut: Some("Del".to_string()),
-        }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ContextMenu" }
@@ -154,7 +120,7 @@ pub fn ContextMenuPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "context_menu_1.rs",
                 props: props,
             }
         }

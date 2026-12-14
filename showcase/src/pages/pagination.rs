@@ -14,7 +14,7 @@ pub fn PaginationPage() -> Element {
     let show_controls = use_signal(|| true);
     let is_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "page",
             r#type: "Signal<usize>",
@@ -68,19 +68,7 @@ pub fn PaginationPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut current_page = use_signal(|| 1);
-
-Pagination {
-    page: current_page,
-    total: 12,
-    siblings: 1,
-    boundaries: 1,
-    show_edges: true,
-    size: ControlSize::Md,
-}"#
-    .to_string();
-
-    let current_p = page();
+let current_p = page();
     let records = (1..=4)
         .map(|i| {
             let id = (current_p - 1) * 4 + i;
@@ -238,7 +226,7 @@ Pagination {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "pagination_1.rs",
                 props: props,
             }
         }

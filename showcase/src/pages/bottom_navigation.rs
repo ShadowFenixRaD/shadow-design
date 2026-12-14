@@ -14,7 +14,7 @@ pub fn BottomNavigationPage() -> Element {
     let with_blur = use_signal(|| true);
     let is_vault_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "position",
             r#type: "Option<BottomNavPosition>",
@@ -47,41 +47,7 @@ pub fn BottomNavigationPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"BottomNavigation {
-    position: Some(BottomNavPosition::Fixed),
-    safe_area: true,
-    border: true,
-    blur: true,
-    BottomNavItem {
-        label: "Home".to_string(),
-        icon: SvgIcon::from(IconKind::Box),
-        active: active_tab() == "home",
-        on_click: move |_| active_tab.set("home".to_string()),
-    }
-    BottomNavItem {
-        label: "Radio".to_string(),
-        icon: SvgIcon::from(IconKind::Radio),
-        active: active_tab() == "radio",
-        on_click: move |_| active_tab.set("radio".to_string()),
-    }
-    BottomNavItem {
-        label: "Chat".to_string(),
-        icon: SvgIcon::from(IconKind::MessageSquare),
-        active: active_tab() == "chat",
-        badge: Some("3".to_string()),
-        badge_variant: Some(BadgeVariant::Danger),
-        on_click: move |_| active_tab.set("chat".to_string()),
-    }
-    BottomNavItem {
-        label: "Vault".to_string(),
-        icon: SvgIcon::from(IconKind::Lock),
-        active: active_tab() == "vault",
-        on_click: move |_| active_tab.set("vault".to_string()),
-    }
-}"##
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "BottomNavigation & BottomNavItem" }
@@ -326,7 +292,7 @@ pub fn BottomNavigationPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "bottom_navigation_1.rs",
                 props: props,
             }
         }

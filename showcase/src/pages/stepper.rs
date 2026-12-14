@@ -15,7 +15,7 @@ pub fn StepperPage() -> Element {
     let node_id = use_signal(|| "node-01-rome".to_string());
     let pq_enabled = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "active",
             r#type: "usize",
@@ -48,48 +48,7 @@ pub fn StepperPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"Stepper {
-    active: active_step(),
-    orientation: StepperOrientation::Horizontal,
-    allow_click_completed: true,
-    on_change: move |step| active_step.set(step),
-
-    StepperStep {
-        step: 0,
-        label: "Identity".to_string(),
-        description: Some("HSM Keys & ID".to_string()),
-        icon: Some(SvgIcon::from(IconKind::Key)),
-        div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Step 1 content..."
-        }
-    }
-    StepperStep {
-        step: 1,
-        label: "Mesh Network".to_string(),
-        description: Some("P2P Topology".to_string()),
-        icon: Some(SvgIcon::from(IconKind::Radio)),
-        div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Step 2 content..."
-        }
-    }
-    StepperStep {
-        step: 2,
-        label: "Security".to_string(),
-        description: Some("Post-Quantum ML-KEM".to_string()),
-        icon: Some(SvgIcon::from(IconKind::ShieldCheck)),
-        div { class: "p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]",
-            "Step 3 content..."
-        }
-    }
-    StepperCompleted {
-        div { class: "p-6 rounded-xl bg-white/[0.03] border sd-border-accent text-center",
-            "Node provisioning completed successfully!"
-        }
-    }
-}"##
-    .to_string();
-
-    let total_steps = 3usize;
+let total_steps = 3usize;
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -280,7 +239,7 @@ pub fn StepperPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "stepper_1.rs",
                 props: props,
             }
         }

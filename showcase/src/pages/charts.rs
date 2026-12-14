@@ -94,7 +94,7 @@ pub fn ChartsPage() -> Element {
         cells
     };
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "data",
             r#type: "Vec<ChartDataPoint> | Vec<PieSegment> | ...",
@@ -127,17 +127,7 @@ pub fn ChartsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"AreaChart {
-    data: sample_points,
-    series: sample_series,
-    curve_type: CurveType::Monotone,
-    with_gradient: true,
-    with_dots: true,
-    height: 300,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-5xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Charts & Data Visualization" }
@@ -321,7 +311,7 @@ pub fn ChartsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "charts_1.rs",
                 props: props,
             }
         }

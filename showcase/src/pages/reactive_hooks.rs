@@ -30,7 +30,7 @@ pub fn ReactiveHooksPage() -> Element {
     let scroll = use_window_scroll();
     let (scroll_x, scroll_y) = *scroll.position.read();
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "use_hotkey",
             r#type: "fn(shortcut: &'static str, on_trigger: FnMut())",
@@ -75,24 +75,7 @@ pub fn ReactiveHooksPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Global keyboard shortcut
-use_hotkey("ctrl+k", move || {
-    println!("Opening Command Palette!");
-});
-
-// Debounced search
-let search = use_signal(|| "".to_string());
-let debounced = use_debounced_signal(search, 300);
-
-// Clipboard
-let clipboard = use_clipboard(Some(2000));
-clipboard.copy("Copied text!");
-
-// Reactive Media Query
-let is_desktop = use_media_query("(min-width: 1024px)");"#
-        .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Reactive Hooks & Utilities" }
@@ -214,7 +197,7 @@ let is_desktop = use_media_query("(min-width: 1024px)");"#
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "reactive_hooks_1.rs",
                 props: props,
             }
         }

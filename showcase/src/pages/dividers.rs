@@ -9,7 +9,7 @@ pub fn DividersPage() -> Element {
     let with_label = use_signal(|| true);
     let mut label_text = use_signal(|| "Oggi • Messaggi Crittografati".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "orientation",
             r#type: "Orientation",
@@ -24,13 +24,7 @@ pub fn DividersPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Divider {
-    orientation: Orientation::Horizontal,
-    label: Some("Oggi • 12 Ottobre".to_string()),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Divider & Separatore" }
@@ -114,7 +108,7 @@ pub fn DividersPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "dividers_1.rs",
                 props: props,
             }
         }

@@ -10,7 +10,7 @@ pub fn SwitchPage() -> Element {
     let telemetry = use_signal(|| true);
     let locked_state = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "checked",
             r#type: "Signal<bool>",
@@ -38,16 +38,7 @@ pub fn SwitchPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut is_active = use_signal(|| true);
-
-Switch {
-    checked: is_active,
-    label: "Advanced Telemetry Mode".to_string(),
-    description: "Invia report analitici in tempo reale".to_string(),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Switch / Toggle Component" }
@@ -105,7 +96,7 @@ Switch {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "switch_1.rs",
                 props: props,
             }
         }

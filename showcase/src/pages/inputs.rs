@@ -12,7 +12,7 @@ pub fn InputsPage() -> Element {
     let email = use_signal(|| "".to_string());
     let mut show_password = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Option<Signal<String>>",
@@ -75,19 +75,7 @@ pub fn InputsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut password = use_signal(|| "secret".to_string());
-let mut show_password = use_signal(|| false);
-
-TextInput {
-    value: password,
-    label: "Password".to_string(),
-    input_type: if show_password() { "text".to_string() } else { "password".to_string() },
-    right_icon: Some(if show_password() { IconKind::EyeOff.into() } else { IconKind::Eye.into() }),
-    on_right_icon_click: move |_| show_password.set(!show_password()),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TextInput" }
@@ -153,7 +141,7 @@ TextInput {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "inputs_1.rs",
                 props: props,
             }
 

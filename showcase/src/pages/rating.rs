@@ -15,7 +15,7 @@ pub fn RatingPage() -> Element {
     let is_readonly = use_signal(|| false);
     let is_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Signal<f64>",
@@ -60,32 +60,7 @@ pub fn RatingPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut score = use_signal(|| 4.0);
-let mut half_score = use_signal(|| 3.5);
-
-// Standard Whole Stars
-Rating {
-    value: score,
-    count: 5,
-    fractions: 1,
-}
-
-// Half Stars (0.5 Precision)
-Rating {
-    value: half_score,
-    count: 5,
-    fractions: 2,
-}
-
-// Custom Icon (Flame)
-Rating {
-    value: score,
-    icon: Some(IconKind::Flame),
-    size: 24,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Rating" }
@@ -193,7 +168,7 @@ Rating {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "rating_1.rs",
                 props: props,
             }
         }

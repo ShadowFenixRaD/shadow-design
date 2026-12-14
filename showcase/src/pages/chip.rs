@@ -20,7 +20,7 @@ pub fn ChipPage() -> Element {
     let mut play_size = use_signal(|| ControlSize::Md);
     let play_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "checked",
             r#type: "Option<Signal<bool>>",
@@ -71,32 +71,7 @@ pub fn ChipPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"// Multi-select ChipGroup
-let mut tags = use_signal(|| vec!["rust".to_string(), "dioxus".to_string()]);
-
-ChipGroup {
-    value: tags,
-    multiple: true,
-    variant: Some(ChipVariant::Filled),
-    size: Some(ControlSize::Md),
-
-    Chip { value: "rust".to_string(), "Rust" }
-    Chip { value: "dioxus".to_string(), "Dioxus" }
-    Chip { value: "web".to_string(), "WebAssembly" }
-}
-
-// Standalone Chip
-let mut auto_save = use_signal(|| true);
-
-Chip {
-    checked: auto_save,
-    variant: ChipVariant::Outline,
-    icon: Some(IconKind::Sparkles),
-    "Auto Save"
-}"##
-        .to_string();
-
-    let single_sel_str = single_selected.read().join(", ");
+let single_sel_str = single_selected.read().join(", ");
     let multi_sel_str = multi_selected.read().join(", ");
 
     rsx! {
@@ -114,7 +89,7 @@ Chip {
 
             ShowcaseTabs {
                 props: props,
-                code: code_snippet,
+                snippet: "chip_1.rs",
                 preview: rsx! {
                     div { class: "space-y-8",
                         // Live Playground

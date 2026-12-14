@@ -61,7 +61,7 @@ pub fn SelectPage() -> Element {
         SelectItem::new("CartoonPop", "Cartoon Pop"),
     ];
 
-    let select_props = vec![
+    let select_props: &'static [PropRow] = &[
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
@@ -142,7 +142,7 @@ pub fn SelectPage() -> Element {
         },
     ];
 
-    let multiselect_props = vec![
+    let multiselect_props: &'static [PropRow] = &[
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
@@ -181,7 +181,7 @@ pub fn SelectPage() -> Element {
         },
     ];
 
-    let combobox_props = vec![
+    let combobox_props: &'static [PropRow] = &[
         PropRow {
             name: "data",
             r#type: "Vec<SelectItem>",
@@ -208,7 +208,7 @@ pub fn SelectPage() -> Element {
         },
     ];
 
-    let selectitem_props = vec![
+    let selectitem_props: &'static [PropRow] = &[
         PropRow {
             name: "SelectItem::new(val, lbl)",
             r#type: "fn(&str, &str) -> Self",
@@ -235,47 +235,7 @@ pub fn SelectPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut selected = use_signal(|| Some("dioxus".to_string()));
-let mut multi_selected = use_signal(|| vec!["rust".to_string(), "dioxus".to_string()]);
-let mut combo_val = use_signal(|| "Neon".to_string());
-
-let data = vec![
-    SelectItem::new("dioxus", "Dioxus 0.7")
-        .with_description("Reactive Rust fullstack Wasm framework"),
-    SelectItem::new("actix", "Actix Web")
-        .with_description("High-performance HTTP server"),
-];
-
-// 1. Single select with search and clearable
-Select {
-    data: data.clone(),
-    value: selected,
-    label: Some("Primary Framework".to_string()),
-    searchable: true,
-    clearable: true,
-}
-
-// 2. MultiSelect with chips and display limit
-MultiSelect {
-    data: data.clone(),
-    values: multi_selected,
-    label: Some("Technical Skills".to_string()),
-    searchable: true,
-    clearable: true,
-    creatable: true,
-    max_selected_display: Some(3),
-}
-
-// 3. Editable Combobox with autocomplete
-Combobox {
-    data: data,
-    value: combo_val,
-    label: Some("Preset Search".to_string()),
-    clearable: true,
-}"#
-        .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Select, MultiSelect & Combobox" }
@@ -371,8 +331,8 @@ Combobox {
                         }
                     }
                 },
-                code: code_snippet,
-                props: select_props.clone(),
+                snippet: "select_1.rs",
+                props: select_props,
             }
 
             // Component-Split API Reference (SC-10)

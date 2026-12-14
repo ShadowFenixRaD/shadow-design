@@ -67,7 +67,7 @@ pub fn NavigationMenuPage() -> Element {
         ),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "items",
             r#type: "Vec<NavigationMenuItem>",
@@ -82,13 +82,7 @@ pub fn NavigationMenuPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"NavigationMenu {
-    items: menu_items,
-    on_select: move |link| println!("Navigation: {}", link.title),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "NavigationMenu (Mega-Menu)" }
@@ -113,7 +107,7 @@ pub fn NavigationMenuPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "navigation_menu_1.rs",
                 props: props,
             }
         }

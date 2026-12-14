@@ -11,7 +11,7 @@ pub fn ProgressPage() -> Element {
     let is_indeterminate = use_signal(|| false);
     let show_label = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "f32",
@@ -44,15 +44,7 @@ pub fn ProgressPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ProgressBar {
-    value: 68.0,
-    size: ProgressSize::Md,
-    variant: ProgressVariant::Primary,
-    show_label: true,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Progress & Progress Bar" }
@@ -151,7 +143,7 @@ pub fn ProgressPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "progress_1.rs",
                 props: props,
             }
         }

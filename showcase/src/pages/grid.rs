@@ -12,7 +12,7 @@ pub fn GridPage() -> Element {
     let mut selected_justify = use_signal(|| GridJustify::Start);
     let mut simple_cols = use_signal(|| 3u8);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "gutter",
             r#type: "GridSpacing",
@@ -69,30 +69,7 @@ pub fn GridPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// --- Grid a 12 Colonne Responsive ---
-Grid {
-    gutter: GridSpacing::Md,
-    align: GridAlign::Stretch,
-    GridCol { span: 12, md: 8,
-        div { class: "p-4 rounded-xl bg-white/[0.04] border sd-border-accent sd-text-accent-bright", "Colonna Principale (Span 8 su Desktop)" }
-    }
-    GridCol { span: 12, md: 4,
-        div { class: "p-4 rounded-xl bg-zinc-900/60 border border-white/10 text-zinc-300", "Sidebar Laterale (Span 4 su Desktop)" }
-    }
-}
-
-// --- SimpleGrid a Colonne Equivalenti ---
-SimpleGrid {
-    cols: 3,
-    spacing: GridSpacing::Md,
-    sm: 1, md: 2, lg: 3,
-    div { class: "p-4 rounded-xl bg-zinc-900/60 border border-white/10", "Card A" }
-    div { class: "p-4 rounded-xl bg-zinc-900/60 border border-white/10", "Card B" }
-    div { class: "p-4 rounded-xl bg-zinc-900/60 border border-white/10", "Card C" }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Grid & SimpleGrid" }
@@ -238,7 +215,7 @@ SimpleGrid {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "grid_1.rs",
                 props: props,
             }
         }

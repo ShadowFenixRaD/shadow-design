@@ -10,7 +10,7 @@ pub fn DatePickerPage() -> Element {
     let range_start = use_signal(|| Some(Date::new(2026, 10, 15)));
     let range_end = use_signal(|| Some(Date::new(2026, 10, 28)));
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Option<Signal<Option<Date>>>",
@@ -43,22 +43,7 @@ pub fn DatePickerPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut date = use_signal(|| Some(Date::new(2026, 10, 22)));
-
-// Single Date
-DatePicker {
-    value: date,
-    placeholder: "Pick a due date".to_string(),
-}
-
-// Date Range
-DateRangePicker {
-    start_date: range_start,
-    end_date: range_end,
-}"#
-    .to_string();
-
-    let display_single = match *selected_date.read() {
+let display_single = match *selected_date.read() {
         Some(d) => format!("{} (Day of week: {})", d.format_iso(), d.day_of_week()),
         None => "No date".to_string(),
     };
@@ -122,7 +107,7 @@ DateRangePicker {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "date_picker_1.rs",
                 props: props,
             }
         }

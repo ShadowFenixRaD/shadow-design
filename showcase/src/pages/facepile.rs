@@ -18,7 +18,7 @@ pub fn FacepilePage() -> Element {
         PersonaProps::new("Davide").with_role("Research").with_status(PresenceStatus::Offline),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "personas",
             r#type: "Vec<PersonaProps>",
@@ -51,16 +51,7 @@ pub fn FacepilePage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Facepile {
-    personas: sample_personas,
-    max_displayable: 4,
-    size: AvatarSize::Md,
-    show_presence: true,
-    on_add_click: move |_| println!("Add member"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Facepile" }
@@ -91,7 +82,7 @@ pub fn FacepilePage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "facepile_1.rs",
                 props: props,
             }
         }

@@ -6,7 +6,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn NavbarDemoPage() -> Element {
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "brand",
             r#type: "Option<Element>",
@@ -45,26 +45,7 @@ pub fn NavbarDemoPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Navbar {
-    brand: rsx! {
-        div { class: "flex items-center gap-2",
-            TerminalIcon { size: 18 }
-            span { class: "font-bold text-white tracking-tight", "AppStudio" }
-        }
-    },
-    div { class: "flex items-center gap-4 text-xs font-medium text-zinc-300",
-        span { class: "hover:text-white cursor-pointer transition-colors", "Dashboard" }
-        span { class: "hover:text-white cursor-pointer transition-colors", "Projects" }
-        Button {
-            size: ButtonSize::Sm,
-            variant: ButtonVariant::Primary,
-            "Sign In"
-        }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Navbar" }
@@ -105,7 +86,7 @@ pub fn NavbarDemoPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "navbar_1.rs",
                 props: props,
             }
         }

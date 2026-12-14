@@ -8,7 +8,7 @@ pub fn AlertsPage() -> Element {
     let mut selected_variant = use_signal(|| AlertVariant::Info);
     let mut alert_visible = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "title",
             r#type: "Option<String>",
@@ -29,15 +29,7 @@ pub fn AlertsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Alert {
-    title: "Aggiornamento Disponibile".to_string(),
-    variant: AlertVariant::Info,
-    on_close: move |_| println!("Alert chiuso!"),
-    "Dioxus version 0.7.1 is now supported."
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Alert" }
@@ -85,7 +77,7 @@ pub fn AlertsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "alerts_1.rs",
                 props: props,
             }
 

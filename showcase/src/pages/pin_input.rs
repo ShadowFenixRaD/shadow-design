@@ -19,7 +19,7 @@ pub fn PinInputPage() -> Element {
     let play_error = use_signal(|| false);
     let mut play_size = use_signal(|| ControlSize::Md);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Signal<String>",
@@ -94,22 +94,7 @@ pub fn PinInputPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut otp_code = use_signal(String::new);
-
-PinInput {
-    value: otp_code,
-    length: 6,
-    numeric_only: true,
-    mask: false,
-    size: ControlSize::Md,
-    auto_focus: true,
-    on_complete: move |code: String| {
-        println!("OTP code completed: {}", code);
-    },
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "PinInput / InputOTP" }
@@ -124,7 +109,7 @@ PinInput {
 
             ShowcaseTabs {
                 props: props,
-                code: code_snippet,
+                snippet: "pin_input_1.rs",
                 preview: rsx! {
                     div { class: "space-y-8",
                         Card {

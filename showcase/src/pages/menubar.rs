@@ -11,7 +11,7 @@ pub fn MenubarPage() -> Element {
     let mut show_metrics = use_signal(|| true);
     let mut show_minimap = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "border",
             r#type: "bool",
@@ -26,45 +26,7 @@ pub fn MenubarPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"Menubar {
-    border: true,
-    MenubarMenu {
-        id: Some("file".to_string()),
-        MenubarTrigger { "File" }
-        MenubarContent {
-            MenubarItem {
-                label: Some("New File".to_string()),
-                shortcut: Some("Ctrl+N".to_string()),
-                icon: Some(SvgIcon::from(IconKind::Code)),
-                on_click: move |_| println!("New file!"),
-            }
-            MenubarItem {
-                label: Some("Save".to_string()),
-                shortcut: Some("Ctrl+S".to_string()),
-                on_click: move |_| println!("Save!"),
-            }
-            MenubarSeparator {}
-            MenubarItem {
-                label: Some("Exit".to_string()),
-                shortcut: Some("Alt+F4".to_string()),
-            }
-        }
-    }
-    MenubarMenu {
-        id: Some("view".to_string()),
-        MenubarTrigger { "View" }
-        MenubarContent {
-            MenubarItem {
-                label: Some("Terminal".to_string()),
-                checked: Some(true),
-                shortcut: Some("Ctrl+`".to_string()),
-            }
-        }
-    }
-}"##
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Menubar & CommandBar" }
@@ -269,7 +231,7 @@ pub fn MenubarPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "menubar_1.rs",
                 props: props,
             }
         }

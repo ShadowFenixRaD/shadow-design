@@ -18,7 +18,7 @@ pub fn OverflowSetPage() -> Element {
         ToolbarAction::new("trash", "Delete").with_icon(IconKind::Trash2).with_danger(true),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "items",
             r#type: "Vec<ToolbarAction>",
@@ -45,14 +45,7 @@ pub fn OverflowSetPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ResponsiveToolbar {
-    items: toolbar_actions,
-    max_visible: Some(4),
-    on_action: move |id| println!("Action: {id}"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "OverflowSet / ResponsiveToolbar" }
@@ -103,7 +96,7 @@ pub fn OverflowSetPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "overflow_set_1.rs",
                 props: props,
             }
         }

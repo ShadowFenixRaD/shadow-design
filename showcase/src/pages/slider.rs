@@ -12,7 +12,7 @@ pub fn SliderPage() -> Element {
     let is_disabled = use_signal(|| false);
     let show_tooltip = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Signal<f64> | Signal<(f64, f64)>",
@@ -57,34 +57,7 @@ pub fn SliderPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut volume = use_signal(|| 45.0);
-let mut price_range = use_signal(|| (20.0, 75.0));
-
-// Cursore Singolo con tacche
-Slider {
-    label: "Volume Audio".to_string(),
-    value: volume,
-    min: 0.0,
-    max: 100.0,
-    step: 5.0,
-    marks: vec![
-        SliderMark::new(0.0, "Mute"),
-        SliderMark::new(50.0, "50%"),
-        SliderMark::new(100.0, "Max"),
-    ],
-}
-
-// Cursore Doppio Range (Min..Max)
-RangeSlider {
-    label: "Filtro Prezzo (€)".to_string(),
-    value: price_range,
-    min: 0.0,
-    max: 100.0,
-    step: 1.0,
-}"#
-    .to_string();
-
-    let marks = vec![
+let marks = vec![
         SliderMark::new(0.0, "0%"),
         SliderMark::new(25.0, "25%"),
         SliderMark::new(50.0, "50%"),
@@ -163,7 +136,7 @@ RangeSlider {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "slider_1.rs",
                 props: props,
             }
         }

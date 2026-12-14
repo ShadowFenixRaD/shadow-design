@@ -49,7 +49,7 @@ if __name__ == "__main__":
     print(f"Generated Key: {key}")"#
     .to_string();
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "code",
             r#type: "String",
@@ -88,16 +88,7 @@ if __name__ == "__main__":
         },
     ];
 
-    let code_snippet = r##"CodeBlock {
-    code: r#"fn main() { println!("Hello from Shadow Design!"); }"#.to_string(),
-    language: "rust".to_string(),
-    filename: Some("main.rs".to_string()),
-    with_line_numbers: true,
-    highlight_lines: vec![1],
-}"##
-    .to_string();
-
-    let cur_code = match selected_lang.read().as_str() {
+let cur_code = match selected_lang.read().as_str() {
         "javascript" => js_sample,
         "python" => py_sample,
         _ => rust_sample,
@@ -152,7 +143,7 @@ if __name__ == "__main__":
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "code_highlight_2.rs",
                 props: props,
             }
         }

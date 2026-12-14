@@ -19,7 +19,7 @@ pub fn CardsPage() -> Element {
     let enable_glow = use_signal(|| false);
     let with_max_height = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "id",
             r#type: "Option<String>",
@@ -124,29 +124,7 @@ pub fn CardsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Card {
-    title: Some("Mesh Node Cluster".to_string()),
-    subtitle: Some("Encrypted P2P network topology".to_string()),
-    variant: CardVariant::Interactive,
-    shadow: CardShadow::Lg,
-    hover_glow: true,
-    avatar: rsx! {
-        Avatar { name: Some("Shadow Core".to_string()), size: AvatarSize::Md, status: PresenceStatus::Online }
-    },
-    progress: Some(82.0),
-    buttons: rsx! {
-        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Connect" }
-        Button { size: ButtonSize::Sm, variant: ButtonVariant::Secondary, "Details" }
-    },
-    image: Some("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80".to_string()),
-    footer: rsx! {
-        span { class: "text-zinc-500", "Last synced 2 minutes ago" }
-    },
-    p { class: "text-xs text-zinc-300", "Kyber-1024 synchronization node active." }
-}"#
-        .to_string();
-
-    let max_h_class = if with_max_height() { "max-h-[420px]" } else { "" };
+let max_h_class = if with_max_height() { "max-h-[420px]" } else { "" };
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -292,7 +270,7 @@ pub fn CardsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "cards_1.rs",
                 props: props,
             }
 

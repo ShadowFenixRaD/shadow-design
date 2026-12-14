@@ -10,7 +10,7 @@ pub struct PropRow {
 }
 
 #[component]
-pub fn PropsTable(rows: Vec<PropRow>) -> Element {
+pub fn PropsTable(rows: &'static [PropRow]) -> Element {
     rsx! {
         Table {
             hoverable: true,
@@ -24,7 +24,7 @@ pub fn PropsTable(rows: Vec<PropRow>) -> Element {
                 }
             }
             TableBody {
-                for row in rows {
+                for row in rows.iter() {
                     TableRow {
                         TableCell { class: "font-mono sd-text-accent font-medium", "{row.name}" }
                         TableCell { class: "font-mono text-zinc-400", "{row.r#type}" }

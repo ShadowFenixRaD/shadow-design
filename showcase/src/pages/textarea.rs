@@ -14,7 +14,7 @@ pub fn TextareaPage() -> Element {
     let readonly_text = use_signal(|| "This field is readonly and cannot be edited.".to_string());
     let disabled_text = use_signal(|| "Content locked by system.".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Option<Signal<String>>",
@@ -95,41 +95,7 @@ pub fn TextareaPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut bio = use_signal(|| "Initial text...".to_string());
-let mut log_message = use_signal(String::new);
-let mut note_resize = use_signal(String::new);
-
-// 1. Standard Textarea with character counter and clearable button
-Textarea {
-    value: bio,
-    label: Some("User Biography".to_string()),
-    placeholder: Some("Describe your work...".to_string()),
-    show_count: true,
-    max_length: Some(250),
-    clearable: true,
-}
-
-// 2. AutoResizeTextarea with dynamic vertical expansion
-AutoResizeTextarea {
-    value: log_message,
-    label: Some("System Log Notes".to_string()),
-    placeholder: Some("Type to see automatic row expansion...".to_string()),
-    min_rows: 2,
-    max_rows: Some(6),
-    clearable: true,
-}
-
-// 3. Textarea with manual width and height resize handles
-Textarea {
-    value: note_resize,
-    label: Some("Manually Resizable Notes".to_string()),
-    resize_width: true,
-    resize_height: true,
-    min_rows: 3,
-}"#
-    .to_string();
-
-    let bio_chars = bio().chars().count();
+let bio_chars = bio().chars().count();
     let auto_lines = auto_note().lines().count().max(1);
 
     rsx! {
@@ -201,7 +167,7 @@ Textarea {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "textarea_1.rs",
                 props: props,
             }
 

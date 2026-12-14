@@ -10,7 +10,7 @@ pub fn IndicatorPage() -> Element {
     let mut selected_color = use_signal(|| IndicatorColor::Violet);
     let mut processing = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "position",
             r#type: "IndicatorPosition",
@@ -43,18 +43,7 @@ pub fn IndicatorPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Indicator {
-    position: IndicatorPosition::TopEnd,
-    color: IndicatorColor::Violet,
-    processing: true,
-    Avatar {
-        name: "Shadow Fenix".to_string(),
-        size: AvatarSize::Md,
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Indicator" }
@@ -162,7 +151,7 @@ pub fn IndicatorPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "indicator_1.rs",
                 props: props,
             }
         }

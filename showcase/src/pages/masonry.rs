@@ -26,7 +26,7 @@ pub fn MasonryPage() -> Element {
             .with_subtitle("SLA telemetry emerald green"),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "items",
             r#type: "Vec<MasonryItem>",
@@ -53,15 +53,7 @@ pub fn MasonryPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ImageList {
-    items: sample_items,
-    cols: ResponsiveCols::responsive(1, 2, 3, 3, 3),
-    gap: ComponentSpacing::Sm,
-    with_lightbox: true,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "MasonryGrid & ImageList" }
@@ -81,7 +73,7 @@ pub fn MasonryPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "masonry_1.rs",
                 props: props,
             }
         }

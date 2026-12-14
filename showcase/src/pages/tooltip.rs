@@ -5,7 +5,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn TooltipPage() -> Element {
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "content",
             r#type: "String",
@@ -27,18 +27,7 @@ pub fn TooltipPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Tooltip {
-    content: "Copy command to clipboard".to_string(),
-    position: TooltipPosition::Top,
-    Button {
-        variant: ButtonVariant::Secondary,
-        left_icon: rsx! { CopyIcon { size: 14 } },
-        "Copia"
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Tooltip Component" }
@@ -84,7 +73,7 @@ pub fn TooltipPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "tooltip_1.rs",
                 props: props,
             }
         }

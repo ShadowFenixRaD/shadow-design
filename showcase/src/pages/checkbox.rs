@@ -13,7 +13,7 @@ pub fn CheckboxPage() -> Element {
     let disabled_active = use_signal(|| true);
     let mut custom_glow = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "checked",
             r#type: "Option<Signal<bool>>",
@@ -64,18 +64,7 @@ pub fn CheckboxPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut is_accepted = use_signal(|| true);
-
-Checkbox {
-    checked: is_accepted,
-    size: CheckboxSize::Md,
-    label: "Accept terms and conditions".to_string(),
-    description: "Required to activate your production account".to_string(),
-    glow: Some(true),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Checkbox Component" }
@@ -181,7 +170,7 @@ Checkbox {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "checkbox_1.rs",
                 props: props
             }
         }

@@ -10,7 +10,7 @@ pub fn ResizablePage() -> Element {
     let mut panel_1_size = use_signal(|| 35.0);
     let mut panel_2_size = use_signal(|| 65.0);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "ResizablePanelGroup",
             r#type: "Component",
@@ -43,20 +43,7 @@ pub fn ResizablePage() -> Element {
         },
     ];
 
-    let code_snippet = r#"ResizablePanelGroup {
-    direction: ResizableDirection::Horizontal,
-    on_resize: move |pct| println!("Panel 1 size: {pct:.1}%"),
-    ResizablePanel { default_size: 35.0, min_size: 20.0, max_size: 70.0,
-        div { "Navigation sidebar" }
-    }
-    ResizableHandle { with_handle: true }
-    ResizablePanel { default_size: 65.0, min_size: 30.0,
-        div { "Main workspace area" }
-    }
-}"#
-    .to_string();
-
-    let is_horiz = *current_direction.read() == ResizableDirection::Horizontal;
+let is_horiz = *current_direction.read() == ResizableDirection::Horizontal;
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -135,7 +122,7 @@ pub fn ResizablePage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "resizable_1.rs",
                 props: props,
             }
         }
