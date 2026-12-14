@@ -2,7 +2,17 @@ use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
+use crate::components::demo::VariantGrid;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+
+fn option_btn_class(active: bool, pad_x: &'static str) -> String {
+    let state = if active {
+        "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold"
+    } else {
+        "bg-zinc-900 border-zinc-800 text-zinc-400"
+    };
+    format!("{pad_x} py-1 rounded text-xs border transition-colors {state}")
+}
 
 #[component]
 pub fn ListsPage() -> Element {
@@ -102,10 +112,14 @@ rsx! {
                                 } else {
                                     None
                                 },
-                                ListItem { "Distributed Zero-Trust architecture" }
-                                ListItem { "Cryptographic verification of Ed25519 signatures" }
-                                ListItem { "Low-latency dynamic mesh routing" }
-                                ListItem { "Temporary P2P channels with zero-residual erasure" }
+                                for item in [
+                                    "Distributed Zero-Trust architecture",
+                                    "Cryptographic verification of Ed25519 signatures",
+                                    "Low-latency dynamic mesh routing",
+                                    "Temporary P2P channels with zero-residual erasure",
+                                ] {
+                                    ListItem { "{item}" }
+                                }
                             }
                         }
 
@@ -117,23 +131,18 @@ rsx! {
                             div { class: "space-y-1.5",
                                 label { class: "text-xs font-mono text-zinc-400", "List Type" }
                                 div { class: "flex gap-2",
-                                    button {
-                                        class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Unordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
-                                        onclick: move |_| {
-                                            list_type.set(ListType::Unordered);
-                                            marker.set(ListMarker::Disc);
-                                        },
-                                        "Unordered (ul)"
-                                    }
-                                    button {
-                                        class: format!("px-3 py-1 rounded text-xs border transition-colors {}",
-                                            if list_type() == ListType::Ordered { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
-                                        onclick: move |_| {
-                                            list_type.set(ListType::Ordered);
-                                            marker.set(ListMarker::Decimal);
-                                        },
-                                        "Ordered (ol)"
+                                    for (lt, default_marker, lbl) in [
+                                        (ListType::Unordered, ListMarker::Disc, "Unordered (ul)"),
+                                        (ListType::Ordered, ListMarker::Decimal, "Ordered (ol)"),
+                                    ] {
+                                        button {
+                                            class: option_btn_class(list_type() == lt, "px-3"),
+                                            onclick: move |_| {
+                                                list_type.set(lt);
+                                                marker.set(default_marker);
+                                            },
+                                            "{lbl}"
+                                        }
                                     }
                                 }
                             }
@@ -153,8 +162,7 @@ rsx! {
                                         (ListMarker::Custom, "Custom"),
                                     ] {
                                         button {
-                                            class: format!("px-2 py-1 rounded text-xs border transition-colors {}",
-                                                if marker() == m { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            class: option_btn_class(marker() == m, "px-2"),
                                             onclick: move |_| marker.set(m),
                                             "{lbl}"
                                         }
@@ -168,8 +176,7 @@ rsx! {
                                 div { class: "flex gap-2",
                                     for (sp, lbl) in [(ListSpacing::Xs, "Xs"), (ListSpacing::Sm, "Sm"), (ListSpacing::Md, "Md"), (ListSpacing::Lg, "Lg"), (ListSpacing::Xl, "Xl")] {
                                         button {
-                                            class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if spacing() == sp { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            class: option_btn_class(spacing() == sp, "px-2.5"),
                                             onclick: move |_| spacing.set(sp),
                                             "{lbl}"
                                         }
@@ -183,8 +190,7 @@ rsx! {
                                 div { class: "flex gap-2",
                                     for (sz, lbl) in [(ListSize::Xs, "Xs"), (ListSize::Sm, "Sm"), (ListSize::Md, "Md"), (ListSize::Lg, "Lg"), (ListSize::Xl, "Xl")] {
                                         button {
-                                            class: format!("px-2.5 py-1 rounded text-xs border transition-colors {}",
-                                                if size() == sz { "bg-white/[0.08] sd-border-accent sd-text-accent-bright font-semibold" } else { "bg-zinc-900 border-zinc-800 text-zinc-400" }),
+                                            class: option_btn_class(size() == sz, "px-2.5"),
                                             onclick: move |_| size.set(sz),
                                             "{lbl}"
                                         }
@@ -194,16 +200,12 @@ rsx! {
 
                             // Orientation & Center
                             div { class: "flex gap-4 pt-2 border-t border-white/[0.06]",
-                                Checkbox {
-                                    checked: is_horizontal,
-                                    label: "Horizontal".to_string(),
-                                    size: CheckboxSize::Sm,
-                                }
-
-                                Checkbox {
-                                    checked: center,
-                                    label: "Center Align".to_string(),
-                                    size: CheckboxSize::Sm,
+                                for (sig, lbl) in [(is_horizontal, "Horizontal"), (center, "Center Align")] {
+                                    Checkbox {
+                                        checked: sig,
+                                        label: lbl.to_string(),
+                                        size: CheckboxSize::Sm,
+                                    }
                                 }
 
                                 Checkbox {
@@ -229,7 +231,7 @@ rsx! {
                 Heading { order: HeadingOrder::H3, "Nested Sub-lists & Use Cases" }
                 Text { dimmed: true, size: TextSize::Sm, "Lists support automatic nesting with native indentation." }
 
-                div { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
+                VariantGrid { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
                     // Sub-list example
                     div { class: "p-6 rounded-xl sd-surface border border-white/[0.08] space-y-3",
                         div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Tree Hierarchy" }
@@ -242,15 +244,17 @@ rsx! {
                                 List {
                                     list_type: ListType::Unordered,
                                     marker: Some(ListMarker::Circle),
-                                    ListItem { "Peer Alpha (Channel 12)" }
-                                    ListItem { "Peer Beta (Channel 14)" }
+                                    for peer in ["Peer Alpha (Channel 12)", "Peer Beta (Channel 14)"] {
+                                        ListItem { "{peer}" }
+                                    }
                                     ListItem {
                                         "IoT Sub-cluster"
                                         List {
                                             list_type: ListType::Unordered,
                                             marker: Some(ListMarker::Square),
-                                            ListItem { "Mesh Sensor #1" }
-                                            ListItem { "Mesh Sensor #2" }
+                                            for sensor in ["Mesh Sensor #1", "Mesh Sensor #2"] {
+                                                ListItem { "{sensor}" }
+                                            }
                                         }
                                     }
                                 }
@@ -264,21 +268,16 @@ rsx! {
                         div { class: "text-xs font-semibold sd-text-accent font-mono uppercase tracking-wider", "Individual Item Icons" }
                         List {
                             spacing: ListSpacing::Md,
-                            ListItem {
-                                icon: rsx! { CheckCircleIcon { class: "w-4 h-4 text-emerald-400" } },
-                                "Connection established successfully (TLS 1.3)"
-                            }
-                            ListItem {
-                                icon: rsx! { AlertTriangleIcon { class: "w-4 h-4 text-amber-400" } },
-                                "Detected latency exceeding 45ms"
-                            }
-                            ListItem {
-                                icon: rsx! { FlameIcon { class: "w-4 h-4 text-rose-400" } },
-                                "Node flagged for thermal overload"
-                            }
-                            ListItem {
-                                icon: rsx! { ShieldIcon { class: "w-4 h-4 text-cyan-400" } },
-                                "Biometric signature validated by ShadowID"
+                            for (kind, color_cls, text) in [
+                                (IconKind::CheckCircle, "text-emerald-400", "Connection established successfully (TLS 1.3)"),
+                                (IconKind::AlertTriangle, "text-amber-400", "Detected latency exceeding 45ms"),
+                                (IconKind::Flame, "text-rose-400", "Node flagged for thermal overload"),
+                                (IconKind::Shield, "text-cyan-400", "Biometric signature validated by ShadowID"),
+                            ] {
+                                ListItem {
+                                    icon: rsx! { Icon { kind, class: "w-4 h-4 {color_cls}" } },
+                                    "{text}"
+                                }
                             }
                         }
                     }

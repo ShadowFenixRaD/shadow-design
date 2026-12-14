@@ -2,7 +2,17 @@ use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
+use crate::components::demo::{DemoSection, VariantGrid};
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+
+struct NavVariantSpec {
+    label: &'static str,
+    desc: Option<&'static str>,
+    icon: Option<IconKind>,
+    active: bool,
+    badge: Option<(&'static str, BadgeVariant)>,
+    disabled: bool,
+}
 
 #[component]
 pub fn NavLinkPage() -> Element {
@@ -91,64 +101,37 @@ rsx! {
                             div { class: "flex items-center gap-3 flex-wrap",
                                 span { class: "text-zinc-400 uppercase tracking-wider text-[10px]", "Active Item:" }
                                 div { class: "flex flex-wrap gap-1.5",
-                                    button {
-                                        r#type: "button",
-                                        class: if active_id() == "dashboard" {
-                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
-                                        } else {
-                                            "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
-                                        },
-                                        onclick: move |_| active_id.set("dashboard".to_string()),
-                                        "Dashboard"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if active_id() == "analytics" {
-                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
-                                        } else {
-                                            "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
-                                        },
-                                        onclick: move |_| active_id.set("analytics".to_string()),
-                                        "Analytics"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if active_id() == "mesh" {
-                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
-                                        } else {
-                                            "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
-                                        },
-                                        onclick: move |_| active_id.set("mesh".to_string()),
-                                        "Mesh Nodes"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if active_id() == "security" {
-                                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
-                                        } else {
-                                            "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
-                                        },
-                                        onclick: move |_| active_id.set("security".to_string()),
-                                        "Security"
+                                    for (id, label) in [
+                                        ("dashboard", "Dashboard"),
+                                        ("analytics", "Analytics"),
+                                        ("mesh", "Mesh Nodes"),
+                                        ("security", "Security"),
+                                    ] {
+                                        button {
+                                            r#type: "button",
+                                            class: if active_id() == id {
+                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer transition-colors"
+                                            } else {
+                                                "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] hover:bg-white/[0.08] cursor-pointer transition-colors"
+                                            },
+                                            onclick: move |_| active_id.set(id.to_string()),
+                                            "{label}"
+                                        }
                                     }
                                 }
                             }
 
                             div { class: "flex items-center gap-4 flex-wrap",
-                                Checkbox {
-                                    checked: with_desc,
-                                    label: Some("Show Descriptions".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: with_badge,
-                                    label: Some("Show Counter Badges".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: is_disabled,
-                                    label: Some("Disable Security".to_string()),
-                                    size: CheckboxSize::Sm,
+                                for (sig, label) in [
+                                    (with_desc, "Show Descriptions"),
+                                    (with_badge, "Show Counter Badges"),
+                                    (is_disabled, "Disable Security"),
+                                ] {
+                                    Checkbox {
+                                        checked: sig,
+                                        label: Some(label.to_string()),
+                                        size: CheckboxSize::Sm,
+                                    }
                                 }
                             }
                         }
@@ -198,18 +181,16 @@ rsx! {
                                             default_opened: true,
                                             on_click: move |_| active_id.set("mesh".to_string()),
                                             // Nested submenus
-                                            NavLink {
-                                                label: "Cluster EU-North #01".to_string(),
-                                                badge: Some("ONLINE".to_string()),
-                                                badge_variant: Some(BadgeVariant::Success),
-                                            }
-                                            NavLink {
-                                                label: "Cluster US-East #02".to_string(),
-                                                badge: Some("SYNC".to_string()),
-                                                badge_variant: Some(BadgeVariant::Warning),
-                                            }
-                                            NavLink {
-                                                label: "HSM Edge Gateway".to_string(),
+                                            for (label, badge, variant) in [
+                                                ("Cluster EU-North #01", Some("ONLINE"), Some(BadgeVariant::Success)),
+                                                ("Cluster US-East #02", Some("SYNC"), Some(BadgeVariant::Warning)),
+                                                ("HSM Edge Gateway", None, None),
+                                            ] {
+                                                NavLink {
+                                                    label: label.to_string(),
+                                                    badge: badge.map(str::to_string),
+                                                    badge_variant: variant,
+                                                }
                                             }
                                         }
                                         NavLink {
@@ -244,11 +225,15 @@ rsx! {
                             div { class: "p-6 rounded-2xl sd-surface border border-white/[0.08] space-y-4 text-xs font-mono w-full",
                                 div { class: "sd-text-accent font-bold uppercase tracking-wider text-[11px]", "Visual Features & Interaction" }
                                 ul { class: "space-y-2.5 text-zinc-300",
-                                    li { "• Left neon indicator with coordinated specular glow." }
-                                    li { "• Collapsible submenus with connective left junction line." }
-                                    li { "• Horizontally aligned trailing actions (counter badge and rotating chevron)." }
-                                    li { "• Fluid 180° transition for header and 90° for submenu on click." }
-                                    li { "• Semantic accessibility with native `aria-current=\"page\"` support." }
+                                    for feat in [
+                                        "• Left neon indicator with coordinated specular glow.",
+                                        "• Collapsible submenus with connective left junction line.",
+                                        "• Horizontally aligned trailing actions (counter badge and rotating chevron).",
+                                        "• Fluid 180° transition for header and 90° for submenu on click.",
+                                        "• Semantic accessibility with native `aria-current=\"page\"` support.",
+                                    ] {
+                                        li { "{feat}" }
+                                    }
                                 }
                                 div { class: "p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.04] space-y-1.5",
                                     div { class: "text-zinc-500 text-[10px] uppercase tracking-wider", "Current Reactive State:" }
@@ -264,47 +249,38 @@ rsx! {
             }
 
             // Visual Catalog
-            Card {
-                title: "Variants & Graphic Combinations".to_string(),
-                subtitle: "Comparative gallery of all NavLink component configurations".to_string(),
-                div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
-                    div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
-                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "Simple & Standard" }
-                        NavLink {
-                            label: "General Overview".to_string(),
-                        }
-                        NavLink {
-                            label: "Active Dashboard".to_string(),
-                            active: true,
-                        }
-                    }
-
-                    div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
-                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "With Icon & Description" }
-                        NavLink {
-                            label: "Hardware Encryption".to_string(),
-                            description: Some("FIPS 140-3 HSM Module".to_string()),
-                            icon: SvgIcon::from(IconKind::Lock),
-                        }
-                    }
-
-                    div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
-                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "With Counter Badge" }
-                        NavLink {
-                            label: "System Notifications".to_string(),
-                            icon: SvgIcon::from(IconKind::AlertCircle),
-                            badge: Some("8 NEW".to_string()),
-                            badge_variant: Some(BadgeVariant::Danger),
-                        }
-                    }
-
-                    div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
-                        span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "Disabled State" }
-                        NavLink {
-                            label: "Limited Root Access".to_string(),
-                            description: Some("Administrative privileges required".to_string()),
-                            icon: SvgIcon::from(IconKind::Shield),
-                            disabled: true,
+            DemoSection {
+                title: "Variants & Graphic Combinations",
+                subtitle: "Comparative gallery of all NavLink component configurations",
+                VariantGrid { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
+                    for (heading, items) in [
+                        ("Simple & Standard", &[
+                            NavVariantSpec { label: "General Overview", desc: None, icon: None, active: false, badge: None, disabled: false },
+                            NavVariantSpec { label: "Active Dashboard", desc: None, icon: None, active: true, badge: None, disabled: false },
+                        ][..]),
+                        ("With Icon & Description", &[
+                            NavVariantSpec { label: "Hardware Encryption", desc: Some("FIPS 140-3 HSM Module"), icon: Some(IconKind::Lock), active: false, badge: None, disabled: false },
+                        ][..]),
+                        ("With Counter Badge", &[
+                            NavVariantSpec { label: "System Notifications", desc: None, icon: Some(IconKind::AlertCircle), active: false, badge: Some(("8 NEW", BadgeVariant::Danger)), disabled: false },
+                        ][..]),
+                        ("Disabled State", &[
+                            NavVariantSpec { label: "Limited Root Access", desc: Some("Administrative privileges required"), icon: Some(IconKind::Shield), active: false, badge: None, disabled: true },
+                        ][..]),
+                    ] {
+                        div { class: "p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2",
+                            span { class: "text-[10px] font-mono text-zinc-500 uppercase tracking-wider block", "{heading}" }
+                            for item in items {
+                                NavLink {
+                                    label: item.label.to_string(),
+                                    description: item.desc.map(str::to_string),
+                                    icon: item.icon.map(SvgIcon::from),
+                                    active: item.active,
+                                    badge: item.badge.map(|(b, _)| b.to_string()),
+                                    badge_variant: item.badge.map(|(_, v)| v),
+                                    disabled: item.disabled,
+                                }
+                            }
                         }
                     }
                 }

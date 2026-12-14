@@ -5,6 +5,16 @@ use shadow_design::prelude::*;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
+fn StepPanel(heading: &'static str, children: Element) -> Element {
+    rsx! {
+        div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
+            div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "{heading}" }
+            {children}
+        }
+    }
+}
+
+#[component]
 pub fn StepperPage() -> Element {
     let mut active_step = use_signal(|| 0usize);
     let mut orientation = use_signal(|| StepperOrientation::Horizontal);
@@ -67,37 +77,33 @@ let total_steps = 3usize;
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Orientation:" }
                                 div { class: "flex space-x-2",
-                                    button {
-                                        r#type: "button",
-                                        class: if orientation() == StepperOrientation::Horizontal {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| orientation.set(StepperOrientation::Horizontal),
-                                        "Horizontal"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if orientation() == StepperOrientation::Vertical {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| orientation.set(StepperOrientation::Vertical),
-                                        "Vertical"
+                                    for (orient, label) in [
+                                        (StepperOrientation::Horizontal, "Horizontal"),
+                                        (StepperOrientation::Vertical, "Vertical"),
+                                    ] {
+                                        button {
+                                            r#type: "button",
+                                            class: if orientation() == orient {
+                                                "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
+                                            } else {
+                                                "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
+                                            },
+                                            onclick: move |_| orientation.set(orient),
+                                            "{label}"
+                                        }
                                     }
                                 }
                             }
 
                             div { class: "flex flex-col justify-center space-y-2 pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
-                                Checkbox {
-                                    checked: allow_click_completed,
-                                    label: Some("Click Completed Steps".to_string()),
-                                }
-                                Checkbox {
-                                    checked: simulate_error,
-                                    label: Some("Simulate Error on Step 2".to_string()),
+                                for (sig, label) in [
+                                    (allow_click_completed, "Click Completed Steps"),
+                                    (simulate_error, "Simulate Error on Step 2"),
+                                ] {
+                                    Checkbox {
+                                        checked: sig,
+                                        label: Some(label.to_string()),
+                                    }
                                 }
                             }
 
@@ -152,8 +158,7 @@ let total_steps = 3usize;
                                     label: "Identity".to_string(),
                                     description: Some("HSM Keys & ID".to_string()),
                                     icon: Some(SvgIcon::from(IconKind::Key)),
-                                    div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 1: Node Identity Definition" }
+                                    StepPanel { heading: "Step 1: Node Identity Definition",
                                         div { class: "max-w-md space-y-3",
                                             TextInput {
                                                 value: node_id,
@@ -172,8 +177,7 @@ let total_steps = 3usize;
                                     description: Some("P2P Topology".to_string()),
                                     icon: Some(SvgIcon::from(IconKind::Radio)),
                                     state: if simulate_error() && active_step() == 1 { Some(StepState::Error) } else { None },
-                                    div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 2: Radio Channel Configuration" }
+                                    StepPanel { heading: "Step 2: Radio Channel Configuration",
                                         if simulate_error() {
                                             Alert {
                                                 variant: AlertVariant::Danger,
@@ -182,13 +186,14 @@ let total_steps = 3usize;
                                             }
                                         } else {
                                             div { class: "grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono",
-                                                div { class: "p-3 rounded bg-white/[0.03] border border-white/[0.04]",
-                                                    div { class: "text-zinc-400", "Transport Protocol:" }
-                                                    div { class: "text-zinc-100 font-bold mt-1", "LoRaWAN & UDP Direct" }
-                                                }
-                                                div { class: "p-3 rounded bg-white/[0.03] border border-white/[0.04]",
-                                                    div { class: "text-zinc-400", "Primary Channel:" }
-                                                    div { class: "text-zinc-100 font-bold mt-1", "Ch #07 (868.100 MHz)" }
+                                                for (label, value) in [
+                                                    ("Transport Protocol:", "LoRaWAN & UDP Direct"),
+                                                    ("Primary Channel:", "Ch #07 (868.100 MHz)"),
+                                                ] {
+                                                    div { class: "p-3 rounded bg-white/[0.03] border border-white/[0.04]",
+                                                        div { class: "text-zinc-400", "{label}" }
+                                                        div { class: "text-zinc-100 font-bold mt-1", "{value}" }
+                                                    }
                                                 }
                                             }
                                         }
@@ -201,8 +206,7 @@ let total_steps = 3usize;
                                     label: "Security".to_string(),
                                     description: Some("Post-Quantum ML-KEM".to_string()),
                                     icon: Some(SvgIcon::from(IconKind::ShieldCheck)),
-                                    div { class: "p-6 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-4",
-                                        div { class: "text-xs font-mono sd-text-accent font-bold uppercase", "Step 3: Quantum Cryptography Parameters" }
+                                    StepPanel { heading: "Step 3: Quantum Cryptography Parameters",
                                         div { class: "space-y-3",
                                             Switch {
                                                 checked: pq_enabled,

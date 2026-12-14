@@ -4,6 +4,30 @@ use shadow_design::prelude::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
+struct NavDest {
+    id: &'static str,
+    label: &'static str,
+    icon: IconKind,
+    badge: Option<(&'static str, BadgeVariant)>,
+}
+
+const DESTINATIONS: &[NavDest] = &[
+    NavDest { id: "home", label: "Home", icon: IconKind::Box, badge: None },
+    NavDest { id: "radio", label: "Radio", icon: IconKind::Radio, badge: None },
+    NavDest { id: "chat", label: "Chat", icon: IconKind::MessageSquare, badge: Some(("3", BadgeVariant::Danger)) },
+    NavDest { id: "vault", label: "Vault", icon: IconKind::Lock, badge: Some(("•", BadgeVariant::Success)) },
+    NavDest { id: "setup", label: "Setup", icon: IconKind::Settings, badge: None },
+];
+
+fn tab_btn_class(active: bool, extra: &'static str) -> String {
+    let state = if active {
+        "bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold"
+    } else {
+        "bg-white/[0.03] text-zinc-400 border border-white/[0.06]"
+    };
+    format!("{extra} rounded {state} cursor-pointer")
+}
+
 #[component]
 pub fn BottomNavigationPage() -> Element {
     let mut active_tab = use_signal(|| "home".to_string());
@@ -64,58 +88,12 @@ rsx! {
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Active Destination:" }
                                 div { class: "grid grid-cols-2 gap-1.5",
-                                    button {
-                                        r#type: "button",
-                                        class: if active_tab() == "home" {
-                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| active_tab.set("home".to_string()),
-                                        "Home"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if active_tab() == "radio" {
-                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| active_tab.set("radio".to_string()),
-                                        "Radio"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if active_tab() == "chat" {
-                                            "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| active_tab.set("chat".to_string()),
-                                        "Chat"
-                                    }
-                                    if tab_count() >= 4 {
+                                    for dest in DESTINATIONS.iter().take(tab_count()) {
                                         button {
                                             r#type: "button",
-                                            class: if active_tab() == "vault" {
-                                                "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                            } else {
-                                                "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                            },
-                                            onclick: move |_| active_tab.set("vault".to_string()),
-                                            "Vault"
-                                        }
-                                    }
-                                    if tab_count() >= 5 {
-                                        button {
-                                            r#type: "button",
-                                            class: if active_tab() == "setup" {
-                                                "px-2 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                            } else {
-                                                "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                            },
-                                            onclick: move |_| active_tab.set("setup".to_string()),
-                                            "Setup"
+                                            class: tab_btn_class(active_tab() == dest.id, "px-2 py-1"),
+                                            onclick: move |_| active_tab.set(dest.id.to_string()),
+                                            "{dest.label}"
                                         }
                                     }
                                 }
@@ -124,59 +102,29 @@ rsx! {
                             div {
                                 span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Destinations Count (3-5):" }
                                 div { class: "flex space-x-2",
-                                    button {
-                                        r#type: "button",
-                                        class: if tab_count() == 3 {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| tab_count.set(3),
-                                        "3 Tabs"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if tab_count() == 4 {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| tab_count.set(4),
-                                        "4 Tabs"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if tab_count() == 5 {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer"
-                                        } else {
-                                            "flex-1 px-2 py-1.5 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
-                                        },
-                                        onclick: move |_| tab_count.set(5),
-                                        "5 Tabs"
+                                    for count in [3usize, 4, 5] {
+                                        button {
+                                            r#type: "button",
+                                            class: tab_btn_class(tab_count() == count, "flex-1 px-2 py-1.5"),
+                                            onclick: move |_| tab_count.set(count),
+                                            "{count} Tabs"
+                                        }
                                     }
                                 }
                             }
 
                             div { class: "flex flex-col justify-center space-y-2 pt-2 md:pt-0 border-t md:border-l border-white/[0.06] md:pl-4",
-                                Checkbox {
-                                    checked: with_safe_area,
-                                    label: Some("Bottom Safe Area (Home Bar)".to_string()),
-                                }
-                                Checkbox {
-                                    checked: with_badges,
-                                    label: Some("Show Notification Badges".to_string()),
-                                }
-                                Checkbox {
-                                    checked: with_border,
-                                    label: Some("Top Specular Hairline".to_string()),
-                                }
-                                Checkbox {
-                                    checked: with_blur,
-                                    label: Some("Backdrop Blur Glassmorphism".to_string()),
-                                }
-                                Checkbox {
-                                    checked: is_vault_disabled,
-                                    label: Some("Disable Vault Destination".to_string()),
+                                for (sig, label) in [
+                                    (with_safe_area, "Bottom Safe Area (Home Bar)"),
+                                    (with_badges, "Show Notification Badges"),
+                                    (with_border, "Top Specular Hairline"),
+                                    (with_blur, "Backdrop Blur Glassmorphism"),
+                                    (is_vault_disabled, "Disable Vault Destination"),
+                                ] {
+                                    Checkbox {
+                                        checked: sig,
+                                        label: Some(label.to_string()),
+                                    }
                                 }
                             }
                         }
@@ -223,43 +171,15 @@ rsx! {
                                         safe_area: with_safe_area(),
                                         border: with_border(),
                                         blur: with_blur(),
-                                        BottomNavItem {
-                                            label: "Home".to_string(),
-                                            icon: SvgIcon::from(IconKind::Box),
-                                            active: active_tab() == "home",
-                                            on_click: move |_| active_tab.set("home".to_string()),
-                                        }
-                                        BottomNavItem {
-                                            label: "Radio".to_string(),
-                                            icon: SvgIcon::from(IconKind::Radio),
-                                            active: active_tab() == "radio",
-                                            on_click: move |_| active_tab.set("radio".to_string()),
-                                        }
-                                        BottomNavItem {
-                                            label: "Chat".to_string(),
-                                            icon: SvgIcon::from(IconKind::MessageSquare),
-                                            active: active_tab() == "chat",
-                                            badge: if with_badges() { Some("3".to_string()) } else { None },
-                                            badge_variant: Some(BadgeVariant::Danger),
-                                            on_click: move |_| active_tab.set("chat".to_string()),
-                                        }
-                                        if tab_count() >= 4 {
+                                        for dest in DESTINATIONS.iter().take(tab_count()) {
                                             BottomNavItem {
-                                                label: "Vault".to_string(),
-                                                icon: SvgIcon::from(IconKind::Lock),
-                                                active: active_tab() == "vault",
-                                                disabled: is_vault_disabled(),
-                                                badge: if with_badges() { Some("•".to_string()) } else { None },
-                                                badge_variant: Some(BadgeVariant::Success),
-                                                on_click: move |_| active_tab.set("vault".to_string()),
-                                            }
-                                        }
-                                        if tab_count() >= 5 {
-                                            BottomNavItem {
-                                                label: "Setup".to_string(),
-                                                icon: SvgIcon::from(IconKind::Settings),
-                                                active: active_tab() == "setup",
-                                                on_click: move |_| active_tab.set("setup".to_string()),
+                                                label: dest.label.to_string(),
+                                                icon: SvgIcon::from(dest.icon),
+                                                active: active_tab() == dest.id,
+                                                disabled: dest.id == "vault" && is_vault_disabled(),
+                                                badge: if with_badges() { dest.badge.map(|(b, _)| b.to_string()) } else { None },
+                                                badge_variant: dest.badge.map(|(_, v)| v),
+                                                on_click: move |_| active_tab.set(dest.id.to_string()),
                                             }
                                         }
                                     }
@@ -278,11 +198,15 @@ rsx! {
                             div { class: "p-6 rounded-xl sd-surface border border-white/[0.06] space-y-4 text-xs font-mono",
                                 div { class: "sd-text-accent font-bold uppercase tracking-wider text-[11px]", "Mobile UX Features" }
                                 ul { class: "space-y-2 text-zinc-300",
-                                    li { "• Flexible evenly spaced layout for 3, 4, or 5 destinations." }
-                                    li { "• Theme-coordinated micro-glow and luminous pill under the active icon." }
-                                    li { "• Smooth tactile feedback on click and press (:active scale 0.94)." }
-                                    li { "• Native safe area support: padding-bottom: env(safe-area-inset-bottom, 0px)." }
-                                    li { "• Top specular hairline (border-t border-white/10) and glassmorphism." }
+                                    for item in [
+                                        "• Flexible evenly spaced layout for 3, 4, or 5 destinations.",
+                                        "• Theme-coordinated micro-glow and luminous pill under the active icon.",
+                                        "• Smooth tactile feedback on click and press (:active scale 0.94).",
+                                        "• Native safe area support: padding-bottom: env(safe-area-inset-bottom, 0px).",
+                                        "• Top specular hairline (border-t border-white/10) and glassmorphism.",
+                                    ] {
+                                        li { "{item}" }
+                                    }
                                 }
                                 div { class: "p-3 rounded bg-white/[0.02] border border-white/[0.04]",
                                     div { class: "text-zinc-500 text-[10px]", "Reactive State:" }
