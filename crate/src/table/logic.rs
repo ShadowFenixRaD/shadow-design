@@ -18,9 +18,17 @@ pub(crate) fn table_classes(
     let hover_class = if hoverable { "sd-table--hoverable" } else { "" };
     let compact_class = if compact { "sd-table--compact" } else { "" };
     let sticky_class = if sticky_header { "sd-table--sticky-header" } else { "" };
-    format!(
-        "sd-table {striped_class} {bordered_class} {hover_class} {compact_class} {sticky_class} {base_override} {class_modifiers} {class}"
-    )
+    crate::util::join_classes(&[
+        "sd-table",
+        striped_class,
+        bordered_class,
+        hover_class,
+        compact_class,
+        sticky_class,
+        base_override,
+        class_modifiers,
+        class,
+    ])
 }
 
 /// Builds the CSS class string for `TableRow`.
@@ -28,7 +36,7 @@ pub(crate) fn table_classes(
 pub(crate) fn table_row_classes(selected: bool, clickable: bool, class: &str) -> String {
     let sel_class = if selected { "sd-table-row--selected" } else { "" };
     let clickable_class = if clickable { "sd-table-row--clickable" } else { "" };
-    format!("sd-table-row {sel_class} {clickable_class} {class}")
+    crate::util::join_classes(&["sd-table-row", sel_class, clickable_class, class])
 }
 
 /// Builds the CSS class string for `TableCell`.
@@ -42,7 +50,13 @@ pub(crate) fn table_cell_classes(
     let align_class = align.scss_class();
     let sortable_class = if sortable { "sd-table-cell--sortable" } else { "" };
     let sort_dir_class = sort_direction.map_or("", |d| d.scss_class());
-    format!("sd-table-cell {align_class} {sortable_class} {sort_dir_class} {class}")
+    crate::util::join_classes(&[
+        "sd-table-cell",
+        align_class,
+        sortable_class,
+        sort_dir_class,
+        class,
+    ])
 }
 
 /// Returns the WAI-ARIA `aria-sort` value for a header cell sort direction.

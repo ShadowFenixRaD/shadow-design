@@ -206,12 +206,12 @@ fn calendar_item_btn_class(is_selected: bool) -> &'static str {
 
 #[must_use]
 fn calendar_root_class(extra_class: &str) -> String {
-    format!("sd-calendar {extra_class}").trim().to_string()
+    crate::util::join_classes(&["sd-calendar", extra_class])
 }
 
 #[must_use]
 fn date_picker_wrap_class(extra_class: &str) -> String {
-    format!("sd-date-picker-wrap {extra_class}").trim().to_string()
+    crate::util::join_classes(&["sd-date-picker-wrap", extra_class])
 }
 
 #[must_use]
@@ -236,8 +236,11 @@ fn format_single_date(value: Option<Date>) -> String {
 #[must_use]
 fn format_date_range(start: Option<Date>, end: Option<Date>) -> String {
     match (start, end) {
-        (Some(s), Some(e)) => format!("{} — {}", s.format_it(), e.format_it()),
-        (Some(s), None) => format!("{} — ...", s.format_it()),
+        (Some(s), Some(e)) => format!(
+            "{:02}/{:02}/{:04} — {:02}/{:02}/{:04}",
+            s.day, s.month, s.year, e.day, e.month, e.year
+        ),
+        (Some(s), None) => format!("{:02}/{:02}/{:04} — ...", s.day, s.month, s.year),
         _ => String::new(),
     }
 }
@@ -265,6 +268,59 @@ fn apply_range_selection(
             } else {
                 (Some(s), Some(picked), true)
             }
+        }
+    }
+}
+
+fn step_calendar_view(
+    view_mode: CalendarViewMode,
+    mut current_view: Signal<Date>,
+    mut year_range_start: Signal<i32>,
+    forward: bool,
+) {
+    match view_mode {
+        CalendarViewMode::Day => {
+            let next_val = if forward {
+                current_view.read().next_month()
+            } else {
+                current_view.read().prev_month()
+            };
+            current_view.set(next_val);
+        }
+        CalendarViewMode::Month => {
+            let cur = *current_view.read();
+            let next_year = if forward {
+                cur.year + 1
+            } else {
+                cur.year.saturating_sub(1)
+            };
+            current_view.set(Date::new(next_year, cur.month, 1.min(cur.day)));
+        }
+        CalendarViewMode::Year => {
+            let start = *year_range_start.read();
+            year_range_start.set(if forward {
+                start + 12
+            } else {
+                start.saturating_sub(12)
+            });
+        }
+    }
+}
+
+fn calendar_year_button(
+    year: i32,
+    mut year_range_start: Signal<i32>,
+    mut view_mode: Signal<CalendarViewMode>,
+) -> Element {
+    rsx! {
+        button {
+            r#type: "button",
+            class: "sd-calendar-title-btn",
+            onclick: move |_| {
+                year_range_start.set(year_range_start_for(year));
+                view_mode.set(CalendarViewMode::Year);
+            },
+            "{year}"
         }
     }
 }
@@ -310,38 +366,10 @@ pub fn Calendar(
     let days_in_prev_month = Date::days_in_month(prev.year, prev.month);
 
     let mut view_mode = use_signal(|| CalendarViewMode::Day);
-    let mut year_range_start = use_signal(|| year_range_start_for(year));
+    let year_range_start = use_signal(|| year_range_start_for(year));
     let root_class = calendar_root_class(&class);
-
-    let handle_prev = move |_| match *view_mode.read() {
-        CalendarViewMode::Day => {
-            let prev_val = current_view.read().prev_month();
-            current_view.set(prev_val);
-        }
-        CalendarViewMode::Month => {
-            let cur = *current_view.read();
-            current_view.set(Date::new(cur.year.saturating_sub(1), cur.month, 1.min(cur.day)));
-        }
-        CalendarViewMode::Year => {
-            let start = *year_range_start.read();
-            year_range_start.set(start.saturating_sub(12));
-        }
-    };
-
-    let handle_next = move |_| match *view_mode.read() {
-        CalendarViewMode::Day => {
-            let next_val = current_view.read().next_month();
-            current_view.set(next_val);
-        }
-        CalendarViewMode::Month => {
-            let cur = *current_view.read();
-            current_view.set(Date::new(cur.year + 1, cur.month, 1.min(cur.day)));
-        }
-        CalendarViewMode::Year => {
-            let start = *year_range_start.read();
-            year_range_start.set(start + 12);
-        }
-    };
+    let mode = *view_mode.read();
+    let range_start = *year_range_start.read();
 
     rsx! {
         div { class: "{root_class}",
@@ -350,12 +378,12 @@ pub fn Calendar(
                 button {
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
-                    onclick: handle_prev,
+                    onclick: move |_| step_calendar_view(mode, current_view, year_range_start, false),
                     "aria-label": "Previous",
                     Icon { kind: IconKind::ChevronLeft, size: 16 }
                 }
 
-                match *view_mode.read() {
+                match mode {
                     CalendarViewMode::Day => rsx! {
                         div { class: "sd-calendar-title-buttons",
                             button {
@@ -364,46 +392,26 @@ pub fn Calendar(
                                 onclick: move |_| view_mode.set(CalendarViewMode::Month),
                                 "{Date::month_name(month)}"
                             }
-                            button {
-                                r#type: "button",
-                                class: "sd-calendar-title-btn",
-                                onclick: move |_| {
-                                    year_range_start.set(year_range_start_for(year));
-                                    view_mode.set(CalendarViewMode::Year);
-                                },
-                                "{year}"
-                            }
+                            {calendar_year_button(year, year_range_start, view_mode)}
                         }
                     },
-                    CalendarViewMode::Month => rsx! {
-                        button {
-                            r#type: "button",
-                            class: "sd-calendar-title-btn",
-                            onclick: move |_| {
-                                year_range_start.set(year_range_start_for(year));
-                                view_mode.set(CalendarViewMode::Year);
-                            },
-                            "{year}"
-                        }
-                    },
+                    CalendarViewMode::Month => calendar_year_button(year, year_range_start, view_mode),
                     CalendarViewMode::Year => rsx! {
-                        span { class: "sd-calendar-title",
-                            "{*year_range_start.read()} - {*year_range_start.read() + 11}"
-                        }
+                        span { class: "sd-calendar-title", "{range_start} - {range_start + 11}" }
                     },
                 }
 
                 button {
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
-                    onclick: handle_next,
+                    onclick: move |_| step_calendar_view(mode, current_view, year_range_start, true),
                     "aria-label": "Next",
                     Icon { kind: IconKind::ChevronRight, size: 16 }
                 }
             }
 
             // Conditional calendar body
-            match *view_mode.read() {
+            match mode {
                 CalendarViewMode::Day => rsx! {
                     // Weekday header
                     div { class: "sd-calendar-weekdays",
@@ -416,11 +424,8 @@ pub fn Calendar(
                     div { class: "sd-calendar-grid",
                         // Previous month days (for alignment)
                         for i in 0..start_dow {
-                            {
-                                let day_num = days_in_prev_month - start_dow + i + 1;
-                                rsx! {
-                                    div { class: "sd-calendar-day sd-calendar-day--outside", "{day_num}" }
-                                }
+                            div { class: "sd-calendar-day sd-calendar-day--outside",
+                                "{days_in_prev_month - start_dow + i + 1}"
                             }
                         }
 
@@ -453,50 +458,109 @@ pub fn Calendar(
                         }
                     }
                 },
-                CalendarViewMode::Month => rsx! {
-                    div { class: "sd-calendar-grid--items",
-                        for m in 1..=12 {
-                            {
-                                let btn_cls = calendar_item_btn_class(m == month);
-                                rsx! {
-                                    button {
-                                        key: "{m}",
-                                        r#type: "button",
-                                        class: "{btn_cls}",
-                                        onclick: move |_| {
-                                            let cur = *current_view.read();
-                                            current_view.set(Date::new(cur.year, m, 1.min(cur.day)));
-                                            view_mode.set(CalendarViewMode::Day);
-                                        },
-                                        "{Date::month_name(m)}"
+                CalendarViewMode::Month | CalendarViewMode::Year => {
+                    let is_month = mode == CalendarViewMode::Month;
+                    rsx! {
+                        div { class: "sd-calendar-grid--items",
+                            for i in 0i32..12 {
+                                {
+                                    let val = if is_month { i + 1 } else { range_start + i };
+                                    let is_selected = if is_month { val as u32 == month } else { val == year };
+                                    let btn_cls = calendar_item_btn_class(is_selected);
+                                    let label: std::borrow::Cow<'static, str> = if is_month {
+                                        Date::month_name(val as u32).into()
+                                    } else {
+                                        val.to_string().into()
+                                    };
+
+                                    rsx! {
+                                        button {
+                                            key: "{val}",
+                                            r#type: "button",
+                                            class: "{btn_cls}",
+                                            onclick: move |_| {
+                                                let cur = *current_view.read();
+                                                if is_month {
+                                                    current_view.set(Date::new(cur.year, val as u32, 1.min(cur.day)));
+                                                    view_mode.set(CalendarViewMode::Day);
+                                                } else {
+                                                    current_view.set(Date::new(val, cur.month, 1.min(cur.day)));
+                                                    view_mode.set(CalendarViewMode::Month);
+                                                }
+                                            },
+                                            "{label}"
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                },
-                CalendarViewMode::Year => rsx! {
-                    div { class: "sd-calendar-grid--items",
-                        for y in *year_range_start.read()..=(*year_range_start.read() + 11) {
-                            {
-                                let btn_cls = calendar_item_btn_class(y == year);
-                                rsx! {
-                                    button {
-                                        key: "{y}",
-                                        r#type: "button",
-                                        class: "{btn_cls}",
-                                        onclick: move |_| {
-                                            let cur = *current_view.read();
-                                            current_view.set(Date::new(y, cur.month, 1.min(cur.day)));
-                                            view_mode.set(CalendarViewMode::Month);
-                                        },
-                                        "{y}"
-                                    }
-                                }
-                            }
-                        }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn DatePickerShell(
+    wrap_class: String,
+    box_class: &'static str,
+    disabled: bool,
+    placeholder: String,
+    display_text: String,
+    show_clear: bool,
+    mut is_open: Signal<bool>,
+    with_backdrop: bool,
+    on_clear: EventHandler<()>,
+    children: Element,
+) -> Element {
+    rsx! {
+        div { class: "{wrap_class}",
+            div {
+                class: "{box_class}",
+                onclick: move |_| {
+                    if !disabled {
+                        is_open.toggle();
                     }
                 },
+                Icon { kind: IconKind::Calendar, size: 16, class: "sd-date-picker-icon" }
+                input {
+                    r#type: "text",
+                    readonly: true,
+                    disabled: disabled,
+                    placeholder: "{placeholder}",
+                    value: "{display_text}",
+                    class: "sd-date-picker-input",
+                }
+                if show_clear {
+                    button {
+                        r#type: "button",
+                        class: "sd-date-picker-clear-btn",
+                        onclick: move |e| {
+                            e.stop_propagation();
+                            on_clear.call(());
+                        },
+                        Icon { kind: IconKind::X, size: 13 }
+                    }
+                }
+            }
+
+            if *is_open.read() {
+                if with_backdrop {
+                    div {
+                        class: "sd-date-picker-backdrop",
+                        onclick: move |_| is_open.set(false),
+                    }
+                }
+                div {
+                    class: "sd-date-picker-popup",
+                    onkeydown: move |e: KeyboardEvent| {
+                        if with_backdrop && e.key() == Key::Escape {
+                            is_open.set(false);
+                        }
+                    },
+                    {children}
+                }
             }
         }
     }
@@ -532,65 +596,28 @@ pub fn DatePicker(
     let placeholder_text = placeholder.unwrap_or(locale.select_date);
     let mut is_open = use_signal(|| false);
 
-    let display_text = format_single_date(*value.read());
-    let wrap_class = date_picker_wrap_class(&class);
-    let box_class = date_picker_box_class(disabled);
-
-    let toggle_open = move |_| {
-        if !disabled {
-            is_open.toggle();
-        }
-    };
+    let selected_val = *value.read();
+    let display_text = format_single_date(selected_val);
 
     rsx! {
-        div { class: "{wrap_class}",
-            div {
-                class: "{box_class}",
-                onclick: toggle_open,
-                Icon { kind: IconKind::Calendar, size: 16, class: "sd-date-picker-icon" }
-                input {
-                    r#type: "text",
-                    readonly: true,
-                    disabled: disabled,
-                    placeholder: "{placeholder_text}",
-                    value: "{display_text}",
-                    class: "sd-date-picker-input",
-                }
-                if clearable && value.read().is_some() && !disabled {
-                    button {
-                        r#type: "button",
-                        class: "sd-date-picker-clear-btn",
-                        onclick: move |e| {
-                            e.stop_propagation();
-                            value.set(None);
-                        },
-                        Icon { kind: IconKind::X, size: 13 }
-                    }
-                }
-            }
-
-            if *is_open.read() {
-                div {
-                    class: "sd-date-picker-backdrop",
-                    onclick: move |_| is_open.set(false),
-                }
-                div {
-                    class: "sd-date-picker-popup",
-                    onkeydown: move |e: KeyboardEvent| {
-                        if e.key() == Key::Escape {
-                            is_open.set(false);
-                        }
-                    },
-                    Calendar {
-                        selected: *value.read(),
-                        min_date: min_date,
-                        max_date: max_date,
-                        on_select: move |selected_date| {
-                            value.set(Some(selected_date));
-                            is_open.set(false);
-                        },
-                    }
-                }
+        DatePickerShell {
+            wrap_class: date_picker_wrap_class(&class),
+            box_class: date_picker_box_class(disabled),
+            disabled: disabled,
+            placeholder: placeholder_text,
+            display_text: display_text,
+            show_clear: clearable && selected_val.is_some() && !disabled,
+            is_open: is_open,
+            with_backdrop: true,
+            on_clear: move |_| value.set(None),
+            Calendar {
+                selected: selected_val,
+                min_date: min_date,
+                max_date: max_date,
+                on_select: move |selected_date| {
+                    value.set(Some(selected_date));
+                    is_open.set(false);
+                },
             }
         }
     }
@@ -625,58 +652,32 @@ pub fn DateRangePicker(
     let end_val = *end_date.read();
     let display_text = format_date_range(start_val, end_val);
     let range_tuple = compute_range_tuple(start_val, end_val);
-    let wrap_class = date_picker_wrap_class(&class);
-    let box_class = date_picker_box_class(disabled);
-
-    let handle_select = move |d: Date| {
-        let (new_start, new_end, close) =
-            apply_range_selection(*start_date.read(), *end_date.read(), d);
-        start_date.set(new_start);
-        end_date.set(new_end);
-        if close {
-            is_open.set(false);
-        }
-    };
 
     rsx! {
-        div { class: "{wrap_class}",
-            div {
-                class: "{box_class}",
-                onclick: move |_| {
-                    if !disabled {
-                        is_open.toggle();
+        DatePickerShell {
+            wrap_class: date_picker_wrap_class(&class),
+            box_class: date_picker_box_class(disabled),
+            disabled: disabled,
+            placeholder: placeholder_text,
+            display_text: display_text,
+            show_clear: (start_val.is_some() || end_val.is_some()) && !disabled,
+            is_open: is_open,
+            with_backdrop: false,
+            on_clear: move |_| {
+                start_date.set(None);
+                end_date.set(None);
+            },
+            Calendar {
+                range: range_tuple,
+                on_select: move |d: Date| {
+                    let (new_start, new_end, close) =
+                        apply_range_selection(*start_date.read(), *end_date.read(), d);
+                    start_date.set(new_start);
+                    end_date.set(new_end);
+                    if close {
+                        is_open.set(false);
                     }
                 },
-                Icon { kind: IconKind::Calendar, size: 16, class: "sd-date-picker-icon" }
-                input {
-                    r#type: "text",
-                    readonly: true,
-                    disabled: disabled,
-                    placeholder: "{placeholder_text}",
-                    value: "{display_text}",
-                    class: "sd-date-picker-input",
-                }
-                if (start_date.read().is_some() || end_date.read().is_some()) && !disabled {
-                    button {
-                        r#type: "button",
-                        class: "sd-date-picker-clear-btn",
-                        onclick: move |e| {
-                            e.stop_propagation();
-                            start_date.set(None);
-                            end_date.set(None);
-                        },
-                        Icon { kind: IconKind::X, size: 13 }
-                    }
-                }
-            }
-
-            if *is_open.read() {
-                div { class: "sd-date-picker-popup",
-                    Calendar {
-                        range: range_tuple,
-                        on_select: handle_select,
-                    }
-                }
             }
         }
     }

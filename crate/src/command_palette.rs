@@ -158,7 +158,7 @@ fn clamp_active_index(active: usize, count: usize) -> usize {
 
 #[must_use]
 fn command_palette_dialog_class(extra_class: &str) -> String {
-    format!("sd-command-palette-dialog {extra_class}").trim().to_string()
+    crate::util::join_classes(&["sd-command-palette-dialog", extra_class])
 }
 
 #[must_use]
@@ -170,16 +170,14 @@ fn command_palette_item_class(is_active: bool) -> &'static str {
     }
 }
 
+fn close_command_palette(mut opened: Signal<bool>, mut search_query: Signal<String>) {
+    opened.set(false);
+    search_query.set(String::new());
+}
+
 fn scroll_item_script(idx: usize) -> String {
     format!(
-        r#"
-        setTimeout(() => {{
-            const el = document.getElementById("sd-command-palette-item-{idx}");
-            if (el) {{
-                el.scrollIntoView({{ block: "nearest", behavior: "smooth" }});
-            }}
-        }}, 15);
-        "#
+        "setTimeout(()=>{{const e=document.getElementById(\"sd-command-palette-item-{idx}\");if(e)e.scrollIntoView({{block:\"nearest\",behavior:\"smooth\"}});}},15);"
     )
 }
 
@@ -235,7 +233,9 @@ pub fn CommandPalette(
 
     use_effect(move || {
         let idx = *active_index.read();
-        let _ = document::eval(&scroll_item_script(idx));
+        if *opened.read() {
+            let _ = document::eval(&scroll_item_script(idx));
+        }
     });
 
     let handle_select = move |action: CommandAction| {
@@ -243,10 +243,7 @@ pub fn CommandPalette(
             handler.call(action);
         }
         if close_on_select {
-            let mut op = opened;
-            let mut sq = search_query;
-            op.set(false);
-            sq.set(String::new());
+            close_command_palette(opened, search_query);
         }
     };
 
@@ -306,12 +303,7 @@ pub fn CommandPalette(
                             handle_sel(act.clone());
                         }
                     }
-                    "escape" => {
-                        let mut op = opened;
-                        let mut sq = search_query;
-                        op.set(false);
-                        sq.set(String::new());
-                    }
+                    "escape" => close_command_palette(opened, search_query),
                     _ => {}
                 }
             }
@@ -332,15 +324,16 @@ pub fn CommandPalette(
         return rsx! {};
     }
 
+    const FOOTER_HINTS: &[(&[&str], &str)] = &[
+        (&["↑", "↓"], "to navigate"),
+        (&["↵"], "to select"),
+        (&["Esc"], "to close"),
+    ];
+
     rsx! {
         div {
             class: "sd-command-palette-backdrop",
-            onclick: move |_| {
-                let mut op = opened;
-                let mut sq = search_query;
-                op.set(false);
-                sq.set(String::new());
-            },
+            onclick: move |_| close_command_palette(opened, search_query),
             div {
                 class: "{dialog_class}",
                 tabindex: "-1",
@@ -415,18 +408,13 @@ pub fn CommandPalette(
 
                 // Footer with navigation legend
                 div { class: "sd-command-palette-footer",
-                    div { class: "sd-command-palette-footer-item",
-                        Kbd { "↑" }
-                        Kbd { "↓" }
-                        span { "to navigate" }
-                    }
-                    div { class: "sd-command-palette-footer-item",
-                        Kbd { "↵" }
-                        span { "to select" }
-                    }
-                    div { class: "sd-command-palette-footer-item",
-                        Kbd { "Esc" }
-                        span { "to close" }
+                    for (keys, desc) in FOOTER_HINTS {
+                        div { class: "sd-command-palette-footer-item",
+                            for k in *keys {
+                                Kbd { "{k}" }
+                            }
+                            span { "{desc}" }
+                        }
                     }
                 }
             }

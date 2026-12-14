@@ -204,23 +204,6 @@ pub(crate) fn resolve_item_label(all_data: &[SelectItem], val: &str) -> String {
         .map_or_else(|| val.to_string(), |i| i.label.clone())
 }
 
-/// Computes `aria-describedby` prioritizing error over description.
-#[must_use]
-pub(crate) fn aria_described_by(
-    has_error: bool,
-    has_desc: bool,
-    err_id: &str,
-    desc_id: &str,
-) -> Option<String> {
-    if has_error {
-        Some(err_id.to_string())
-    } else if has_desc {
-        Some(desc_id.to_string())
-    } else {
-        None
-    }
-}
-
 /// Returns the dropdown enter animation class.
 #[must_use]
 pub(crate) fn dropdown_anim_class() -> &'static str {
@@ -237,12 +220,7 @@ pub(crate) fn dropdown_anim_class() -> &'static str {
 /// Joins non-empty CSS class tokens with single spaces.
 #[must_use]
 pub(crate) fn join_classes(parts: &[&str]) -> String {
-    parts
-        .iter()
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
+    crate::util::join_classes(parts)
 }
 
 #[must_use]
@@ -269,13 +247,17 @@ pub(crate) fn select_trigger_class(
     radius_class: &str,
     glow_class: &str,
 ) -> String {
-    let size_class = format!("sd-select-trigger{}", size.class_modifier());
+    let size_class = match size {
+        ControlSize::Sm => "sd-select-trigger--sm",
+        ControlSize::Md => "sd-select-trigger--md",
+        ControlSize::Lg => "sd-select-trigger--lg",
+    };
     let open_cls = if open { "sd-select-trigger--open" } else { "" };
     let err_cls = if has_error { "sd-select-trigger--error" } else { "" };
     let dis_cls = if disabled { "sd-select-trigger--disabled" } else { "" };
     join_classes(&[
         "sd-select-trigger",
-        &size_class,
+        size_class,
         open_cls,
         err_cls,
         dis_cls,

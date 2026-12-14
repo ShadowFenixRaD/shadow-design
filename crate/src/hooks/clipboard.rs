@@ -16,37 +16,19 @@ pub struct UseClipboard {
 impl UseClipboard {
     /// Copies text to clipboard and flips `copied` to true for `timeout_ms`.
     pub fn copy(&self, text: impl Into<String>) {
+        self.copy_inner(text.into());
+    }
+
+    fn copy_inner(&self, text_str: String) {
         let mut copied = self.copied;
         let mut error = self.error;
         let timeout = self.timeout_ms;
-        let text_str = text.into();
         let ver_arc = self.version.read().clone();
         let current_ver = ver_arc.fetch_add(1, Ordering::Relaxed) + 1;
 
         spawn(async move {
             let mut eval = document::eval(
-                r#"
-                const text = await dioxus.recv();
-                let ok = false;
-                try {
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        await navigator.clipboard.writeText(text);
-                        ok = true;
-                    } else {
-                        const ta = document.createElement("textarea");
-                        ta.value = text;
-                        ta.style.position = "fixed";
-                        ta.style.left = "-9999px";
-                        document.body.appendChild(ta);
-                        ta.select();
-                        ok = document.execCommand("copy");
-                        document.body.removeChild(ta);
-                    }
-                } catch (e) {
-                    ok = false;
-                }
-                dioxus.send(ok);
-                "#,
+                "const t=await dioxus.recv();let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}else{const a=document.createElement(\"textarea\");a.value=t;a.style.position=\"fixed\";a.style.left=\"-9999px\";document.body.appendChild(a);a.select();ok=document.execCommand(\"copy\");document.body.removeChild(a);}}catch(e){ok=false;}dioxus.send(ok);",
             );
 
             let _ = eval.send(serde_json::Value::String(text_str));

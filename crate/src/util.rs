@@ -83,3 +83,19 @@ pub(crate) fn resolve_component_theme_with_variant(
         },
     }
 }
+
+/// Joins non-empty CSS class tokens with single spaces without intermediate `Vec` allocation.
+#[must_use]
+pub(crate) fn join_classes(parts: &[&str]) -> String {
+    let mut out = String::new();
+    for part in parts {
+        let trimmed = part.trim();
+        if !trimmed.is_empty() {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push_str(trimmed);
+        }
+    }
+    out
+}

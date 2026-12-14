@@ -1,20 +1,17 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use shadow_icons::{Icon, IconKind};
 
 use crate::locale::use_locale;
 
 use super::logic::{
-    active_option_id, aria_described_by, assert_unique_item_values, display_label,
-    dropdown_anim_class, filter_items, find_typeahead_match, has_exact_match,
-    merge_created_items, next_active_index, non_disabled_indices, prev_active_index,
-    select_chevron_class, select_container_class, select_menu_class, select_trigger_class,
-    select_wrapper_class,
+    active_option_id, assert_unique_item_values, display_label, filter_items, find_typeahead_match,
+    has_exact_match, merge_created_items, non_disabled_indices,
 };
 use super::shared::{
-    close_select_menu, commit_single_create, focus_mounted_trigger, SelectFieldError,
-    SelectFieldHeader, SelectGroupedOptions, SelectSearchBox,
+    commit_single_create, commit_single_selection, focus_mounted_trigger, handle_select_nav_key,
+    resolve_select_chrome, toggle_dropdown_open, DropdownKeyAction, SelectFieldError,
+    SelectFieldHeader, SelectSearchableMenu, SelectTriggerActions,
 };
 use super::types::SelectItem;
 
@@ -82,35 +79,28 @@ pub fn Select(
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, || None);
     let locale = use_locale();
-    let mut is_open = use_signal(|| false);
-    let mut search_query = use_signal(String::new);
+    let is_open = use_signal(|| false);
+    let search_query = use_signal(String::new);
     let mut active = use_signal(|| None::<usize>);
     let local_created = use_signal(Vec::<SelectItem>::new);
     let mut trigger_mount = use_signal(|| None::<Rc<MountedData>>);
 
     assert_unique_item_values(&data);
 
-    let resolved = crate::util::resolve_component_theme(
-        "select",
-        crate::a11y::ControlSize::Md,
+    let open = is_open();
+    let select_id = crate::a11y::use_unique_id("sd-select", id);
+    let chrome = resolve_select_chrome(
+        &select_id,
+        size,
+        open,
+        label.is_some(),
+        description.is_some(),
+        error.is_some(),
+        disabled,
         glow,
         &class,
-        "sd-select-trigger--glow",
-    );
-    let anim_class = dropdown_anim_class();
-    let select_id = crate::a11y::use_unique_id("sd-select", id);
-    let label_id = format!("{select_id}-label");
-    let desc_id = format!("{select_id}-desc");
-    let err_id = format!("{select_id}-err");
-    let listbox_id = format!("{select_id}-listbox");
-    let aria_describedby = aria_described_by(
-        error.is_some(),
-        description.is_some(),
-        &err_id,
-        &desc_id,
     );
 
-    let open = is_open();
     let current_val = value();
     let all_data = merge_created_items(&data, &local_created.read());
 
@@ -124,20 +114,6 @@ pub fn Select(
     let non_disabled = non_disabled_indices(&filtered_items);
     let active_opt_id = active_option_id(&select_id, active(), filtered_items.len());
     let has_clear_btn = clearable && current_val.is_some() && !disabled;
-
-    let wrapper_cls = select_wrapper_class(&resolved.class_modifiers, &class);
-    let container_cls = select_container_class(open);
-    let trigger_cls = select_trigger_class(
-        size,
-        open,
-        error.is_some(),
-        disabled,
-        &resolved.base_override,
-        &resolved.radius_class,
-        &resolved.glow_class,
-    );
-    let menu_cls = select_menu_class(anim_class, &resolved.radius_class);
-    let chevron_cls = select_chevron_class(open);
 
     let search_placeholder_text =
         search_placeholder.unwrap_or_else(|| locale.search_placeholder.clone());
@@ -153,106 +129,50 @@ pub fn Select(
         if disabled {
             return;
         }
-        match e.key() {
-            Key::ArrowDown => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.first().copied());
-                } else {
-                    active.set(next_active_index(
-                        &non_disabled_keys,
-                        active(),
-                        key_items.len(),
-                        show_create_option,
-                    ));
-                }
-            }
-            Key::ArrowUp => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.last().copied());
-                } else {
-                    active.set(prev_active_index(
-                        &non_disabled_keys,
-                        active(),
-                        key_items.len(),
-                        show_create_option,
-                    ));
-                }
-            }
-            Key::Home if is_open() => {
-                e.prevent_default();
-                active.set(non_disabled_keys.first().copied());
-            }
-            Key::End if is_open() => {
-                e.prevent_default();
-                let end_idx = if show_create_option {
-                    Some(key_items.len())
-                } else {
-                    non_disabled_keys.last().copied()
-                };
-                active.set(end_idx);
-            }
-            Key::Enter => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.first().copied());
-                } else if let Some(idx) = active() {
-                    if let Some(item) = key_items.get(idx) {
-                        if !item.disabled {
-                            let chosen = item.value.clone();
-                            *value.write() = Some(chosen.clone());
-                            if let Some(h) = &on_change {
-                                h.call(Some(chosen));
-                            }
-                            close_select_menu(is_open, search_query, active, trigger_mount);
-                        }
-                    } else if show_create_option {
-                        commit_single_create(
+        match handle_select_nav_key(
+            &e,
+            is_open,
+            Some(search_query),
+            active,
+            &non_disabled_keys,
+            key_items.len(),
+            show_create_option,
+            searchable,
+            true,
+            true,
+            true,
+            Some(trigger_mount),
+            true,
+        ) {
+            DropdownKeyAction::CommitIndex(idx) => {
+                if let Some(item) = key_items.get(idx) {
+                    if !item.disabled {
+                        commit_single_selection(
                             value,
-                            local_created,
+                            item.value.clone(),
+                            on_change,
                             is_open,
                             search_query,
                             active,
                             trigger_mount,
-                            on_create,
-                            on_change,
                         );
                     }
                 }
             }
-            Key::Character(ref s) if s == " " && (!searchable || !is_open()) => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.first().copied());
-                } else if let Some(idx) = active() {
-                    if let Some(item) = key_items.get(idx) {
-                        if !item.disabled {
-                            let chosen = item.value.clone();
-                            *value.write() = Some(chosen.clone());
-                            if let Some(h) = &on_change {
-                                h.call(Some(chosen));
-                            }
-                            close_select_menu(is_open, search_query, active, trigger_mount);
-                        }
-                    }
-                }
+            DropdownKeyAction::CommitCreate => {
+                commit_single_create(
+                    value,
+                    local_created,
+                    is_open,
+                    search_query,
+                    active,
+                    trigger_mount,
+                    on_create,
+                    on_change,
+                );
             }
-            Key::Escape if is_open() => {
-                e.prevent_default();
-                close_select_menu(is_open, search_query, active, trigger_mount);
-            }
-            Key::Tab if is_open() => {
-                is_open.set(false);
-                search_query.set(String::new());
-                active.set(None);
-            }
-            Key::Character(ref s) if !searchable && !is_open() => {
-                if let Some((idx, chosen)) = find_typeahead_match(&key_items, s) {
+            DropdownKeyAction::Typeahead(s) => {
+                if let Some((idx, chosen)) = find_typeahead_match(&key_items, &s) {
                     *value.write() = Some(chosen.clone());
                     if let Some(h) = &on_change {
                         h.call(Some(chosen));
@@ -260,44 +180,39 @@ pub fn Select(
                     active.set(Some(idx));
                 }
             }
-            _ => {}
+            DropdownKeyAction::None => {}
         }
     });
 
     let selected_values: Vec<String> = current_val.into_iter().collect();
 
     rsx! {
-        div { class: "{wrapper_cls}",
+        div { class: "{chrome.wrapper_cls}",
             SelectFieldHeader {
                 label: label.clone(),
-                label_id: label_id.clone(),
+                label_id: chrome.label_id.clone(),
                 label_for: None,
                 description: description.clone(),
-                desc_id: desc_id.clone(),
+                desc_id: chrome.desc_id,
             }
-            div { class: "{container_cls}",
+            div { class: "{chrome.container_cls}",
                 div {
                     role: "combobox",
                     id: "{select_id}",
                     tabindex: if disabled { "-1" } else { "0" },
                     "aria-haspopup": "listbox",
                     "aria-expanded": "{open}",
-                    "aria-controls": "{listbox_id}",
-                    "aria-labelledby": if label.is_some() { Some(label_id.as_str()) } else { None },
-                    "aria-describedby": aria_describedby.as_deref(),
+                    "aria-controls": "{chrome.listbox_id}",
+                    "aria-labelledby": chrome.label_id.as_deref(),
+                    "aria-describedby": chrome.aria_describedby.as_deref(),
                     "aria-disabled": if disabled { "true" } else { "false" },
                     "aria-invalid": error.is_some(),
                     "aria-activedescendant": active_opt_id.as_deref(),
-                    class: "{trigger_cls}",
+                    class: "{chrome.trigger_cls}",
                     onmounted: move |m| trigger_mount.set(Some(m.data())),
                     onclick: move |_| {
                         if !disabled {
-                            let next = !is_open();
-                            is_open.set(next);
-                            if !next {
-                                search_query.set(String::new());
-                                active.set(None);
-                            }
+                            toggle_dropdown_open(is_open, Some(search_query), active);
                         }
                     },
                     onkeydown: move |e| handle_keydown.call(e),
@@ -305,103 +220,67 @@ pub fn Select(
                         class: if is_placeholder { "sd-select-value sd-select-value--placeholder" } else { "sd-select-value" },
                         "{display_lbl}"
                     }
-                    div { class: "sd-select-actions",
-                        if loading {
-                            div { class: "sd-select-action-btn",
-                                Icon { kind: IconKind::Spinner, size: 14 }
+                    SelectTriggerActions {
+                        loading: loading,
+                        show_clear: has_clear_btn,
+                        clear_label: locale.clear_selection.clone(),
+                        chevron_class: chrome.chevron_cls,
+                        on_clear: move |_| {
+                            *value.write() = None;
+                            if let Some(h) = &on_change {
+                                h.call(None);
                             }
-                        } else {
-                            if has_clear_btn {
-                                button {
-                                    r#type: "button",
-                                    class: "sd-select-action-btn",
-                                    "aria-label": "{locale.clear_selection}",
-                                    title: "{locale.clear_selection}",
-                                    onclick: move |e| {
-                                        e.stop_propagation();
-                                        *value.write() = None;
-                                        if let Some(h) = &on_change {
-                                            h.call(None);
-                                        }
-                                        focus_mounted_trigger(trigger_mount);
-                                    },
-                                    Icon { kind: IconKind::X, size: 12 }
-                                }
-                            }
-                            div { class: "{chevron_cls}",
-                                Icon { kind: IconKind::ChevronDown, size: 14 }
-                            }
-                        }
+                            focus_mounted_trigger(trigger_mount);
+                        },
                     }
                 }
 
                 if open {
-                    div {
-                        class: "sd-select-backdrop",
-                        onclick: move |e| {
-                            e.stop_propagation();
-                            is_open.set(false);
-                            search_query.set(String::new());
-                            active.set(None);
+                    SelectSearchableMenu {
+                        select_id: select_id.clone(),
+                        listbox_id: chrome.listbox_id.clone(),
+                        menu_class: chrome.menu_cls,
+                        label_id: chrome.label_id.clone(),
+                        multiselectable: false,
+                        searchable: searchable,
+                        search_placeholder: search_placeholder_text,
+                        clear_label: locale.clear_text.clone(),
+                        is_open: is_open,
+                        search_query: search_query,
+                        active: active,
+                        on_keydown: handle_keydown,
+                        filtered_items: filtered_items,
+                        selected_values: selected_values,
+                        nothing_found_text: nothing_found_text,
+                        create_label: create_label,
+                        on_pick: move |val: String| {
+                            commit_single_selection(
+                                value,
+                                val,
+                                on_change,
+                                is_open,
+                                search_query,
+                                active,
+                                trigger_mount,
+                            );
                         },
-                    }
-                    div {
-                        role: "listbox",
-                        id: "{listbox_id}",
-                        "aria-labelledby": if label.is_some() { Some(label_id.as_str()) } else { None },
-                        class: "{menu_cls}",
-                        onclick: move |e| e.stop_propagation(),
-
-                        if searchable {
-                            SelectSearchBox {
-                                placeholder: search_placeholder_text,
-                                query: search_query(),
-                                clear_label: locale.clear_text.clone(),
-                                on_keydown: handle_keydown,
-                                on_input: move |val| {
-                                    search_query.set(val);
-                                    active.set(None);
-                                },
-                                on_clear: move |_| {
-                                    search_query.set(String::new());
-                                    active.set(None);
-                                },
-                            }
-                        }
-
-                        SelectGroupedOptions {
-                            select_id: select_id.clone(),
-                            listbox_id: listbox_id.clone(),
-                            filtered_items: filtered_items,
-                            selected_values: selected_values,
-                            active_index: active(),
-                            nothing_found_text: nothing_found_text,
-                            create_label: create_label,
-                            on_pick: move |val: String| {
-                                *value.write() = Some(val.clone());
-                                if let Some(h) = &on_change {
-                                    h.call(Some(val));
-                                }
-                                close_select_menu(is_open, search_query, active, trigger_mount);
-                            },
-                            on_create_pick: move |_| {
-                                commit_single_create(
-                                    value,
-                                    local_created,
-                                    is_open,
-                                    search_query,
-                                    active,
-                                    trigger_mount,
-                                    on_create,
-                                    on_change,
-                                );
-                            },
-                        }
+                        on_create_pick: move |_| {
+                            commit_single_create(
+                                value,
+                                local_created,
+                                is_open,
+                                search_query,
+                                active,
+                                trigger_mount,
+                                on_create,
+                                on_change,
+                            );
+                        },
                     }
                 }
             }
 
-            SelectFieldError { err_id: err_id, error: error.clone() }
+            SelectFieldError { err_id: chrome.err_id, error: error.clone() }
         }
     }
 }

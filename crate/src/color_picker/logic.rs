@@ -2,18 +2,13 @@ use dioxus::prelude::{EventHandler, Key, Signal, WritableExt};
 
 use crate::a11y::ControlSize;
 
-use super::color_math::rgba_to_hex;
-use super::types::Rgba;
+use super::color_math::{format_color, hsl_to_rgba, parse_hex, parse_rgb, rgba_to_hex};
+use super::types::{ColorFormat, Hsla, Rgba};
 
 /// Joins non-empty CSS class tokens with single spaces.
 #[must_use]
 pub(crate) fn join_classes(parts: &[&str]) -> String {
-    parts
-        .iter()
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
+    crate::util::join_classes(parts)
 }
 
 /// Builds the CSS class list for the `ColorPicker` root container.
@@ -121,5 +116,72 @@ pub(crate) fn commit_color_change(
     value.set(formatted.clone());
     if let Some(handler) = on_change {
         handler.call(formatted);
+    }
+}
+
+/// Formats an RGBA color and commits it to the signal + `on_change` handler.
+pub(crate) fn commit_formatted_color(
+    value: &mut Signal<String>,
+    on_change: Option<EventHandler<String>>,
+    rgba: &Rgba,
+    format: ColorFormat,
+    with_alpha: bool,
+) {
+    let formatted = format_color(rgba, format, with_alpha);
+    commit_color_change(value, on_change, formatted);
+}
+
+/// Parses a hex or RGB text input and commits the formatted color if valid.
+pub(crate) fn parse_and_commit_color(
+    text: &str,
+    value: &mut Signal<String>,
+    on_change: Option<EventHandler<String>>,
+    format: ColorFormat,
+    with_alpha: bool,
+) -> bool {
+    if let Some(parsed) = parse_hex(text).or_else(|| parse_rgb(text)) {
+        commit_formatted_color(value, on_change, &parsed, format, with_alpha);
+        true
+    } else {
+        false
+    }
+}
+
+/// Updates a single RGB channel (`0` = R, `1` = G, `2` = B) from text input and commits.
+pub(crate) fn commit_rgb_channel(
+    value: &mut Signal<String>,
+    on_change: Option<EventHandler<String>>,
+    mut rgba: Rgba,
+    channel: u8,
+    raw: &str,
+    with_alpha: bool,
+) {
+    if let Ok(v) = raw.parse::<u8>() {
+        match channel {
+            0 => rgba.r = v,
+            1 => rgba.g = v,
+            _ => rgba.b = v,
+        }
+        commit_formatted_color(value, on_change, &rgba, ColorFormat::Rgb, with_alpha);
+    }
+}
+
+/// Updates HSL saturation (`is_lightness = false`) or lightness (`true`) and commits.
+pub(crate) fn commit_hsl_channel(
+    value: &mut Signal<String>,
+    on_change: Option<EventHandler<String>>,
+    mut hsla: Hsla,
+    is_lightness: bool,
+    raw: &str,
+    format: ColorFormat,
+    with_alpha: bool,
+) {
+    if let Ok(v) = raw.parse::<f32>() {
+        if is_lightness {
+            hsla.l = v;
+        } else {
+            hsla.s = v;
+        }
+        commit_formatted_color(value, on_change, &hsl_to_rgba(&hsla), format, with_alpha);
     }
 }

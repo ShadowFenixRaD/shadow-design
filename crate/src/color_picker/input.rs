@@ -3,9 +3,10 @@ use dioxus::prelude::*;
 use crate::a11y::{use_unique_id, ControlSize};
 use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 
-use super::color_math::{format_color, parse_color, parse_hex, parse_rgb};
+use super::color_math::parse_color;
 use super::logic::{
-    commit_color_change, input_field_class, input_wrapper_class, preview_css_color,
+    commit_color_change, input_field_class, input_wrapper_class, parse_and_commit_color,
+    preview_css_color,
 };
 use super::picker::ColorPicker;
 use super::types::{default_color_swatches, ColorFormat};
@@ -122,10 +123,7 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
                     disabled: props.disabled,
                     oninput: move |evt: FormEvent| {
                         let text = evt.value();
-                        if let Some(parsed) = parse_hex(&text).or_else(|| parse_rgb(&text)) {
-                            let formatted = format_color(&parsed, format_text, alpha_text);
-                            commit_color_change(&mut value, on_change, formatted);
-                        } else {
+                        if !parse_and_commit_color(&text, &mut value, on_change, format_text, alpha_text) {
                             value.set(text);
                         }
                     },

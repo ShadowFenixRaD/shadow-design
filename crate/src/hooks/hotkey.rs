@@ -1,29 +1,25 @@
 use dioxus::prelude::*;
-use std::cell::RefCell;
-use std::rc::Rc;
 
 /// Registers a keyboard shortcut (e.g. "Ctrl+K", "Escape", "Shift+Enter", "Alt+S")
 /// and invokes the provided callback when triggered.
-pub fn use_hotkey(
-    shortcut: impl Into<String>,
-    on_trigger: impl FnMut() + 'static,
-) {
-    let shortcut_str = shortcut.into();
-    let cb = use_hook(|| Rc::new(RefCell::new(on_trigger)));
+pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 'static) {
+    let cb = use_callback(move |()| on_trigger());
+    use_hotkey_inner(&shortcut.into(), cb);
+}
+
+fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
+    let shortcut_str = key.to_string();
     let listener_key = crate::a11y::use_unique_id("sd-hotkey", None);
 
     let key_for_effect = listener_key.clone();
-    let cb_clone = Rc::clone(&cb);
-
     use_effect(move || {
-        let parts: Vec<&str> = shortcut_str.split('+').map(|s| s.trim()).collect();
         let mut ctrl = false;
         let mut shift = false;
         let mut alt = false;
         let mut meta = false;
         let mut key_name = String::new();
 
-        for part in parts {
+        for part in shortcut_str.split('+').map(str::trim) {
             match part.to_lowercase().as_str() {
                 "ctrl" | "control" => ctrl = true,
                 "shift" => shift = true,
@@ -34,38 +30,13 @@ pub fn use_hotkey(
         }
 
         let js = format!(
-            r#"
-            (function() {{
-                const key = "{key_for_effect}";
-                window._sd_hk = window._sd_hk || {{}};
-                if (window._sd_hk[key]) {{
-                    window.removeEventListener("keydown", window._sd_hk[key]);
-                }}
-                window._sd_hk[key] = function(e) {{
-                    const matchCtrl = {ctrl} === (e.ctrlKey || false);
-                    const matchShift = {shift} === (e.shiftKey || false);
-                    const matchAlt = {alt} === (e.altKey || false);
-                    const matchMeta = {meta} === (e.metaKey || false);
-                    const keyLower = "{key_name}".toLowerCase();
-                    const pressedKey = (e.key || "").toLowerCase();
-
-                    if (matchCtrl && matchShift && matchAlt && matchMeta && (pressedKey === keyLower || keyLower === "")) {{
-                        e.preventDefault();
-                        dioxus.send(true);
-                    }}
-                }};
-                window.addEventListener("keydown", window._sd_hk[key]);
-            }})();
-            "#
+            "(function(){{const k=\"{key_for_effect}\";window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l=\"{key_name}\".toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&(p===l||l===\"\")){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();"
         );
 
-        let cb_inner = Rc::clone(&cb_clone);
         spawn(async move {
             let mut eval = document::eval(&js);
             while eval.recv::<serde_json::Value>().await.is_ok() {
-                if let Ok(mut f) = cb_inner.try_borrow_mut() {
-                    f();
-                }
+                on_trigger.call(());
             }
         });
     });
@@ -73,12 +44,7 @@ pub fn use_hotkey(
     let key_for_drop = listener_key;
     use_drop(move || {
         let _ = document::eval(&format!(
-            r#"
-            if (window._sd_hk && window._sd_hk["{key_for_drop}"]) {{
-                window.removeEventListener("keydown", window._sd_hk["{key_for_drop}"]);
-                delete window._sd_hk["{key_for_drop}"];
-            }}
-            "#
+            "if(window._sd_hk&&window._sd_hk[\"{key_for_drop}\"]){{window.removeEventListener(\"keydown\",window._sd_hk[\"{key_for_drop}\"]);delete window._sd_hk[\"{key_for_drop}\"];}}"
         ));
     });
 }

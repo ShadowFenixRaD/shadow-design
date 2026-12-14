@@ -154,233 +154,28 @@ pub(crate) fn build_wysiwyg_command_args(
     }
 }
 
-pub(crate) const JS_ACTIVE_FORMATS_HELPER: &str = r#"
-const queryActiveFormats = (el) => {
-    const cmd = (name) => {
-        try { return document.queryCommandState(name) ? '1' : '0'; } catch (_) { return '0'; }
-    };
-    let highlight = 0, h1 = 0, h2 = 0, h3 = 0, blockquote = 0, pre = 0;
-    const sel = window.getSelection();
-    let node = sel && sel.rangeCount > 0 ? sel.anchorNode : null;
-    if (node && el.contains(node)) {
-        while (node && node !== el) {
-            if (node.nodeType === 1) {
-                const tag = node.tagName.toLowerCase();
-                if (tag === 'mark') highlight = 1;
-                else if (tag === 'h1') h1 = 1;
-                else if (tag === 'h2') h2 = 1;
-                else if (tag === 'h3') h3 = 1;
-                else if (tag === 'blockquote') blockquote = 1;
-                else if (tag === 'pre') pre = 1;
-            }
-            node = node.parentNode;
-        }
-    }
-    return (
-        cmd('bold') +
-        cmd('italic') +
-        cmd('underline') +
-        cmd('strikeThrough') +
-        highlight +
-        h1 +
-        h2 +
-        h3 +
-        blockquote +
-        cmd('insertUnorderedList') +
-        cmd('insertOrderedList') +
-        pre
-    );
-};
-"#;
+pub(crate) const JS_ACTIVE_FORMATS_HELPER: &str = "const queryActiveFormats=(el)=>{const c=(n)=>{try{return document.queryCommandState(n)?'1':'0';}catch(_){return '0';}};let hl=0,h1=0,h2=0,h3=0,bq=0,pre=0;const s=window.getSelection();let n=s&&s.rangeCount>0?s.anchorNode:null;if(n&&el.contains(n)){while(n&&n!==el){if(n.nodeType===1){const t=n.tagName.toLowerCase();if(t==='mark')hl=1;else if(t==='h1')h1=1;else if(t==='h2')h2=1;else if(t==='h3')h3=1;else if(t==='blockquote')bq=1;else if(t==='pre')pre=1;}n=n.parentNode;}}return c('bold')+c('italic')+c('underline')+c('strikeThrough')+hl+h1+h2+h3+bq+c('insertUnorderedList')+c('insertOrderedList')+pre;};";
 
-pub(crate) const JS_SYNC_HTML_SCRIPT: &str = r#"
-const [id, html] = await dioxus.recv();
-const el = document.getElementById(id);
-if (el && el.innerHTML !== html) {
-    el.innerHTML = html;
-}
-"#;
+pub(crate) const JS_SYNC_HTML_SCRIPT: &str = "const[i,h]=await dioxus.recv(),e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h;";
 
-pub(crate) const JS_READ_SELECTION_SCRIPT: &str = r#"
-const id = await dioxus.recv();
-const ta = document.getElementById(id);
-if (!ta) return null;
-const start = ta.selectionStart ?? ta.value.length;
-const end = ta.selectionEnd ?? ta.value.length;
-return [
-    ta.value.slice(0, start),
-    ta.value.slice(start, end),
-    ta.value.slice(end),
-];
-"#;
+pub(crate) const JS_READ_SELECTION_SCRIPT: &str = "const t=document.getElementById(await dioxus.recv());if(!t)return null;const s=t.selectionStart??t.value.length,e=t.selectionEnd??t.value.length;return[t.value.slice(0,s),t.value.slice(s,e),t.value.slice(e)];";
 
-pub(crate) const JS_WRITE_SELECTION_SCRIPT: &str = r#"
-const [id, text, selStart, selEnd] = await dioxus.recv();
-const ta = document.getElementById(id);
-if (ta) {
-    ta.value = text;
-    ta.focus();
-    ta.setSelectionRange(selStart, selEnd);
-}
-"#;
+pub(crate) const JS_WRITE_SELECTION_SCRIPT: &str = "const[i,v,s,e]=await dioxus.recv(),t=document.getElementById(i);if(t){t.value=v;t.focus();t.setSelectionRange(s,e);}";
 
 pub(crate) fn wysiwyg_query_formats_script() -> String {
     format!(
-        r#"
-        {JS_ACTIVE_FORMATS_HELPER}
-        const id = await dioxus.recv();
-        const el = document.getElementById(id);
-        if (!el) return "";
-        return queryActiveFormats(el);
-        "#
+        "{JS_ACTIVE_FORMATS_HELPER}const e=document.getElementById(await dioxus.recv());return e?queryActiveFormats(e):\"\";"
     )
 }
 
 pub(crate) fn wysiwyg_read_state_script() -> String {
     format!(
-        r#"
-        {JS_ACTIVE_FORMATS_HELPER}
-        const id = await dioxus.recv();
-        const el = document.getElementById(id);
-        if (!el) return ["", ""];
-        return [el.innerHTML || "", queryActiveFormats(el)];
-        "#
+        "{JS_ACTIVE_FORMATS_HELPER}const e=document.getElementById(await dioxus.recv());return e?[e.innerHTML||\"\",queryActiveFormats(e)]:[\"\",\"\"];"
     )
 }
 
 pub(crate) fn wysiwyg_exec_script() -> String {
     format!(
-        r#"
-        {JS_ACTIVE_FORMATS_HELPER}
-        const isSafeUrl = (raw) => {{
-            if (!raw) return null;
-            const trimmed = raw.trim();
-            if (!trimmed) return null;
-            const normalized = trimmed.replace(/[\u0000-\u001F\u007F\s]+/g, '').toLowerCase();
-            if (
-                normalized.startsWith('http://') ||
-                normalized.startsWith('https://') ||
-                normalized.startsWith('mailto:') ||
-                (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
-                trimmed.startsWith('#')
-            ) {{
-                return trimmed;
-            }}
-            return null;
-        }};
-        const [id, cmd, a1, a2, a3, a4] = await dioxus.recv();
-        const el = document.getElementById(id);
-        if (!el) return ["", ""];
-        el.focus();
-        switch (cmd) {{
-            case 'bold': document.execCommand('bold', false, null); break;
-            case 'italic': document.execCommand('italic', false, null); break;
-            case 'underline': document.execCommand('underline', false, null); break;
-            case 'strike': document.execCommand('strikeThrough', false, null); break;
-            case 'clear': document.execCommand('removeFormat', false, null); break;
-            case 'h1': document.execCommand('formatBlock', false, '<h1>'); break;
-            case 'h2': document.execCommand('formatBlock', false, '<h2>'); break;
-            case 'h3': document.execCommand('formatBlock', false, '<h3>'); break;
-            case 'p': document.execCommand('formatBlock', false, '<p>'); break;
-            case 'blockquote': document.execCommand('formatBlock', false, '<blockquote>'); break;
-            case 'ul': document.execCommand('insertUnorderedList', false, null); break;
-            case 'ol': document.execCommand('insertOrderedList', false, null); break;
-            case 'pre': document.execCommand('formatBlock', false, '<pre>'); break;
-            case 'highlight': {{
-                const sel = window.getSelection();
-                if (sel && sel.rangeCount > 0) {{
-                    const range = sel.getRangeAt(0);
-                    let node = sel.anchorNode;
-                    let markEl = null;
-                    while (node && node !== el) {{
-                        if (node.nodeType === 1 && node.tagName.toLowerCase() === 'mark') {{
-                            markEl = node;
-                            break;
-                        }}
-                        node = node.parentNode;
-                    }}
-                    if (markEl) {{
-                        const parent = markEl.parentNode;
-                        while (markEl.firstChild) {{
-                            parent.insertBefore(markEl.firstChild, markEl);
-                        }}
-                        parent.removeChild(markEl);
-                    }} else if (!range.collapsed) {{
-                        const mark = document.createElement('mark');
-                        try {{
-                            range.surroundContents(mark);
-                        }} catch (_) {{
-                            const frag = range.extractContents();
-                            mark.appendChild(frag);
-                            range.insertNode(mark);
-                        }}
-                        sel.removeAllRanges();
-                        const nr = document.createRange();
-                        nr.selectNodeContents(mark);
-                        sel.addRange(nr);
-                    }}
-                }}
-                break;
-            }}
-            case 'link': {{
-                const safe = isSafeUrl(prompt(a1));
-                if (safe) {{
-                    const sel = window.getSelection();
-                    if (sel && sel.isCollapsed) {{
-                        const a = document.createElement('a');
-                        a.href = safe;
-                        a.textContent = safe;
-                        const range = sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
-                        if (range) {{
-                            range.insertNode(a);
-                            range.setStartAfter(a);
-                            range.collapse(true);
-                        }}
-                    }} else {{
-                        document.execCommand('createLink', false, safe);
-                    }}
-                }}
-                break;
-            }}
-            case 'image': {{
-                const safe = isSafeUrl(prompt(a1));
-                if (safe) {{
-                    document.execCommand('insertImage', false, safe);
-                }}
-                break;
-            }}
-            case 'table': {{
-                const table = document.createElement('table');
-                const thead = document.createElement('thead');
-                const thr = document.createElement('tr');
-                for (const label of [a1, a2]) {{
-                    const th = document.createElement('th');
-                    th.textContent = label;
-                    thr.appendChild(th);
-                }}
-                thead.appendChild(thr);
-                const tbody = document.createElement('tbody');
-                const tbr = document.createElement('tr');
-                for (const label of [a3, a4]) {{
-                    const td = document.createElement('td');
-                    td.textContent = label;
-                    tbr.appendChild(td);
-                }}
-                tbody.appendChild(tbr);
-                table.appendChild(thead);
-                table.appendChild(tbody);
-                const sel = window.getSelection();
-                if (sel && sel.rangeCount > 0) {{
-                    const range = sel.getRangeAt(0);
-                    range.deleteContents();
-                    range.insertNode(table);
-                }} else {{
-                    el.appendChild(table);
-                }}
-                break;
-            }}
-        }}
-        return [el.innerHTML || "", queryActiveFormats(el)];
-        "#
+        r#"{JS_ACTIVE_FORMATS_HELPER}const u=(r)=>{{if(!r)return null;const t=r.trim();if(!t)return null;const n=t.replace(/[\u0000-\u001F\u007F\s]+/g,'').toLowerCase();return(n.startsWith('http://')||n.startsWith('https://')||n.startsWith('mailto:')||(t.startsWith('/')&&!t.startsWith('//'))||t.startsWith('#'))?t:null;}};const[id,cmd,a1,a2,a3,a4]=await dioxus.recv(),el=document.getElementById(id);if(!el)return["",""];el.focus();const M={{bold:'bold',italic:'italic',underline:'underline',strike:'strikeThrough',clear:'removeFormat',h1:'<h1>',h2:'<h2>',h3:'<h3>',p:'<p>',blockquote:'<blockquote>',ul:'insertUnorderedList',ol:'insertOrderedList',pre:'<pre>'}},m=M[cmd];if(typeof m==='string')document.execCommand(m[0]==='<'?'formatBlock':m,false,m[0]==='<'?m:null);else if(cmd==='highlight'){{const s=window.getSelection();if(s&&s.rangeCount>0){{const r=s.getRangeAt(0);let n=s.anchorNode,mk=null;while(n&&n!==el){{if(n.nodeType===1&&n.tagName.toLowerCase()==='mark'){{mk=n;break;}}n=n.parentNode;}}if(mk){{const p=mk.parentNode;while(mk.firstChild)p.insertBefore(mk.firstChild,mk);p.removeChild(mk);}}else if(!r.collapsed){{const m=document.createElement('mark');try{{r.surroundContents(m);}}catch(_){{m.appendChild(r.extractContents());r.insertNode(m);}}s.removeAllRanges();const nr=document.createRange();nr.selectNodeContents(m);s.addRange(nr);}}}}}}else if(cmd==='link'){{const sf=u(prompt(a1));if(sf){{const s=window.getSelection();if(s&&s.isCollapsed){{const a=document.createElement('a');a.href=sf;a.textContent=sf;const r=s.rangeCount>0?s.getRangeAt(0):null;if(r){{r.insertNode(a);r.setStartAfter(a);r.collapse(true);}}}}else document.execCommand('createLink',false,sf);}}}}else if(cmd==='image'){{const sf=u(prompt(a1));if(sf)document.execCommand('insertImage',false,sf);}}else if(cmd==='table'){{const tb=document.createElement('table'),th=document.createElement('thead'),tr=document.createElement('tr'),bd=document.createElement('tbody'),br=document.createElement('tr');for(const l of[a1,a2]){{const c=document.createElement('th');c.textContent=l;tr.appendChild(c);}}th.appendChild(tr);for(const l of[a3,a4]){{const c=document.createElement('td');c.textContent=l;br.appendChild(c);}}bd.appendChild(br);tb.appendChild(th);tb.appendChild(bd);const s=window.getSelection();if(s&&s.rangeCount>0){{const r=s.getRangeAt(0);r.deleteContents();r.insertNode(tb);}}else el.appendChild(tb);}}return[el.innerHTML||"",queryActiveFormats(el)];"#
     )
 }

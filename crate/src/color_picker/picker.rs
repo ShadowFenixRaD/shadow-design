@@ -2,13 +2,11 @@ use dioxus::prelude::*;
 
 use crate::a11y::ControlSize;
 
-use super::color_math::{
-    format_color, hsl_to_rgba, hsv_to_rgb, parse_color, parse_hex, parse_rgb, rgba_to_hsl,
-    rgba_to_hsv,
-};
+use super::color_math::{hsv_to_rgb, parse_color, rgba_to_hsl, rgba_to_hsv};
 use super::logic::{
-    commit_color_change, picker_container_class, preview_css_color, saturation_from_coords,
-    saturation_step_from_key, swatch_button_class,
+    commit_formatted_color, commit_hsl_channel, commit_rgb_channel, parse_and_commit_color,
+    picker_container_class, preview_css_color, saturation_from_coords, saturation_step_from_key,
+    swatch_button_class,
 };
 use super::types::{default_color_swatches, ColorFormat};
 
@@ -146,6 +144,16 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
     let on_change = props.on_change;
     let fmt_now = *active_format.read();
 
+    let rgb_channels = [
+        (0u8, "R", "sd-color-picker__range--red", "Red slider (0-255)", "Red value", rgba.r),
+        (1u8, "G", "sd-color-picker__range--green", "Green slider (0-255)", "Green value", rgba.g),
+        (2u8, "B", "sd-color-picker__range--blue", "Blue slider (0-255)", "Blue value", rgba.b),
+    ];
+    let hsl_channels = [
+        (false, "S", "sd-color-picker__range--sat", "Saturation slider in percent", hsla.s),
+        (true, "L", "sd-color-picker__range--light", "Lightness slider in percent", hsla.l),
+    ];
+
     rsx! {
         div { class: "{container_class}",
             div {
@@ -166,8 +174,8 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                     };
                     let new_s = (hsv_s + ds).clamp(0.0, 100.0);
                     let new_v = (hsv_v + dv).clamp(0.0, 100.0);
-                    let formatted = format_color(&hsv_to_rgb(hue_val, new_s, new_v, cur_alpha), *active_format.read(), with_alpha);
-                    commit_color_change(&mut value, on_change, formatted);
+                    let next = hsv_to_rgb(hue_val, new_s, new_v, cur_alpha);
+                    commit_formatted_color(&mut value, on_change, &next, *active_format.read(), with_alpha);
                 },
                 onclick: move |evt: MouseEvent| {
                     if props.disabled {
@@ -182,8 +190,8 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                                 Err(_) => (242.0, 130.0),
                             };
                             let (s_pct, v_pct) = saturation_from_coords(coords.x, coords.y, w, h);
-                            let formatted = format_color(&hsv_to_rgb(hue_val, s_pct, v_pct, cur_alpha), fmt, with_alpha);
-                            commit_color_change(&mut value, on_change, formatted);
+                            let next = hsv_to_rgb(hue_val, s_pct, v_pct, cur_alpha);
+                            commit_formatted_color(&mut value, on_change, &next, fmt, with_alpha);
                         });
                     }
                 },
@@ -212,11 +220,13 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                         placeholder: fmt_now.placeholder(),
                         aria_label: "Color code",
                         oninput: move |evt: FormEvent| {
-                            let text = evt.value();
-                            if let Some(parsed) = parse_hex(&text).or_else(|| parse_rgb(&text)) {
-                                let formatted = format_color(&parsed, *active_format.read(), with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
-                            }
+                            parse_and_commit_color(
+                                &evt.value(),
+                                &mut value,
+                                on_change,
+                                *active_format.read(),
+                                with_alpha,
+                            );
                         },
                     }
                 }
@@ -229,8 +239,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                     onclick: move |_| {
                         let next = active_format.read().next();
                         active_format.set(next);
-                        let formatted = format_color(&rgba, next, with_alpha);
-                        commit_color_change(&mut value, on_change, formatted);
+                        commit_formatted_color(&mut value, on_change, &rgba, next, with_alpha);
                     },
                     "{fmt_now.label()}"
                 }
@@ -243,7 +252,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                     min: "0",
                     max: "360",
                     step: "1",
-                    value_attr: format!("{hue_val}"),
+                    value_attr: hue_val.to_string(),
                     display_value: format!("{}°", hue_val as u32),
                     aria_label: "Hue slider in degrees",
                     disabled: props.disabled,
@@ -251,153 +260,74 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                         if let Ok(h) = evt.value().parse::<f32>() {
                             current_hue.set(h);
                             let new_rgba = hsv_to_rgb(h, hsv_s, hsv_v, rgba.a);
-                            let formatted = format_color(&new_rgba, *active_format.read(), with_alpha);
-                            commit_color_change(&mut value, on_change, formatted);
+                            commit_formatted_color(&mut value, on_change, &new_rgba, *active_format.read(), with_alpha);
                         }
                     },
                 }
 
                 if fmt_now == ColorFormat::Rgb {
-                    ColorSliderRow {
-                        label: "R",
-                        range_modifier: "sd-color-picker__range--red",
-                        min: "0",
-                        max: "255",
-                        step: "1",
-                        value_attr: rgba.r.to_string(),
-                        display_value: rgba.r.to_string(),
-                        aria_label: "Red slider (0-255)",
-                        disabled: props.disabled,
-                        oninput: move |evt: FormEvent| {
-                            if let Ok(r) = evt.value().parse::<u8>() {
-                                let mut updated = rgba;
-                                updated.r = r;
-                                let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
+                    for (ch_idx, lbl, mod_cls, slider_aria, _, ch_val) in rgb_channels {
+                        {
+                            let val_str = ch_val.to_string();
+                            rsx! {
+                                ColorSliderRow {
+                                    key: "{lbl}",
+                                    label: lbl,
+                                    range_modifier: mod_cls,
+                                    min: "0",
+                                    max: "255",
+                                    step: "1",
+                                    value_attr: val_str.clone(),
+                                    display_value: val_str,
+                                    aria_label: slider_aria,
+                                    disabled: props.disabled,
+                                    oninput: move |evt: FormEvent| {
+                                        commit_rgb_channel(&mut value, on_change, rgba, ch_idx, &evt.value(), with_alpha);
+                                    },
+                                }
                             }
-                        },
-                    }
-                    ColorSliderRow {
-                        label: "G",
-                        range_modifier: "sd-color-picker__range--green",
-                        min: "0",
-                        max: "255",
-                        step: "1",
-                        value_attr: rgba.g.to_string(),
-                        display_value: rgba.g.to_string(),
-                        aria_label: "Green slider (0-255)",
-                        disabled: props.disabled,
-                        oninput: move |evt: FormEvent| {
-                            if let Ok(g) = evt.value().parse::<u8>() {
-                                let mut updated = rgba;
-                                updated.g = g;
-                                let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
-                            }
-                        },
-                    }
-                    ColorSliderRow {
-                        label: "B",
-                        range_modifier: "sd-color-picker__range--blue",
-                        min: "0",
-                        max: "255",
-                        step: "1",
-                        value_attr: rgba.b.to_string(),
-                        display_value: rgba.b.to_string(),
-                        aria_label: "Blue slider (0-255)",
-                        disabled: props.disabled,
-                        oninput: move |evt: FormEvent| {
-                            if let Ok(b) = evt.value().parse::<u8>() {
-                                let mut updated = rgba;
-                                updated.b = b;
-                                let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
-                            }
-                        },
+                        }
                     }
 
                     div { class: "sd-color-picker__channels",
-                        RgbChannelInput {
-                            label: "R",
-                            aria_label: "Red value",
-                            channel_val: rgba.r,
-                            disabled: props.disabled,
-                            oninput: move |evt: FormEvent| {
-                                if let Ok(r) = evt.value().parse::<u8>() {
-                                    let mut updated = rgba;
-                                    updated.r = r;
-                                    let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                    commit_color_change(&mut value, on_change, formatted);
-                                }
-                            },
-                        }
-                        RgbChannelInput {
-                            label: "G",
-                            aria_label: "Green value",
-                            channel_val: rgba.g,
-                            disabled: props.disabled,
-                            oninput: move |evt: FormEvent| {
-                                if let Ok(g) = evt.value().parse::<u8>() {
-                                    let mut updated = rgba;
-                                    updated.g = g;
-                                    let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                    commit_color_change(&mut value, on_change, formatted);
-                                }
-                            },
-                        }
-                        RgbChannelInput {
-                            label: "B",
-                            aria_label: "Blue value",
-                            channel_val: rgba.b,
-                            disabled: props.disabled,
-                            oninput: move |evt: FormEvent| {
-                                if let Ok(b) = evt.value().parse::<u8>() {
-                                    let mut updated = rgba;
-                                    updated.b = b;
-                                    let formatted = format_color(&updated, ColorFormat::Rgb, with_alpha);
-                                    commit_color_change(&mut value, on_change, formatted);
-                                }
-                            },
+                        for (ch_idx, lbl, _, _, input_aria, ch_val) in rgb_channels {
+                            RgbChannelInput {
+                                key: "{lbl}",
+                                label: lbl,
+                                aria_label: input_aria,
+                                channel_val: ch_val,
+                                disabled: props.disabled,
+                                oninput: move |evt: FormEvent| {
+                                    commit_rgb_channel(&mut value, on_change, rgba, ch_idx, &evt.value(), with_alpha);
+                                },
+                            }
                         }
                     }
                 } else {
-                    ColorSliderRow {
-                        label: "S",
-                        range_modifier: "sd-color-picker__range--sat",
-                        min: "0",
-                        max: "100",
-                        step: "1",
-                        value_attr: format!("{0}", hsla.s),
-                        display_value: format!("{}%", hsla.s as u32),
-                        aria_label: "Saturation slider in percent",
-                        disabled: props.disabled,
-                        oninput: move |evt: FormEvent| {
-                            if let Ok(s) = evt.value().parse::<f32>() {
-                                let mut updated = hsla;
-                                updated.s = s;
-                                let formatted = format_color(&hsl_to_rgba(&updated), *active_format.read(), with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
-                            }
-                        },
-                    }
-                    ColorSliderRow {
-                        label: "L",
-                        range_modifier: "sd-color-picker__range--light",
-                        min: "0",
-                        max: "100",
-                        step: "1",
-                        value_attr: format!("{0}", hsla.l),
-                        display_value: format!("{}%", hsla.l as u32),
-                        aria_label: "Lightness slider in percent",
-                        disabled: props.disabled,
-                        oninput: move |evt: FormEvent| {
-                            if let Ok(l) = evt.value().parse::<f32>() {
-                                let mut updated = hsla;
-                                updated.l = l;
-                                let formatted = format_color(&hsl_to_rgba(&updated), *active_format.read(), with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
-                            }
-                        },
+                    for (is_light, lbl, mod_cls, slider_aria, ch_val) in hsl_channels {
+                        ColorSliderRow {
+                            key: "{lbl}",
+                            label: lbl,
+                            range_modifier: mod_cls,
+                            min: "0",
+                            max: "100",
+                            step: "1",
+                            value_attr: ch_val.to_string(),
+                            display_value: format!("{}%", ch_val as u32),
+                            aria_label: slider_aria,
+                            disabled: props.disabled,
+                            oninput: move |evt: FormEvent| {
+                                commit_hsl_channel(
+                                    &mut value,
+                                    on_change,
+                                    hsla,
+                                    is_light,
+                                    &evt.value(),
+                                    *active_format.read(),
+                                    with_alpha,
+                                );
+                            },
+                        }
                     }
                 }
 
@@ -416,8 +346,7 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                             if let Ok(a) = evt.value().parse::<f32>() {
                                 let mut updated = rgba;
                                 updated.a = a.clamp(0.0, 1.0);
-                                let formatted = format_color(&updated, *active_format.read(), with_alpha);
-                                commit_color_change(&mut value, on_change, formatted);
+                                commit_formatted_color(&mut value, on_change, &updated, *active_format.read(), with_alpha);
                             }
                         },
                     }
@@ -439,15 +368,14 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                                     class: "{sw_cls}",
                                     style: "background-color: {sw};",
                                     title: "{sw}",
-                                    aria_label: format!("Preset color {}", sw),
+                                    aria_label: "Preset color {sw}",
                                     disabled: props.disabled,
                                     onclick: move |_| {
                                         let mut parsed = parse_color(&sw_click);
                                         if !with_alpha {
                                             parsed.a = 1.0;
                                         }
-                                        let formatted = format_color(&parsed, fmt_now, with_alpha);
-                                        commit_color_change(&mut value, on_change, formatted);
+                                        commit_formatted_color(&mut value, on_change, &parsed, fmt_now, with_alpha);
                                     },
                                 }
                             }

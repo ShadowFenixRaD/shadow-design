@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Interpolation curve type between data points.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -254,21 +254,325 @@ pub fn generate_stacked_area_band_path(
     format!("{top_path} {bottom_segment} Z")
 }
 
+/// Returns a non-zero positive span for axis normalization.
+#[must_use]
+pub fn safe_range(min: f64, max: f64) -> f64 {
+    let diff = max - min;
+    if diff.abs() < f64::EPSILON {
+        1.0
+    } else {
+        diff
+    }
+}
+
+/// Clamps `value` to `[min, max]` and returns `(clamped_value, normalized_fraction)`.
+#[must_use]
+pub fn clamp_fraction(value: f64, min: f64, max: f64) -> (f64, f64) {
+    let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
+    let clamped = value.clamp(lo, hi);
+    let fraction = (clamped - min) / safe_range(min, max);
+    (clamped, fraction)
+}
+
+/// Filters visible chart series while preserving their original palette indices.
+#[must_use]
+pub fn filter_active_series<'a>(
+    series: &'a [ChartSeries],
+    hidden: &BTreeSet<String>,
+) -> Vec<(usize, &'a ChartSeries)> {
+    series
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| !hidden.contains(&s.name))
+        .collect()
+}
+
+/// Computes `(x, width)` for contiguous gapless hover bands in SVG coordinates.
+#[must_use]
+pub fn hover_zone_bounds(
+    i: usize,
+    n: usize,
+    pad_left: f64,
+    step: f64,
+    svg_w: f64,
+    centered: bool,
+) -> (f64, f64) {
+    if n <= 1 {
+        return (0.0, svg_w);
+    }
+    let offset = if centered { 0.5 } else { 0.0 };
+    if i == 0 {
+        (0.0, pad_left + step * (1.0 - offset))
+    } else if i == n - 1 {
+        let zx = pad_left + (i as f64 - offset) * step;
+        (zx, (svg_w - zx).max(1.0))
+    } else {
+        (pad_left + (i as f64 - offset) * step, step)
+    }
+}
+
+/// Shared SVG viewBox and plot padding metrics for cartesian charts.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct ChartPlotMetrics {
+    pub svg_w: f64,
+    pub svg_h: f64,
+    pub pad_left: f64,
+    pub pad_right: f64,
+    pub pad_top: f64,
+    pub pad_bottom: f64,
+    pub plot_w: f64,
+    pub plot_h: f64,
+    pub baseline_y: f64,
+}
+
+impl ChartPlotMetrics {
+    #[must_use]
+    pub fn new(
+        svg_w: f64,
+        svg_h: f64,
+        pad_left: f64,
+        pad_right: f64,
+        pad_top: f64,
+        pad_bottom: f64,
+    ) -> Self {
+        let plot_w = svg_w - pad_left - pad_right;
+        let plot_h = svg_h - pad_top - pad_bottom;
+        Self {
+            svg_w,
+            svg_h,
+            pad_left,
+            pad_right,
+            pad_top,
+            pad_bottom,
+            plot_w,
+            plot_h,
+            baseline_y: pad_top + plot_h,
+        }
+    }
+
+    #[must_use]
+    pub fn cartesian() -> Self {
+        Self::new(600.0, 260.0, 50.0, 20.0, 20.0, 40.0)
+    }
+
+    #[must_use]
+    pub fn view_box(&self) -> String {
+        format!("0 0 {} {}", self.svg_w, self.svg_h)
+    }
+
+    #[must_use]
+    pub fn x_step(&self, n: usize) -> f64 {
+        if n > 1 {
+            self.plot_w / (n - 1) as f64
+        } else {
+            self.plot_w
+        }
+    }
+
+    #[must_use]
+    pub fn point_x(&self, i: usize, x_step: f64) -> f64 {
+        self.pad_left + i as f64 * x_step
+    }
+
+    #[must_use]
+    pub fn value_y(&self, val: f64, min_val: f64, range: f64) -> f64 {
+        self.pad_top + self.plot_h - ((val - min_val) / range) * self.plot_h
+    }
+
+    #[must_use]
+    pub fn grid_config(&self, y_ticks: usize, x_ticks: usize, vertical: bool) -> ChartGridConfig {
+        ChartGridConfig {
+            x: self.pad_left,
+            y: self.pad_top,
+            width: self.plot_w,
+            height: self.plot_h,
+            y_ticks,
+            x_ticks,
+            horizontal: true,
+            vertical,
+        }
+    }
+}
+
+/// Grid configuration passed to [`ChartFrame`].
+#[derive(Clone, PartialEq, Debug)]
+pub struct ChartGridConfig {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub y_ticks: usize,
+    pub x_ticks: usize,
+    pub horizontal: bool,
+    pub vertical: bool,
+}
+
+/// Tooltip payload positioned in SVG percentage coordinates.
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct ChartTooltipData {
+    pub title: String,
+    pub entries: Vec<(String, String, String)>,
+    pub x_percent: f64,
+    pub y_percent: f64,
+    pub align_right: bool,
+}
+
+impl ChartTooltipData {
+    #[must_use]
+    pub fn from_svg(
+        title: impl Into<String>,
+        entries: Vec<(String, String, String)>,
+        cx: f64,
+        cy: f64,
+        svg_w: f64,
+        svg_h: f64,
+        right_threshold_pct: f64,
+    ) -> Self {
+        let x_percent = (cx / svg_w) * 100.0;
+        let y_percent = (cy / svg_h) * 100.0;
+        Self {
+            title: title.into(),
+            entries,
+            x_percent,
+            y_percent,
+            align_right: x_percent > right_threshold_pct,
+        }
+    }
+
+    #[must_use]
+    pub fn from_series_point(
+        pt: &ChartDataPoint,
+        active_series: &[(usize, &ChartSeries)],
+        cx: f64,
+        cy: f64,
+        svg_w: f64,
+        svg_h: f64,
+    ) -> Self {
+        let mut entries = Vec::new();
+        for &(orig_idx, s) in active_series {
+            if let Some(v) = pt.get(&s.name) {
+                let col = get_series_color(orig_idx, s.color.as_deref());
+                entries.push((s.display_label().to_string(), format!("{v:.1}"), col));
+            }
+        }
+        Self::from_svg(pt.label.clone(), entries, cx, cy, svg_w, svg_h, 60.0)
+    }
+}
+
+/// Single SVG axis tick or text label rendered by [`ChartAxisLabels`].
+#[derive(Clone, PartialEq, Debug)]
+pub struct ChartAxisTick {
+    pub x: f64,
+    pub y: f64,
+    pub text: String,
+    pub anchor: &'static str,
+    pub baseline: &'static str,
+    pub fill: &'static str,
+    pub font_size: &'static str,
+    pub bold: bool,
+    pub hover_index: Option<usize>,
+}
+
+impl ChartAxisTick {
+    #[must_use]
+    pub fn new(x: f64, y: f64, text: impl Into<String>) -> Self {
+        Self {
+            x,
+            y,
+            text: text.into(),
+            anchor: "middle",
+            baseline: "auto",
+            fill: "rgba(255, 255, 255, 0.45)",
+            font_size: "11",
+            bold: false,
+            hover_index: None,
+        }
+    }
+
+    #[must_use]
+    pub fn with_anchor(mut self, anchor: &'static str) -> Self {
+        self.anchor = anchor;
+        self
+    }
+
+    #[must_use]
+    pub fn with_baseline(mut self, baseline: &'static str) -> Self {
+        self.baseline = baseline;
+        self
+    }
+
+    #[must_use]
+    pub fn with_fill(mut self, fill: &'static str) -> Self {
+        self.fill = fill;
+        self
+    }
+
+    #[must_use]
+    pub fn with_font_size(mut self, font_size: &'static str) -> Self {
+        self.font_size = font_size;
+        self
+    }
+
+    #[must_use]
+    pub fn with_bold(mut self, bold: bool) -> Self {
+        self.bold = bold;
+        self
+    }
+
+    #[must_use]
+    pub fn with_hover_index(mut self, idx: usize) -> Self {
+        self.hover_index = Some(idx);
+        self
+    }
+}
+
+/// Linear SVG vertical gradient descriptor rendered by [`ChartGradientDefs`].
+#[derive(Clone, PartialEq, Debug)]
+pub struct ChartGradient {
+    pub id: String,
+    pub color: String,
+    pub top_opacity: &'static str,
+    pub bottom_opacity: &'static str,
+}
+
+/// Point marker descriptor rendered by [`ChartDotMarkers`].
+#[derive(Clone, PartialEq, Debug)]
+pub struct ChartDot {
+    pub x: f64,
+    pub y: f64,
+    pub color: String,
+    pub index: usize,
+}
+
 /// Responsive SVG container for Shadow vector charts.
 #[component]
 pub fn ChartContainer(
     #[props(default = "0 0 600 300".to_string())] view_box: String,
     #[props(default = 300)] height: u32,
     #[props(default)] class: String,
+    #[props(default)] style: String,
+    #[props(optional)] container_class: Option<String>,
+    #[props(optional)] container_style: Option<String>,
     #[props(default = "xMidYMid meet".to_string())] preserve_aspect_ratio: String,
+    #[props(default)] onmousemove: Option<EventHandler<MouseEvent>>,
     #[props(default)] onmouseleave: Option<EventHandler<MouseEvent>>,
     #[props(default)] onpointerleave: Option<EventHandler<PointerEvent>>,
+    #[props(optional)] overlay: Option<Element>,
     #[props(default)] children: Element,
 ) -> Element {
+    let root_class =
+        container_class.unwrap_or_else(|| format!("sd-chart w-full relative select-none {class}"));
+    let root_style =
+        container_style.unwrap_or_else(|| format!("min-height: {height}px; {style}"));
     rsx! {
         div {
-            class: "sd-chart w-full relative select-none {class}",
-            style: "min-height: {height}px;",
+            class: "{root_class}",
+            style: "{root_style}",
+            onmousemove: move |evt| {
+                if let Some(handler) = &onmousemove {
+                    handler.call(evt);
+                }
+            },
             onmouseleave: move |evt| {
                 if let Some(handler) = &onmouseleave {
                     handler.call(evt);
@@ -294,6 +598,100 @@ pub fn ChartContainer(
                     }
                 },
                 {children}
+            }
+            if let Some(ov) = overlay {
+                {ov}
+            }
+        }
+    }
+}
+
+/// Shared outer shell uniting container/viewBox, hover reset, gridlines, tooltip overlay, and legend bar.
+#[component]
+pub fn ChartFrame(
+    #[props(default = "0 0 600 260".to_string())] view_box: String,
+    #[props(default = 300)] height: u32,
+    #[props(default = "xMidYMid meet".to_string())] preserve_aspect_ratio: String,
+    #[props(default)] class: String,
+    #[props(default = "w-full flex flex-col".to_string())] outer_class: String,
+    #[props(default)] inner_class: String,
+    #[props(default)] inner_style: String,
+    #[props(optional)] svg_width: Option<f64>,
+    #[props(optional)] svg_height: Option<f64>,
+    #[props(optional)] on_clear_hover: Option<EventHandler<()>>,
+    #[props(optional)] grid: Option<ChartGridConfig>,
+    #[props(optional)] tooltip: Option<ChartTooltipData>,
+    #[props(optional)] legend_series: Option<Vec<ChartSeries>>,
+    #[props(optional)] hidden_series: Option<Signal<BTreeSet<String>>>,
+    #[props(optional)] hovered_legend_index: Option<Signal<Option<usize>>>,
+    #[props(default = true)] legend_interactive_toggle: bool,
+    #[props(default)] legend_class: String,
+    #[props(default)] children: Element,
+) -> Element {
+    rsx! {
+        div { class: "{outer_class} {class}",
+            ChartContainer {
+                view_box: view_box,
+                height: height,
+                class: inner_class,
+                style: inner_style,
+                preserve_aspect_ratio: preserve_aspect_ratio,
+                onmouseleave: move |_| {
+                    if let Some(clear) = &on_clear_hover {
+                        clear.call(());
+                    }
+                },
+                onpointerleave: move |_| {
+                    if let Some(clear) = &on_clear_hover {
+                        clear.call(());
+                    }
+                },
+                overlay: tooltip.map(|tip| {
+                    rsx! {
+                        ChartTooltip {
+                            title: tip.title,
+                            entries: tip.entries,
+                            x_percent: tip.x_percent,
+                            y_percent: tip.y_percent,
+                            align_right: tip.align_right,
+                            visible: true,
+                        }
+                    }
+                }),
+                if let (Some(sw), Some(sh), Some(clear)) = (svg_width, svg_height, on_clear_hover) {
+                    rect {
+                        x: "0",
+                        y: "0",
+                        width: "{sw}",
+                        height: "{sh}",
+                        fill: "rgba(0, 0, 0, 0.001)",
+                        style: "pointer-events: all;",
+                        onmouseenter: move |_| clear.call(()),
+                    }
+                }
+                if let Some(g) = grid {
+                    ChartGrid {
+                        x: g.x,
+                        y: g.y,
+                        width: g.width,
+                        height: g.height,
+                        y_ticks: g.y_ticks,
+                        horizontal: g.horizontal,
+                        vertical: g.vertical,
+                        x_ticks: g.x_ticks,
+                    }
+                }
+                {children}
+            }
+
+            if let Some(series) = legend_series {
+                ChartLegend {
+                    series: series,
+                    hidden_series: hidden_series,
+                    hovered_index: hovered_legend_index,
+                    interactive_toggle: legend_interactive_toggle,
+                    class: legend_class,
+                }
             }
         }
     }
@@ -355,23 +753,242 @@ pub fn ChartGrid(
     }
 }
 
-/// Interactive legend with series visibility toggles.
+/// Polar concentric polygon and radial axis gridlines for radar charts.
+#[component]
+pub fn ChartPolarGrid(
+    #[props(default)] center_x: f64,
+    #[props(default)] center_y: f64,
+    #[props(default)] polygons: Vec<String>,
+    #[props(default)] axes: Vec<(f64, f64)>,
+) -> Element {
+    rsx! {
+        g { class: "sd-chart__grid",
+            for (lvl_idx, poly_pts) in polygons.into_iter().enumerate() {
+                polygon {
+                    key: "grid-poly-{lvl_idx}",
+                    points: "{poly_pts}",
+                    fill: "none",
+                    stroke: "rgba(255, 255, 255, 0.08)",
+                    stroke_width: "1",
+                    pointer_events: "none",
+                }
+            }
+            for (i, (px, py)) in axes.into_iter().enumerate() {
+                line {
+                    key: "axis-line-{i}",
+                    x1: "{center_x}",
+                    y1: "{center_y}",
+                    x2: "{px}",
+                    y2: "{py}",
+                    stroke: "rgba(255, 255, 255, 0.10)",
+                    stroke_width: "1",
+                    pointer_events: "none",
+                }
+            }
+        }
+    }
+}
+
+/// Shared SVG `<text>` axis ticks and labels renderer.
+#[component]
+pub fn ChartAxisLabels(
+    #[props(default)] ticks: Vec<ChartAxisTick>,
+    #[props(optional)] on_hover: Option<Signal<Option<usize>>>,
+) -> Element {
+    rsx! {
+        for (i, tick) in ticks.into_iter().enumerate() {
+            {
+                let interactive = on_hover.is_some() && tick.hover_index.is_some();
+                let hover_idx = tick.hover_index;
+                rsx! {
+                    text {
+                        key: "tick-{i}",
+                        x: "{tick.x}",
+                        y: "{tick.y}",
+                        text_anchor: "{tick.anchor}",
+                        dominant_baseline: "{tick.baseline}",
+                        fill: "{tick.fill}",
+                        font_size: "{tick.font_size}",
+                        font_family: "monospace",
+                        font_weight: if tick.bold { "bold" } else { "normal" },
+                        pointer_events: if interactive { "all" } else { "none" },
+                        class: if interactive { "cursor-pointer transition-colors" } else { "" },
+                        onmouseenter: move |_| {
+                            if let (Some(mut sig), Some(idx)) = (on_hover, hover_idx) {
+                                sig.set(Some(idx));
+                            }
+                        },
+                        onmouseleave: move |_| {
+                            if interactive {
+                                if let Some(mut sig) = on_hover {
+                                    sig.set(None);
+                                }
+                            }
+                        },
+                        onpointerleave: move |_| {
+                            if interactive {
+                                if let Some(mut sig) = on_hover {
+                                    sig.set(None);
+                                }
+                            }
+                        },
+                        "{tick.text}"
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Shared SVG `<defs><linearGradient>` renderer for area and sparkline fills.
+#[component]
+pub fn ChartGradientDefs(#[props(default)] gradients: Vec<ChartGradient>) -> Element {
+    rsx! {
+        defs {
+            for grad in gradients {
+                linearGradient {
+                    key: "{grad.id}",
+                    id: "{grad.id}",
+                    x1: "0",
+                    y1: "0",
+                    x2: "0",
+                    y2: "1",
+                    stop {
+                        offset: "0%",
+                        stop_color: "{grad.color}",
+                        stop_opacity: "{grad.top_opacity}",
+                    }
+                    stop {
+                        offset: "100%",
+                        stop_color: "{grad.color}",
+                        stop_opacity: "{grad.bottom_opacity}",
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Shared data-point marker circles with optional hit-target circles.
+#[component]
+pub fn ChartDotMarkers(
+    #[props(default)] dots: Vec<ChartDot>,
+    #[props(default)] hovered_index: Option<usize>,
+    #[props(optional)] hit_signal: Option<Signal<Option<usize>>>,
+) -> Element {
+    rsx! {
+        for (i, dot) in dots.into_iter().enumerate() {
+            {
+                let is_h = hovered_index == Some(dot.index);
+                let dot_r = if is_h { "5.5" } else { "3.5" };
+                let stroke = if is_h { "#ffffff" } else { dot.color.as_str() };
+                let stroke_w = if is_h { "2.5" } else { "2" };
+                let pt_idx = dot.index;
+                rsx! {
+                    circle {
+                        key: "dot-{i}",
+                        cx: "{dot.x}",
+                        cy: "{dot.y}",
+                        r: "{dot_r}",
+                        fill: "#09090b",
+                        stroke: "{stroke}",
+                        stroke_width: "{stroke_w}",
+                        class: "transition-all duration-150",
+                        pointer_events: "none",
+                    }
+                    if let Some(mut sig) = hit_signal {
+                        circle {
+                            key: "dot-hit-{i}",
+                            cx: "{dot.x}",
+                            cy: "{dot.y}",
+                            r: "12",
+                            fill: "transparent",
+                            style: "cursor: pointer;",
+                            onmouseenter: move |_| sig.set(Some(pt_idx)),
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Shared vertical hover cursor line and gapless SVG hover zones.
+#[component]
+pub fn ChartHoverZones(
+    #[props(default)] count: usize,
+    #[props(default)] pad_left: f64,
+    #[props(default)] step: f64,
+    #[props(default)] svg_w: f64,
+    #[props(default)] svg_h: f64,
+    #[props(default = true)] centered: bool,
+    #[props(optional)] cursor_x: Option<f64>,
+    #[props(default)] cursor_top: f64,
+    #[props(default)] cursor_bottom: f64,
+    hover_index: Signal<Option<usize>>,
+) -> Element {
+    rsx! {
+        if let Some(cx) = cursor_x {
+            line {
+                x1: "{cx}",
+                y1: "{cursor_top}",
+                x2: "{cx}",
+                y2: "{cursor_bottom}",
+                stroke: "rgba(255, 255, 255, 0.25)",
+                stroke_width: "1.5",
+                stroke_dasharray: "3 3",
+                pointer_events: "none",
+            }
+        }
+        for i in 0..count {
+            {
+                let (zone_x, zone_w) = hover_zone_bounds(i, count, pad_left, step, svg_w, centered);
+                rsx! {
+                    rect {
+                        key: "hover-zone-{i}",
+                        x: "{zone_x}",
+                        y: "0",
+                        width: "{zone_w}",
+                        height: "{svg_h}",
+                        fill: "rgba(0, 0, 0, 0.001)",
+                        style: "pointer-events: all;",
+                        class: "cursor-pointer",
+                        onmouseenter: move |_| hover_index.set(Some(i)),
+                        onmouseleave: move |_| hover_index.set(None),
+                        onpointerleave: move |_| hover_index.set(None),
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Interactive legend with series visibility toggles or hover highlighting.
 #[component]
 pub fn ChartLegend(
     #[props(default)] series: Vec<ChartSeries>,
-    #[props(optional)] hidden_series: Option<Signal<std::collections::BTreeSet<String>>>,
+    #[props(optional)] hidden_series: Option<Signal<BTreeSet<String>>>,
+    #[props(optional)] hovered_index: Option<Signal<Option<usize>>>,
+    #[props(default = true)] interactive_toggle: bool,
     #[props(default)] class: String,
 ) -> Element {
-    let mut hidden_series = crate::util::use_controllable_signal(hidden_series, std::collections::BTreeSet::new);
+    let mut hidden_series = crate::util::use_controllable_signal(hidden_series, BTreeSet::new);
     rsx! {
         div { class: "sd-chart__legend flex flex-wrap items-center justify-center gap-4 mt-3 text-xs font-mono {class}",
             for (idx, s) in series.into_iter().enumerate() {
                 {
                     let name = s.name.clone();
                     let color = get_series_color(idx, s.color.as_deref());
-                    let is_hidden = hidden_series().contains(&name);
+                    let is_hidden = interactive_toggle && hidden_series().contains(&name);
+                    let is_hovered = hovered_index.is_some_and(|h| h() == Some(idx));
                     let display = s.display_label().to_string();
-                    let state_class = if is_hidden {
+                    let state_class = if !interactive_toggle {
+                        if is_hovered {
+                            "opacity-100 font-bold border-white/20 bg-white/[0.06] text-white"
+                        } else {
+                            "opacity-70 border-transparent text-zinc-300"
+                        }
+                    } else if is_hidden {
                         "opacity-40 border-transparent text-zinc-500"
                     } else {
                         "opacity-100 border-white/[0.06] bg-white/[0.02] text-zinc-200 hover:border-white/[0.12]"
@@ -379,12 +996,15 @@ pub fn ChartLegend(
 
                     rsx! {
                         button {
-                            key: "{name}",
+                            key: "{idx}-{name}",
                             r#type: "button",
                             class: "flex items-center gap-2 px-2.5 py-1 rounded-md transition-all cursor-pointer border {state_class}",
                             onclick: {
                                 let n = name.clone();
                                 move |_| {
+                                    if !interactive_toggle {
+                                        return;
+                                    }
                                     let mut set = hidden_series();
                                     if set.contains(&n) {
                                         set.remove(&n);
@@ -392,6 +1012,16 @@ pub fn ChartLegend(
                                         set.insert(n.clone());
                                     }
                                     hidden_series.set(set);
+                                }
+                            },
+                            onmouseenter: move |_| {
+                                if let Some(mut h) = hovered_index {
+                                    h.set(Some(idx));
+                                }
+                            },
+                            onmouseleave: move |_| {
+                                if let Some(mut h) = hovered_index {
+                                    h.set(None);
                                 }
                             },
                             span {
@@ -418,39 +1048,37 @@ pub fn ChartTooltip(
     #[props(default = 0.0)] y_percent: f64,
     #[props(default)] align_right: bool,
     #[props(default = true)] visible: bool,
+    #[props(default)] compact: bool,
 ) -> Element {
-    if !visible || entries.is_empty() {
+    if !visible || (compact && title.is_empty()) || (!compact && entries.is_empty()) {
         return rsx! {};
     }
 
-    let (pos_style, transform) = if x_percent > 0.0 || y_percent > 0.0 {
+    let pos_style = if x_percent > 0.0 || y_percent > 0.0 {
         let xp = x_percent.clamp(0.0, 100.0);
         let yp = y_percent.clamp(0.0, 100.0);
-        if align_right {
-            (
-                format!("left: {xp:.2}%; top: {yp:.2}%;"),
-                "transform: translate(-100%, -50%); margin-left: -14px;",
-            )
-        } else {
-            (
-                format!("left: {xp:.2}%; top: {yp:.2}%;"),
-                "transform: translateY(-50%); margin-left: 14px;",
-            )
-        }
+        format!("left: {xp:.2}%; top: {yp:.2}%;")
     } else {
-        let safe_x = x.clamp(16.0, 584.0);
-        if align_right {
-            (
-                format!("left: {safe_x}px; top: {y}px;"),
-                "transform: translate(-100%, -50%); margin-left: -14px;",
-            )
-        } else {
-            (
-                format!("left: {safe_x}px; top: {y}px;"),
-                "transform: translateY(-50%); margin-left: 14px;",
-            )
-        }
+        let px = if compact { x } else { x.clamp(16.0, 584.0) };
+        format!("left: {px}px; top: {y}px;")
     };
+
+    let offset_px = if compact { 8 } else { 14 };
+    let transform = if align_right {
+        format!("transform: translate(-100%, -50%); margin-left: -{offset_px}px;")
+    } else {
+        format!("transform: translateY(-50%); margin-left: {offset_px}px;")
+    };
+
+    if compact {
+        return rsx! {
+            div {
+                class: "sd-chart__tooltip pointer-events-none absolute z-[1000] px-2 py-0.5 rounded-md bg-zinc-950/95 border border-white/20 text-[11px] font-mono font-bold text-white shadow-xl backdrop-blur-md whitespace-nowrap",
+                style: "{pos_style} {transform} pointer-events: none !important;",
+                "{title}"
+            }
+        };
+    }
 
     rsx! {
         div {

@@ -1,14 +1,15 @@
 use dioxus::prelude::*;
-use shadow_icons::{Icon, IconKind};
 
 use crate::locale::use_locale;
 
 use super::logic::{
-    active_option_id, aria_described_by, dropdown_anim_class, filter_items, next_active_index,
-    non_disabled_indices, prev_active_index, select_chevron_class, select_container_class,
-    select_menu_class, select_trigger_class, select_wrapper_class,
+    active_option_id, filter_items, non_disabled_indices, resolve_item_label,
 };
-use super::shared::{SelectFieldError, SelectFieldHeader, SelectOption};
+use super::shared::{
+    handle_select_nav_key, reset_dropdown_state, resolve_select_chrome, toggle_dropdown_open,
+    DropdownKeyAction, SelectDropdownShell, SelectFieldError, SelectFieldHeader, SelectOptionRows,
+    SelectTriggerActions,
+};
 use super::types::SelectItem;
 
 /// Combobox component combining free-text input with instant autocomplete suggestions
@@ -64,27 +65,21 @@ pub fn Combobox(
     let mut active = use_signal(|| None::<usize>);
     let mut escape_count = use_signal(|| 0usize);
 
-    let resolved = crate::util::resolve_component_theme(
-        "select",
-        crate::a11y::ControlSize::Md,
-        glow,
-        &class,
-        "sd-select-trigger--glow",
-    );
-    let anim_class = dropdown_anim_class();
+    let open = is_open();
     let combobox_id = crate::a11y::use_unique_id("sd-combobox", id);
     let input_id = format!("{combobox_id}-input");
-    let desc_id = format!("{combobox_id}-desc");
-    let err_id = format!("{combobox_id}-err");
-    let listbox_id = format!("{combobox_id}-listbox");
-    let aria_describedby = aria_described_by(
-        error.is_some(),
+    let chrome = resolve_select_chrome(
+        &combobox_id,
+        size,
+        open,
+        label.is_some(),
         description.is_some(),
-        &err_id,
-        &desc_id,
+        error.is_some(),
+        disabled,
+        glow,
+        &class,
     );
 
-    let open = is_open();
     let current_text = value();
     let has_clear_btn = clearable && !current_text.is_empty() && !disabled;
 
@@ -94,109 +89,70 @@ pub fn Combobox(
     let active_opt_id = active_option_id(&combobox_id, active(), filtered_items.len());
     let placeholder_str = placeholder.unwrap_or_else(|| locale.combobox_placeholder.clone());
 
-    let wrapper_cls = select_wrapper_class(&resolved.class_modifiers, &class);
-    let container_cls = select_container_class(open);
-    let trigger_cls = select_trigger_class(
-        size,
-        open,
-        error.is_some(),
-        disabled,
-        &resolved.base_override,
-        &resolved.radius_class,
-        &resolved.glow_class,
-    );
-    let menu_cls = select_menu_class(anim_class, &resolved.radius_class);
-    let chevron_cls = select_chevron_class(open);
-
     let key_items = filtered_items.clone();
     let non_disabled_keys = non_disabled.clone();
     let handle_input_keydown = move |e: KeyboardEvent| {
         if disabled {
             return;
         }
-        match e.key() {
-            Key::ArrowDown => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.first().copied());
-                } else {
-                    active.set(next_active_index(
-                        &non_disabled_keys,
-                        active(),
-                        key_items.len(),
-                        false,
-                    ));
+        if e.key() == Key::Escape {
+            e.prevent_default();
+            if is_open() {
+                reset_dropdown_state(is_open, None, active);
+                escape_count.set(1);
+            } else if escape_count() > 0 {
+                *value.write() = String::new();
+                if let Some(h) = &on_change {
+                    h.call(String::new());
                 }
+                escape_count.set(0);
             }
-            Key::ArrowUp => {
-                e.prevent_default();
-                if !is_open() {
-                    is_open.set(true);
-                    active.set(non_disabled_keys.last().copied());
-                } else {
-                    active.set(prev_active_index(
-                        &non_disabled_keys,
-                        active(),
-                        key_items.len(),
-                        false,
-                    ));
-                }
-            }
-            Key::Enter if is_open() => {
-                if let Some(idx) = active() {
-                    e.prevent_default();
-                    if let Some(item) = key_items.get(idx) {
-                        if !item.disabled {
-                            let item_label = item.label.clone();
-                            *value.write() = item_label.clone();
-                            if let Some(h) = &on_change {
-                                h.call(item_label);
-                            }
-                            is_open.set(false);
-                            active.set(None);
-                        }
-                    }
-                }
-            }
-            Key::Escape => {
-                e.prevent_default();
-                if is_open() {
-                    is_open.set(false);
-                    active.set(None);
-                    escape_count.set(1);
-                } else if escape_count() > 0 {
-                    *value.write() = String::new();
+            return;
+        }
+
+        if let DropdownKeyAction::CommitIndex(idx) = handle_select_nav_key(
+            &e,
+            is_open,
+            None,
+            active,
+            &non_disabled_keys,
+            key_items.len(),
+            false,
+            true,
+            false,
+            false,
+            false,
+            None,
+            false,
+        ) {
+            if let Some(item) = key_items.get(idx) {
+                if !item.disabled {
+                    let item_label = item.label.clone();
+                    *value.write() = item_label.clone();
                     if let Some(h) = &on_change {
-                        h.call(String::new());
+                        h.call(item_label);
                     }
-                    escape_count.set(0);
+                    reset_dropdown_state(is_open, None, active);
                 }
             }
-            Key::Tab if is_open() => {
-                is_open.set(false);
-                active.set(None);
-            }
-            _ => {}
         }
     };
 
+    let pick_items = filtered_items.clone();
+
     rsx! {
-        div { class: "{wrapper_cls}",
+        div { class: "{chrome.wrapper_cls}",
             SelectFieldHeader {
                 label: label.clone(),
-                label_id: format!("{combobox_id}-label"),
+                label_id: chrome.label_id,
                 label_for: Some(input_id.clone()),
                 description: description.clone(),
-                desc_id: desc_id.clone(),
+                desc_id: chrome.desc_id,
             }
             div {
-                class: "{container_cls}",
-                onfocusout: move |_| {
-                    is_open.set(false);
-                    active.set(None);
-                },
-                div { class: "{trigger_cls}",
+                class: "{chrome.container_cls}",
+                onfocusout: move |_| reset_dropdown_state(is_open, None, active),
+                div { class: "{chrome.trigger_cls}",
                     input {
                         id: "{input_id}",
                         class: "sd-combobox-input",
@@ -206,10 +162,10 @@ pub fn Combobox(
                         disabled: disabled,
                         value: "{current_text}",
                         "aria-expanded": "{open && !filtered_items.is_empty()}",
-                        "aria-controls": "{listbox_id}",
+                        "aria-controls": "{chrome.listbox_id}",
                         "aria-autocomplete": "list",
                         "aria-activedescendant": active_opt_id.as_deref(),
-                        "aria-describedby": aria_describedby.as_deref(),
+                        "aria-describedby": chrome.aria_describedby.as_deref(),
                         "aria-invalid": error.is_some(),
                         onfocus: move |_| is_open.set(true),
                         onclick: move |e| {
@@ -228,84 +184,46 @@ pub fn Combobox(
                         },
                         onkeydown: handle_input_keydown,
                     }
-                    div { class: "sd-select-actions",
-                        if loading {
-                            div { class: "sd-select-action-btn",
-                                Icon { kind: IconKind::Spinner, size: 14 }
+                    SelectTriggerActions {
+                        loading: loading,
+                        show_clear: has_clear_btn,
+                        clear_label: locale.clear_text.clone(),
+                        chevron_class: chrome.chevron_cls,
+                        open: open,
+                        on_clear: move |_| {
+                            *value.write() = String::new();
+                            if let Some(h) = &on_change {
+                                h.call(String::new());
                             }
-                        } else {
-                            if has_clear_btn {
-                                button {
-                                    r#type: "button",
-                                    class: "sd-select-action-btn",
-                                    "aria-label": "{locale.clear_text}",
-                                    title: "{locale.clear_text}",
-                                    onclick: move |e| {
-                                        e.stop_propagation();
-                                        *value.write() = String::new();
-                                        if let Some(h) = &on_change {
-                                            h.call(String::new());
-                                        }
-                                    },
-                                    Icon { kind: IconKind::X, size: 12 }
-                                }
-                            }
-                            button {
-                                r#type: "button",
-                                class: "sd-select-action-btn",
-                                tabindex: "-1",
-                                "aria-label": "Toggle suggestions",
-                                "aria-expanded": "{open}",
-                                onclick: move |e| {
-                                    e.stop_propagation();
-                                    let next = !is_open();
-                                    is_open.set(next);
-                                    if !next {
-                                        active.set(None);
-                                    }
-                                },
-                                div { class: "{chevron_cls}",
-                                    Icon { kind: IconKind::ChevronDown, size: 14 }
-                                }
-                            }
-                        }
+                        },
+                        on_toggle: move |_| toggle_dropdown_open(is_open, None, active),
                     }
                 }
 
                 if open && !filtered_items.is_empty() {
-                    div {
-                        role: "listbox",
-                        id: "{listbox_id}",
-                        class: "{menu_cls}",
-                        onclick: move |e| e.stop_propagation(),
-                        for (idx, item) in filtered_items.iter().enumerate() {
-                            {
-                                let picked_label = item.label.clone();
-                                rsx! {
-                                    SelectOption {
-                                        key: "{item.value}",
-                                        id: format!("{combobox_id}-opt-{idx}"),
-                                        item: item.clone(),
-                                        selected: current_text == item.label || current_text == item.value,
-                                        active: active() == Some(idx),
-                                        on_pick: move |_| {
-                                            let pl = picked_label.clone();
-                                            *value.write() = pl.clone();
-                                            if let Some(h) = &on_change {
-                                                h.call(pl);
-                                            }
-                                            is_open.set(false);
-                                            active.set(None);
-                                        },
-                                    }
+                    SelectDropdownShell {
+                        listbox_id: chrome.listbox_id.clone(),
+                        menu_class: chrome.menu_cls,
+                        SelectOptionRows {
+                            base_id: combobox_id,
+                            items: filtered_items.clone().into_iter().enumerate().collect(),
+                            selected_values: vec![current_text.clone()],
+                            active_index: active(),
+                            match_label_as_selected: true,
+                            on_pick: move |val: String| {
+                                let picked_label = resolve_item_label(&pick_items, &val);
+                                *value.write() = picked_label.clone();
+                                if let Some(h) = &on_change {
+                                    h.call(picked_label);
                                 }
-                            }
+                                reset_dropdown_state(is_open, None, active);
+                            },
                         }
                     }
                 }
             }
 
-            SelectFieldError { err_id: err_id, error: error.clone() }
+            SelectFieldError { err_id: chrome.err_id, error: error.clone() }
         }
     }
 }
