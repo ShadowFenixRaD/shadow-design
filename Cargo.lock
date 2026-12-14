@@ -5016,6 +5016,7 @@ dependencies = [
  "serde_json",
  "shadow-design",
  "shadow-icons",
+ "web-sys",
 ]
 
 [[package]]
