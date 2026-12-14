@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 #[test]
 fn test_list_marker_classes() {

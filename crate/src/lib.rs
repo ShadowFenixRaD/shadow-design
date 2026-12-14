@@ -424,7 +424,13 @@ pub mod activity_feed;
 
 pub mod prelude {
     pub use crate::a11y::{AriaHeading, ControlSize, use_unique_id};
-    pub use crate::util::{hex_to_rgb, is_valid_hex_color, parse_hex_rgba};
+    #[cfg(feature = "theme")]
+    pub use crate::theme::{
+        apply_accent_color, apply_dynamic_overrides, contrast_fg, hex_to_rgb, is_valid_hex_color,
+        set_color_scheme, set_glow_level, set_radius_preset, set_surface_scale, use_theme,
+        ColorScheme, DynamicTheme, DynamicThemeBuilder, GlowLevel, RadiusPreset, ThemeKind,
+        ThemeManager, ThemeProvider, ThemeState,
+    };
     #[cfg(feature = "accordion")]
     pub use crate::accordion::*;
     #[cfg(feature = "alert")]

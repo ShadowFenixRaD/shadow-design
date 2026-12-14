@@ -1,131 +1,126 @@
-@use '../variables' as *;
+// Shadow Design — Carousel Interactive Slider
 @use '../zindex' as *;
-@use '../mixins' as *;
-
-// Carousel interactive slider
 
 @layer sd-components {
-.sd-carousel {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border-radius: var(--sd-radius-md);
-  background-color: var(--sd-surface-void, #000000);
-  user-select: none;
-
-  &-viewport {
+  .sd-carousel {
+    position: relative;
     width: 100%;
     overflow: hidden;
-  }
+    border-radius: var(--sd-radius-md);
+    background-color: var(--sd-surface-void);
+    user-select: none;
 
-  &-track {
-    display: flex;
-    width: 100%;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  &-slide {
-    flex: 0 0 100%;
-    min-width: 100%;
-    box-sizing: border-box;
-  }
-
-  &--padded &-slide {
-    padding: 20px 52px 36px 52px;
-  }
-
-  &-control {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: z('local-overlay');
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: rgba(9, 9, 11, 0.75);
-    border: 1px solid var(--sd-border-subtle);
-    backdrop-filter: blur(4px);
-    color: var(--sd-text-primary, #f4f4f5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    &:hover {
-      background-color: color-mix(in srgb, var(--sd-accent) 30%, transparent);
-      border-color: color-mix(in srgb, var(--sd-accent) 50%, transparent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 30%, transparent);
+    &-viewport {
+      width: 100%;
+      overflow: hidden;
     }
 
-    &--prev {
-      left: 12px;
+    &-track {
+      display: flex;
+      width: 100%;
+      transition: transform var(--sd-duration-modal) var(--sd-ease-out);
     }
 
-    &--next {
-      right: 12px;
+    &-slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+      box-sizing: border-box;
     }
 
-    &--disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
+    &--padded &-slide {
+      padding: 20px 52px 36px;
+    }
+
+    &-control {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: z('local-overlay');
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--sd-surface-backdrop);
+      border: var(--sd-border-width) solid var(--sd-border-subtle);
+      backdrop-filter: blur(4px);
+      color: var(--sd-text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        opacity var(--sd-duration-modal) var(--sd-ease-out),
+        visibility var(--sd-duration-modal) var(--sd-ease-out),
+        background-color var(--sd-duration-micro) var(--sd-ease-out),
+        border-color var(--sd-duration-micro) var(--sd-ease-out),
+        box-shadow var(--sd-duration-micro) var(--sd-ease-out);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+
+      &:hover {
+        background-color: var(--sd-accent-soft);
+        border-color: var(--sd-accent-border);
+        box-shadow: 0 0 12px var(--sd-accent-glow);
+      }
+
+      &--prev { left: var(--sd-space-3); }
+      &--next { right: var(--sd-space-3); }
+
+      &--disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+    }
+
+    &-indicators {
+      position: absolute;
+      bottom: var(--sd-space-3);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: z('local-overlay');
+      display: flex;
+      align-items: center;
+      gap: var(--sd-space-2);
+      padding: var(--sd-space-1) var(--sd-space-2);
+      border-radius: var(--sd-radius-lg);
+      background-color: var(--sd-surface-backdrop);
+      backdrop-filter: blur(4px);
+      transition: opacity var(--sd-duration-modal) var(--sd-ease-out), visibility var(--sd-duration-modal) var(--sd-ease-out);
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
-  }
 
-  &-indicators {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: z('local-overlay');
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
-    border-radius: var(--sd-radius-lg);
-    background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  // Visualizzazione sincronizzata: quando visibili, compaiono sia bottoni sia indicatori
-  &--controls-visible &-control,
-  &--controls-visible &-indicators,
-  &:hover &-control,
-  &:hover &-indicators {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  &-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.3);
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.6);
+    &--controls-visible &-control,
+    &--controls-visible &-indicators,
+    &:hover &-control,
+    &:hover &-indicators {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
-    &--active {
-      width: 20px;
-      border-radius: var(--sd-radius-xs);
-      background-color: var(--sd-accent);
-      box-shadow: 0 0 8px color-mix(in srgb, var(--sd-accent) 60%, transparent);
+    &-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--sd-border-default);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all var(--sd-duration-overlay) var(--sd-ease-out);
+
+      &:hover {
+        background-color: var(--sd-border-strong);
+      }
+
+      &--active {
+        width: 20px;
+        border-radius: var(--sd-radius-xs);
+        background-color: var(--sd-accent);
+        box-shadow: 0 0 8px var(--sd-accent-glow);
+      }
     }
   }
-}
-
 }

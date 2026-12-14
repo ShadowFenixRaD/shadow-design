@@ -9,7 +9,7 @@ pub fn DocumentCardPage() -> Element {
         .with_role("Lead Architect")
         .with_status(PresenceStatus::Online);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "file_name",
             r#type: "String",
@@ -42,18 +42,7 @@ pub fn DocumentCardPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"DocumentCard {
-    file_name: "Specifiche-Architettura.pdf".to_string(),
-    file_type: "PDF".to_string(),
-    file_size: Some("4.2 MB".to_string()),
-    author: PersonaProps::new("Christian").with_status(PresenceStatus::Online),
-    modified_at: "2 ore fa".to_string(),
-    views: Some(142),
-    on_download: move |_| println!("Download!"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "DocumentCard" }
@@ -89,7 +78,7 @@ pub fn DocumentCardPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "document_card_1.rs",
                 props: props,
             }
         }

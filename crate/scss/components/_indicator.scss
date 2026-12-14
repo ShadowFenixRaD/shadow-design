@@ -1,9 +1,4 @@
-// ==============================================================================
-// Shadow Design — Indicator Component
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
-@use '../mixins' as *;
 
 @layer sd-components {
   .sd-indicator {
@@ -22,12 +17,11 @@
     pointer-events: none;
     user-select: none;
     border-radius: var(--sd-radius-full);
-    border: 2px solid var(--sd-surface-void, #000000);
+    border: 2px solid var(--sd-surface-void);
     line-height: 1;
     font-weight: 700;
     font-family: inherit;
 
-    // Corner Positions (Centered at the vertex)
     &--top-end {
       top: 0;
       right: 0;
@@ -52,7 +46,6 @@
       transform: translate(-50%, 50%);
     }
 
-    // Dot Sizes
     &--sm {
       width: 8px;
       height: 8px;
@@ -62,7 +55,7 @@
         width: auto;
         min-width: 14px;
         height: 14px;
-        padding: 0 4px;
+        padding: 0 var(--sd-space-1);
       }
     }
 
@@ -75,7 +68,7 @@
         width: auto;
         min-width: 18px;
         height: 18px;
-        padding: 0 4px;
+        padding: 0 var(--sd-space-1);
       }
     }
 
@@ -88,38 +81,37 @@
         width: auto;
         min-width: 22px;
         height: 22px;
-        padding: 0 8px;
+        padding: 0 var(--sd-space-2);
       }
     }
 
-    // Color Variants
     &--violet {
-      background: #a855f7;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+      background: var(--sd-status-info);
+      color: var(--sd-accent-fg);
+      box-shadow: 0 0 10px var(--sd-status-info-glow);
     }
 
     &--emerald {
-      background: #10b981;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      background: var(--sd-status-success);
+      color: var(--sd-accent-fg);
+      box-shadow: 0 0 10px var(--sd-status-success-glow);
     }
 
     &--rose {
-      background: #f43f5e;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+      background: var(--sd-status-danger);
+      color: var(--sd-accent-fg);
+      box-shadow: 0 0 10px var(--sd-status-danger-glow);
     }
 
     &--amber {
-      background: #f59e0b;
-      color: var(--sd-surface-void, #000000);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+      background: var(--sd-status-warning);
+      color: var(--sd-text-inverse);
+      box-shadow: 0 0 10px var(--sd-status-warning-glow);
     }
 
     &--cyan {
       background: #06b6d4;
-      color: var(--sd-surface-void, #000000);
+      color: var(--sd-text-inverse);
       box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
     }
   }

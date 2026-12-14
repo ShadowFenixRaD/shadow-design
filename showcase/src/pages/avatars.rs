@@ -10,7 +10,7 @@ pub fn AvatarsPage() -> Element {
     let mut user_name = use_signal(|| "Satoshi Nakamoto".to_string());
     let with_image = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "name",
             r#type: "Option<String>",
@@ -37,14 +37,7 @@ pub fn AvatarsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Avatar {
-    name: "Satoshi Nakamoto".to_string(),
-    size: AvatarSize::Lg,
-    status: PresenceStatus::DirectP2P,
-}"#
-    .to_string();
-
-    let image_url = if with_image() {
+let image_url = if with_image() {
         Some("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80".to_string())
     } else {
         None
@@ -148,7 +141,7 @@ pub fn AvatarsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "avatars_1.rs",
                 props: props,
             }
         }

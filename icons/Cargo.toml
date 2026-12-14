@@ -4,9 +4,10 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Agnostic icon proxy crate for Dioxus supporting multiple icon packs"
+readme = "README.md"
 
 [features]
-default = ["pack-dioxus-icons-phosphor"]
+default = []
 pack-dioxus-icons-phosphor = ["pack-dioxus-icon-component", "dep:dioxus-icons-phosphor"]
 pack-icons = ["dep:icons"]
 pack-dioxus-icons = ["dep:dioxus-icons"]

@@ -9,7 +9,7 @@ pub fn RichTextPage() -> Element {
         "# Document Title\n\nThis is a formatted paragraph with **Shadow Design**.\n\n- List item 1\n- List item 2\n\n> Featured quote\n\n```rust\nfn hello() {\n    println!(\"Hello World\");\n}\n```".to_string()
     });
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Option<Signal<String>>",
@@ -66,20 +66,7 @@ pub fn RichTextPage() -> Element {
         },
     ];
 
-    let code_snippet = r##"let editor_value = use_signal(|| "# Title".to_string());
-
-// Default toolbar includes Bold, Italic, Underline, Strikethrough, Highlight,
-// ClearFormat, H1-H3, Blockquote, Bullet/Ordered Lists, CodeBlock, Table, Link, Image
-// plus WYSIWYG / Markdown / Split mode switcher with bidirectional Markdown sync.
-RichTextEditor {
-    value: editor_value,
-    placeholder: "Write documentation...".to_string(),
-    sticky_toolbar: true,
-    mode: RichTextMode::Split,
-}"##
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "RichTextEditor" }
@@ -106,7 +93,7 @@ RichTextEditor {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "rich_text_1.rs",
                 props: props,
             }
         }

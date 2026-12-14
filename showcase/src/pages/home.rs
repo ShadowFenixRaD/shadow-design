@@ -8,9 +8,39 @@ use crate::components::nav::all_cargo_features;
 
 #[component]
 pub fn Home() -> Element {
-    let mut theme = use_theme();
+    let theme = use_theme();
     let nav = use_navigator();
     let cargo_features = all_cargo_features();
+
+    let (active_kind, active_scheme, active_accent) = {
+        let state = theme.read();
+        let accent = match state.kind {
+            ThemeKind::Shadow => match state.color_scheme {
+                ColorScheme::Dark => "#a855f7".to_string(),
+                ColorScheme::Light => "#7c3aed".to_string(),
+            },
+            ThemeKind::Dynamic => state
+                .dynamic
+                .tokens
+                .get("--sd-accent")
+                .cloned()
+                .unwrap_or_else(|| "#a855f7".to_string()),
+        };
+        (state.kind, state.color_scheme, accent)
+    };
+
+    let active_theme_label = match active_kind {
+        ThemeKind::Shadow => format!("Shadow ({})", active_scheme.name()),
+        ThemeKind::Dynamic => format!("Dynamic ({active_accent}, {})", active_scheme.name()),
+    };
+
+    let apply_dynamic_accent = move |hex: &'static str| {
+        let scheme = theme.read().color_scheme;
+        let mut dyn_theme = DynamicTheme::empty();
+        set_color_scheme(&mut dyn_theme, scheme);
+        apply_accent_color(&mut dyn_theme, hex);
+        ThemeManager::apply(theme, dyn_theme);
+    };
 
     let install_code = format!(
         r#"[dependencies]
@@ -48,9 +78,9 @@ pub fn App() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-10",
             // Hero Section: Cyber-Industrial Tactile Craft
-            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-8 sm:p-10 shadow-2xl shadow-black/80 specular-top",
+            div { class: "relative overflow-hidden rounded-2xl border border-white/[0.08] sd-surface p-4 sm:p-8 md:p-10 shadow-2xl shadow-black/80 specular-top",
                 div { class: "relative z-10 space-y-5",
-                    div { class: "flex items-center gap-3",
+                    div { class: "flex flex-wrap items-center gap-2 sm:gap-3",
                         Badge {
                             label: "SHADOWFENIX ECOSYSTEM".to_string(),
                             variant: BadgeVariant::Primary,
@@ -69,13 +99,13 @@ pub fn App() -> Element {
                         Button {
                             variant: ButtonVariant::Primary,
                             left_icon: rsx! { SparklesIcon { size: 15 } },
-                            onclick: move |_| { nav.push(crate::Route::ButtonsPage {}); },
+                            onclick: move |_| { nav.push(crate::route_for_slug("buttons")); },
                             "Explore Components"
                         }
                         Button {
                             variant: ButtonVariant::Secondary,
                             left_icon: rsx! { CodeIcon { size: 15 } },
-                            onclick: move |_| { nav.push(crate::Route::TypographyPage {}); },
+                            onclick: move |_| { nav.push(crate::route_for_slug("typography")); },
                             "Geist Typography"
                         }
                     }
@@ -93,52 +123,65 @@ pub fn App() -> Element {
                     }
 
                     // Quick Preset Selector
-                    div { class: "p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
+                    div { class: "p-3 sm:p-5 rounded-xl sd-surface border border-white/[0.14] space-y-4 shadow-inner",
                         div { class: "flex flex-wrap items-center justify-between gap-2",
                             span { class: "text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5",
                                 PaletteIcon { size: 14 }
-                                "Live Theme Reactivity Collaudo (Live Preview)"
+                                "Live Theme Preview"
                             }
                             span { class: "text-xs font-mono px-2 py-0.5 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent",
-                                "Attivo: {theme().name}"
+                                "Active: {active_theme_label}"
                             }
                         }
 
                         div { class: "flex flex-wrap items-center gap-2.5",
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: if theme().primary_color == PrimaryColor::Violet { ButtonVariant::Primary } else { ButtonVariant::Secondary },
+                                variant: if active_kind == ThemeKind::Shadow { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                 left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #a855f7; box-shadow: 0 0 6px var(--sd-accent);" } },
-                                onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Violet),
-                                "Violet (Default)"
+                                onclick: move |_| ThemeManager::reset_to_shadow(theme),
+                                "Shadow (Default)"
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: if theme().primary_color == PrimaryColor::Obsidian { ButtonVariant::Primary } else { ButtonVariant::Secondary },
+                                variant: if active_kind == ThemeKind::Dynamic && active_accent.eq_ignore_ascii_case("#ffffff") { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                 left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #ffffff; box-shadow: 0 0 6px #ffffff;" } },
-                                onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Obsidian),
+                                onclick: move |_| apply_dynamic_accent("#ffffff"),
                                 "Obsidian Titanium"
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: if theme().primary_color == PrimaryColor::Crimson { ButtonVariant::Primary } else { ButtonVariant::Secondary },
+                                variant: if active_kind == ThemeKind::Dynamic && active_accent.eq_ignore_ascii_case("#ff1744") { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                 left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #ff1744; box-shadow: 0 0 6px #ff1744;" } },
-                                onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Crimson),
+                                onclick: move |_| apply_dynamic_accent("#ff1744"),
                                 "Crimson Phoenix"
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: if theme().primary_color == PrimaryColor::Cyan { ButtonVariant::Primary } else { ButtonVariant::Secondary },
+                                variant: if active_kind == ThemeKind::Dynamic && active_accent.eq_ignore_ascii_case("#00f0ff") { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                 left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #00f0ff; box-shadow: 0 0 6px #00f0ff;" } },
-                                onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Cyan),
+                                onclick: move |_| apply_dynamic_accent("#00f0ff"),
                                 "Cyber Cyan"
                             }
                             Button {
                                 size: ButtonSize::Sm,
-                                variant: if theme().primary_color == PrimaryColor::Emerald { ButtonVariant::Primary } else { ButtonVariant::Secondary },
+                                variant: if active_kind == ThemeKind::Dynamic && active_accent.eq_ignore_ascii_case("#00ff9d") { ButtonVariant::Primary } else { ButtonVariant::Secondary },
                                 left_icon: rsx! { span { style: "width: 8px; height: 8px; border-radius: 9999px; display: inline-block; background-color: #00ff9d; box-shadow: 0 0 6px #00ff9d;" } },
-                                onclick: move |_| theme.write().apply_primary_color(PrimaryColor::Emerald),
+                                onclick: move |_| apply_dynamic_accent("#00ff9d"),
                                 "Emerald Matrix"
+                            }
+                            Button {
+                                size: ButtonSize::Sm,
+                                variant: ButtonVariant::Secondary,
+                                onclick: move |_| {
+                                    let next = if active_scheme == ColorScheme::Dark {
+                                        ColorScheme::Light
+                                    } else {
+                                        ColorScheme::Dark
+                                    };
+                                    ThemeManager::set_scheme(theme, next);
+                                },
+                                if active_scheme == ColorScheme::Dark { "Light Scheme" } else { "Dark Scheme" }
                             }
                             Button {
                                 size: ButtonSize::Sm,

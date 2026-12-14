@@ -12,7 +12,7 @@ pub fn RadioPage() -> Element {
     let is_disabled = use_signal(|| false);
     let has_error = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Signal<String>",
@@ -51,40 +51,7 @@ pub fn RadioPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut selected = use_signal(|| "pro".to_string());
-
-// Standard RadioGroup
-RadioGroup {
-    value: selected,
-    label: Some("Select plan".to_string()),
-    orientation: RadioOrientation::Vertical,
-    Radio {
-        value: "free".to_string(),
-        label: Some("Community Free".to_string()),
-        description: Some("For open source projects".to_string()),
-    }
-    Radio {
-        value: "pro".to_string(),
-        label: Some("Pro Developer".to_string()),
-        description: Some("Unlimited advanced features".to_string()),
-    }
-}
-
-// Rich RadioCard Group
-RadioGroup {
-    value: selected,
-    orientation: RadioOrientation::Horizontal,
-    RadioCard {
-        value: "cloud".to_string(),
-        title: Some("Cloud Managed".to_string()),
-        description: Some("Distributed serverless cluster".to_string()),
-        icon: Some(IconKind::Server),
-        badge: Some("Popular".to_string()),
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Radio, RadioGroup & RadioCard" }
@@ -191,7 +158,7 @@ RadioGroup {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "radio_1.rs",
                 props: props,
             }
         }

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use std::f64::consts::PI;
 
-use super::primitives::ChartContainer;
+use super::primitives::{clamp_fraction, ChartAxisLabels, ChartAxisTick, ChartFrame};
 
 /// Grafico a tachimetro (Gauge) ad arco o barra radiale circolare per metriche di completamento.
 #[component]
@@ -17,10 +17,7 @@ pub fn GaugeChart(
     #[props(default = 220)] height: u32,
     #[props(default)] class: String,
 ) -> Element {
-    let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
-    let clamped_val = value.clamp(lo, hi);
-    let range = if (max - min).abs() < f64::EPSILON { 1.0 } else { max - min };
-    let fraction = (clamped_val - min) / range;
+    let (clamped_val, fraction) = clamp_fraction(value, min, max);
 
     let svg_w = 260.0;
     let svg_h = 200.0;
@@ -35,10 +32,7 @@ pub fn GaugeChart(
     let end_angle = start_angle + total_sweep;
     let value_angle = start_angle + current_sweep;
 
-    // Active color based on thresholds or default
-    let resolved_color = if let Some(c) = color {
-        c
-    } else if !thresholds.is_empty() {
+    let resolved_color = color.unwrap_or_else(|| {
         let mut chosen = "#a855f7".to_string();
         for (thresh, col) in &thresholds {
             if clamped_val >= *thresh {
@@ -46,11 +40,8 @@ pub fn GaugeChart(
             }
         }
         chosen
-    } else {
-        "#a855f7".to_string()
-    };
+    });
 
-    // Background arc coordinates
     let bg_x1 = center_x + radius * start_angle.cos();
     let bg_y1 = center_y + radius * start_angle.sin();
     let bg_x2 = center_x + radius * end_angle.cos();
@@ -61,7 +52,6 @@ pub fn GaugeChart(
         bg_x1, bg_y1, radius, radius, bg_x2, bg_y2
     );
 
-    // Value arc coordinates
     let val_x2 = center_x + radius * value_angle.cos();
     let val_y2 = center_y + radius * value_angle.sin();
     let large_arc = if current_sweep > PI { 1 } else { 0 };
@@ -71,89 +61,60 @@ pub fn GaugeChart(
         bg_x1, bg_y1, radius, radius, large_arc, val_x2, val_y2
     );
 
-    rsx! {
-        div { class: "flex flex-col items-center select-none {class}",
-            ChartContainer {
-                view_box: "0 0 {svg_w} {svg_h}",
-                height: height,
+    let mut ticks = vec![
+        ChartAxisTick::new(center_x, center_y - 8.0, format!("{clamped_val:.1}"))
+            .with_fill("#ffffff")
+            .with_font_size("28")
+            .with_bold(true),
+        ChartAxisTick::new(bg_x1 - 4.0, bg_y1 + 16.0, format!("{min:.0}"))
+            .with_fill("rgba(255, 255, 255, 0.35)")
+            .with_font_size("10"),
+        ChartAxisTick::new(bg_x2 + 4.0, bg_y2 + 16.0, format!("{max:.0}"))
+            .with_fill("rgba(255, 255, 255, 0.35)")
+            .with_font_size("10"),
+    ];
+    if let Some(lbl) = label {
+        ticks.push(
+            ChartAxisTick::new(center_x, center_y + 14.0, lbl)
+                .with_fill("rgba(255, 255, 255, 0.7)")
+                .with_font_size("12"),
+        );
+    }
+    if let Some(sub) = sublabel {
+        ticks.push(
+            ChartAxisTick::new(center_x, center_y + 30.0, sub)
+                .with_fill("rgba(255, 255, 255, 0.4)")
+                .with_font_size("10.5"),
+        );
+    }
 
-                // Neutral background arc
+    rsx! {
+        ChartFrame {
+            view_box: format!("0 0 {svg_w} {svg_h}"),
+            height: height,
+            class: class,
+            outer_class: "flex flex-col items-center select-none".to_string(),
+
+            path {
+                d: "{bg_arc_d}",
+                fill: "none",
+                stroke: "rgba(255, 255, 255, 0.08)",
+                stroke_width: "{thickness}",
+                stroke_linecap: "round",
+            }
+
+            if fraction > 0.001 {
                 path {
-                    d: "{bg_arc_d}",
+                    d: "{val_arc_d}",
                     fill: "none",
-                    stroke: "rgba(255, 255, 255, 0.08)",
+                    stroke: "{resolved_color}",
                     stroke_width: "{thickness}",
                     stroke_linecap: "round",
-                }
-
-                // Colored progress arc
-                if fraction > 0.001 {
-                    path {
-                        d: "{val_arc_d}",
-                        fill: "none",
-                        stroke: "{resolved_color}",
-                        stroke_width: "{thickness}",
-                        stroke_linecap: "round",
-                        style: "filter: drop-shadow(0 0 8px {resolved_color}aa);",
-                    }
-                }
-
-                // Center value and text
-                text {
-                    x: "{center_x}",
-                    y: "{center_y - 8.0}",
-                    text_anchor: "middle",
-                    fill: "#ffffff",
-                    font_size: "28",
-                    font_weight: "bold",
-                    font_family: "monospace",
-                    "{clamped_val:.1}"
-                }
-
-                if let Some(lbl) = &label {
-                    text {
-                        x: "{center_x}",
-                        y: "{center_y + 14.0}",
-                        text_anchor: "middle",
-                        fill: "rgba(255, 255, 255, 0.7)",
-                        font_size: "12",
-                        font_family: "monospace",
-                        "{lbl}"
-                    }
-                }
-
-                if let Some(sub) = &sublabel {
-                    text {
-                        x: "{center_x}",
-                        y: "{center_y + 30.0}",
-                        text_anchor: "middle",
-                        fill: "rgba(255, 255, 255, 0.4)",
-                        font_size: "10.5",
-                        font_family: "monospace",
-                        "{sub}"
-                    }
-                }
-
-                // Min and Max at endpoints
-                text {
-                    x: "{bg_x1 - 4.0}",
-                    y: "{bg_y1 + 16.0}",
-                    text_anchor: "middle",
-                    fill: "rgba(255, 255, 255, 0.35)",
-                    font_size: "10",
-                    font_family: "monospace",
-                    "{min:.0}"
-                }
-                text {
-                    x: "{bg_x2 + 4.0}",
-                    y: "{bg_y2 + 16.0}",
-                    text_anchor: "middle",
-                    fill: "rgba(255, 255, 255, 0.35)",
-                    font_size: "10",
-                    font_family: "monospace",
-                    "{max:.0}"
+                    style: "filter: drop-shadow(0 0 8px {resolved_color}aa);",
                 }
             }
+
+            ChartAxisLabels { ticks: ticks }
         }
     }
 }
@@ -171,11 +132,7 @@ pub fn RadialBar(
     #[props(default = 160)] height: u32,
     #[props(default)] class: String,
 ) -> Element {
-    let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
-    let clamped_val = value.clamp(lo, hi);
-    let range = if (max - min).abs() < f64::EPSILON { 1.0 } else { max - min };
-    let fraction = (clamped_val - min) / range;
-
+    let (_, fraction) = clamp_fraction(value, min, max);
     let circumference = 2.0 * PI * radius;
     let stroke_offset = circumference * (1.0 - fraction);
 
@@ -183,61 +140,50 @@ pub fn RadialBar(
     let size = (radius * 2.0 + thickness as f64 * 2.0 + 20.0).max(120.0);
     let center = size / 2.0;
 
+    let pct_y = if label.is_some() { center - 2.0 } else { center + 5.0 };
+    let mut ticks = vec![
+        ChartAxisTick::new(center, pct_y, format!("{:.0}%", fraction * 100.0))
+            .with_fill("#ffffff")
+            .with_font_size("18")
+            .with_bold(true),
+    ];
+    if let Some(lbl) = label {
+        ticks.push(
+            ChartAxisTick::new(center, center + 14.0, lbl).with_font_size("10.5"),
+        );
+    }
+
     rsx! {
-        div { class: "flex flex-col items-center select-none {class}",
-            ChartContainer {
-                view_box: "0 0 {size} {size}",
-                height: height,
+        ChartFrame {
+            view_box: format!("0 0 {size} {size}"),
+            height: height,
+            class: class,
+            outer_class: "flex flex-col items-center select-none".to_string(),
 
-                // Cerchio di fondo
-                circle {
-                    cx: "{center}",
-                    cy: "{center}",
-                    r: "{radius}",
-                    fill: "none",
-                    stroke: "rgba(255, 255, 255, 0.08)",
-                    stroke_width: "{thickness}",
-                }
-
-                // Cerchio attivo con dashoffset
-                circle {
-                    cx: "{center}",
-                    cy: "{center}",
-                    r: "{radius}",
-                    fill: "none",
-                    stroke: "{resolved_color}",
-                    stroke_width: "{thickness}",
-                    stroke_dasharray: "{circumference}",
-                    stroke_dashoffset: "{stroke_offset}",
-                    stroke_linecap: "round",
-                    transform: "rotate(-90 {center} {center})",
-                    style: "filter: drop-shadow(0 0 6px {resolved_color}aa); transition: stroke-dashoffset 0.3s ease;",
-                }
-
-                // Inner percentage text
-                text {
-                    x: "{center}",
-                    y: if label.is_some() { "{center - 2.0}" } else { "{center + 5.0}" },
-                    text_anchor: "middle",
-                    fill: "#ffffff",
-                    font_size: "18",
-                    font_weight: "bold",
-                    font_family: "monospace",
-                    "{(fraction * 100.0):.0}%"
-                }
-
-                if let Some(lbl) = &label {
-                    text {
-                        x: "{center}",
-                        y: "{center + 14.0}",
-                        text_anchor: "middle",
-                        fill: "rgba(255, 255, 255, 0.45)",
-                        font_size: "10.5",
-                        font_family: "monospace",
-                        "{lbl}"
-                    }
-                }
+            circle {
+                cx: "{center}",
+                cy: "{center}",
+                r: "{radius}",
+                fill: "none",
+                stroke: "rgba(255, 255, 255, 0.08)",
+                stroke_width: "{thickness}",
             }
+
+            circle {
+                cx: "{center}",
+                cy: "{center}",
+                r: "{radius}",
+                fill: "none",
+                stroke: "{resolved_color}",
+                stroke_width: "{thickness}",
+                stroke_dasharray: "{circumference}",
+                stroke_dashoffset: "{stroke_offset}",
+                stroke_linecap: "round",
+                transform: "rotate(-90 {center} {center})",
+                style: "filter: drop-shadow(0 0 6px {resolved_color}aa); transition: stroke-dashoffset 0.3s ease;",
+            }
+
+            ChartAxisLabels { ticks: ticks }
         }
     }
 }

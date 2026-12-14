@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn CopyButtonPage() -> Element {
     let sample_code = "cargo add shadow-design".to_string();
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "String",
@@ -40,14 +40,7 @@ pub fn CopyButtonPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"CopyButton {
-    value: "cargo add shadow-design".to_string(),
-    label: Some("Copia comando".to_string()),
-    timeout_ms: 2000,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CopyButton" }
@@ -82,7 +75,7 @@ pub fn CopyButtonPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "copy_button_1.rs",
                 props: props,
             }
         }

@@ -11,9 +11,14 @@ pub struct SliderMark {
 impl SliderMark {
     #[must_use]
     pub fn new(value: f64, label: impl Into<String>) -> Self {
+        Self::new_inner(value, label.into())
+    }
+
+    #[must_use]
+    fn new_inner(value: f64, label: String) -> Self {
         Self {
             value,
-            label: Some(label.into()),
+            label: Some(label),
         }
     }
 
@@ -43,6 +48,62 @@ pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
     snapped.clamp(min, max)
 }
 
+/// Clamps the lower bound of a `RangeSlider` so it does not exceed `current_high`.
+#[must_use]
+fn clamp_range_min(new_min: f64, current_high: f64, min: f64, max: f64, step: f64) -> f64 {
+    snap_to_step(new_min, min, max, step).min(current_high)
+}
+
+/// Clamps the upper bound of a `RangeSlider` so it does not fall below `current_low`.
+#[must_use]
+fn clamp_range_max(new_max: f64, current_low: f64, min: f64, max: f64, step: f64) -> f64 {
+    snap_to_step(new_max, min, max, step).max(current_low)
+}
+
+/// Builds the CSS class string for the `Slider` / `RangeSlider` wrapper element.
+#[must_use]
+fn build_slider_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) = crate::util::resolve_component_base_and_modifiers("slider", class);
+    ["sd-slider-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `Slider` / `RangeSlider` container element.
+#[must_use]
+fn build_slider_container_classes(glow: Option<bool>, disabled: bool, class: &str) -> String {
+    let resolved = crate::util::resolve_component_theme(
+        "slider",
+        crate::a11y::ControlSize::Md,
+        glow,
+        class,
+        "sd-slider--glow",
+    );
+    let disabled_class = if disabled { "sd-slider--disabled" } else { "" };
+    [
+        "sd-slider-container",
+        resolved.base_override.as_str(),
+        resolved.glow_class.as_str(),
+        disabled_class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Returns the CSS class string for a slider graduation mark.
+#[must_use]
+fn slider_mark_class(is_active: bool) -> &'static str {
+    if is_active {
+        "sd-slider__mark sd-slider__mark--active"
+    } else {
+        "sd-slider__mark"
+    }
+}
+
 /// Single graduated `Slider` with highlighted track, ticks, and floating tooltip.
 #[component]
 pub fn Slider(
@@ -65,31 +126,8 @@ pub fn Slider(
 
     let current_val = *value.read();
     let percent = calc_percentage(current_val, min, max);
-
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("slider", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("slider", glow);
-    #[cfg(feature = "theme")]
-    let accent_bar_class = match theme_val.primary_color {
-        crate::theme::PrimaryColor::Violet => "sd-slider__bar--violet",
-        crate::theme::PrimaryColor::Obsidian => "sd-slider__bar--obsidian",
-        crate::theme::PrimaryColor::Crimson => "sd-slider__bar--crimson",
-        crate::theme::PrimaryColor::Cyan => "sd-slider__bar--cyan",
-        crate::theme::PrimaryColor::Emerald => "sd-slider__bar--emerald",
-        _ => "sd-slider__bar--violet",
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
-    #[cfg(not(feature = "theme"))]
-    let accent_bar_class = "sd-slider__bar--violet";
-
-    let disabled_class = if disabled { "sd-slider--disabled" } else { "" };
+    let wrapper_class = build_slider_wrapper_classes(&class);
+    let container_class = build_slider_container_classes(glow, disabled, &class);
 
     let mut do_update = move |new_val: f64| {
         let snapped = snap_to_step(new_val, min, max, step);
@@ -103,7 +141,7 @@ pub fn Slider(
 
     rsx! {
         div {
-            class: "sd-slider-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = &label {
                 div { class: "flex items-center justify-between mb-1.5",
                     label {
@@ -116,7 +154,7 @@ pub fn Slider(
             }
 
             div {
-                class: "sd-slider-container {base_override} {glow_class} {disabled_class}",
+                class: "{container_class}",
                 onmouseenter: move |_| is_hovered.set(true),
                 onmouseleave: move |_| is_hovered.set(false),
 
@@ -144,7 +182,7 @@ pub fn Slider(
                 // Styled visual track
                 div { class: "sd-slider__track",
                     div {
-                        class: "sd-slider__bar {accent_bar_class}",
+                        class: "sd-slider__bar",
                         style: "width: {percent}%;",
                     }
                 }
@@ -155,12 +193,11 @@ pub fn Slider(
                         for mark in &marks {
                             {
                                 let mark_pct = calc_percentage(mark.value, min, max);
-                                let is_active = mark.value <= current_val;
-                                let active_mark_class = if is_active { "sd-slider__mark--active" } else { "" };
+                                let mark_class = slider_mark_class(mark.value <= current_val);
                                 rsx! {
                                     div {
                                         key: "{mark.value}",
-                                        class: "sd-slider__mark {active_mark_class}",
+                                        class: "{mark_class}",
                                         style: "left: {mark_pct}%;",
                                         if let Some(mlbl) = &mark.label {
                                             span { class: "sd-slider__mark-label", "{mlbl}" }
@@ -188,7 +225,7 @@ pub fn Slider(
     }
 }
 
-/// Cursore a doppio cursore `RangeSlider` (intervallo min..max).
+/// Dual-thumb `RangeSlider` component for selecting a `(min, max)` interval.
 #[component]
 pub fn RangeSlider(
     #[props(optional)] value: Option<Signal<(f64, f64)>>,
@@ -213,35 +250,12 @@ pub fn RangeSlider(
     let pct_max = calc_percentage(val_max, min, max);
     let bar_width = (pct_max - pct_min).max(0.0);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("slider", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("slider", glow);
-    #[cfg(feature = "theme")]
-    let accent_bar_class = match theme_val.primary_color {
-        crate::theme::PrimaryColor::Violet => "sd-slider__bar--violet",
-        crate::theme::PrimaryColor::Obsidian => "sd-slider__bar--obsidian",
-        crate::theme::PrimaryColor::Crimson => "sd-slider__bar--crimson",
-        crate::theme::PrimaryColor::Cyan => "sd-slider__bar--cyan",
-        crate::theme::PrimaryColor::Emerald => "sd-slider__bar--emerald",
-        _ => "sd-slider__bar--violet",
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) { "sd-slider--glow".to_string() } else { String::new() };
-    #[cfg(not(feature = "theme"))]
-    let accent_bar_class = "sd-slider__bar--violet";
-
-    let disabled_class = if disabled { "sd-slider--disabled" } else { "" };
+    let wrapper_class = build_slider_wrapper_classes(&class);
+    let container_class = build_slider_container_classes(glow, disabled, &class);
 
     let mut update_min = move |new_min: f64| {
-        let snapped = snap_to_step(new_min, min, max, step);
         let (_, current_high) = *value.read();
-        let safe_low = snapped.min(current_high);
+        let safe_low = clamp_range_min(new_min, current_high, min, max, step);
         *value.write() = (safe_low, current_high);
         if let Some(handler) = on_change {
             handler.call((safe_low, current_high));
@@ -249,9 +263,8 @@ pub fn RangeSlider(
     };
 
     let mut update_max = move |new_max: f64| {
-        let snapped = snap_to_step(new_max, min, max, step);
         let (current_low, _) = *value.read();
-        let safe_high = snapped.max(current_low);
+        let safe_high = clamp_range_max(new_max, current_low, min, max, step);
         *value.write() = (current_low, safe_high);
         if let Some(handler) = on_change {
             handler.call((current_low, safe_high));
@@ -262,7 +275,7 @@ pub fn RangeSlider(
 
     rsx! {
         div {
-            class: "sd-slider-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = &label {
                 div { class: "flex items-center justify-between mb-1.5",
                     label {
@@ -275,7 +288,7 @@ pub fn RangeSlider(
             }
 
             div {
-                class: "sd-slider-container {base_override} {glow_class} {disabled_class}",
+                class: "{container_class}",
                 onmouseenter: move |_| is_hovered.set(true),
                 onmouseleave: move |_| is_hovered.set(false),
 
@@ -322,7 +335,7 @@ pub fn RangeSlider(
                 // Styled visual track
                 div { class: "sd-slider__track",
                     div {
-                        class: "sd-slider__bar {accent_bar_class}",
+                        class: "sd-slider__bar",
                         style: "left: {pct_min}%; width: {bar_width}%;",
                     }
                 }
@@ -333,12 +346,12 @@ pub fn RangeSlider(
                         for mark in &marks {
                             {
                                 let mark_pct = calc_percentage(mark.value, min, max);
-                                let is_active = mark.value >= val_min && mark.value <= val_max;
-                                let active_mark_class = if is_active { "sd-slider__mark--active" } else { "" };
+                                let mark_class =
+                                    slider_mark_class(mark.value >= val_min && mark.value <= val_max);
                                 rsx! {
                                     div {
                                         key: "{mark.value}",
-                                        class: "sd-slider__mark {active_mark_class}",
+                                        class: "{mark_class}",
                                         style: "left: {mark_pct}%;",
                                         if let Some(mlbl) = &mark.label {
                                             span { class: "sd-slider__mark-label", "{mlbl}" }

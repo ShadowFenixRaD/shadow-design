@@ -60,6 +60,64 @@ impl ButtonSize {
     }
 }
 
+/// Maps `ButtonSize` to `ControlSize`.
+#[must_use]
+fn button_control_size(size: ButtonSize) -> crate::a11y::ControlSize {
+    match size {
+        ButtonSize::Sm => crate::a11y::ControlSize::Sm,
+        ButtonSize::Md => crate::a11y::ControlSize::Md,
+        ButtonSize::Lg => crate::a11y::ControlSize::Lg,
+    }
+}
+
+/// Builds the CSS class string for `Button`.
+#[must_use]
+fn build_button_classes(
+    variant: ButtonVariant,
+    size: ButtonSize,
+    full_width: bool,
+    loading: bool,
+    glow: Option<bool>,
+    class: &str,
+) -> String {
+    let size_class = size.scss_class();
+    let full_class = if full_width { "sd-btn--full" } else { "" };
+    let loading_class = if loading { "sd-btn--loading" } else { "" };
+
+    // By default (glow is None), only filled emphasis variants glow.
+    let should_glow_by_default = matches!(
+        variant,
+        ButtonVariant::Primary | ButtonVariant::Destructive
+    );
+    let effective_glow = Some(glow.unwrap_or(should_glow_by_default));
+
+    let resolved = crate::util::resolve_component_theme_with_variant(
+        "button",
+        button_control_size(size),
+        effective_glow,
+        class,
+        "sd-btn--glow",
+        Some((variant.name(), variant.scss_class())),
+    );
+
+    [
+        "sd-btn",
+        resolved.base_override.as_str(),
+        resolved.variant_class.as_str(),
+        size_class,
+        full_class,
+        loading_class,
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+        resolved.class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 #[component]
 pub fn Button(
     #[props(default)] variant: ButtonVariant,
@@ -78,59 +136,15 @@ pub fn Button(
     onclick: Option<EventHandler<MouseEvent>>,
     children: Element,
 ) -> Element {
-    let size_class = size.scss_class();
-    let full_class = if full_width { "sd-btn--full" } else { "" };
-    let loading_class = if loading { "sd-btn--loading" } else { "" };
-
-    // By default (glow is None), only filled emphasis variants glow
-    let should_glow_by_default = matches!(
-        variant,
-        ButtonVariant::Primary | ButtonVariant::Destructive
-    );
-    let effective_glow = match glow {
-        Some(g) => Some(g),
-        None if !should_glow_by_default => Some(false),
-        None => None,
-    };
-
-    let ctrl_size = match size {
-        ButtonSize::Sm => crate::a11y::ControlSize::Sm,
-        ButtonSize::Md => crate::a11y::ControlSize::Md,
-        ButtonSize::Lg => crate::a11y::ControlSize::Lg,
-    };
-
-    #[cfg(feature = "theme")]
-    let fallback_variant = crate::theme::use_theme().read().button_variant_classes(variant).to_string();
-    #[cfg(not(feature = "theme"))]
-    let fallback_variant = variant.scss_class().to_string();
-
-    let resolved = crate::util::resolve_component_theme_with_variant(
-        "button",
-        ctrl_size,
-        effective_glow,
-        &class,
-        "sd-btn--glow",
-        Some((variant.name(), &fallback_variant)),
-    );
-    let base_override = resolved.base_override;
-    let variant_class = resolved.variant_class;
-    let class_modifiers = resolved.class_modifiers;
-    let radius_class = resolved.radius_class;
-    let glow_class = if cfg!(not(feature = "theme")) && glow.is_none() && should_glow_by_default {
-        "sd-btn--glow".to_string()
-    } else {
-        resolved.glow_class
-    };
-
+    let btn_class = build_button_classes(variant, size, full_width, loading, glow, &class);
     let locale = crate::locale::use_locale();
     let effective_loading_label = loading_label.unwrap_or(locale.loading);
-
     let btn_type = button_type.unwrap_or_else(|| "button".to_string());
 
     rsx! {
         button {
             r#type: "{btn_type}",
-            class: "sd-btn {base_override} {variant_class} {size_class} {full_class} {loading_class} {radius_class} {glow_class} {class_modifiers} {class}",
+            class: "{btn_class}",
             disabled: disabled,
             aria_label: aria_label,
             aria_pressed: aria_pressed.map(|p| p.to_string()),

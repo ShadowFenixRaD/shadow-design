@@ -25,6 +25,74 @@ impl CheckboxSizeExt for CheckboxSize {
     }
 }
 
+/// Combines optional description and error IDs for `aria-describedby`.
+#[must_use]
+fn build_described_by(desc_id: Option<&str>, err_id: Option<&str>) -> Option<String> {
+    match (desc_id, err_id) {
+        (Some(d), Some(e)) => Some(format!("{d} {e}")),
+        (Some(d), None) => Some(d.to_string()),
+        (None, Some(e)) => Some(e.to_string()),
+        (None, None) => None,
+    }
+}
+
+/// Builds the CSS class string for the `Checkbox` root `<label>` element.
+#[must_use]
+fn build_checkbox_root_classes(disabled: bool, class: &str) -> String {
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("checkbox", class);
+    let disabled_class = if disabled { "sd-checkbox--disabled" } else { "" };
+    [
+        "sd-checkbox",
+        base_override.as_str(),
+        disabled_class,
+        class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Builds the CSS class string for the visual `Checkbox` box indicator.
+#[must_use]
+fn build_checkbox_box_classes(
+    size: CheckboxSize,
+    is_checked: bool,
+    indeterminate: bool,
+    has_error: bool,
+    glow: Option<bool>,
+    class: &str,
+) -> String {
+    let is_active = is_checked || indeterminate;
+    let effective_glow = if is_active {
+        Some(glow.unwrap_or(true))
+    } else {
+        glow
+    };
+    let resolved = crate::util::resolve_component_theme(
+        "checkbox",
+        size,
+        effective_glow,
+        class,
+        "sd-checkbox__box--glow",
+    );
+    let checked_class = if is_active { "sd-checkbox__box--checked" } else { "" };
+    let error_class = if has_error { "sd-checkbox__box--error" } else { "" };
+    [
+        "sd-checkbox__box",
+        size.scss_class(),
+        checked_class,
+        resolved.glow_class.as_str(),
+        error_class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 #[component]
 pub fn Checkbox(
     #[props(optional)] checked: Option<Signal<bool>>,
@@ -42,73 +110,23 @@ pub fn Checkbox(
     let mut checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let input_id = crate::a11y::use_unique_id("sd-checkbox", id);
-    let desc_id = if description.is_some() {
-        Some(format!("{}-desc", input_id))
-    } else {
-        None
-    };
-    let err_id = if error.is_some() {
-        Some(format!("{}-err", input_id))
-    } else {
-        None
-    };
-    let described_by = match (&desc_id, &err_id) {
-        (Some(d), Some(e)) => Some(format!("{} {}", d, e)),
-        (Some(d), None) => Some(d.clone()),
-        (None, Some(e)) => Some(e.clone()),
-        (None, None) => None,
-    };
+    let desc_id = description.as_ref().map(|_| format!("{input_id}-desc"));
+    let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
+    let described_by = build_described_by(desc_id.as_deref(), err_id.as_deref());
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let active_color_class = if theme_val.primary_color == crate::theme::PrimaryColor::Violet {
-        "sd-checkbox__box--checked".to_string()
-    } else {
-        format!("sd-checkbox__box--checked-{}", theme_val.primary_color.css_prefix())
-    };
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("checkbox", &class);
-    #[cfg(feature = "theme")]
-    let glow_class = if is_checked || indeterminate {
-        theme_val.resolve_elevation_class("checkbox", glow)
-    } else {
-        String::new()
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let active_color_class = "sd-checkbox__box--checked".to_string();
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) || (glow.is_none() && (is_checked || indeterminate)) {
-        "sd-checkbox__box--glow".to_string()
-    } else {
-        String::new()
-    };
-
-    let checked_class = if is_checked || indeterminate {
-        active_color_class.as_str()
-    } else {
-        ""
-    };
-
-    let error_class = if error.is_some() {
-        "sd-checkbox__box--error"
-    } else {
-        ""
-    };
-
-    let box_size = size.scss_class();
-    let disabled_class = if disabled {
-        "sd-checkbox--disabled"
-    } else {
-        ""
-    };
+    let root_class = build_checkbox_root_classes(disabled, &class);
+    let box_class = build_checkbox_box_classes(
+        size,
+        is_checked,
+        indeterminate,
+        error.is_some(),
+        glow,
+        &class,
+    );
 
     rsx! {
         label {
-            class: "sd-checkbox {base_override} {disabled_class} {class_modifiers} {class}",
+            class: "{root_class}",
             r#for: "{input_id}",
             input {
                 r#type: "checkbox",
@@ -130,7 +148,7 @@ pub fn Checkbox(
                 },
             }
             span {
-                class: "sd-checkbox__box {box_size} {checked_class} {glow_class} {error_class}",
+                class: "{box_class}",
                 "aria-hidden": "true",
                 if indeterminate {
                     span { class: "sd-checkbox__indeterminate" }

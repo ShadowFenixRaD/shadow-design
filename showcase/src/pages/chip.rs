@@ -2,102 +2,112 @@ use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
+use crate::components::demo::{DemoSection, VariantGrid};
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+
+const PROPS: &[PropRow] = &[
+    PropRow {
+        name: "checked",
+        r#type: "Option<Signal<bool>>",
+        default: "None",
+        description: "Reactive boolean signal for controlled standalone usage",
+    },
+    PropRow {
+        name: "value",
+        r#type: "Option<String>",
+        default: "None",
+        description: "Unique identifier of the chip within a ChipGroup",
+    },
+    PropRow {
+        name: "variant",
+        r#type: "ChipVariant",
+        default: "ChipVariant::Filled",
+        description: "Visual variant of the component: Filled, Outline, Light, or Subtle",
+    },
+    PropRow {
+        name: "size",
+        r#type: "ControlSize",
+        default: "ControlSize::Md",
+        description: "Chip size: Sm (26px), Md (32px), Lg (38px)",
+    },
+    PropRow {
+        name: "icon",
+        r#type: "Option<IconKind>",
+        default: "None",
+        description: "Custom vector icon displayed before the label",
+    },
+    PropRow {
+        name: "show_check",
+        r#type: "bool",
+        default: "true",
+        description: "Automatically shows the animated checkmark icon when selected",
+    },
+    PropRow {
+        name: "disabled",
+        r#type: "bool",
+        default: "false",
+        description: "Disables chip interactions and dims its opacity",
+    },
+    PropRow {
+        name: "on_toggle",
+        r#type: "Option<EventHandler<bool>>",
+        default: "None",
+        description: "Callback invoked whenever the selection state changes",
+    },
+];
+
+fn pill_selector<T: Copy + PartialEq + 'static>(
+    label: &'static str,
+    options: &'static [(T, &'static str)],
+    mut signal: Signal<T>,
+) -> Element {
+    rsx! {
+        div { class: "flex items-center gap-1.5",
+            span { class: "text-xs text-zinc-400 mr-2", "{label}" }
+            for (val, name) in options.iter().copied() {
+                button {
+                    key: "{name}",
+                    r#type: "button",
+                    class: if *signal.read() == val {
+                        "px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer bg-white/[0.08] sd-text-accent-bright sd-border-accent"
+                    } else {
+                        "px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer bg-white/[0.04] text-zinc-400 border-white/[0.06]"
+                    },
+                    onclick: move |_| signal.set(val),
+                    "{name}"
+                }
+            }
+        }
+    }
+}
 
 #[component]
 pub fn ChipPage() -> Element {
-    // Standalone chip signals
     let notify_chip = use_signal(|| true);
     let dark_mode_chip = use_signal(|| false);
 
-    // Group signals
     let single_selected = use_signal(|| vec!["rust".to_string()]);
     let multi_selected = use_signal(|| vec!["frontend".to_string(), "backend".to_string()]);
 
-    // Playground state
     let play_checked = use_signal(|| true);
-    let mut play_variant = use_signal(|| ChipVariant::Filled);
-    let mut play_size = use_signal(|| ControlSize::Md);
+    let play_variant = use_signal(|| ChipVariant::Filled);
+    let play_size = use_signal(|| ControlSize::Md);
     let play_disabled = use_signal(|| false);
-
-    let props = vec![
-        PropRow {
-            name: "checked",
-            r#type: "Option<Signal<bool>>",
-            default: "None",
-            description: "Reactive boolean signal for controlled standalone usage",
-        },
-        PropRow {
-            name: "value",
-            r#type: "Option<String>",
-            default: "None",
-            description: "Unique identifier of the chip within a ChipGroup",
-        },
-        PropRow {
-            name: "variant",
-            r#type: "ChipVariant",
-            default: "ChipVariant::Filled",
-            description: "Visual variant of the component: Filled, Outline, Light, or Subtle",
-        },
-        PropRow {
-            name: "size",
-            r#type: "ControlSize",
-            default: "ControlSize::Md",
-            description: "Chip size: Sm (26px), Md (32px), Lg (38px)",
-        },
-        PropRow {
-            name: "icon",
-            r#type: "Option<IconKind>",
-            default: "None",
-            description: "Custom vector icon displayed before the label",
-        },
-        PropRow {
-            name: "show_check",
-            r#type: "bool",
-            default: "true",
-            description: "Automatically shows the animated checkmark icon when selected",
-        },
-        PropRow {
-            name: "disabled",
-            r#type: "bool",
-            default: "false",
-            description: "Disables chip interactions and dims its opacity",
-        },
-        PropRow {
-            name: "on_toggle",
-            r#type: "Option<EventHandler<bool>>",
-            default: "None",
-            description: "Callback invoked whenever the selection state changes",
-        },
-    ];
-
-    let code_snippet = r##"// Multi-select ChipGroup
-let mut tags = use_signal(|| vec!["rust".to_string(), "dioxus".to_string()]);
-
-ChipGroup {
-    value: tags,
-    multiple: true,
-    variant: Some(ChipVariant::Filled),
-    size: Some(ControlSize::Md),
-
-    Chip { value: "rust".to_string(), "Rust" }
-    Chip { value: "dioxus".to_string(), "Dioxus" }
-    Chip { value: "web".to_string(), "WebAssembly" }
-}
-
-// Standalone Chip
-let mut auto_save = use_signal(|| true);
-
-Chip {
-    checked: auto_save,
-    variant: ChipVariant::Outline,
-    icon: Some(IconKind::Sparkles),
-    "Auto Save"
-}"##
-        .to_string();
 
     let single_sel_str = single_selected.read().join(", ");
     let multi_sel_str = multi_selected.read().join(", ");
+
+    let variants: &[(ChipVariant, &str)] = &[
+        (ChipVariant::Filled, "Filled"),
+        (ChipVariant::Outline, "Outline"),
+        (ChipVariant::Light, "Light"),
+        (ChipVariant::Subtle, "Subtle"),
+    ];
+    let sizes: &[(ControlSize, &str)] = &[
+        (ControlSize::Sm, "Sm"),
+        (ControlSize::Md, "Md"),
+        (ControlSize::Lg, "Lg"),
+    ];
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -113,51 +123,16 @@ Chip {
             FeatureBanner { feature_name: "chip" }
 
             ShowcaseTabs {
-                props: props,
-                code: code_snippet,
+                props: PROPS,
+                snippet: "chip_1.rs",
                 preview: rsx! {
                     div { class: "space-y-8",
-                        // Live Playground
-                        Card {
-                            div { class: "p-6 space-y-6",
-                                Heading { order: HeadingOrder::H3, "Live Playground" }
-
+                        DemoSection {
+                            title: "Live Playground",
+                            div { class: "space-y-6",
                                 div { class: "flex flex-wrap gap-4 items-center p-4 bg-zinc-950/60 rounded-lg border border-white/5",
-                                    div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Variant:" }
-                                        for (v, name) in [
-                                            (ChipVariant::Filled, "Filled"),
-                                            (ChipVariant::Outline, "Outline"),
-                                            (ChipVariant::Light, "Light"),
-                                            (ChipVariant::Subtle, "Subtle"),
-                                        ] {
-                                            button {
-                                                r#type: "button",
-                                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_variant.read() == v { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
-                                                onclick: move |_| play_variant.set(v),
-                                                "{name}"
-                                            }
-                                        }
-                                    }
-
-                                    div { class: "flex items-center gap-1.5",
-                                        span { class: "text-xs text-zinc-400 mr-2", "Size:" }
-                                        for (s, name) in [
-                                            (ControlSize::Sm, "Sm"),
-                                            (ControlSize::Md, "Md"),
-                                            (ControlSize::Lg, "Lg"),
-                                        ] {
-                                            button {
-                                                r#type: "button",
-                                                class: format!("px-2.5 py-1 text-xs font-mono rounded-lg border transition-all cursor-pointer {}",
-                                                    if *play_size.read() == s { "bg-white/[0.08] sd-text-accent-bright sd-border-accent" } else { "bg-white/[0.04] text-zinc-400 border-white/[0.06]" }),
-                                                onclick: move |_| play_size.set(s),
-                                                "{name}"
-                                            }
-                                        }
-                                    }
-
+                                    {pill_selector("Variant:", variants, play_variant)}
+                                    {pill_selector("Size:", sizes, play_size)}
                                     Checkbox {
                                         checked: play_disabled,
                                         label: "Disabled".to_string(),
@@ -185,24 +160,19 @@ Chip {
                             }
                         }
 
-                        // Showcase Group Cases
-                        div { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
-                            // Single Select Group
-                            Card {
-                                div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "ChipGroup (Single Select)" }
-                                    Text { dimmed: true, size: TextSize::Sm,
-                                        "Enables exclusive selection of a single item at a time (radio-style)."
-                                    }
+                        VariantGrid { class: "grid grid-cols-1 md:grid-cols-2 gap-6",
+                            DemoSection {
+                                title: "ChipGroup (Single Select)",
+                                subtitle: "Enables exclusive selection of a single item at a time (radio-style).",
+                                div { class: "space-y-4",
                                     div { class: "py-2",
                                         ChipGroup {
                                             value: single_selected,
                                             multiple: false,
                                             variant: Some(ChipVariant::Filled),
-                                            Chip { value: "rust".to_string(), "Rust" }
-                                            Chip { value: "typescript".to_string(), "TypeScript" }
-                                            Chip { value: "python".to_string(), "Python" }
-                                            Chip { value: "go".to_string(), "Go" }
+                                            for (val, label) in [("rust", "Rust"), ("typescript", "TypeScript"), ("python", "Python"), ("go", "Go")] {
+                                                Chip { key: "{val}", value: val.to_string(), "{label}" }
+                                            }
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
@@ -211,22 +181,23 @@ Chip {
                                 }
                             }
 
-                            // Multi Select Group
-                            Card {
-                                div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "ChipGroup (Multi Select)" }
-                                    Text { dimmed: true, size: TextSize::Sm,
-                                        "Ideal for search filters and preferences with independent toggling."
-                                    }
+                            DemoSection {
+                                title: "ChipGroup (Multi Select)",
+                                subtitle: "Ideal for search filters and preferences with independent toggling.",
+                                div { class: "space-y-4",
                                     div { class: "py-2",
                                         ChipGroup {
                                             value: multi_selected,
                                             multiple: true,
                                             variant: Some(ChipVariant::Outline),
-                                            Chip { value: "frontend".to_string(), icon: Some(IconKind::Terminal), "Frontend" }
-                                            Chip { value: "backend".to_string(), icon: Some(IconKind::Box), "Backend" }
-                                            Chip { value: "security".to_string(), icon: Some(IconKind::Lock), "Security" }
-                                            Chip { value: "ai".to_string(), icon: Some(IconKind::Sparkles), "AI / ML" }
+                                            for (val, icon, label) in [
+                                                ("frontend", IconKind::Terminal, "Frontend"),
+                                                ("backend", IconKind::Box, "Backend"),
+                                                ("security", IconKind::Lock, "Security"),
+                                                ("ai", IconKind::Sparkles, "AI / ML"),
+                                            ] {
+                                                Chip { key: "{val}", value: val.to_string(), icon: Some(icon), "{label}" }
+                                            }
                                         }
                                     }
                                     div { class: "text-xs text-zinc-500 font-mono",
@@ -235,27 +206,31 @@ Chip {
                                 }
                             }
 
-                            // Style Variants Matrix
-                            Card {
-                                div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Style Variants" }
-                                    div { class: "flex flex-wrap gap-2.5 pt-2",
-                                        Chip { default_checked: true, variant: ChipVariant::Filled, "Filled" }
-                                        Chip { default_checked: true, variant: ChipVariant::Outline, "Outline" }
-                                        Chip { default_checked: true, variant: ChipVariant::Light, "Light" }
-                                        Chip { default_checked: true, variant: ChipVariant::Subtle, "Subtle" }
+                            DemoSection {
+                                title: "Style Variants",
+                                div { class: "flex flex-wrap gap-2.5 pt-2",
+                                    for (variant, name) in variants.iter().copied() {
+                                        Chip { key: "{name}", default_checked: true, variant: variant, "{name}" }
                                     }
                                 }
                             }
 
-                            // Standalone Toggles & Sizing
-                            Card {
-                                div { class: "p-6 space-y-4",
-                                    Heading { order: HeadingOrder::H4, "Size Scale & Standalone" }
-                                    div { class: "flex flex-wrap items-center gap-3 pt-2",
-                                        Chip { checked: notify_chip, size: ControlSize::Sm, icon: Some(IconKind::Flame), "Notifications (Sm)" }
-                                        Chip { checked: dark_mode_chip, size: ControlSize::Md, icon: Some(IconKind::Moon), "Dark Mode (Md)" }
-                                        Chip { default_checked: true, size: ControlSize::Lg, icon: Some(IconKind::Shield), "Protected (Lg)" }
+                            DemoSection {
+                                title: "Size Scale & Standalone",
+                                div { class: "flex flex-wrap items-center gap-3 pt-2",
+                                    for (checked, size, icon, label) in [
+                                        (Some(notify_chip), ControlSize::Sm, IconKind::Flame, "Notifications (Sm)"),
+                                        (Some(dark_mode_chip), ControlSize::Md, IconKind::Moon, "Dark Mode (Md)"),
+                                        (None, ControlSize::Lg, IconKind::Shield, "Protected (Lg)"),
+                                    ] {
+                                        Chip {
+                                            key: "{label}",
+                                            checked: checked,
+                                            default_checked: checked.is_none(),
+                                            size: size,
+                                            icon: Some(icon),
+                                            "{label}"
+                                        }
                                     }
                                 }
                             }

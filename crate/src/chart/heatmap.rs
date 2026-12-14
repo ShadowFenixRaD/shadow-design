@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::primitives::{ChartContainer, ChartTooltip};
+use super::primitives::{ChartAxisLabels, ChartAxisTick, ChartFrame, ChartTooltipData};
 
 /// Singola cella di una matrice o mappa di calore.
 #[derive(Clone, PartialEq, Debug)]
@@ -53,24 +53,17 @@ pub fn Heatmap(
 ) -> Element {
     let mut hover_cell = use_signal(|| None::<usize>);
 
-    // Compute grid dimensions (max X and max Y)
     let max_x = data.iter().map(|c| c.x).max().unwrap_or(0);
     let max_y = data.iter().map(|c| c.y).max().unwrap_or(0);
     let max_val = data.iter().map(|c| c.value).fold(1.0f64, f64::max);
 
-    let default_palette = vec![
-        "#18181b".to_string(), // Zinc 900 (nearly off)
-        "#3b0764".to_string(), // Dark violet
-        "#6b21a8".to_string(), // Medium violet
-        "#a855f7".to_string(), // Neon violet
-        "#d8b4fe".to_string(), // Bright violet
+    let default_palette = [
+        "#18181b", // Zinc 900 (nearly off)
+        "#3b0764", // Dark violet
+        "#6b21a8", // Medium violet
+        "#a855f7", // Neon violet
+        "#d8b4fe", // Bright violet
     ];
-
-    let palette = if color_scale.is_empty() {
-        default_palette
-    } else {
-        color_scale
-    };
 
     let step = (cell_size + cell_gap) as f64;
     let pad_left = if y_labels.is_empty() { 20.0 } else { 45.0 };
@@ -79,144 +72,103 @@ pub fn Heatmap(
     let svg_w = pad_left + (max_x + 1) as f64 * step + 20.0;
     let svg_h = pad_top + (max_y + 1) as f64 * step + 30.0;
 
-    let current_tooltip_data = hover_cell().and_then(|idx| {
-        if idx >= data.len() {
-            return None;
-        }
-        let cell = &data[idx];
-        let title = cell
-            .label
-            .clone()
-            .or_else(|| cell.date.clone())
-            .unwrap_or_else(|| format!("Cella ({}, {})", cell.x, cell.y));
+    let tooltip_data = if with_tooltip {
+        hover_cell().and_then(|idx| {
+            let cell = data.get(idx)?;
+            let title = cell
+                .label
+                .clone()
+                .or_else(|| cell.date.clone())
+                .unwrap_or_else(|| format!("Cella ({}, {})", cell.x, cell.y));
 
-        let entries = vec![
-            ("Value".to_string(), format!("{:.1}", cell.value), "#a855f7".to_string()),
-        ];
-        let cx = pad_left + cell.x as f64 * step + (cell_size as f64 / 2.0);
-        let cy = pad_top + cell.y as f64 * step + (cell_size as f64 / 2.0);
-        let x_pct = (cx / svg_w) * 100.0;
-        let y_pct = (cy / svg_h) * 100.0;
-        let is_right = x_pct > 60.0;
-        Some((title, entries, x_pct, y_pct, is_right))
-    });
+            let entries = vec![
+                ("Value".to_string(), format!("{:.1}", cell.value), "#a855f7".to_string()),
+            ];
+            let cx = pad_left + cell.x as f64 * step + (cell_size as f64 / 2.0);
+            let cy = pad_top + cell.y as f64 * step + (cell_size as f64 / 2.0);
+            Some(ChartTooltipData::from_svg(title, entries, cx, cy, svg_w, svg_h, 60.0))
+        })
+    } else {
+        None
+    };
+
+    let mut ticks = Vec::with_capacity(y_labels.len() + x_labels.len());
+    for (yi, yl) in y_labels.iter().enumerate() {
+        let y_pos = pad_top + yi as f64 * step + (cell_size as f64 / 2.0) + 4.0;
+        ticks.push(
+            ChartAxisTick::new(pad_left - 8.0, y_pos, yl.clone())
+                .with_anchor("end")
+                .with_fill("rgba(255, 255, 255, 0.4)")
+                .with_font_size("10"),
+        );
+    }
+    let x_lbl_y = pad_top + (max_y + 1) as f64 * step + 16.0;
+    for (xi, xl) in x_labels.iter().enumerate() {
+        let x_pos = pad_left + xi as f64 * step + (cell_size as f64 / 2.0);
+        ticks.push(
+            ChartAxisTick::new(x_pos, x_lbl_y, xl.clone())
+                .with_fill("rgba(255, 255, 255, 0.4)")
+                .with_font_size("10"),
+        );
+    }
+
+    let pal_len = if color_scale.is_empty() {
+        default_palette.len()
+    } else {
+        color_scale.len()
+    };
 
     rsx! {
-        div { class: "w-full flex flex-col items-center {class}",
-            div {
-                class: "relative w-full overflow-visible",
-                style: "max-width: {svg_w}px;",
-                onmouseleave: move |_| {
-                    hover_cell.set(None);
-                },
-                onpointerleave: move |_| {
-                    hover_cell.set(None);
-                },
-                ChartContainer {
-                    view_box: "0 0 {svg_w} {svg_h}",
-                    height: height,
-                    onmouseleave: move |_| {
-                        hover_cell.set(None);
-                    },
-                    rect {
-                        x: "0",
-                        y: "0",
-                        width: "{svg_w}",
-                        height: "{svg_h}",
-                        fill: "rgba(0, 0, 0, 0.001)",
-                        style: "pointer-events: all;",
-                        onmouseenter: move |_| hover_cell.set(None),
-                    }
+        ChartFrame {
+            view_box: format!("0 0 {svg_w} {svg_h}"),
+            height: height,
+            class: class,
+            outer_class: "w-full flex flex-col items-center".to_string(),
+            inner_class: "overflow-visible".to_string(),
+            inner_style: format!("max-width: {svg_w}px;"),
+            svg_width: svg_w,
+            svg_height: svg_h,
+            on_clear_hover: move |_| hover_cell.set(None),
+            tooltip: tooltip_data,
 
-                    // Etichette asse Y
-                    for (yi, yl) in y_labels.iter().enumerate() {
-                        {
-                            let y_pos = pad_top + yi as f64 * step + (cell_size as f64 / 2.0) + 4.0;
-                            rsx! {
-                                text {
-                                    key: "ylbl-{yi}",
-                                    x: "{pad_left - 8.0}",
-                                    y: "{y_pos}",
-                                    text_anchor: "end",
-                                    fill: "rgba(255, 255, 255, 0.4)",
-                                    font_size: "10",
-                                    font_family: "monospace",
-                                    pointer_events: "none",
-                                    "{yl}"
-                                }
-                            }
-                        }
-                    }
+            for (i, cell) in data.iter().enumerate() {
+                {
+                    let bx = pad_left + cell.x as f64 * step;
+                    let by = pad_top + cell.y as f64 * step;
 
-                    // Render celle
-                    for (i, cell) in data.iter().enumerate() {
-                        {
-                            let bx = pad_left + cell.x as f64 * step;
-                            let by = pad_top + cell.y as f64 * step;
+                    let frac = if max_val > 0.0 { (cell.value / max_val).clamp(0.0, 1.0) } else { 0.0 };
+                    let pal_idx = ((frac * (pal_len - 1) as f64).round() as usize).min(pal_len - 1);
+                    let color = if color_scale.is_empty() {
+                        default_palette[pal_idx]
+                    } else {
+                        color_scale[pal_idx].as_str()
+                    };
 
-                            let frac = if max_val > 0.0 { (cell.value / max_val).clamp(0.0, 1.0) } else { 0.0 };
-                            let pal_idx = ((frac * (palette.len() - 1) as f64).round() as usize).min(palette.len() - 1);
-                            let color = &palette[pal_idx];
+                    let is_h = hover_cell() == Some(i);
 
-                            let is_h = hover_cell() == Some(i);
-
-                            rsx! {
-                                rect {
-                                    key: "cell-{i}",
-                                    x: "{bx}",
-                                    y: "{by}",
-                                    width: "{cell_size}",
-                                    height: "{cell_size}",
-                                    rx: "{cell_radius}",
-                                    ry: "{cell_radius}",
-                                    fill: "{color}",
-                                    stroke: if is_h { "#ffffff" } else { "rgba(255, 255, 255, 0.08)" },
-                                    stroke_width: if is_h { "2" } else { "1" },
-                                    class: "cursor-pointer transition-all duration-150",
-                                    style: "pointer-events: all;",
-                                    onmouseenter: move |_| hover_cell.set(Some(i)),
-                                    onmouseleave: move |_| hover_cell.set(None),
-                                    onpointerleave: move |_| hover_cell.set(None),
-                                }
-                            }
-                        }
-                    }
-
-                    // Etichette asse X
-                    for (xi, xl) in x_labels.iter().enumerate() {
-                        {
-                            let x_pos = pad_left + xi as f64 * step + (cell_size as f64 / 2.0);
-                            let y_pos = pad_top + (max_y + 1) as f64 * step + 16.0;
-                            rsx! {
-                                text {
-                                    key: "xlbl-{xi}",
-                                    x: "{x_pos}",
-                                    y: "{y_pos}",
-                                    text_anchor: "middle",
-                                    fill: "rgba(255, 255, 255, 0.4)",
-                                    font_size: "10",
-                                    font_family: "monospace",
-                                    pointer_events: "none",
-                                    "{xl}"
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if with_tooltip {
-                    if let Some((title, entries, x_pct, y_pct, align_r)) = current_tooltip_data {
-                        ChartTooltip {
-                            title: title,
-                            entries: entries,
-                            x_percent: x_pct,
-                            y_percent: y_pct,
-                            align_right: align_r,
-                            visible: true,
+                    rsx! {
+                        rect {
+                            key: "cell-{i}",
+                            x: "{bx}",
+                            y: "{by}",
+                            width: "{cell_size}",
+                            height: "{cell_size}",
+                            rx: "{cell_radius}",
+                            ry: "{cell_radius}",
+                            fill: "{color}",
+                            stroke: if is_h { "#ffffff" } else { "rgba(255, 255, 255, 0.08)" },
+                            stroke_width: if is_h { "2" } else { "1" },
+                            class: "cursor-pointer transition-all duration-150",
+                            style: "pointer-events: all;",
+                            onmouseenter: move |_| hover_cell.set(Some(i)),
+                            onmouseleave: move |_| hover_cell.set(None),
+                            onpointerleave: move |_| hover_cell.set(None),
                         }
                     }
                 }
             }
+
+            ChartAxisLabels { ticks: ticks }
         }
     }
 }

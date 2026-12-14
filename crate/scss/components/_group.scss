@@ -1,43 +1,26 @@
-// ==============================================================================
-// Shadow Design — Group Component SCSS
-// ==============================================================================
-@use '../layers' as *;
-@use '../variables' as *;
-
 @layer sd-components {
-  // ----------------------------------------------------------------------------
-  // Group Container (Flex Row Layout)
-  // ----------------------------------------------------------------------------
   .sd-group {
     display: flex;
     flex-direction: row;
     box-sizing: border-box;
 
-    // Wrapping
     &--wrap   { flex-wrap: wrap; }
     &--nowrap { flex-wrap: nowrap; }
+    &--grow > * { flex-grow: 1; }
 
-    // Grow
-    &--grow > * {
-      flex-grow: 1;
-    }
+    &--gap-none { gap: 0; }
+    &--gap-xs   { gap: var(--sd-space-1); }
+    &--gap-sm   { gap: var(--sd-space-2); }
+    &--gap-md   { gap: var(--sd-space-4); }
+    &--gap-lg   { gap: var(--sd-space-6); }
+    &--gap-xl   { gap: var(--sd-space-8); }
 
-    // Gaps
-    &--gap-none { gap: 0px; }
-    &--gap-xs   { gap: 4px; }
-    &--gap-sm   { gap: 8px; }
-    &--gap-md   { gap: 16px; }
-    &--gap-lg   { gap: 24px; }
-    &--gap-xl   { gap: 32px; }
-
-    // Align Items
     &--align-start    { align-items: flex-start; }
     &--align-center   { align-items: center; }
     &--align-end      { align-items: flex-end; }
     &--align-stretch  { align-items: stretch; }
     &--align-baseline { align-items: baseline; }
 
-    // Justify Content
     &--justify-start   { justify-content: flex-start; }
     &--justify-center  { justify-content: center; }
     &--justify-end     { justify-content: flex-end; }

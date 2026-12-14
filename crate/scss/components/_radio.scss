@@ -1,14 +1,11 @@
 // ==============================================================================
 // Shadow Design — Radio & RadioGroup Styles
 // ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   .sd-radio-group-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--sd-space-2);
     width: 100%;
     font-family: var(--sd-font-sans);
   }
@@ -16,7 +13,7 @@
   .sd-radio-group-label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: $zinc-300;
+    color: var(--sd-text-primary);
     user-select: none;
   }
 
@@ -26,7 +23,7 @@
 
     &.sd-radio-group--vertical {
       flex-direction: column;
-      gap: 12px;
+      gap: var(--sd-space-3);
 
       > .sd-radio-card {
         width: 100%;
@@ -37,7 +34,7 @@
       flex-direction: row;
       flex-wrap: wrap;
       align-items: stretch;
-      gap: 16px;
+      gap: var(--sd-space-4);
 
       > .sd-radio {
         flex: 1 1 auto;
@@ -53,10 +50,10 @@
   .sd-radio {
     display: inline-flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--sd-space-2);
     cursor: pointer;
     user-select: none;
-    transition: opacity $duration-fast ease;
+    transition: opacity var(--sd-duration-micro) var(--sd-ease-out);
 
     &--disabled {
       opacity: 0.5;
@@ -65,7 +62,7 @@
 
     &:hover:not(.sd-radio--disabled) .sd-radio__circle:not([class*="--checked"]) {
       border-color: var(--sd-border-strong);
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: var(--sd-surface-hover);
     }
   }
 
@@ -90,64 +87,21 @@
     height: 18px;
     min-width: 18px;
     border-radius: 50%;
-    border: 1px solid var(--sd-border-strong);
-    background-color: var(--sd-surface-primary, #08080c);
+    border: var(--sd-border-width) solid var(--sd-border-strong);
+    background-color: var(--sd-surface-primary);
     box-sizing: border-box;
     margin-top: 2px;
-    transition: all $duration-fast ease;
+    transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
-    &--checked {
+    &--checked,
+    &[class*="--checked-"] {
       border-color: var(--sd-accent);
       color: var(--sd-accent);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      box-shadow: 0 0 10px var(--sd-accent-glow);
 
       .sd-radio__dot {
         transform: scale(1);
         background-color: var(--sd-accent-strong);
-      }
-    }
-
-    &--checked-obsidian {
-      border-color: #e4e4e7;
-      color: var(--sd-text-primary, #e4e4e7);
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-
-      .sd-radio__dot {
-        transform: scale(1);
-        background-color: #ffffff;
-      }
-    }
-
-    &--checked-crimson {
-      border-color: var(--sd-status-danger, #f43f5e);
-      color: var(--sd-status-danger, #f43f5e);
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
-
-      .sd-radio__dot {
-        transform: scale(1);
-        background-color: #fb7185;
-      }
-    }
-
-    &--checked-cyan {
-      border-color: #06b6d4;
-      color: #06b6d4;
-      box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
-
-      .sd-radio__dot {
-        transform: scale(1);
-        background-color: #22d3ee;
-      }
-    }
-
-    &--checked-emerald {
-      border-color: var(--sd-status-success, #10b981);
-      color: var(--sd-status-success, #10b981);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
-
-      .sd-radio__dot {
-        transform: scale(1);
-        background-color: #34d399;
       }
     }
   }
@@ -157,7 +111,9 @@
     height: 8px;
     border-radius: 50%;
     transform: scale(0);
-    transition: transform $duration-fast ease, background-color $duration-fast ease;
+    transition:
+      transform var(--sd-duration-micro) var(--sd-ease-out),
+      background-color var(--sd-duration-micro) var(--sd-ease-out);
   }
 
   .sd-radio__content {
@@ -169,35 +125,32 @@
   .sd-radio__label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: $zinc-200;
+    color: var(--sd-text-primary);
   }
 
   .sd-radio__description {
     font-size: 0.75rem;
-    color: $zinc-400;
+    color: var(--sd-text-secondary);
   }
 
-  // ============================================================================
-  // RadioCard Styles
-  // ============================================================================
   .sd-radio-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    background-color: var(--sd-surface-primary, #08080c);
-    border: 1px solid var(--sd-border-subtle);
-    border-radius: var(--sd-radius-md, $radius-md);
+    gap: var(--sd-space-2);
+    padding: var(--sd-space-4);
+    background-color: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
+    border-radius: var(--sd-radius-md);
     cursor: pointer;
     box-sizing: border-box;
-    transition: all $duration-fast ease;
+    transition: all var(--sd-duration-micro) var(--sd-ease-out);
     user-select: none;
     outline: none;
 
-    &:hover:not(.sd-radio-card--disabled) {
+    &:hover:not(.sd-radio-card--disabled):not([aria-checked="true"]) {
       border-color: var(--sd-border-strong);
-      background-color: rgba(255, 255, 255, 0.02);
+      background-color: var(--sd-surface-hover);
     }
 
     &:focus-visible {
@@ -205,34 +158,11 @@
       box-shadow: 0 0 16px var(--sd-accent-glow);
     }
 
-    &--selected-violet {
-      border-color: rgba(168, 85, 247, 0.8) !important;
-      background-color: rgba(168, 85, 247, 0.04) !important;
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.25) !important;
-    }
-
-    &--selected-obsidian {
-      border-color: var(--sd-border-strong) !important;
-      background-color: rgba(255, 255, 255, 0.04) !important;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.18) !important;
-    }
-
-    &--selected-crimson {
-      border-color: rgba(244, 63, 94, 0.8) !important;
-      background-color: rgba(244, 63, 94, 0.04) !important;
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.25) !important;
-    }
-
-    &--selected-cyan {
-      border-color: rgba(6, 182, 212, 0.8) !important;
-      background-color: rgba(6, 182, 212, 0.04) !important;
-      box-shadow: 0 0 18px rgba(6, 182, 212, 0.25) !important;
-    }
-
-    &--selected-emerald {
-      border-color: rgba(16, 185, 129, 0.8) !important;
-      background-color: rgba(16, 185, 129, 0.04) !important;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.25) !important;
+    &--selected,
+    &[aria-checked="true"] {
+      border-color: var(--sd-accent);
+      background-color: var(--sd-accent-soft);
+      box-shadow: 0 0 18px var(--sd-accent-glow);
     }
 
     &--disabled {
@@ -252,39 +182,39 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: $zinc-300;
+    color: var(--sd-text-secondary);
   }
 
   .sd-radio-card__title {
     font-size: 0.875rem;
     font-weight: 600;
-    color: $zinc-100;
+    color: var(--sd-text-primary);
   }
 
   .sd-radio-card__description {
     font-size: 0.75rem;
-    color: $zinc-400;
+    color: var(--sd-text-secondary);
   }
 
   .sd-radio-card__badge {
     font-size: 0.75rem;
     font-family: var(--sd-font-mono);
-    padding: 2px 8px;
+    padding: 2px var(--sd-space-2);
     border-radius: var(--sd-radius-xs);
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--sd-border-subtle);
-    color: $zinc-300;
+    background-color: var(--sd-surface-hover);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
+    color: var(--sd-text-secondary);
   }
 
   .sd-radio-group-error {
     font-size: 0.75rem;
-    color: var(--sd-status-danger-text, #fb7185);
+    color: var(--sd-status-danger-text);
     margin: 0;
   }
 
   .sd-radio-group-help {
     font-size: 0.75rem;
-    color: $zinc-400;
+    color: var(--sd-text-secondary);
     margin: 0;
   }
 }

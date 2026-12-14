@@ -13,7 +13,7 @@ impl UseWindowScroll {
         let behavior = if smooth { "smooth" } else { "auto" };
         spawn(async move {
             let eval = document::eval(&format!(
-                "window.scrollTo({{ left: {x}, top: {y}, behavior: '{behavior}' }});"
+                "window.scrollTo({{left:{x},top:{y},behavior:'{behavior}'}});"
             ));
             let _ = eval.await;
         });
@@ -34,42 +34,7 @@ pub fn use_window_scroll() -> UseWindowScroll {
     let key_for_effect = listener_key.clone();
     use_effect(move || {
         let js = format!(
-            r#"
-            (function() {{
-                const key = "{key_for_effect}";
-                window._sd_scroll = window._sd_scroll || {{}};
-                if (window._sd_scroll[key]) {{
-                    window.removeEventListener("scroll", window._sd_scroll[key]);
-                }}
-                let ticking = false;
-                let lastY = -1;
-                let lastX = -1;
-
-                function update() {{
-                    const y = Math.round(window.scrollY || window.pageYOffset || 0);
-                    const x = Math.round(window.scrollX || window.pageXOffset || 0);
-                    if (Math.abs(y - lastY) >= 2 || Math.abs(x - lastX) >= 2) {{
-                        lastY = y;
-                        lastX = x;
-                        dioxus.send([x, y]);
-                    }}
-                }}
-
-                function onScroll() {{
-                    if (!ticking) {{
-                        window.requestAnimationFrame(() => {{
-                            update();
-                            ticking = false;
-                        }});
-                        ticking = true;
-                    }}
-                }}
-
-                window._sd_scroll[key] = onScroll;
-                window.addEventListener("scroll", onScroll, {{ passive: true }});
-                update();
-            }})();
-            "#
+            "(function(){{const k=\"{key_for_effect}\";window._sd_scroll=window._sd_scroll||{{}};if(window._sd_scroll[k])window.removeEventListener(\"scroll\",window._sd_scroll[k]);let tk=false,ly=-1,lx=-1;function up(){{const y=Math.round(window.scrollY||window.pageYOffset||0),x=Math.round(window.scrollX||window.pageXOffset||0);if(Math.abs(y-ly)>=2||Math.abs(x-lx)>=2){{ly=y;lx=x;dioxus.send([x,y]);}}}}function os(){{if(!tk){{window.requestAnimationFrame(()=>{{up();tk=false;}});tk=true;}}}}window._sd_scroll[k]=os;window.addEventListener(\"scroll\",os,{{passive:true}});up();}})();"
         );
 
         spawn(async move {
@@ -87,12 +52,7 @@ pub fn use_window_scroll() -> UseWindowScroll {
     let key_for_drop = listener_key;
     use_drop(move || {
         let _ = document::eval(&format!(
-            r#"
-            if (window._sd_scroll && window._sd_scroll["{key_for_drop}"]) {{
-                window.removeEventListener("scroll", window._sd_scroll["{key_for_drop}"]);
-                delete window._sd_scroll["{key_for_drop}"];
-            }}
-            "#
+            "if(window._sd_scroll&&window._sd_scroll[\"{key_for_drop}\"]){{window.removeEventListener(\"scroll\",window._sd_scroll[\"{key_for_drop}\"]);delete window._sd_scroll[\"{key_for_drop}\"];}}"
         ));
     });
 

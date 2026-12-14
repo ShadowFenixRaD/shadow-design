@@ -1,183 +1,170 @@
-// ==============================================================================
 // Shadow Design — Accordion & Collapsible Component Styles
-// ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
 
 @layer sd-components {
-.sd-accordion {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
+  .sd-accordion {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
 
-  // Variant: Default (clean borders between items)
-  &--default {
-    border-top: 1px solid var(--sd-border-subtle);
+    &--default {
+      border-top: var(--sd-border-width) solid var(--sd-border-subtle);
 
-    .sd-accordion__item {
-      border-bottom: 1px solid var(--sd-border-subtle);
+      .sd-accordion__item {
+        border-bottom: var(--sd-border-width) solid var(--sd-border-subtle);
+      }
     }
-  }
 
-  // Variant: Contained (enclosed inside a unified rounded panel)
-  &--contained {
-    background-color: var(--sd-surface-primary, $color-surface-1);
-    border: var(--sd-border-width, 1px) solid var(--sd-border-default);
-    border-radius: var(--sd-radius-md, #{$radius-md});
-    overflow: hidden;
+    &--contained {
+      background-color: var(--sd-surface-primary);
+      border: var(--sd-border-width) solid var(--sd-border-default);
+      border-radius: var(--sd-radius-md);
+      overflow: hidden;
 
-    .sd-accordion__item + .sd-accordion__item {
-      border-top: var(--sd-border-width, 1px) solid var(--sd-border-subtle);
+      .sd-accordion__item + .sd-accordion__item {
+        border-top: var(--sd-border-width) solid var(--sd-border-subtle);
+      }
     }
-  }
 
-  // Variant: Separated (independent tactile cards with spacing)
-  &--separated {
-    gap: var(--sd-space-2, 8px);
+    &--separated {
+      gap: var(--sd-space-2);
 
-    .sd-accordion__item {
-      background-color: var(--sd-surface-primary, $color-surface-1);
-      border: var(--sd-border-width, 1px) solid var(--sd-border-default);
-      border-radius: var(--sd-radius-md, #{$radius-md});
-      box-shadow: var(--sd-shadow-sm);
+      .sd-accordion__item {
+        background-color: var(--sd-surface-primary);
+        border: var(--sd-border-width) solid var(--sd-border-default);
+        border-radius: var(--sd-radius-md);
+        box-shadow: var(--sd-shadow-sm);
+        transition:
+          border-color var(--sd-duration-overlay) var(--sd-ease-out),
+          box-shadow var(--sd-duration-overlay) var(--sd-ease-out),
+          background-color var(--sd-duration-overlay) var(--sd-ease-out);
+
+        &:hover:not(&--disabled) {
+          border-color: var(--sd-border-strong);
+        }
+
+        &--expanded {
+          border-color: color-mix(in srgb, var(--sd-accent) 45%, transparent);
+          box-shadow:
+            var(--sd-shadow-md),
+            0 0 calc(20px * var(--sd-glow-strength, 1)) color-mix(in srgb, var(--sd-accent) 16%, transparent);
+        }
+      }
+    }
+
+    &__item {
+      width: 100%;
+      position: relative;
+
+      &--disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+
+    &__control {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sd-space-4);
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--sd-text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--sd-duration-micro) var(--sd-ease-out), color var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover:not(:disabled) {
+        background-color: var(--sd-surface-hover);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sd-accent) 60%, transparent);
+      }
+
+      &--disabled {
+        cursor: not-allowed;
+      }
+    }
+
+    &__control-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: var(--sd-space-3);
+      color: var(--sd-accent);
+      flex-shrink: 0;
+    }
+
+    &__control-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: var(--sd-space-3);
+      color: var(--sd-text-muted);
+      flex-shrink: 0;
+      transition: transform var(--sd-duration-overlay) var(--sd-ease-out), color var(--sd-duration-overlay) var(--sd-ease-out);
+
+      &--expanded {
+        transform: rotate(180deg);
+        color: var(--sd-text-primary);
+      }
+    }
+
+    &__panel {
+      overflow: hidden;
       transition:
-        border-color var(--sd-duration-overlay, 220ms) var(--sd-ease-out),
-        box-shadow var(--sd-duration-overlay, 220ms) var(--sd-ease-out),
-        background-color var(--sd-duration-overlay, 220ms) var(--sd-ease-out);
+        max-height var(--sd-duration-modal) var(--sd-ease-out),
+        opacity var(--sd-duration-overlay) var(--sd-ease-out),
+        padding var(--sd-duration-overlay) var(--sd-ease-out);
 
-      &:hover:not(&--disabled) {
-        border-color: var(--sd-border-strong);
+      &--collapsed {
+        max-height: 0;
+        opacity: 0;
+        pointer-events: none;
       }
 
       &--expanded {
-        border-color: color-mix(in srgb, var(--sd-accent) 45%, transparent);
-        box-shadow:
-          var(--sd-shadow-md),
-          0 0 calc(20px * var(--sd-glow-strength, 1)) color-mix(in srgb, var(--sd-accent) 16%, transparent);
+        max-height: 1200px;
+        opacity: 1;
       }
     }
+
+    &__content {
+      padding: var(--sd-space-1) var(--sd-space-4) var(--sd-space-4);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--sd-text-secondary);
+    }
   }
 
-  // Accordion Item
-  &__item {
+  .sd-collapsible {
     width: 100%;
-    position: relative;
-
-    &--disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  }
-
-  // Accordion Control Button
-  &__control {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 16px;
-    background: transparent;
-    border: none;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--sd-text-primary, #e4e4e7);
-    cursor: pointer;
-    text-align: left;
-    transition: background-color 0.18s ease, color 0.18s ease;
-
-    &:hover:not(:disabled) {
-      background-color: rgba(255, 255, 255, 0.035);
-      color: var(--sd-text-primary, #ffffff);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sd-accent) 60%, transparent);
-    }
-
-    &--disabled {
-      cursor: not-allowed;
-    }
-  }
-
-  &__control-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 12px;
-    color: var(--sd-accent);
-    flex-shrink: 0;
-  }
-
-  &__control-label {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__chevron {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 12px;
-    color: var(--sd-text-muted, #71717a);
-    flex-shrink: 0;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
-
-    &--expanded {
-      transform: rotate(180deg);
-      color: var(--sd-text-primary, #e4e4e7);
-    }
-  }
-
-  // Accordion Panel (collapsible area)
-  &__panel {
     overflow: hidden;
-    transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.2s ease,
-                padding 0.25s ease;
+    transition: max-height var(--sd-duration-modal) var(--sd-ease-out), opacity var(--sd-duration-overlay) var(--sd-ease-out);
 
-    &--collapsed {
+    &--closed {
       max-height: 0;
       opacity: 0;
       pointer-events: none;
     }
 
-    &--expanded {
-      max-height: 1200px;
+    &--open {
+      max-height: 2500px;
       opacity: 1;
     }
+
+    &__inner {
+      width: 100%;
+    }
   }
-
-  &__content {
-    padding: 4px 16px 16px 16px;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--sd-text-secondary, #a1a1aa);
-  }
-}
-
-// Standalone Collapsible
-.sd-collapsible {
-  width: 100%;
-  overflow: hidden;
-  transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-
-  &--closed {
-    max-height: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  &--open {
-    max-height: 2500px;
-    opacity: 1;
-  }
-
-  &__inner {
-    width: 100%;
-  }
-}
-
 }

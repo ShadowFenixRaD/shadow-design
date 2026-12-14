@@ -4,7 +4,7 @@ use shadow_design::prelude::*;
 
 #[component]
 pub fn TypographyPage() -> Element {
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "order",
             r#type: "HeadingOrder (H1..H6)",
@@ -25,20 +25,7 @@ pub fn TypographyPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Intestazioni con gerarchia ottica:
-Heading { order: HeadingOrder::H1, "Heading di Primo Livello" }
-Heading { order: HeadingOrder::H3, "Sottotitolo di Sezione" }
-
-// Text with size variants:
-Text { size: TextSize::Md, "Regular body text for descriptions and paragraphs." }
-Text { size: TextSize::Sm, dimmed: true, "Metadato o etichetta secondaria attenuata." }
-
-// Badge di tasti di scelta rapida e codice inline:
-Kbd { "⌘K" }
-Code { "cargo add shadow-design" }"#
-        .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Typography" }
@@ -79,7 +66,7 @@ Code { "cargo add shadow-design" }"#
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "typography_1.rs",
                 props: props,
             }
         }

@@ -1,7 +1,6 @@
 // ==============================================================================
 // Shadow Design — SpeedDial & FAB Component
 // ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
 @use '../mixins' as *;
 
@@ -11,34 +10,21 @@
     display: inline-flex;
     flex-direction: column-reverse;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--sd-space-3);
 
-    &--open {
-      z-index: z('speed-dial');
-    }
+    &--open { z-index: z('speed-dial'); }
 
     &--fixed {
       position: fixed;
-      bottom: 2rem;
-      right: 2rem;
+      bottom: var(--sd-space-8);
+      right: var(--sd-space-8);
       z-index: z('speed-dial');
     }
 
-    &--up {
-      flex-direction: column-reverse;
-    }
-
-    &--down {
-      flex-direction: column;
-    }
-
-    &--left {
-      flex-direction: row-reverse;
-    }
-
-    &--right {
-      flex-direction: row;
-    }
+    &--up { flex-direction: column-reverse; }
+    &--down { flex-direction: column; }
+    &--left { flex-direction: row-reverse; }
+    &--right { flex-direction: row; }
   }
 
   .sd-speed-dial-backdrop {
@@ -57,37 +43,33 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: var(--sd-radius-full);
-    background: linear-gradient(135deg, var(--sd-accent), #6b21a8);
-    color: var(--sd-text-primary, #ffffff);
-    border: 1px solid var(--sd-border-default);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 20px color-mix(in srgb, var(--sd-accent) 40%, transparent);
+    background: var(--sd-accent);
+    color: var(--sd-accent-fg);
+    border: var(--sd-border-width) solid var(--sd-accent-border);
+    box-shadow: var(--sd-shadow-lg), 0 0 20px var(--sd-accent-glow);
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease;
+    transition:
+      transform var(--sd-duration-overlay) var(--sd-ease-out),
+      box-shadow var(--sd-duration-overlay) var(--sd-ease-out),
+      filter var(--sd-duration-overlay) var(--sd-ease-out);
     @include specular-top(0.12);
 
     &:hover {
       transform: scale(1.06);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 28px color-mix(in srgb, var(--sd-accent) 60%, transparent);
+      filter: brightness(1.08);
+      box-shadow: var(--sd-shadow-xl), 0 0 28px var(--sd-accent-glow);
     }
 
-    &:active {
-      transform: scale(0.96);
-    }
+    &:active { transform: scale(0.96); }
 
     &--open {
       transform: rotate(45deg);
-
-      &:hover {
-        transform: rotate(45deg) scale(1.06);
-      }
+      &:hover { transform: rotate(45deg) scale(1.06); }
     }
 
     &--open-custom {
       transform: none;
-
-      &:hover {
-        transform: scale(1.06);
-      }
+      &:hover { transform: scale(1.06); }
     }
   }
 
@@ -97,23 +79,12 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    animation: sd-speed-dial-fade 0.15s ease-out;
+    animation: sd-speed-dial-fade var(--sd-duration-micro) var(--sd-ease-out);
 
-    .sd-speed-dial--up & {
-      flex-direction: column-reverse;
-    }
-
-    .sd-speed-dial--down & {
-      flex-direction: column;
-    }
-
-    .sd-speed-dial--left & {
-      flex-direction: row-reverse;
-    }
-
-    .sd-speed-dial--right & {
-      flex-direction: row;
-    }
+    .sd-speed-dial--up & { flex-direction: column-reverse; }
+    .sd-speed-dial--down & { flex-direction: column; }
+    .sd-speed-dial--left & { flex-direction: row-reverse; }
+    .sd-speed-dial--right & { flex-direction: row; }
   }
 
   .sd-speed-dial-action-item {
@@ -135,40 +106,44 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--sd-radius-full);
-    background: var(--sd-surface-tertiary, #18181b);
-    color: var(--sd-text-primary, #e4e4e7);
-    border: 1px solid var(--sd-border-default);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    background: var(--sd-surface-tertiary);
+    color: var(--sd-text-primary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    box-shadow: var(--sd-shadow-md);
     cursor: pointer;
-    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    transition:
+      transform var(--sd-duration-micro) var(--sd-ease-out),
+      background var(--sd-duration-micro) var(--sd-ease-out),
+      color var(--sd-duration-micro) var(--sd-ease-out),
+      border-color var(--sd-duration-micro) var(--sd-ease-out);
 
     &:hover {
-      background: var(--sd-surface-tertiary, #27272a);
-      color: var(--sd-text-primary, #ffffff);
-      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      background: var(--sd-surface-elevated);
+      border-color: var(--sd-accent-border);
       transform: scale(1.08);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--sd-accent) 30%, transparent);
+      box-shadow: var(--sd-shadow-lg), 0 0 14px var(--sd-accent-glow);
     }
   }
 
   .sd-speed-dial-label {
-    padding: 0.25rem 0.625rem;
+    padding: var(--sd-space-1) var(--sd-space-3);
     font-size: 0.75rem;
     font-weight: 500;
-    color: var(--sd-text-primary, #e4e4e7);
-    background: var(--sd-surface-tertiary, #18181b);
-    border: 1px solid var(--sd-border-subtle);
+    color: var(--sd-text-primary);
+    background: var(--sd-surface-tertiary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
     border-radius: var(--sd-radius-sm);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--sd-shadow-md);
     white-space: nowrap;
     user-select: none;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition:
+      background var(--sd-duration-micro) var(--sd-ease-out),
+      border-color var(--sd-duration-micro) var(--sd-ease-out);
 
     &:hover {
-      background: var(--sd-surface-tertiary, #27272a);
-      color: var(--sd-text-primary, #ffffff);
-      border-color: color-mix(in srgb, var(--sd-accent) 40%, transparent);
+      background: var(--sd-surface-elevated);
+      border-color: var(--sd-accent-border);
     }
 
     .sd-speed-dial--up &,
@@ -187,15 +162,9 @@
       transform: translateX(-50%);
     }
   }
-}
 
-@keyframes sd-speed-dial-fade {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
+  @keyframes sd-speed-dial-fade {
+    0% { opacity: 0; transform: scale(0.85); }
+    100% { opacity: 1; transform: none; }
   }
 }

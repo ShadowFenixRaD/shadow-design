@@ -1,156 +1,119 @@
-// ==============================================================================
 // Shadow Design — Checkbox Styles
-// ==============================================================================
-@use '../variables' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
-.sd-checkbox {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-  user-select: none;
-  font-family: var(--sd-font-sans);
-
-  &--disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  input[type="checkbox"],
-  .sd-visually-hidden {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  &__indeterminate {
-    display: block;
-    width: 10px;
-    height: 2px;
-    background: currentColor;
-    border-radius: var(--sd-radius-full);
-  }
-
-  input[type="checkbox"]:focus-visible + &__box,
-  .sd-visually-hidden:focus-visible + &__box {
-    outline: 2px solid var(--sd-accent-default);
-    outline-offset: 2px;
-  }
-
-  &__box {
-    position: relative;
+  .sd-checkbox {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background-color: var(--sd-surface-primary, $color-surface-1);
-    border: 1px solid var(--sd-border-strong, rgba(255, 255, 255, 0.34));
-    transition: all $duration-fast ease;
+    align-items: flex-start;
+    gap: var(--sd-space-2);
+    cursor: pointer;
+    user-select: none;
+    font-family: var(--sd-font-sans);
 
-    @include tactile-press(0.92);
-
-    // Misure
-    &--sm {
-      width: 16px;
-      height: 16px;
-      border-radius: var(--sd-radius-xs, 2px);
+    &--disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    &--md {
-      width: 20px;
-      height: 20px;
-      border-radius: var(--sd-radius-sm, 4px);
+    input[type="checkbox"],
+    .sd-visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
     }
 
-    &--lg {
-      width: 24px;
-      height: 24px;
-      border-radius: var(--sd-radius-md, 6px);
+    &__indeterminate {
+      display: block;
+      width: 10px;
+      height: 2px;
+      background: currentColor;
+      border-radius: var(--sd-radius-full);
     }
 
-    // Stati
-    &--checked {
-      background-color: var(--sd-accent);
-      border-color: var(--sd-focus-ring);
-      color: var(--sd-accent-fg, #ffffff);
-      @include specular-top(0.2);
+    input[type="checkbox"]:focus-visible + &__box,
+    .sd-visually-hidden:focus-visible + &__box,
+    &:focus-within &__box,
+    &__box:focus-visible {
+      outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+      outline-offset: var(--sd-focus-ring-offset);
     }
 
-    &--checked-crimson {
-      background-color: #4c0519;
-      border-color: rgba(255, 23, 68, 0.6);
-      color: #ffffff;
-      @include specular-top(0.2);
+    &__box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: var(--sd-surface-primary);
+      border: var(--sd-border-width) solid var(--sd-border-strong);
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      @include tactile-press(0.92);
+
+      &--sm {
+        width: 16px;
+        height: 16px;
+        border-radius: var(--sd-radius-xs);
+      }
+
+      &--md {
+        width: 20px;
+        height: 20px;
+        border-radius: var(--sd-radius-sm);
+      }
+
+      &--lg {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--sd-radius-md);
+      }
+
+      &--checked {
+        background-color: var(--sd-accent);
+        border-color: var(--sd-focus-ring);
+        color: var(--sd-accent-fg);
+        @include specular-top(0.2);
+      }
+
+      &--glow {
+        box-shadow: 0 0 12px var(--sd-accent-glow);
+      }
+
+      &--error {
+        border-color: var(--sd-status-danger);
+      }
     }
 
-    &--checked-cyan {
-      background-color: #083344;
-      border-color: rgba(0, 240, 255, 0.6);
-      color: #ffffff;
-      @include specular-top(0.2);
+    &__label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    &--checked-emerald {
-      background-color: #022c22;
-      border-color: rgba(0, 255, 157, 0.6);
-      color: #ffffff;
-      @include specular-top(0.2);
+    &__title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--sd-text-primary);
     }
 
-    &--checked-obsidian {
-      background-color: var(--sd-surface-tertiary, #18181b);
-      border-color: var(--sd-border-strong);
-      color: #ffffff;
-      @include specular-top(0.2);
+    &__description {
+      font-size: 0.75rem;
+      color: var(--sd-text-secondary);
+      line-height: 1.4;
     }
 
-    &--glow {
-      box-shadow: 0 0 12px var(--sd-accent-glow);
-    }
-
-    &--error {
-      border-color: $color-danger;
+    &__error-text {
+      font-size: 0.75rem;
+      color: var(--sd-status-danger-text);
+      line-height: 1.4;
     }
   }
-
-  &:focus-within &__box,
-  &__box:focus-visible {
-    outline: 2px solid var(--sd-focus-ring);
-    outline-offset: 2px;
-  }
-
-  &__label {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  &__title {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: $zinc-200;
-  }
-
-  &__description {
-    font-size: 0.75rem;
-    color: $zinc-400;
-    line-height: 1.4;
-  }
-
-  &__error-text {
-    font-size: 0.75rem;
-    color: $color-danger;
-    line-height: 1.4;
-  }
-}
 }

@@ -38,7 +38,7 @@ impl RatioPreset {
 pub fn AspectRatioPage() -> Element {
     let mut selected_preset = use_signal(|| RatioPreset::Widescreen16_9);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "ratio",
             r#type: "f64",
@@ -53,17 +53,7 @@ pub fn AspectRatioPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"AspectRatio {
-    ratio: 16.0 / 9.0,
-    div { class: "p-6 rounded-xl bg-white/[0.04] border sd-border-accent flex flex-col items-center justify-center text-center",
-        LayersIcon { size: 32 }
-        span { class: "mt-2 font-mono text-sm sd-text-accent-bright font-bold", "Video Stream Player" }
-        span { class: "text-xs sd-text-accent", "Guaranteed 16:9 Aspect Ratio with zero CLS" }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "AspectRatio" }
@@ -113,7 +103,7 @@ pub fn AspectRatioPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "aspect_ratio_1.rs",
                 props: props,
             }
         }

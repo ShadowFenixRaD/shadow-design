@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use crate::a11y::ControlSize;
 use shadow_icons::{Icon, IconKind};
-use crate::util::cx;
 
 /// Visual variant styles for [`Chip`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -99,6 +98,87 @@ pub struct ChipGroupProps {
     pub on_change: Option<EventHandler<Vec<String>>>,
 }
 
+/// Builds the CSS class string for `ChipGroup`.
+#[must_use]
+fn build_chip_group_classes(extra_class: Option<&str>) -> String {
+    ["sd-chip-group", extra_class.unwrap_or("")]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Maps `ControlSize` to its `Chip` BEM modifier class.
+#[must_use]
+fn chip_size_class(size: ControlSize) -> &'static str {
+    match size {
+        ControlSize::Sm => "sd-chip--sm",
+        ControlSize::Md => "sd-chip--md",
+        ControlSize::Lg => "sd-chip--lg",
+    }
+}
+
+/// Maps `ChipVariant` to its `Chip` BEM modifier class.
+#[must_use]
+fn chip_variant_class(variant: ChipVariant) -> &'static str {
+    match variant {
+        ChipVariant::Filled => "sd-chip--filled",
+        ChipVariant::Outline => "sd-chip--outline",
+        ChipVariant::Light => "sd-chip--light",
+        ChipVariant::Subtle => "sd-chip--subtle",
+    }
+}
+
+/// Maps `ControlSize` to the icon pixel size for `Chip`.
+#[must_use]
+fn chip_icon_size(size: ControlSize) -> u32 {
+    match size {
+        ControlSize::Sm => 12,
+        ControlSize::Md => 14,
+        ControlSize::Lg => 16,
+    }
+}
+
+/// Builds the CSS class string for `Chip`.
+#[must_use]
+fn build_chip_classes(
+    size: ControlSize,
+    variant: ChipVariant,
+    is_checked: bool,
+    disabled: bool,
+    extra_class: Option<&str>,
+) -> String {
+    let checked_modifier = if is_checked { "sd-chip--checked" } else { "" };
+    let disabled_modifier = if disabled { "sd-chip--disabled" } else { "" };
+    [
+        "sd-chip",
+        chip_size_class(size),
+        chip_variant_class(variant),
+        checked_modifier,
+        disabled_modifier,
+        extra_class.unwrap_or(""),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Computes the next selected value list when toggling `val` in a `ChipGroup`.
+#[must_use]
+fn toggle_chip_selection(current: &[String], val: &str, multiple: bool) -> Vec<String> {
+    if !multiple {
+        return vec![val.to_string()];
+    }
+    let mut next = current.to_vec();
+    if let Some(pos) = next.iter().position(|x| x == val) {
+        next.remove(pos);
+    } else {
+        next.push(val.to_string());
+    }
+    next
+}
+
 /// Group container managing single or multi-selection across child [`Chip`] items.
 #[component]
 pub fn ChipGroup(props: ChipGroupProps) -> Element {
@@ -111,10 +191,7 @@ pub fn ChipGroup(props: ChipGroupProps) -> Element {
         on_change: props.on_change,
     });
 
-    let container_class = cx([
-        "sd-chip-group",
-        props.class.as_deref().unwrap_or(""),
-    ]);
+    let container_class = build_chip_group_classes(props.class.as_deref());
 
     rsx! {
         div {
@@ -132,13 +209,6 @@ pub fn Chip(props: ChipProps) -> Element {
     let group_ctx = try_use_context::<ChipGroupContext>();
     let mut local_checked = use_signal(|| props.default_checked);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let radius_class = theme.read().radius_scale.md();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "rounded-full";
-
     let effective_size = group_ctx
         .and_then(|c| c.size)
         .unwrap_or(props.size);
@@ -155,37 +225,14 @@ pub fn Chip(props: ChipProps) -> Element {
         *local_checked.read()
     };
 
-    let size_modifier = match effective_size {
-        ControlSize::Sm => "sd-chip--sm",
-        ControlSize::Md => "sd-chip--md",
-        ControlSize::Lg => "sd-chip--lg",
-    };
-
-    let variant_modifier = match effective_variant {
-        ChipVariant::Filled => "sd-chip--filled",
-        ChipVariant::Outline => "sd-chip--outline",
-        ChipVariant::Light => "sd-chip--light",
-        ChipVariant::Subtle => "sd-chip--subtle",
-    };
-
-    let checked_modifier = if is_checked { "sd-chip--checked" } else { "" };
-    let disabled_modifier = if props.disabled { "sd-chip--disabled" } else { "" };
-
-    let chip_class = cx([
-        "sd-chip",
-        size_modifier,
-        variant_modifier,
-        checked_modifier,
-        disabled_modifier,
-        radius_class,
-        props.class.as_deref().unwrap_or(""),
-    ]);
-
-    let icon_size = match effective_size {
-        ControlSize::Sm => 12,
-        ControlSize::Md => 14,
-        ControlSize::Lg => 16,
-    };
+    let chip_class = build_chip_classes(
+        effective_size,
+        effective_variant,
+        is_checked,
+        props.disabled,
+        props.class.as_deref(),
+    );
+    let icon_size = chip_icon_size(effective_size);
 
     let val_opt = props.value.clone();
     let on_click_prop = props.on_click;
@@ -202,16 +249,7 @@ pub fn Chip(props: ChipProps) -> Element {
         }
 
         if let (Some(mut ctx), Some(val)) = (group_ctx, &val_opt) {
-            let mut list = ctx.values.read().clone();
-            if ctx.multiple {
-                if let Some(pos) = list.iter().position(|x| x == val) {
-                    list.remove(pos);
-                } else {
-                    list.push(val.clone());
-                }
-            } else {
-                list = vec![val.clone()];
-            }
+            let list = toggle_chip_selection(&ctx.values.read(), val, ctx.multiple);
             ctx.values.set(list.clone());
             if let Some(handler) = ctx.on_change.as_ref() {
                 handler.call(list);

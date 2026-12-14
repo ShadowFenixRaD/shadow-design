@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn MediaCardPage() -> Element {
     let mut click_count = use_signal(|| 0);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "image_url",
             r#type: "String",
@@ -40,17 +40,7 @@ pub fn MediaCardPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"MediaCard {
-    image_url: "https://picsum.photos/seed/cyber/800/450".to_string(),
-    aspect_ratio: 16.0 / 9.0,
-    title: Some("Quantum Computing Lab".to_string()),
-    subtitle: Some("Advanced mesh node simulation".to_string()),
-    badge: Some("LIVE".to_string()),
-    on_click: move |_| println!("Card clicked!"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "MediaCard & CardActionArea" }
@@ -87,7 +77,7 @@ pub fn MediaCardPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "media_card_1.rs",
                 props: props,
             }
         }

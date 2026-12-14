@@ -11,7 +11,7 @@ pub fn StackPage() -> Element {
     let mut selected_align = use_signal(|| AlignItems::Stretch);
     let mut selected_justify = use_signal(|| JustifyContent::Start);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "gap",
             r#type: "SpacingToken",
@@ -38,20 +38,7 @@ pub fn StackPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Stack {
-    gap: SpacingToken::Md,
-    align: AlignItems::Stretch,
-    Card {
-        div { class: "p-3", "Primo blocco dati" }
-    }
-    Card {
-        div { class: "p-3", "Secondo blocco dati" }
-    }
-    Button { variant: ButtonVariant::Primary, "Salva Configurazione" }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Stack" }
@@ -143,7 +130,7 @@ pub fn StackPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "stack_1.rs",
                 props: props,
             }
         }

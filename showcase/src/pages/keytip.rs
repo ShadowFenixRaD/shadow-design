@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn KeytipPage() -> Element {
     let mut visible = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "key_sequence",
             r#type: "String",
@@ -34,17 +34,7 @@ pub fn KeytipPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Keytip {
-    key_sequence: "Alt+S".to_string(),
-    visible: Some(true),
-    Button {
-        variant: ButtonVariant::Primary,
-        "Save Project"
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Keytip" }
@@ -105,7 +95,7 @@ pub fn KeytipPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "keytip_1.rs",
                 props: props,
             }
         }

@@ -1,13 +1,6 @@
-// ==============================================================================
-// Shadow Design — Center Component SCSS
-// ==============================================================================
-@use '../layers' as *;
-@use '../variables' as *;
+// Shadow Design — Center Container Component SCSS
 
 @layer sd-components {
-  // ----------------------------------------------------------------------------
-  // Center Container (Horizontal & Vertical Centering)
-  // ----------------------------------------------------------------------------
   .sd-center {
     display: flex;
     align-items: center;

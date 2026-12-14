@@ -18,11 +18,7 @@ pub fn IconsPage() -> Element {
         .filter(|k| k.name().to_lowercase().contains(&search_term))
         .collect();
 
-    let code_snippet = r#"SparklesIcon {
-    size: 20,
-}"#;
-
-    let props_rows = vec![
+let props_rows: &'static [PropRow] = &[
         PropRow {
             name: "kind",
             r#type: "IconKind",
@@ -158,7 +154,7 @@ pub fn IconsPage() -> Element {
             }
             ShowcaseTabs {
                 preview: preview,
-                code: code_snippet.to_string(),
+                snippet: "icons_1.rs",
                 props: props_rows,
             }
         }

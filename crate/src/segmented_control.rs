@@ -32,10 +32,16 @@ pub struct SegmentOption {
 }
 
 impl SegmentOption {
+    #[must_use]
     pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
+        Self::new_inner(value.into(), label.into())
+    }
+
+    #[must_use]
+    fn new_inner(value: String, label: String) -> Self {
         Self {
-            value: value.into(),
-            label: label.into(),
+            value,
+            label,
             icon: None,
             disabled: false,
         }
@@ -55,7 +61,50 @@ impl SegmentOption {
     }
 }
 
-/// Selettore a segmenti orizzontale tattile ad alta ergonomia con micro-glow del tema attivo.
+/// Builds the CSS class string for the `SegmentedControl` root container.
+#[must_use]
+fn build_segmented_control_classes(
+    size: SegmentedControlSize,
+    full_width: bool,
+    disabled: bool,
+    class: &str,
+) -> String {
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("segmented_control", class);
+    let full_width_class = if full_width { "sd-segmented-control--full-width" } else { "" };
+    let disabled_class = if disabled { "sd-segmented-control--disabled" } else { "" };
+    [
+        "sd-segmented-control",
+        size.scss_class(),
+        full_width_class,
+        disabled_class,
+        base_override.as_str(),
+        class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Builds the CSS class string for a single `SegmentedControl` item button.
+#[must_use]
+fn build_segment_item_classes(is_active: bool, is_disabled: bool) -> String {
+    let active_class = if is_active { "sd-segmented-control__item--active" } else { "" };
+    let opt_disabled_class = if is_disabled { "sd-segmented-control__item--disabled" } else { "" };
+    [
+        "sd-segmented-control__item",
+        active_class,
+        opt_disabled_class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Tactile horizontal segmented selector with active theme highlight.
 #[component]
 pub fn SegmentedControl(
     #[props(default)] options: Vec<SegmentOption>,
@@ -69,25 +118,12 @@ pub fn SegmentedControl(
     let mut value = crate::util::use_controllable_signal(value, || {
         options.first().map(|o| o.value.clone()).unwrap_or_default()
     });
-    let size_class = size.scss_class();
-    let full_width_class = if full_width { "sd-segmented-control--full-width" } else { "" };
-    let disabled_class = if disabled { "sd-segmented-control--disabled" } else { "" };
-
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("segmented_control", &class);
-    #[cfg(feature = "theme")]
-    let radius = theme_val.radius_scale.sm();
-
-    #[cfg(not(feature = "theme"))]
-    let radius = "";
-
+    let root_class = build_segmented_control_classes(size, full_width, disabled, &class);
     let current_val = value();
 
     rsx! {
         div {
-            class: "sd-segmented-control {size_class} {full_width_class} {disabled_class} {radius} {base_override} {class_modifiers} {class}",
+            class: "{root_class}",
             role: "radiogroup",
 
             for option in options {
@@ -95,8 +131,7 @@ pub fn SegmentedControl(
                     let is_active = option.value == current_val;
                     let opt_val = option.value.clone();
                     let is_opt_disabled = disabled || option.disabled;
-                    let active_class = if is_active { "sd-segmented-control__item--active" } else { "" };
-                    let opt_disabled_class = if is_opt_disabled { "sd-segmented-control__item--disabled" } else { "" };
+                    let item_class = build_segment_item_classes(is_active, is_opt_disabled);
 
                     rsx! {
                         button {
@@ -105,7 +140,7 @@ pub fn SegmentedControl(
                             role: "radio",
                             aria_checked: "{is_active}",
                             disabled: is_opt_disabled,
-                            class: "sd-segmented-control__item {active_class} {opt_disabled_class}",
+                            class: "{item_class}",
                             onclick: {
                                 let opt_val_click = opt_val.clone();
                                 move |_| {

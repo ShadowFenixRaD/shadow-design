@@ -1,14 +1,64 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
+use crate::components::demo::VariantGrid;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+
+const PROPS: &[PropRow] = &[
+    PropRow {
+        name: "data",
+        r#type: "Vec<ChartDataPoint> | Vec<PieSegment> | ...",
+        default: "-",
+        description: "Collezione fortemente tipizzata di coordinate o metriche",
+    },
+    PropRow {
+        name: "series",
+        r#type: "Vec<ChartSeries>",
+        default: "-",
+        description: "Series definition with labels, colors, and optional dashed stroke",
+    },
+    PropRow {
+        name: "with_tooltip",
+        r#type: "bool",
+        default: "true",
+        description: "Enables hover popover with live formatted values",
+    },
+    PropRow {
+        name: "with_legend",
+        r#type: "bool",
+        default: "true",
+        description: "Enables interactive legend with series visibility toggle",
+    },
+    PropRow {
+        name: "height",
+        r#type: "u32",
+        default: "300",
+        description: "Altezza minima del grafico in pixel all'interno dell'SVG responsive",
+    },
+];
+
+const CHART_TABS: &[(&str, &str)] = &[
+    ("area", "Area"),
+    ("bar", "Bar"),
+    ("line", "Line"),
+    ("pie", "Pie & Donut"),
+    ("radar", "Radar"),
+    ("scatter", "Scatter / Bubble"),
+    ("sparkline", "Sparkline"),
+    ("gauge", "Gauge & Radial"),
+    ("heatmap", "Heatmap"),
+];
+
+const HEATMAP_MODES: &[(&str, &str)] = &[
+    ("month", "Vista Mensile (12 Mesi x 5 Canali)"),
+    ("day", "Vista Giornaliera (Calendar Heatmap 52 Settimane x 7 Giorni)"),
+];
 
 #[component]
 pub fn ChartsPage() -> Element {
-    let mut selected_chart_tab = use_signal(|| "area".to_string());
-    let mut heatmap_mode = use_signal(|| "month".to_string());
+    let mut selected_chart_tab = use_signal(|| "area");
+    let mut heatmap_mode = use_signal(|| "month");
 
-    // Sample data for Cartesian charts (Area, Bar, Line)
     let sample_points = vec![
         ChartDataPoint::point("Gen", [("revenue", 120.0), ("costs", 80.0), ("profit", 40.0)]),
         ChartDataPoint::point("Feb", [("revenue", 150.0), ("costs", 90.0), ("profit", 60.0)]),
@@ -24,7 +74,6 @@ pub fn ChartsPage() -> Element {
         ChartSeries::new("profit").with_label("Margine (€k)").with_color("#00ff9d"),
     ];
 
-    // Dati Pie & Donut
     let sample_pie = vec![
         PieSegment::new("Direct", 45.0).with_color("#a855f7"),
         PieSegment::new("Referral", 25.0).with_color("#00f0ff"),
@@ -32,7 +81,6 @@ pub fn ChartsPage() -> Element {
         PieSegment::new("Organic", 10.0).with_color("#f59e0b"),
     ];
 
-    // Dati Radar
     let sample_radar = vec![
         RadarDataPoint::new("Speed").with_value("Product A", 85.0).with_value("Product B", 65.0),
         RadarDataPoint::new("Reliability").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
@@ -45,7 +93,6 @@ pub fn ChartsPage() -> Element {
         ChartSeries::new("Prodotto B").with_color("#00f0ff"),
     ];
 
-    // Dati Scatter & Bubble
     let sample_scatter = vec![
         ScatterPoint::new(10.0, 20.0).with_z(5.0).with_label("Alpha"),
         ScatterPoint::new(25.0, 45.0).with_z(12.0).with_label("Beta"),
@@ -55,29 +102,22 @@ pub fn ChartsPage() -> Element {
         ScatterPoint::new(85.0, 90.0).with_z(22.0).with_label("Zeta"),
     ];
 
-    // Dati Sparkline (Matematicamente coerenti con i delta percentuali e assoluti mostrati)
-    // Partenza da 32.7 con incremento del +28.4% (+9.3pt) = 42.0!
     let spark_up = vec![32.7, 33.5, 35.0, 34.2, 37.8, 38.5, 40.1, 42.0];
-    // Partenza da 60.0ms con delta di -42ms = 18.0ms esatti!
     let spark_down = vec![60.0, 56.0, 52.0, 48.0, 38.0, 32.0, 24.0, 18.0];
 
-    // Dati Heatmap Mensile
-    let sample_heatmap = {
-        let mut cells = Vec::new();
-        for x in 0..12 {
-            for y in 0..5 {
+    let sample_heatmap: Vec<HeatmapCell> = (0..12)
+        .flat_map(|x| {
+            (0..5).map(move |y| {
                 let v = ((x * 7 + y * 13) % 40) as f64;
-                cells.push(HeatmapCell::new(x, y, v).with_label(format!("Mese {}, Canale {}", x + 1, y + 1)));
-            }
-        }
-        cells
-    };
+                HeatmapCell::new(x, y, v).with_label(format!("Mese {}, Canale {}", x + 1, y + 1))
+            })
+        })
+        .collect();
 
-    // Dati Heatmap Giornaliera (Calendar Heatmap 52 Settimane x 7 Giorni: Lun-Dom)
-    let sample_daily_heatmap = {
-        let mut cells = Vec::new();
-        for w in 0..52 {
-            for d in 0..7 {
+    let day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+    let sample_daily_heatmap: Vec<HeatmapCell> = (0..52)
+        .flat_map(|w| {
+            (0..7).map(move |d| {
                 let count = if (w * 7 + d * 13) % 4 == 0 {
                     ((w * 3 + d * 5) % 15) as f64
                 } else if (w * 11 + d) % 3 == 0 {
@@ -85,57 +125,16 @@ pub fn ChartsPage() -> Element {
                 } else {
                     0.0
                 };
-                let day_name = match d {
-                    0 => "Lun", 1 => "Mar", 2 => "Mer", 3 => "Gio", 4 => "Ven", 5 => "Sab", _ => "Dom",
-                };
-                cells.push(HeatmapCell::new(w, d, count).with_label(format!("Settimana {}, {}: {} commit", w + 1, day_name, count as usize)));
-            }
-        }
-        cells
-    };
+                HeatmapCell::new(w, d, count)
+                    .with_label(format!("Settimana {}, {}: {} commit", w + 1, day_names[d], count as usize))
+            })
+        })
+        .collect();
 
-    let props = vec![
-        PropRow {
-            name: "data",
-            r#type: "Vec<ChartDataPoint> | Vec<PieSegment> | ...",
-            default: "-",
-            description: "Collezione fortemente tipizzata di coordinate o metriche",
-        },
-        PropRow {
-            name: "series",
-            r#type: "Vec<ChartSeries>",
-            default: "-",
-            description: "Series definition with labels, colors, and optional dashed stroke",
-        },
-        PropRow {
-            name: "with_tooltip",
-            r#type: "bool",
-            default: "true",
-            description: "Enables hover popover with live formatted values",
-        },
-        PropRow {
-            name: "with_legend",
-            r#type: "bool",
-            default: "true",
-            description: "Enables interactive legend with series visibility toggle",
-        },
-        PropRow {
-            name: "height",
-            r#type: "u32",
-            default: "300",
-            description: "Altezza minima del grafico in pixel all'interno dell'SVG responsive",
-        },
+    let sparkline_cards = [
+        ("CPU Load", "42.0%", "+28.4% (+9.3pt)", &spark_up, TrendDirection::Positive),
+        ("Latency", "18 ms", "-42 ms (da 60 ms)", &spark_down, TrendDirection::Negative),
     ];
-
-    let code_snippet = r#"AreaChart {
-    data: sample_points,
-    series: sample_series,
-    curve_type: CurveType::Monotone,
-    with_gradient: true,
-    with_dots: true,
-    height: 300,
-}"#
-    .to_string();
 
     rsx! {
         div { class: "max-w-5xl space-y-8",
@@ -146,36 +145,18 @@ pub fn ChartsPage() -> Element {
 
             FeatureBanner { feature_name: "charts" }
 
-            // Selettore tipologia grafico
             div { class: "flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-zinc-950/80 border border-white/[0.08] backdrop-blur-md",
-                for (tab_id, tab_label) in &[
-                    ("area", "Area"),
-                    ("bar", "Bar"),
-                    ("line", "Line"),
-                    ("pie", "Pie & Donut"),
-                    ("radar", "Radar"),
-                    ("scatter", "Scatter / Bubble"),
-                    ("sparkline", "Sparkline"),
-                    ("gauge", "Gauge & Radial"),
-                    ("heatmap", "Heatmap"),
-                ] {
-                    {
-                        let is_active = selected_chart_tab() == *tab_id;
-                        let tid = tab_id.to_string();
-                        let active_cls = if is_active {
-                            "sd-btn--primary-custom font-semibold shadow-md"
+                for (tab_id, tab_label) in CHART_TABS.iter().copied() {
+                    button {
+                        key: "{tab_id}",
+                        r#type: "button",
+                        class: if selected_chart_tab() == tab_id {
+                            "px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer sd-btn--primary-custom font-semibold shadow-md"
                         } else {
-                            "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
-                        };
-                        rsx! {
-                            button {
-                                key: "{tab_id}",
-                                r#type: "button",
-                                class: "px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer {active_cls}",
-                                onclick: move |_| selected_chart_tab.set(tid.clone()),
-                                "{tab_label}"
-                            }
-                        }
+                            "px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer text-zinc-400 hover:text-white hover:bg-white/[0.04]"
+                        },
+                        onclick: move |_| selected_chart_tab.set(tab_id),
+                        "{tab_label}"
                     }
                 }
             }
@@ -183,146 +164,129 @@ pub fn ChartsPage() -> Element {
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "w-full p-6 rounded-2xl bg-zinc-950/80 border border-white/[0.08] shadow-inner flex flex-col items-center justify-center min-h-[360px]",
-                        if selected_chart_tab() == "area" {
-                            AreaChart {
-                                data: sample_points.clone(),
-                                series: sample_series.clone(),
-                                curve_type: CurveType::Monotone,
-                                with_gradient: true,
-                                with_dots: true,
-                                height: 320,
-                            }
-                        } else if selected_chart_tab() == "bar" {
-                            BarChart {
-                                data: sample_points.clone(),
-                                series: sample_series.clone(),
-                                chart_type: BarChartType::Default,
-                                height: 320,
-                            }
-                        } else if selected_chart_tab() == "line" {
-                            LineChart {
-                                data: sample_points.clone(),
-                                series: sample_series.clone(),
-                                curve_type: CurveType::Monotone,
-                                with_dots: true,
-                                height: 320,
-                            }
-                        } else if selected_chart_tab() == "pie" {
-                            div { class: "grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-center",
-                                div { class: "flex flex-col items-center",
-                                    span { class: "text-xs font-mono text-zinc-400 mb-2", "PieChart" }
-                                    PieChart {
-                                        data: sample_pie.clone(),
-                                        height: 260,
-                                    }
+                        match selected_chart_tab() {
+                            "area" => rsx! {
+                                AreaChart {
+                                    data: sample_points.clone(),
+                                    series: sample_series.clone(),
+                                    curve_type: CurveType::Monotone,
+                                    with_gradient: true,
+                                    with_dots: true,
+                                    height: 320,
                                 }
-                                div { class: "flex flex-col items-center",
-                                    span { class: "text-xs font-mono text-zinc-400 mb-2", "DonutChart (KPI)" }
-                                    DonutChart {
-                                        data: sample_pie.clone(),
-                                        center_label: Some("100%".to_string()),
-                                        center_sublabel: Some("Totale Conversioni".to_string()),
-                                        height: 260,
-                                    }
+                            },
+                            "bar" => rsx! {
+                                BarChart {
+                                    data: sample_points.clone(),
+                                    series: sample_series.clone(),
+                                    chart_type: BarChartType::Default,
+                                    height: 320,
                                 }
-                            }
-                        } else if selected_chart_tab() == "radar" {
-                            RadarChart {
-                                data: sample_radar.clone(),
-                                series: radar_series.clone(),
-                                height: 320,
-                            }
-                        } else if selected_chart_tab() == "scatter" {
-                            ScatterChart {
-                                data: sample_scatter.clone(),
-                                height: 320,
-                            }
-                        } else if selected_chart_tab() == "sparkline" {
-                            div { class: "flex flex-wrap items-center justify-center gap-8 py-8",
-                                div { class: "flex items-center gap-4 p-4 rounded-xl bg-zinc-900 border border-white/10 shadow-lg",
-                                    div { class: "flex flex-col",
-                                        span { class: "text-xs font-mono text-zinc-400", "CPU Load" }
-                                        span { class: "text-lg font-bold text-white", "42.0%" }
-                                        span { class: "text-[11px] font-mono text-emerald-400", "+28.4% (+9.3pt)" }
-                                    }
-                                    Sparkline { data: spark_up.clone(), trend: TrendDirection::Positive }
+                            },
+                            "line" => rsx! {
+                                LineChart {
+                                    data: sample_points.clone(),
+                                    series: sample_series.clone(),
+                                    curve_type: CurveType::Monotone,
+                                    with_dots: true,
+                                    height: 320,
                                 }
-                                div { class: "flex items-center gap-4 p-4 rounded-xl bg-zinc-900 border border-white/10 shadow-lg",
-                                    div { class: "flex flex-col",
-                                        span { class: "text-xs font-mono text-zinc-400", "Latency" }
-                                        span { class: "text-lg font-bold text-white", "18 ms" }
-                                        span { class: "text-[11px] font-mono text-emerald-400", "-42 ms (da 60 ms)" }
+                            },
+                            "pie" => rsx! {
+                                VariantGrid { class: "grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-center",
+                                    div { class: "flex flex-col items-center",
+                                        span { class: "text-xs font-mono text-zinc-400 mb-2", "PieChart" }
+                                        PieChart { data: sample_pie.clone(), height: 260 }
                                     }
-                                    Sparkline { data: spark_down.clone(), trend: TrendDirection::Negative }
-                                }
-                            }
-                        } else if selected_chart_tab() == "gauge" {
-                            div { class: "grid grid-cols-1 sm:grid-cols-2 gap-8 w-full items-center",
-                                div { class: "flex flex-col items-center",
-                                    span { class: "text-xs font-mono text-zinc-400 mb-2", "GaugeChart" }
-                                    GaugeChart {
-                                        value: 78.5,
-                                        label: Some("Storage Usato".to_string()),
-                                        sublabel: Some("785 GB / 1000 GB".to_string()),
-                                        height: 220,
-                                    }
-                                }
-                                div { class: "flex flex-col items-center",
-                                    span { class: "text-xs font-mono text-zinc-400 mb-2", "RadialBar (360°)" }
-                                    RadialBar {
-                                        value: 84.0,
-                                        label: Some("Battery".to_string()),
-                                        height: 180,
-                                    }
-                                }
-                            }
-                        } else if selected_chart_tab() == "heatmap" {
-                            div { class: "flex flex-col items-center w-full gap-4",
-                                // Sotto-selettore Vista Mese vs Giorno
-                                div { class: "flex items-center gap-2 p-1 rounded-lg bg-zinc-900 border border-white/10 self-start",
-                                    button {
-                                        r#type: "button",
-                                        class: if heatmap_mode() == "month" {
-                                            "px-3 py-1 text-xs font-medium rounded-md bg-white/[0.08] sd-text-accent-bright border sd-border-accent"
-                                        } else {
-                                            "px-3 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-white"
-                                        },
-                                        onclick: move |_| heatmap_mode.set("month".to_string()),
-                                        "Vista Mensile (12 Mesi x 5 Canali)"
-                                    }
-                                    button {
-                                        r#type: "button",
-                                        class: if heatmap_mode() == "day" {
-                                            "px-3 py-1 text-xs font-medium rounded-md bg-white/[0.08] sd-text-accent-bright border sd-border-accent"
-                                        } else {
-                                            "px-3 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-white"
-                                        },
-                                        onclick: move |_| heatmap_mode.set("day".to_string()),
-                                        "Vista Giornaliera (Calendar Heatmap 52 Settimane x 7 Giorni)"
-                                    }
-                                }
-
-                                if heatmap_mode() == "month" {
-                                    Heatmap {
-                                        data: sample_heatmap.clone(),
-                                        x_labels: vec!["G".to_string(), "F".to_string(), "M".to_string(), "A".to_string(), "M".to_string(), "G".to_string(), "L".to_string(), "A".to_string(), "S".to_string(), "O".to_string(), "N".to_string(), "D".to_string()],
-                                        y_labels: vec!["S1".to_string(), "S2".to_string(), "S3".to_string(), "S4".to_string(), "S5".to_string()],
-                                        height: 220,
-                                    }
-                                } else {
-                                    div { class: "w-full overflow-x-auto py-2",
-                                        CalendarHeatmap {
-                                            data: sample_daily_heatmap.clone(),
-                                            height: 150,
+                                    div { class: "flex flex-col items-center",
+                                        span { class: "text-xs font-mono text-zinc-400 mb-2", "DonutChart (KPI)" }
+                                        DonutChart {
+                                            data: sample_pie.clone(),
+                                            center_label: Some("100%".to_string()),
+                                            center_sublabel: Some("Totale Conversioni".to_string()),
+                                            height: 260,
                                         }
                                     }
                                 }
-                            }
+                            },
+                            "radar" => rsx! {
+                                RadarChart { data: sample_radar.clone(), series: radar_series.clone(), height: 320 }
+                            },
+                            "scatter" => rsx! {
+                                ScatterChart { data: sample_scatter.clone(), height: 320 }
+                            },
+                            "sparkline" => rsx! {
+                                div { class: "flex flex-wrap items-center justify-center gap-8 py-8",
+                                    for (title, val, delta, data, trend) in sparkline_cards {
+                                        div { key: "{title}", class: "flex items-center gap-4 p-4 rounded-xl bg-zinc-900 border border-white/10 shadow-lg",
+                                            div { class: "flex flex-col",
+                                                span { class: "text-xs font-mono text-zinc-400", "{title}" }
+                                                span { class: "text-lg font-bold text-white", "{val}" }
+                                                span { class: "text-[11px] font-mono text-emerald-400", "{delta}" }
+                                            }
+                                            Sparkline { data: data.clone(), trend: trend }
+                                        }
+                                    }
+                                }
+                            },
+                            "gauge" => rsx! {
+                                VariantGrid { class: "grid grid-cols-1 sm:grid-cols-2 gap-8 w-full items-center",
+                                    div { class: "flex flex-col items-center",
+                                        span { class: "text-xs font-mono text-zinc-400 mb-2", "GaugeChart" }
+                                        GaugeChart {
+                                            value: 78.5,
+                                            label: Some("Storage Usato".to_string()),
+                                            sublabel: Some("785 GB / 1000 GB".to_string()),
+                                            height: 220,
+                                        }
+                                    }
+                                    div { class: "flex flex-col items-center",
+                                        span { class: "text-xs font-mono text-zinc-400 mb-2", "RadialBar (360°)" }
+                                        RadialBar {
+                                            value: 84.0,
+                                            label: Some("Battery".to_string()),
+                                            height: 180,
+                                        }
+                                    }
+                                }
+                            },
+                            _ => rsx! {
+                                div { class: "flex flex-col items-center w-full gap-4",
+                                    div { class: "flex items-center gap-2 p-1 rounded-lg bg-zinc-900 border border-white/10 self-start",
+                                        for (mode, label) in HEATMAP_MODES.iter().copied() {
+                                            button {
+                                                key: "{mode}",
+                                                r#type: "button",
+                                                class: if heatmap_mode() == mode {
+                                                    "px-3 py-1 text-xs font-medium rounded-md bg-white/[0.08] sd-text-accent-bright border sd-border-accent"
+                                                } else {
+                                                    "px-3 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-white"
+                                                },
+                                                onclick: move |_| heatmap_mode.set(mode),
+                                                "{label}"
+                                            }
+                                        }
+                                    }
+
+                                    if heatmap_mode() == "month" {
+                                        Heatmap {
+                                            data: sample_heatmap.clone(),
+                                            x_labels: ["G", "F", "M", "A", "M", "G", "L", "A", "S", "O", "N", "D"].into_iter().map(str::to_string).collect(),
+                                            y_labels: ["S1", "S2", "S3", "S4", "S5"].into_iter().map(str::to_string).collect(),
+                                            height: 220,
+                                        }
+                                    } else {
+                                        div { class: "w-full overflow-x-auto py-2",
+                                            CalendarHeatmap { data: sample_daily_heatmap.clone(), height: 150 }
+                                        }
+                                    }
+                                }
+                            },
                         }
                     }
                 },
-                code: code_snippet,
-                props: props,
+                snippet: "charts_1.rs",
+                props: PROPS,
             }
         }
     }

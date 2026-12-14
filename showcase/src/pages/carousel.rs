@@ -7,7 +7,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn CarouselPage() -> Element {
     let active_slide = use_signal(|| 0usize);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "slide_count",
             r#type: "usize",
@@ -46,34 +46,7 @@ pub fn CarouselPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// 1. Carousel with protected spacing for cards and text
-Carousel {
-    slide_count: 3,
-    padded: true,
-    with_controls: true,
-    with_indicators: true,
-
-    CarouselSlide {
-        div { class: "p-8 rounded-xl bg-zinc-950 border border-purple-500/20 text-center",
-            "Card with edge padding"
-        }
-    }
-}
-
-// 2. Full-Bleed Image Carousel (borderless)
-Carousel {
-    slide_count: 3,
-    padded: false,
-    with_controls: true,
-    with_indicators: true,
-
-    CarouselSlide {
-        img { src: "/assets/banner.jpg", class: "w-full h-64 object-cover" }
-    }
-}"#
-    .to_string();
-
-    let image_slide = use_signal(|| 0usize);
+let image_slide = use_signal(|| 0usize);
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -175,7 +148,7 @@ Carousel {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "carousel_1.rs",
                 props: props,
             }
         }

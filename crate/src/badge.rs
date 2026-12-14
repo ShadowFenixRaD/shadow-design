@@ -49,6 +49,51 @@ impl BadgeVariant {
     }
 }
 
+/// Returns the semantic glow class for a `BadgeVariant`.
+#[must_use]
+fn badge_glow_class(variant: BadgeVariant) -> &'static str {
+    match variant {
+        BadgeVariant::Success => "sd-badge--glow-success",
+        BadgeVariant::Warning => "sd-badge--glow-warning",
+        BadgeVariant::Danger => "sd-badge--glow-danger",
+        _ => "sd-badge--glow",
+    }
+}
+
+/// Builds the CSS class string for `Badge`.
+#[must_use]
+fn build_badge_classes(
+    variant: BadgeVariant,
+    pill: bool,
+    glow: Option<bool>,
+    class: &str,
+) -> String {
+    let pill_class = if pill { "sd-badge--pill" } else { "" };
+    let effective_glow = Some(glow.unwrap_or(variant == BadgeVariant::Primary));
+    let resolved = crate::util::resolve_component_theme_with_variant(
+        "badge",
+        crate::a11y::ControlSize::Md,
+        effective_glow,
+        class,
+        badge_glow_class(variant),
+        Some((variant.name(), variant.scss_class())),
+    );
+    [
+        "sd-badge",
+        resolved.base_override.as_str(),
+        resolved.variant_class.as_str(),
+        pill_class,
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+        resolved.class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 #[component]
 pub fn Badge(
     #[props(default)] label: String,
@@ -58,64 +103,12 @@ pub fn Badge(
     #[props(default)] glow: Option<bool>,
     #[props(default)] class: String,
 ) -> Element {
-    let pill_class = if pill { "sd-badge--pill" } else { "" };
-
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("badge", &class);
-    #[cfg(feature = "theme")]
-    let radius = if pill {
-        ""
-    } else {
-        theme_val.radius_scale.sm()
-    };
-    #[cfg(feature = "theme")]
-    let default_badge_variant = theme_val.badge_variant_classes(variant);
-    #[cfg(feature = "theme")]
-    let variant_class = theme_val.resolve_variant_class("badge", variant.name(), default_badge_variant);
-    #[cfg(feature = "theme")]
-    let glow_class = match glow {
-        Some(true) => match variant {
-            BadgeVariant::Success => "sd-badge--glow-success".to_string(),
-            BadgeVariant::Warning => "sd-badge--glow-warning".to_string(),
-            BadgeVariant::Danger => "sd-badge--glow-danger".to_string(),
-            _ => theme_val.resolve_elevation_class("badge", Some(true)),
-        },
-        Some(false) => String::new(),
-        None => {
-            if variant == BadgeVariant::Primary {
-                theme_val.resolve_elevation_class("badge", None)
-            } else {
-                String::new()
-            }
-        }
-    };
-
-    #[cfg(not(feature = "theme"))]
-    #[cfg(not(feature = "theme"))]
-    let variant_class = variant.scss_class().to_string();
-    #[cfg(not(feature = "theme"))]
-    let radius = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow == Some(true) {
-        match variant {
-            BadgeVariant::Success => "sd-badge--glow-success".to_string(),
-            BadgeVariant::Warning => "sd-badge--glow-warning".to_string(),
-            BadgeVariant::Danger => "sd-badge--glow-danger".to_string(),
-            _ => "sd-badge--glow".to_string(),
-        }
-    } else if glow.is_none() && variant == BadgeVariant::Primary {
-        "sd-badge--glow".to_string()
-    } else {
-        String::new()
-    };
-
+    let badge_class = build_badge_classes(variant, pill, glow, &class);
     let dot_kind = variant.dot_color_class();
 
     rsx! {
         span {
-            class: "sd-badge {base_override} {variant_class} {pill_class} {radius} {glow_class} {class_modifiers} {class}",
+            class: "{badge_class}",
             if dot {
                 span { class: "sd-badge__dot-container",
                     span { class: "sd-badge__dot-ping sd-badge__dot-ping--{dot_kind}" }

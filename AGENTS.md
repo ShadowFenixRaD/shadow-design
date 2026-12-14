@@ -39,7 +39,32 @@ This repository maintains a knowledge graph in `graphify-out/`.
 - **Scale**: 102 canonical Cargo feature flags, 69 native SVG icons (`IconKind`), 6 built-in theme presets, and 9 balanced English showcase categories.
 - **Zero Downstream JS/CSS Tooling**: No Node.js, npm, or Tailwind CLI required; SCSS is compiled natively via Dioxus `asset!()`.
 
-```text
+```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.text
 shadow-design/
 ├── Cargo.toml            # Workspace root (resolver "2", dioxus 0.7.1, serde, serde_json)
 ├── flake.nix             # Nix dev shell (Rust stable + wasm32, dx, dart-sass, nushell, graphify)
@@ -61,6 +86,31 @@ shadow-design/
     ├── assets/           # critical.css, header.svg, favicon.ico
     └── src/              # Router, nav.rs registry (CATEGORIES / COMPONENTS), pages/
 ```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
 
 Sources of truth for the full component inventory: `crate/Cargo.toml` (`[features]`), `crate/src/lib.rs` (modules and `pub mod prelude`), and `showcase/src/components/nav.rs` (`COMPONENTS`). Do not duplicate full lists here.
 
@@ -91,15 +141,115 @@ Sources of truth for the full component inventory: `crate/Cargo.toml` (`[feature
 
 All styles live in `crate/scss/` and are exported as a Dioxus `Asset` in `crate/src/lib.rs`:
 
-```rust
+```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.rust
 pub const STYLES: Asset = asset!("/scss/main.scss");
 ```
 
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
+
 Downstream apps include it with:
 
-```rust
+```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.rust
 document::Link { rel: "stylesheet", href: shadow_design::STYLES }
 ```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
 
 ### Core SCSS Partials
 | File | Role |
@@ -176,7 +326,32 @@ document::Link { rel: "stylesheet", href: shadow_design::STYLES }
 
 Run commands from the workspace root inside the Nix dev shell (`flake.nix`):
 
-```bash
+```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.bash
 nix develop                                         # Enter dev shell (or: nix develop --command <cmd>)
 
 nu scripts/AI/6-verify.nu                           # Full verification suite (scripts 3-5 + cargo check/clippy/test)
@@ -193,3 +368,28 @@ cd showcase && dx serve                             # Showcase dev server with h
 .tools/graphify/bin/graphify update .               # Refresh knowledge graph after code edits
 nu deploy.nu                                        # Release web build + deploy (on explicit request only)
 ```
+
+---
+
+## 9. WASM Size & Anti-Bloat Rules (Mandatory)
+
+To keep release WASM binaries small and prevent monomorphization / `.rodata` regressions:
+
+1. **Zero-Monomorphization Icons (`icons/`)**:
+   - Keep `icons/Cargo.toml` `default = []`. Never re-enable `pack-dioxus-icons-phosphor` or `dioxus-icon-component` as default features.
+   - Render `IconKind` (`#[repr(u8)]`) via the static `PHOSPHOR_SVG_BODY` lookup table (`icons/src/phosphor_data.rs`) and a single non-generic `<svg>` element with `dangerous_inner_html`.
+2. **Collapsed Router (`showcase/src/main.rs`)**:
+   - Keep `enum Route` collapsed to `Home`, `ThemeBuilderPage`, `ComponentPage { slug }`, and `NotFound { segments }`. Never expand `Route` into 90+ flat enum variants.
+3. **External `.rs` Snippets & Static `PropsTable` (`showcase/`)**:
+   - Store static RSX examples as `.rs` files in `showcase/assets/snippets/` and pass `snippet: "<name>.rs"` to `ShowcaseTabs` (never inline large `.to_string()` code strings).
+   - Pass `&'static [PropRow]` to `PropsTable` / `ShowcaseTabs` (never `Vec<PropRow>`).
+   - Use `DemoSection` and `VariantGrid` (`showcase/src/components/demo.rs`) with data-driven loops instead of duplicated inline `rsx!` blocks.
+4. **Release Feature Hygiene**:
+   - Keep `dioxus/devtools` and `dioxus/logger` behind the opt-in `dev-tools` feature in `showcase/Cargo.toml` (off by default).
+   - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
+5. **De-Monomorphization & Compactness (`crate/src/`)**:
+   - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
+6. **Zero-Warning Policy**:
+   - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.

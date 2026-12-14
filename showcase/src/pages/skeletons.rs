@@ -9,7 +9,7 @@ pub fn SkeletonsPage() -> Element {
     let mut text_count = use_signal(|| 3usize);
     let is_animated = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "shape",
             r#type: "SkeletonShape",
@@ -42,16 +42,7 @@ pub fn SkeletonsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Profile card placeholder while loading:
-div { class: "flex items-center gap-4",
-    Skeleton { shape: SkeletonShape::Circle }
-    div { class: "space-y-2 flex-1",
-        Skeleton { shape: SkeletonShape::Text, count: 2 }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Skeleton & Placeholder" }
@@ -139,7 +130,7 @@ div { class: "flex items-center gap-4",
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "skeletons_1.rs",
                 props: props,
             }
         }

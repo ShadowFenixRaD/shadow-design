@@ -48,6 +48,34 @@ pub struct PopoverContext {
     pub glow: Option<bool>,
 }
 
+#[must_use]
+fn popover_root_class(extra_class: &str) -> String {
+    format!("sd-popover {extra_class}").trim().to_string()
+}
+
+#[must_use]
+fn popover_trigger_class(extra_class: &str) -> String {
+    format!("sd-popover-trigger inline-flex cursor-pointer {extra_class}")
+        .trim()
+        .to_string()
+}
+
+#[must_use]
+fn popover_dropdown_class(
+    pos: PopoverPosition,
+    resolved: &crate::util::ResolvedComponentTheme,
+    extra_class: &str,
+) -> String {
+    let pos_class = pos.class_name();
+    format!(
+        "sd-popover-dropdown {pos_class} {} {} {} {extra_class}",
+        resolved.glow_class, resolved.base_override, resolved.class_modifiers
+    )
+    .split_whitespace()
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 /// Popover container anchored to any trigger element.
 #[component]
 pub fn Popover(
@@ -97,6 +125,8 @@ pub fn Popover(
         glow,
     });
 
+    let root_class = popover_root_class(&class);
+
     let handle_keydown = move |e: KeyboardEvent| {
         if close_on_escape && e.key() == Key::Escape && *opened.read() {
             *opened.write() = false;
@@ -105,7 +135,7 @@ pub fn Popover(
 
     rsx! {
         div {
-            class: "sd-popover {class}",
+            class: "{root_class}",
             id: id,
             tabindex: "-1",
             onkeydown: handle_keydown,
@@ -124,10 +154,11 @@ pub fn PopoverTrigger(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<PopoverContext>();
+    let trigger_class = popover_trigger_class(&class);
 
     rsx! {
         div {
-            class: "sd-popover-trigger inline-flex cursor-pointer {class}",
+            class: "{trigger_class}",
             "aria-haspopup": "dialog",
             "aria-expanded": "{*ctx.opened.read()}",
             onclick: move |_| {
@@ -152,26 +183,19 @@ pub fn PopoverDropdown(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<PopoverContext>();
-    let is_open = *ctx.opened.read();
-
-    if !is_open {
+    if !*ctx.opened.read() {
         return rsx! {};
     }
 
-    let pos_class = ctx.position.read().class_name();
     let effective_glow = glow.or(ctx.glow);
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let glow_class = theme_val.resolve_elevation_class("popover", effective_glow);
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if effective_glow == Some(true) {
-        "sd-popover-dropdown--glow"
-    } else {
-        ""
-    };
-    let (base_override, _) =
-        crate::util::resolve_component_base_and_modifiers("popover", "");
+    let resolved = crate::util::resolve_component_theme(
+        "popover",
+        crate::a11y::ControlSize::Md,
+        effective_glow,
+        &class,
+        "sd-popover-dropdown--glow",
+    );
+    let dropdown_class = popover_dropdown_class(*ctx.position.read(), &resolved, &class);
 
     rsx! {
         if ctx.close_on_click_outside {
@@ -185,7 +209,7 @@ pub fn PopoverDropdown(
         }
         div {
             role: "dialog",
-            class: "sd-popover-dropdown {pos_class} {glow_class} {base_override} {class}",
+            class: "{dropdown_class}",
             onclick: move |e| e.stop_propagation(),
             if *ctx.with_arrow.read() {
                 div { class: "sd-popover-arrow" }

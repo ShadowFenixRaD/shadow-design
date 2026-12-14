@@ -14,7 +14,7 @@ pub fn NumberInputPage() -> Element {
     let is_disabled = use_signal(|| false);
     let has_error = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
             r#type: "Signal<f64>",
@@ -71,28 +71,7 @@ pub fn NumberInputPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut quantity = use_signal(|| 1.0);
-let mut price = use_signal(|| 49.99);
-
-NumberInput {
-    label: "Order quantity".to_string(),
-    value: quantity,
-    step: 1.0,
-    min: Some(1.0),
-    max: Some(100.0),
-}
-
-NumberInput {
-    label: "Unit price".to_string(),
-    value: price,
-    prefix: Some("€".to_string()),
-    suffix: Some("EUR".to_string()),
-    precision: 2,
-    step: 0.5,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "NumberInput / SpinButton" }
@@ -193,7 +172,7 @@ NumberInput {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "number_input_1.rs",
                 props: props,
             }
         }

@@ -8,7 +8,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn NotificationsPage() -> Element {
     let mut notify = use_notification();
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "NotificationProvider",
             r#type: "Component",
@@ -47,32 +47,7 @@ pub fn NotificationsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"// Initialize handle in component:
-let mut notify = use_notification();
-
-// Trigger reactive notifications:
-Button {
-    variant: ButtonVariant::Primary,
-    onclick: move |_| {
-        notify.success("Operation completed successfully!");
-    },
-    "Show Success Notification"
-}
-
-Button {
-    variant: ButtonVariant::Primary,
-    onclick: move |_| {
-        notify.show_with_title(
-            "Snapshot Created",
-            "Database backup was saved on the cluster.",
-            NotificationVariant::Info
-        );
-    },
-    "With Title"
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Notification / Toast System" }
@@ -150,7 +125,7 @@ Button {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "notifications_1.rs",
                 props: props,
             }
         }

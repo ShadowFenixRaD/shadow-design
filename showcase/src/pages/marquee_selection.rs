@@ -8,7 +8,7 @@ pub fn MarqueeSelectionPage() -> Element {
     let mut selected_indices = use_signal(|| vec![0, 1]);
     let mut last_coords = use_signal(|| "Waiting for drag".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "enabled",
             r#type: "bool",
@@ -44,26 +44,7 @@ pub fn MarqueeSelectionPage() -> Element {
         "kernel_patch.diff",
     ];
 
-    let code_snippet = r#"MarqueeSelection {
-    enabled: true,
-    on_change: move |rect: MarqueeRect| {
-        println!("Calculated rect: {:?}", rect);
-    },
-    on_select_indices: move |indices: Vec<usize>| {
-        selected_indices.set(indices);
-    },
-    div { class: "grid grid-cols-3 gap-3",
-        for (i, item) in items.iter().enumerate() {
-            div {
-                "data-marquee-item": "{i}",
-                // Selected / unselected style...
-            }
-        }
-    }
-}"#
-    .to_string();
-
-    let sel_count = selected_indices().len();
+let sel_count = selected_indices().len();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -136,7 +117,7 @@ pub fn MarqueeSelectionPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "marquee_selection_1.rs",
                 props: props,
             }
         }

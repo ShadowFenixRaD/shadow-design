@@ -38,7 +38,7 @@ pub fn BreadcrumbsPage() -> Element {
         })
         .collect::<Vec<_>>();
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "items",
             r#type: "Option<Vec<BreadcrumbData>>",
@@ -83,18 +83,7 @@ pub fn BreadcrumbsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Breadcrumbs {
-    max_items: Some(3),
-    items: vec![
-        BreadcrumbData::new("Root").with_href("/"),
-        BreadcrumbData::new("Cluster").with_href("/cluster"),
-        BreadcrumbData::new("Mesh P2P").with_href("/mesh"),
-        BreadcrumbData::new("Audit Log #42"),
-    ],
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Breadcrumbs" }
@@ -241,7 +230,7 @@ pub fn BreadcrumbsPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "breadcrumbs_1.rs",
                 props: props,
             }
         }

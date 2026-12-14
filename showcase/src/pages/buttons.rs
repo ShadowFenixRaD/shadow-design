@@ -2,13 +2,110 @@ use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
+use crate::components::demo::DemoSection;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+
+const PROPS: &[PropRow] = &[
+    PropRow {
+        name: "variant",
+        r#type: "ButtonVariant",
+        default: "ButtonVariant::Primary",
+        description: "Color style (Primary, Secondary, Ghost, Destructive)",
+    },
+    PropRow {
+        name: "size",
+        r#type: "ButtonSize",
+        default: "ButtonSize::Md",
+        description: "Size scale (Sm, Md, Lg)",
+    },
+    PropRow {
+        name: "loading",
+        r#type: "bool",
+        default: "false",
+        description: "Displays a spinning SVG loader and sets aria-busy and aria-disabled",
+    },
+    PropRow {
+        name: "loading_label",
+        r#type: "Option<String>",
+        default: "None",
+        description: "Optional screen-reader label during the loading state",
+    },
+    PropRow {
+        name: "disabled",
+        r#type: "bool",
+        default: "false",
+        description: "Disables the button and lowers opacity with aria-disabled",
+    },
+    PropRow {
+        name: "full_width",
+        r#type: "bool",
+        default: "false",
+        description: "Expands the button to 100% of its container width",
+    },
+    PropRow {
+        name: "glow",
+        r#type: "Option<bool>",
+        default: "None",
+        description: "Explicitly enables or disables the perimeter micro-glow",
+    },
+    PropRow {
+        name: "left_icon",
+        r#type: "Option<Element>",
+        default: "None",
+        description: "Icon element rendered before the label (with aria-hidden)",
+    },
+    PropRow {
+        name: "right_icon",
+        r#type: "Option<Element>",
+        default: "None",
+        description: "Icon element rendered after the label (with aria-hidden)",
+    },
+    PropRow {
+        name: "onclick",
+        r#type: "Option<EventHandler<MouseEvent>>",
+        default: "None",
+        description: "Callback triggered on click or keyboard activation",
+    },
+    PropRow {
+        name: "class",
+        r#type: "String",
+        default: "\"\"",
+        description: "Additional CSS classes applied to the <button> element",
+    },
+];
+
+fn option_pills<T: Copy + PartialEq + std::fmt::Debug + 'static>(
+    label: &'static str,
+    options: &'static [T],
+    mut signal: Signal<T>,
+) -> Element {
+    rsx! {
+        div {
+            span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "{label}" }
+            div { class: "flex flex-wrap gap-1.5",
+                for opt in options.iter().copied() {
+                    button {
+                        key: "{opt:?}",
+                        r#type: "button",
+                        class: if signal() == opt {
+                            "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
+                        } else {
+                            "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
+                        },
+                        onclick: move |_| signal.set(opt),
+                        "{opt:?}"
+                    }
+                }
+            }
+        }
+    }
+}
 
 #[component]
 pub fn ButtonsPage() -> Element {
     let mut click_count = use_signal(|| 0);
-    let mut selected_variant = use_signal(|| ButtonVariant::Primary);
-    let mut selected_size = use_signal(|| ButtonSize::Md);
+    let selected_variant = use_signal(|| ButtonVariant::Primary);
+    let selected_size = use_signal(|| ButtonSize::Md);
     let is_loading = use_signal(|| false);
     let is_disabled = use_signal(|| false);
     let show_left_icon = use_signal(|| true);
@@ -16,83 +113,21 @@ pub fn ButtonsPage() -> Element {
     let is_full_width = use_signal(|| false);
     let enable_glow = use_signal(|| false);
 
-    let props = vec![
-        PropRow {
-            name: "variant",
-            r#type: "ButtonVariant",
-            default: "ButtonVariant::Primary",
-            description: "Color style (Primary, Secondary, Ghost, Destructive)",
-        },
-        PropRow {
-            name: "size",
-            r#type: "ButtonSize",
-            default: "ButtonSize::Md",
-            description: "Size scale (Sm, Md, Lg)",
-        },
-        PropRow {
-            name: "loading",
-            r#type: "bool",
-            default: "false",
-            description: "Displays a spinning SVG loader and sets aria-busy and aria-disabled",
-        },
-        PropRow {
-            name: "loading_label",
-            r#type: "Option<String>",
-            default: "None",
-            description: "Optional screen-reader label during the loading state",
-        },
-        PropRow {
-            name: "disabled",
-            r#type: "bool",
-            default: "false",
-            description: "Disables the button and lowers opacity with aria-disabled",
-        },
-        PropRow {
-            name: "full_width",
-            r#type: "bool",
-            default: "false",
-            description: "Expands the button to 100% of its container width",
-        },
-        PropRow {
-            name: "glow",
-            r#type: "Option<bool>",
-            default: "None",
-            description: "Explicitly enables or disables the perimeter micro-glow",
-        },
-        PropRow {
-            name: "left_icon",
-            r#type: "Option<Element>",
-            default: "None",
-            description: "Icon element rendered before the label (with aria-hidden)",
-        },
-        PropRow {
-            name: "right_icon",
-            r#type: "Option<Element>",
-            default: "None",
-            description: "Icon element rendered after the label (with aria-hidden)",
-        },
-        PropRow {
-            name: "onclick",
-            r#type: "Option<EventHandler<MouseEvent>>",
-            default: "None",
-            description: "Callback triggered on click or keyboard activation",
-        },
-        PropRow {
-            name: "class",
-            r#type: "String",
-            default: "\"\"",
-            description: "Additional CSS classes applied to the <button> element",
-        },
+    let variants: &[ButtonVariant] = &[
+        ButtonVariant::Primary,
+        ButtonVariant::Secondary,
+        ButtonVariant::Ghost,
+        ButtonVariant::Destructive,
     ];
-
-    let code_snippet = r#"Button {
-    variant: ButtonVariant::Primary,
-    size: ButtonSize::Md,
-    left_icon: rsx! { SparklesIcon { size: 16 } },
-    onclick: move |_| println!("Button clicked!"),
-    "Primary Action"
-}"#
-    .to_string();
+    let sizes: &[ButtonSize] = &[ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg];
+    let toggles = [
+        (is_loading, "Loading State"),
+        (is_disabled, "Disabled"),
+        (show_left_icon, "Left Icon"),
+        (show_right_icon, "Right Icon"),
+        (is_full_width, "Full Width (100%)"),
+        (enable_glow, "Enable Glow"),
+    ];
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -103,11 +138,9 @@ pub fn ButtonsPage() -> Element {
 
             FeatureBanner { feature_name: "button" }
 
-            // Configurator Playground Tabs
             ShowcaseTabs {
                 preview: rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-center",
-                        // Preview Box
                         div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex flex-col items-center justify-center min-h-[180px] shadow-inner w-full",
                             div { class: if is_full_width() { "w-full" } else { "" },
                                 Button {
@@ -137,100 +170,44 @@ pub fn ButtonsPage() -> Element {
                             }
                         }
 
-                        // Controls Box
                         div { class: "space-y-4 text-xs font-mono",
-                            div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Color Variant:" }
-                                div { class: "flex flex-wrap gap-1.5",
-                                    for v in [ButtonVariant::Primary, ButtonVariant::Secondary, ButtonVariant::Ghost, ButtonVariant::Destructive] {
-                                        button {
-                                            key: "{v:?}",
-                                            r#type: "button",
-                                            class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
-                                            } else {
-                                                "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
-                                            },
-                                            onclick: move |_| selected_variant.set(v),
-                                            "{v:?}"
-                                        }
-                                    }
-                                }
-                            }
-
-                            div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Size:" }
-                                div { class: "flex flex-wrap gap-1.5",
-                                    for s in [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg] {
-                                        button {
-                                            key: "{s:?}",
-                                            r#type: "button",
-                                            class: if selected_size() == s {
-                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
-                                            } else {
-                                                "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
-                                            },
-                                            onclick: move |_| selected_size.set(s),
-                                            "{s:?}"
-                                        }
-                                    }
-                                }
-                            }
+                            {option_pills("Color Variant:", variants, selected_variant)}
+                            {option_pills("Size:", sizes, selected_size)}
 
                             div { class: "pt-2 border-t border-white/[0.06] grid grid-cols-2 gap-2.5",
-                                Checkbox {
-                                    checked: is_loading,
-                                    label: Some("Loading State".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: is_disabled,
-                                    label: Some("Disabled".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: show_left_icon,
-                                    label: Some("Left Icon".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: show_right_icon,
-                                    label: Some("Right Icon".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: is_full_width,
-                                    label: Some("Full Width (100%)".to_string()),
-                                    size: CheckboxSize::Sm,
-                                }
-                                Checkbox {
-                                    checked: enable_glow,
-                                    label: Some("Enable Glow".to_string()),
-                                    size: CheckboxSize::Sm,
+                                for (checked, label) in toggles {
+                                    Checkbox {
+                                        key: "{label}",
+                                        checked: checked,
+                                        label: Some(label.to_string()),
+                                        size: CheckboxSize::Sm,
+                                    }
                                 }
                             }
                         }
                     }
                 },
-                code: code_snippet,
-                props: props,
+                snippet: "buttons_1.rs",
+                props: PROPS,
             }
 
-            // Visual Catalog
-            Card {
-                title: "Size & Variant Catalog".to_string(),
-                subtitle: "All size scales with tactile press feedback".to_string(),
+            DemoSection {
+                title: "Size & Variant Catalog",
+                subtitle: "All size scales with tactile press feedback",
                 div { class: "space-y-6",
                     div { class: "flex flex-wrap items-center gap-3",
-                        Button { size: ButtonSize::Sm, variant: ButtonVariant::Primary, "Small (32px)" }
-                        Button { size: ButtonSize::Md, variant: ButtonVariant::Primary, "Medium (40px)" }
-                        Button { size: ButtonSize::Lg, variant: ButtonVariant::Primary, "Large (48px)" }
+                        for (size, label) in [
+                            (ButtonSize::Sm, "Small (32px)"),
+                            (ButtonSize::Md, "Medium (40px)"),
+                            (ButtonSize::Lg, "Large (48px)"),
+                        ] {
+                            Button { key: "{label}", size: size, variant: ButtonVariant::Primary, "{label}" }
+                        }
                     }
                     div { class: "flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.06]",
-                        Button { variant: ButtonVariant::Primary, "Primary" }
-                        Button { variant: ButtonVariant::Secondary, "Secondary" }
-                        Button { variant: ButtonVariant::Ghost, "Ghost" }
-                        Button { variant: ButtonVariant::Destructive, "Destructive" }
+                        for variant in variants.iter().copied() {
+                            Button { key: "{variant:?}", variant: variant, "{variant:?}" }
+                        }
                     }
                 }
             }

@@ -6,8 +6,10 @@ pub fn use_local_storage(
     key: impl Into<String>,
     default_value: impl Into<String>,
 ) -> Signal<String> {
-    let key_str = key.into();
-    let def_str = default_value.into();
+    use_local_storage_inner(key.into(), default_value.into())
+}
+
+fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
     let mut signal = use_signal(|| def_str.clone());
     let mut is_loaded = use_signal(|| false);
     let last_saved = use_hook(|| Arc::new(Mutex::new(def_str)));
@@ -17,17 +19,7 @@ pub fn use_local_storage(
     use_hook(|| {
         spawn(async move {
             let eval = document::eval(&format!(
-                r#"
-                try {{
-                    if (typeof window !== "undefined" && window.localStorage) {{
-                        const val = window.localStorage.getItem("{key_load}");
-                        return val;
-                    }}
-                    return null;
-                }} catch(e) {{
-                    return null;
-                }}
-                "#
+                "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem(\"{key_load}\");return null;}}catch(e){{return null;}}"
             ));
             if let Ok(val) = eval.await {
                 if let Some(s) = val.as_str() {
@@ -57,13 +49,7 @@ pub fn use_local_storage(
         let k = key_save.clone();
         spawn(async move {
             let eval = document::eval(&format!(
-                r#"
-                try {{
-                    if (typeof window !== "undefined" && window.localStorage) {{
-                        window.localStorage.setItem("{k}", {json_val});
-                    }}
-                }} catch(e) {{}}
-                "#
+                "try{{if(typeof window!==\"undefined\"&&window.localStorage)window.localStorage.setItem(\"{k}\",{json_val});}}catch(e){{}}"
             ));
             let _ = eval.await;
         });

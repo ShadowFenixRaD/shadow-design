@@ -8,7 +8,7 @@ pub fn BurgerPage() -> Element {
     let opened = use_signal(|| false);
     let mut size = use_signal(|| BurgerSize::Md);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "opened",
             r#type: "Option<Signal<bool>>",
@@ -35,16 +35,7 @@ pub fn BurgerPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut opened = use_signal(|| false);
-
-Burger {
-    opened: opened,
-    size: BurgerSize::Md,
-    aria_label: "Navigation menu".to_string(),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Burger" }
@@ -94,7 +85,7 @@ Burger {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "burger_1.rs",
                 props: props,
             }
         }

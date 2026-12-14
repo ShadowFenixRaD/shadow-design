@@ -8,7 +8,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn ModalsPage() -> Element {
     let mut is_modal_open = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "is_open",
             r#type: "Signal<bool>",
@@ -29,36 +29,7 @@ pub fn ModalsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut is_open = use_signal(|| false);
-
-Button {
-    variant: ButtonVariant::Primary,
-    onclick: move |_| is_open.set(true),
-    "Open Dialog"
-}
-
-Modal {
-    is_open: is_open,
-    title: "Confirm Operation".to_string(),
-    div { class: "space-y-4",
-        p { "Are you sure you want to proceed with deletion?" }
-        div { class: "flex justify-end gap-2",
-            Button {
-                variant: ButtonVariant::Secondary,
-                onclick: move |_| is_open.set(false),
-                "Cancel"
-            }
-            Button {
-                variant: ButtonVariant::Destructive,
-                onclick: move |_| is_open.set(false),
-                "Delete"
-            }
-        }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Modal" }
@@ -81,7 +52,7 @@ Modal {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "modals_1.rs",
                 props: props,
             }
 

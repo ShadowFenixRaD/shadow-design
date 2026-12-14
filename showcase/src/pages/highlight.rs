@@ -9,7 +9,7 @@ pub fn HighlightPage() -> Element {
     let mut case_sensitive = use_signal(|| false);
     let sample_text = "Shadow Design is a modular component suite for Dioxus 0.7. The Shadow architecture delivers tactile micro-interactions, zero bloat, and cyberpunk styling.";
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "text",
             r#type: "String",
@@ -42,14 +42,7 @@ pub fn HighlightPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Highlight {
-    text: "Shadow Design per Dioxus 0.7".to_string(),
-    query: "Shadow".to_string(),
-    case_sensitive: false,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Highlight" }
@@ -87,7 +80,7 @@ pub fn HighlightPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "highlight_1.rs",
                 props: props,
             }
         }

@@ -18,7 +18,7 @@ pub fn TransferListPage() -> Element {
         TransferItem::new("7", "Geist Typography Hierarchy").with_description("Font stack nitido dark"),
     ]);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "source",
             r#type: "Signal<Vec<TransferItem>>",
@@ -51,18 +51,7 @@ pub fn TransferListPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let source = use_signal(|| vec![...]);
-let target = use_signal(|| vec![...]);
-
-TransferList {
-    source: source,
-    target: target,
-    titles: ("Available Features".to_string(), "Assigned Features".to_string()),
-    searchable: true,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TransferList" }
@@ -82,7 +71,7 @@ TransferList {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "transfer_list_1.rs",
                 props: props,
             }
         }

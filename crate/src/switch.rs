@@ -1,5 +1,57 @@
 use dioxus::prelude::*;
 
+/// Builds the CSS class string for the `Switch` root container.
+#[must_use]
+fn build_switch_root_classes(disabled: bool, class: &str) -> String {
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("switch", class);
+    let disabled_class = if disabled { "sd-switch--disabled" } else { "" };
+    [
+        "sd-switch",
+        base_override.as_str(),
+        disabled_class,
+        class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Builds the CSS class string for the `Switch` track button.
+#[must_use]
+fn build_switch_track_classes(is_checked: bool, glow: Option<bool>, class: &str) -> String {
+    let checked_class = if is_checked { "sd-switch__track--checked" } else { "" };
+    let effective_glow = if is_checked { glow } else { Some(false) };
+    let resolved = crate::util::resolve_component_theme(
+        "switch",
+        crate::a11y::ControlSize::Md,
+        effective_glow,
+        class,
+        "sd-switch__track--glow",
+    );
+    [
+        "sd-switch__track",
+        checked_class,
+        resolved.glow_class.as_str(),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Returns the CSS class string for the `Switch` thumb element.
+#[must_use]
+fn switch_thumb_class(is_checked: bool) -> &'static str {
+    if is_checked {
+        "sd-switch__thumb sd-switch__thumb--checked"
+    } else {
+        "sd-switch__thumb"
+    }
+}
+
 #[component]
 pub fn Switch(
     #[props(optional)] checked: Option<Signal<bool>>,
@@ -14,62 +66,12 @@ pub fn Switch(
     let checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
     let switch_id = crate::a11y::use_unique_id("sd-switch", id);
-    let label_id = if label.is_some() {
-        Some(format!("{}-label", switch_id))
-    } else {
-        None
-    };
-    let desc_id = if description.is_some() {
-        Some(format!("{}-desc", switch_id))
-    } else {
-        None
-    };
+    let label_id = label.as_ref().map(|_| format!("{switch_id}-label"));
+    let desc_id = description.as_ref().map(|_| format!("{switch_id}-desc"));
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let track_checked_modifier = if theme_val.primary_color == crate::theme::PrimaryColor::Violet {
-        "sd-switch__track--checked".to_string()
-    } else {
-        format!("sd-switch__track--checked-{}", theme_val.primary_color.css_prefix())
-    };
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("switch", &class);
-    #[cfg(feature = "theme")]
-    let glow_modifier = if is_checked {
-        theme_val.resolve_elevation_class("switch", glow)
-    } else {
-        String::new()
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let track_checked_modifier = "sd-switch__track--checked".to_string();
-    #[cfg(not(feature = "theme"))]
-    let glow_modifier = if is_checked && glow.unwrap_or(false) {
-        "sd-switch__track--glow".to_string()
-    } else {
-        String::new()
-    };
-
-    let track_active_class = if is_checked {
-        format!("{track_checked_modifier} {glow_modifier}")
-    } else {
-        String::new()
-    };
-
-    let thumb_active_class = if is_checked {
-        "sd-switch__thumb--checked"
-    } else {
-        ""
-    };
-
-    let disabled_class = if disabled {
-        "sd-switch--disabled"
-    } else {
-        ""
-    };
+    let root_class = build_switch_root_classes(disabled, &class);
+    let track_class = build_switch_track_classes(is_checked, glow, &class);
+    let thumb_class = switch_thumb_class(is_checked);
 
     let do_toggle = move || {
         if !disabled {
@@ -84,19 +86,19 @@ pub fn Switch(
 
     rsx! {
         div {
-            class: "sd-switch {base_override} {disabled_class} {class_modifiers} {class}",
+            class: "{root_class}",
             button {
                 r#type: "button",
                 role: "switch",
                 id: "{switch_id}",
-                class: "sd-switch__track {track_active_class}",
+                class: "{track_class}",
                 disabled: disabled,
                 "aria-checked": if is_checked { "true" } else { "false" },
                 "aria-labelledby": label_id.as_deref(),
                 "aria-describedby": desc_id.as_deref(),
                 onclick: move |_| do_toggle(),
                 span {
-                    class: "sd-switch__thumb {thumb_active_class}",
+                    class: "{thumb_class}",
                     "aria-hidden": "true",
                 }
             }

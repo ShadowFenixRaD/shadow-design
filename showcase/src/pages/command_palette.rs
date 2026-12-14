@@ -47,7 +47,7 @@ pub fn CommandPalettePage() -> Element {
             .with_keywords(["preferences", "config"]),
     ];
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "opened",
             r#type: "Option<Signal<bool>>",
@@ -80,26 +80,7 @@ pub fn CommandPalettePage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut opened = use_signal(|| false);
-
-CommandPalette {
-    opened: opened,
-    actions: vec![
-        CommandAction::new("home", "Go to Home")
-            .with_category("Navigation")
-            .with_shortcut("Ctrl+H")
-            .with_icon(IconKind::Terminal),
-        CommandAction::new("theme", "Switch Theme")
-            .with_category("Appearance")
-            .with_icon(IconKind::Palette),
-    ],
-    on_select: move |action: CommandAction| {
-        println!("Executing action: {}", action.title);
-    },
-}"#
-    .to_string();
-
-    let actions_for_palette = actions.clone();
+let actions_for_palette = actions.clone();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -150,7 +131,7 @@ CommandPalette {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "command_palette_1.rs",
                 props: props,
             }
         }

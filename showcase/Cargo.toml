@@ -8,14 +8,36 @@ publish = false
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-dioxus = { workspace = true, features = ["router", "launch", "logger", "devtools"] }
+dioxus = { workspace = true, features = ["router", "launch"] }
 shadow-design = { path = "../crate", features = ["all", "serde"] }
 shadow-icons = { path = "../icons" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+web-sys = { version = "0.3", features = ["Location"] }
 
 [features]
-default = ["web"]
+default = ["web", "all-pages"]
 web = ["dioxus/web"]
 desktop = ["dioxus/desktop"]
 mobile = ["dioxus/mobile"]
+dev-tools = ["dioxus/devtools", "dioxus/logger"]
+all-pages = [
+    "page-core",
+    "page-inputs",
+    "page-layout",
+    "page-navigation",
+    "page-overlays",
+    "page-data",
+    "page-charts",
+    "page-rich",
+    "page-utilities",
+]
+page-core = []
+page-inputs = []
+page-layout = []
+page-navigation = []
+page-overlays = []
+page-data = []
+page-charts = []
+page-rich = []
+page-utilities = []

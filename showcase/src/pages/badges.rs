@@ -11,7 +11,7 @@ pub fn BadgesPage() -> Element {
     let enable_glow = use_signal(|| false);
     let badge_text = use_signal(|| "Online".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "label",
             r#type: "String",
@@ -50,15 +50,7 @@ pub fn BadgesPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Badge {
-    label: "Attivo".to_string(),
-    variant: BadgeVariant::Success,
-    pill: true,
-    dot: true,
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Badge" }
@@ -130,7 +122,7 @@ pub fn BadgesPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "badges_1.rs",
                 props: props,
             }
 

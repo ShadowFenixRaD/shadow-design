@@ -10,7 +10,7 @@ pub fn FieldsetPage() -> Element {
     let node_name = use_signal(|| "node-shadow-01".to_string());
     let proto = use_signal(|| "tls-v1.3-strict".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "legend",
             r#type: "String",
@@ -43,18 +43,7 @@ pub fn FieldsetPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Fieldset {
-    legend: "Credenziali Crittografiche".to_string(),
-    description: Some("Public keys and security tokens.".to_string()),
-    variant: FieldsetVariant::Default,
-    disabled: false,
-    div { class: "space-y-3",
-        TextInput { placeholder: "Chiave SSH Ed25519" }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Fieldset" }
@@ -121,7 +110,7 @@ pub fn FieldsetPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "fieldset_1.rs",
                 props: props,
             }
         }

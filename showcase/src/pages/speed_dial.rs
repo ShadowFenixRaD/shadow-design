@@ -9,7 +9,7 @@ pub fn SpeedDialPage() -> Element {
     let mut selected_direction = use_signal(|| SpeedDialDirection::Up);
     let mut last_action = use_signal(|| "No action selected".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "icon",
             r#type: "IconKind",
@@ -66,28 +66,7 @@ pub fn SpeedDialPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"SpeedDial {
-    direction: SpeedDialDirection::Up,
-    icon: IconKind::Plus,
-    SpeedDialAction {
-        icon: IconKind::Send,
-        label: Some("Send message".to_string()),
-        onclick: move |_| println!("Send"),
-    }
-    SpeedDialAction {
-        icon: IconKind::Paperclip,
-        label: Some("Attach file".to_string()),
-        onclick: move |_| println!("Attach"),
-    }
-    SpeedDialAction {
-        icon: IconKind::Share2,
-        label: Some("Share link".to_string()),
-        onclick: move |_| println!("Share"),
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "SpeedDial & FloatingActionButton (FAB)" }
@@ -156,7 +135,7 @@ pub fn SpeedDialPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "speed_dial_1.rs",
                 props: props,
             }
 

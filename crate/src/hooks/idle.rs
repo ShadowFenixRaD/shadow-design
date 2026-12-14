@@ -9,42 +9,7 @@ pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
     let key_for_effect = listener_key.clone();
     use_effect(move || {
         let js = format!(
-            r#"
-            (function() {{
-                const key = "{key_for_effect}";
-                window._sd_idle = window._sd_idle || {{}};
-                let isIdle = false;
-
-                if (window._sd_idle[key] && window._sd_idle[key].timer) {{
-                    clearTimeout(window._sd_idle[key].timer);
-                }}
-                if (window._sd_idle[key] && window._sd_idle[key].handler) {{
-                    const events = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"];
-                    events.forEach(ev => window.removeEventListener(ev, window._sd_idle[key].handler));
-                }}
-
-                function reset() {{
-                    if (isIdle) {{
-                        isIdle = false;
-                        dioxus.send(false);
-                    }}
-                    if (window._sd_idle[key] && window._sd_idle[key].timer) {{
-                        clearTimeout(window._sd_idle[key].timer);
-                    }}
-                    if (window._sd_idle[key]) {{
-                        window._sd_idle[key].timer = setTimeout(() => {{
-                            isIdle = true;
-                            dioxus.send(true);
-                        }}, {timeout_ms});
-                    }}
-                }}
-
-                const events = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"];
-                window._sd_idle[key] = {{ handler: reset, timer: null }};
-                events.forEach(ev => window.addEventListener(ev, reset, {{ passive: true }}));
-                reset();
-            }})();
-            "#
+            "(function(){{const k=\"{key_for_effect}\",ev=[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"];window._sd_idle=window._sd_idle||{{}};let id=false;if(window._sd_idle[k]){{if(window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k].handler)ev.forEach(e=>window.removeEventListener(e,window._sd_idle[k].handler));}}function rst(){{if(id){{id=false;dioxus.send(false);}}if(window._sd_idle[k]&&window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k])window._sd_idle[k].timer=setTimeout(()=>{{id=true;dioxus.send(true);}},{timeout_ms});}}window._sd_idle[k]={{handler:rst,timer:null}};ev.forEach(e=>window.addEventListener(e,rst,{{passive:true}}));rst();}})();"
         );
 
         spawn(async move {
@@ -60,16 +25,7 @@ pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
     let key_for_drop = listener_key;
     use_drop(move || {
         let _ = document::eval(&format!(
-            r#"
-            if (window._sd_idle && window._sd_idle["{key_for_drop}"]) {{
-                if (window._sd_idle["{key_for_drop}"].timer) {{
-                    clearTimeout(window._sd_idle["{key_for_drop}"].timer);
-                }}
-                const events = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"];
-                events.forEach(ev => window.removeEventListener(ev, window._sd_idle["{key_for_drop}"].handler));
-                delete window._sd_idle["{key_for_drop}"];
-            }}
-            "#
+            "if(window._sd_idle&&window._sd_idle[\"{key_for_drop}\"]){{if(window._sd_idle[\"{key_for_drop}\"].timer)clearTimeout(window._sd_idle[\"{key_for_drop}\"].timer);[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"].forEach(e=>window.removeEventListener(e,window._sd_idle[\"{key_for_drop}\"].handler));delete window._sd_idle[\"{key_for_drop}\"];}}"
         ));
     });
 

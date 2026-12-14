@@ -8,7 +8,7 @@ pub fn LoadingOverlayPage() -> Element {
     let mut visible = use_signal(|| true);
     let mut blur_px = use_signal(|| 3u32);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "visible",
             r#type: "bool",
@@ -41,17 +41,7 @@ pub fn LoadingOverlayPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"LoadingOverlay {
-    visible: is_loading(),
-    blur_px: 3,
-    description: Some("Processing data...".to_string()),
-    div { class: "p-6",
-        p { "Protected content" }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "LoadingOverlay" }
@@ -106,7 +96,7 @@ pub fn LoadingOverlayPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "loading_overlay_1.rs",
                 props: props,
             }
         }

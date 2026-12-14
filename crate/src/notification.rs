@@ -1,8 +1,17 @@
-use shadow_icons::{Icon, IconKind};
 use crate::locale::use_locale;
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
-use crate::util::sleep_ms;
+async fn sleep_ms(ms: u64) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        gloo_timers::future::TimeoutFuture::new(ms as u32).await;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+    }
+}
 
 /// Severity variants for system toast notifications.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -85,19 +94,39 @@ pub struct NotificationHandle {
 
 impl NotificationHandle {
     pub fn info(&mut self, message: impl Into<String>) -> usize {
-        self.show_with_duration("Info", message, NotificationVariant::Info, Some(std::time::Duration::from_secs(6)))
+        self.show_with_duration_inner(
+            "Info".to_string(),
+            message.into(),
+            NotificationVariant::Info,
+            Some(std::time::Duration::from_secs(6)),
+        )
     }
 
     pub fn success(&mut self, message: impl Into<String>) -> usize {
-        self.show_with_duration("Success", message, NotificationVariant::Success, Some(std::time::Duration::from_secs(6)))
+        self.show_with_duration_inner(
+            "Success".to_string(),
+            message.into(),
+            NotificationVariant::Success,
+            Some(std::time::Duration::from_secs(6)),
+        )
     }
 
     pub fn warning(&mut self, message: impl Into<String>) -> usize {
-        self.show_with_duration("Warning", message, NotificationVariant::Warning, Some(std::time::Duration::from_secs(6)))
+        self.show_with_duration_inner(
+            "Warning".to_string(),
+            message.into(),
+            NotificationVariant::Warning,
+            Some(std::time::Duration::from_secs(6)),
+        )
     }
 
     pub fn danger(&mut self, message: impl Into<String>) -> usize {
-        self.show_with_duration("Error", message, NotificationVariant::Danger, None)
+        self.show_with_duration_inner(
+            "Error".to_string(),
+            message.into(),
+            NotificationVariant::Danger,
+            None,
+        )
     }
 
     pub fn show(
@@ -106,12 +135,7 @@ impl NotificationHandle {
         message: impl Into<String>,
         variant: NotificationVariant,
     ) -> usize {
-        let default_dur = if variant == NotificationVariant::Danger {
-            None
-        } else {
-            Some(std::time::Duration::from_secs(6))
-        };
-        self.show_with_duration(title, message, variant, default_dur)
+        self.show_inner(title.into(), message.into(), variant)
     }
 
     pub fn show_with_title(
@@ -120,7 +144,7 @@ impl NotificationHandle {
         message: impl Into<String>,
         variant: NotificationVariant,
     ) -> usize {
-        self.show(title, message, variant)
+        self.show_inner(title.into(), message.into(), variant)
     }
 
     pub fn show_with_duration(
@@ -130,13 +154,37 @@ impl NotificationHandle {
         variant: NotificationVariant,
         duration: Option<std::time::Duration>,
     ) -> usize {
+        self.show_with_duration_inner(title.into(), message.into(), variant, duration)
+    }
+
+    fn show_inner(
+        &mut self,
+        title: String,
+        message: String,
+        variant: NotificationVariant,
+    ) -> usize {
+        let default_dur = if variant == NotificationVariant::Danger {
+            None
+        } else {
+            Some(std::time::Duration::from_secs(6))
+        };
+        self.show_with_duration_inner(title, message, variant, default_dur)
+    }
+
+    fn show_with_duration_inner(
+        &mut self,
+        title: String,
+        message: String,
+        variant: NotificationVariant,
+        duration: Option<std::time::Duration>,
+    ) -> usize {
         let id = *self.next_id.read();
         *self.next_id.write() += 1;
 
         let item = NotificationItem {
             id,
-            title: Some(title.into()),
-            message: message.into(),
+            title: Some(title),
+            message,
             variant,
             duration,
         };
@@ -188,22 +236,40 @@ pub fn try_use_notification() -> Option<NotificationHandle> {
     try_use_context::<NotificationHandle>()
 }
 
+#[must_use]
+fn partition_notifications(items: &[NotificationItem]) -> (Vec<NotificationItem>, Vec<NotificationItem>) {
+    let polite = items
+        .iter()
+        .filter(|i| i.variant != NotificationVariant::Danger)
+        .cloned()
+        .collect();
+    let assertive = items
+        .iter()
+        .filter(|i| i.variant == NotificationVariant::Danger)
+        .cloned()
+        .collect();
+    (polite, assertive)
+}
+
+#[must_use]
+fn build_toast_class(variant: NotificationVariant, anim_class: &str) -> String {
+    let variant_class = variant.scss_class();
+    let glow_class = variant.glow_class();
+    format!("sd-toast {variant_class} {glow_class} {anim_class}")
+}
+
+#[must_use]
+fn build_toast_icon_class(variant: NotificationVariant) -> String {
+    format!("sd-toast__icon {}", variant.icon_color_class())
+}
+
 #[component]
 fn NotificationContainer(
     mut items: Signal<Vec<NotificationItem>>,
     #[props(default)] aria_label: Option<String>,
 ) -> Element {
     let current_items = items.read().clone();
-    let polite_items: Vec<NotificationItem> = current_items
-        .iter()
-        .filter(|i| i.variant != NotificationVariant::Danger)
-        .cloned()
-        .collect();
-    let assertive_items: Vec<NotificationItem> = current_items
-        .iter()
-        .filter(|i| i.variant == NotificationVariant::Danger)
-        .cloned()
-        .collect();
+    let (polite_items, assertive_items) = partition_notifications(&current_items);
 
     rsx! {
         div {
@@ -247,27 +313,16 @@ fn NotificationToast(item: NotificationItem, on_dismiss: EventHandler<()>) -> El
     let locale = use_locale();
     let mut is_paused = use_signal(|| false);
 
-    let variant_class = item.variant.scss_class();
-    let icon_color_class = item.variant.icon_color_class();
     let default_icon = item.variant.default_icon();
     let prefix = item.variant.prefix();
-
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let glow_class = if theme_val.is_component_glow_enabled("notification", None) {
-        item.variant.glow_class()
-    } else {
-        ""
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let glow_class = item.variant.glow_class();
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::TOAST_ENTER;
     #[cfg(not(feature = "animation"))]
     let anim_class = "animate-toast-enter";
+
+    let toast_class = build_toast_class(item.variant, anim_class);
+    let icon_class = build_toast_icon_class(item.variant);
 
     let mut timer_started = use_signal(|| false);
 
@@ -293,13 +348,13 @@ fn NotificationToast(item: NotificationItem, on_dismiss: EventHandler<()>) -> El
 
     rsx! {
         div {
-            class: "sd-toast {variant_class} {glow_class} {anim_class}",
+            class: "{toast_class}",
             onmouseenter: move |_| is_paused.set(true),
             onmouseleave: move |_| is_paused.set(false),
             onfocusin: move |_| is_paused.set(true),
             onfocusout: move |_| is_paused.set(false),
             span {
-                class: "sd-toast__icon {icon_color_class}",
+                class: "{icon_class}",
                 "aria-hidden": "true",
                 Icon { kind: default_icon, size: 16 }
             }

@@ -10,7 +10,7 @@ pub fn AlertDialogPage() -> Element {
     let mut is_info_open = use_signal(|| false);
     let mut feedback = use_signal(|| "Waiting for user action...".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "opened",
             r#type: "Option<Signal<bool>>",
@@ -55,26 +55,7 @@ pub fn AlertDialogPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut opened = use_signal(|| false);
-
-Button {
-    variant: ButtonVariant::Destructive,
-    onclick: move |_| opened.set(true),
-    "Delete Repository"
-}
-
-AlertDialog {
-    opened: opened,
-    title: "Are you absolutely sure?".to_string(),
-    description: "This action cannot be undone. The repository and all associated branches will be permanently removed from the servers.".to_string(),
-    confirm_label: "Delete permanently".to_string(),
-    cancel_label: "Cancel operation".to_string(),
-    is_destructive: true,
-    on_confirm: move |_| println!("Repository deleted!"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "AlertDialog / ConfirmDialog" }
@@ -112,7 +93,7 @@ AlertDialog {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "alert_dialog_1.rs",
                 props: props,
             }
 

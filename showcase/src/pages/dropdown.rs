@@ -10,7 +10,7 @@ pub fn DropdownPage() -> Element {
     let mut is_top_open = use_signal(|| false);
     let mut selected_action = use_signal(|| "No action executed".to_string());
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "is_open",
             r#type: "Option<Signal<bool>>",
@@ -49,46 +49,7 @@ pub fn DropdownPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut is_open = use_signal(|| false);
-let mut is_top_open = use_signal(|| false);
-
-// Standard downward opening
-Dropdown {
-    is_open: is_open,
-    placement: DropdownPlacement::BottomRight,
-    trigger: rsx! {
-        Button {
-            variant: ButtonVariant::Primary,
-            right_icon: rsx! { ChevronDownIcon { size: 14 } },
-            "Actions Menu"
-        }
-    },
-    DropdownItem {
-        icon: Some(IconKind::Terminal),
-        onclick: move |_| { is_open.set(false); },
-        "Terminal Console"
-    }
-}
-
-// Open upward (when near bottom of card)
-Dropdown {
-    is_open: is_top_open,
-    placement: DropdownPlacement::TopRight,
-    trigger: rsx! {
-        Button {
-            variant: ButtonVariant::Secondary,
-            right_icon: rsx! { ChevronUpIcon { size: 14 } },
-            "Top Menu"
-        }
-    },
-    DropdownItem {
-        onclick: move |_| { is_top_open.set(false); },
-        "Action..."
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Dropdown / Popover Component" }
@@ -199,7 +160,7 @@ Dropdown {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "dropdown_1.rs",
                 props: props,
             }
         }

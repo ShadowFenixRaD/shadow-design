@@ -9,7 +9,7 @@ pub fn CloseButtonPage() -> Element {
     let mut selected_variant = use_signal(|| CloseButtonVariant::Subtle);
     let mut click_count = use_signal(|| 0usize);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "size",
             r#type: "CloseButtonSize",
@@ -36,14 +36,7 @@ pub fn CloseButtonPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"CloseButton {
-    size: CloseButtonSize::Md,
-    variant: CloseButtonVariant::Subtle,
-    onclick: move |_| println!("Window closed"),
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "CloseButton" }
@@ -120,7 +113,7 @@ pub fn CloseButtonPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "close_button_1.rs",
                 props: props,
             }
         }

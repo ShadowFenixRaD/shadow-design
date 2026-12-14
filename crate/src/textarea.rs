@@ -3,6 +3,99 @@ use crate::locale::use_locale;
 use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
 
+/// Computes the visible row count for `Textarea` given autosize and bounds.
+#[must_use]
+pub fn compute_textarea_rows(
+    text: &str,
+    autosize: bool,
+    min_rows: usize,
+    max_rows: Option<usize>,
+) -> usize {
+    if !autosize {
+        return min_rows;
+    }
+    let lines = if text.is_empty() {
+        1
+    } else {
+        text.lines().count().max(1)
+    };
+    let rows = lines.max(min_rows);
+    match max_rows {
+        Some(max_r) => rows.min(max_r),
+        None => rows,
+    }
+}
+
+/// Returns the CSS `resize` property string for `Textarea`.
+#[must_use]
+fn textarea_resize_style(resize_width: bool, resize_height: bool) -> &'static str {
+    match (resize_width, resize_height) {
+        (true, true) => "resize: both;",
+        (true, false) => "resize: horizontal;",
+        (false, true) => "resize: vertical;",
+        (false, false) => "resize: none;",
+    }
+}
+
+/// Formats the character counter label for `Textarea`.
+#[must_use]
+fn format_textarea_counter(char_count: usize, max_length: Option<usize>) -> String {
+    if let Some(max) = max_length {
+        format!("{char_count} / {max}")
+    } else {
+        format!("{char_count} characters")
+    }
+}
+
+/// Builds the CSS class string for the `Textarea` wrapper element.
+#[must_use]
+fn build_textarea_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("textarea", class);
+    ["sd-textarea-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `<textarea>` element.
+#[must_use]
+fn build_textarea_classes(
+    autosize: bool,
+    has_error: bool,
+    disabled: bool,
+    has_clear_btn: bool,
+    glow: Option<bool>,
+    class: &str,
+) -> String {
+    let resolved = crate::util::resolve_component_theme(
+        "textarea",
+        crate::a11y::ControlSize::Md,
+        glow,
+        class,
+        "sd-textarea--glow",
+    );
+    let autosize_class = if autosize { "sd-textarea--autosize" } else { "" };
+    let error_class = if has_error { "sd-textarea--error" } else { "" };
+    let disabled_class = if disabled { "sd-textarea--disabled" } else { "" };
+    let clear_padding_class = if has_clear_btn { "sd-textarea--has-clear" } else { "" };
+    [
+        "sd-textarea",
+        autosize_class,
+        error_class,
+        disabled_class,
+        clear_padding_class,
+        resolved.base_override.as_str(),
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 /// Multiline `Textarea` component with reactive autosize, character count,
 /// quick clear (clearable), and Shadow theme integration.
 #[component]
@@ -63,73 +156,36 @@ pub fn Textarea(
     on_change: Option<EventHandler<String>>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, String::new);
-    let resolved = crate::util::resolve_component_theme(
-        "textarea",
-        crate::a11y::ControlSize::Md,
-        glow,
-        &class,
-        "sd-textarea--glow",
-    );
-    let base_override = resolved.base_override;
-    let class_modifiers = resolved.class_modifiers;
-    let radius_class = resolved.radius_class;
-    let glow_class = resolved.glow_class;
-
     let text_val = value();
     let locale = use_locale();
     let textarea_id = crate::a11y::use_unique_id("textarea", None);
-    let err_id = if error.is_some() {
-        Some(format!("{}-err", textarea_id))
-    } else {
-        None
-    };
+    let err_id = error.as_ref().map(|_| format!("{textarea_id}-err"));
     let help_id = if error.is_none() && help_text.is_some() {
-        Some(format!("{}-help", textarea_id))
+        Some(format!("{textarea_id}-help"))
     } else {
         None
     };
     let described_by = err_id.as_ref().or(help_id.as_ref());
     let char_count = text_val.chars().count();
 
-    // Calcolo righe dinamiche per autosize
-    let rows_to_display = if autosize {
-        let lines = if text_val.is_empty() {
-            1
-        } else {
-            text_val.lines().count().max(1)
-        };
-        let mut r = lines.max(min_rows);
-        if let Some(max_r) = max_rows {
-            r = r.min(max_r);
-        }
-        r
-    } else {
-        min_rows
-    };
-
-    let resize_style = match (resize_width, resize_height) {
-        (true, true) => "resize: both;",
-        (true, false) => "resize: horizontal;",
-        (false, true) => "resize: vertical;",
-        (false, false) => "resize: none;",
-    };
-
+    let rows_to_display = compute_textarea_rows(&text_val, autosize, min_rows, max_rows);
+    let resize_style = textarea_resize_style(resize_width, resize_height);
     let has_clear_btn = clearable && !text_val.is_empty() && !disabled && !readonly;
-
-    let autosize_class = if autosize { "sd-textarea--autosize" } else { "" };
-    let error_class = if error.is_some() { "sd-textarea--error" } else { "" };
-    let disabled_class = if disabled { "sd-textarea--disabled" } else { "" };
-    let clear_padding_class = if has_clear_btn { "sd-textarea--has-clear" } else { "" };
-
-    let is_at_limit = if let Some(max) = max_length {
-        char_count >= max
-    } else {
-        false
-    };
+    let wrapper_class = build_textarea_wrapper_classes(&class);
+    let textarea_class = build_textarea_classes(
+        autosize,
+        error.is_some(),
+        disabled,
+        has_clear_btn,
+        glow,
+        &class,
+    );
+    let is_at_limit = max_length.is_some_and(|max| char_count >= max);
+    let counter_text = format_textarea_counter(char_count, max_length);
 
     rsx! {
         div {
-            class: "sd-textarea-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = label {
                 label { r#for: "{textarea_id}", class: "sd-textarea-label", "{lbl}" }
             }
@@ -139,7 +195,7 @@ pub fn Textarea(
                     id: "{textarea_id}",
                     "aria-invalid": if error.is_some() { "true" } else { "false" },
                     "aria-describedby": described_by.map(|s| s.as_str()),
-                    class: "sd-textarea {autosize_class} {error_class} {disabled_class} {clear_padding_class} {base_override} {radius_class} {glow_class}",
+                    class: "{textarea_class}",
                     style: "{resize_style}",
                     placeholder: placeholder.unwrap_or_default(),
                     disabled,
@@ -193,11 +249,7 @@ pub fn Textarea(
                     if show_count {
                         span {
                             class: if is_at_limit { "sd-textarea-counter sd-textarea-counter--limit" } else { "sd-textarea-counter" },
-                            if let Some(max) = max_length {
-                                "{char_count} / {max}"
-                            } else {
-                                "{char_count} characters"
-                            }
+                            "{counter_text}"
                         }
                     }
                 }

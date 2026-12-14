@@ -36,6 +36,75 @@ pub fn format_number_string(val: f64, precision: usize) -> String {
     }
 }
 
+/// Combines optional help and error IDs for `aria-describedby`.
+#[must_use]
+fn build_described_by(help_id: Option<&str>, err_id: Option<&str>) -> Option<String> {
+    match (help_id, err_id) {
+        (Some(h), Some(e)) => Some(format!("{h} {e}")),
+        (Some(h), None) => Some(h.to_string()),
+        (None, Some(e)) => Some(e.to_string()),
+        (None, None) => None,
+    }
+}
+
+/// Returns whether incrementing by `step` stays within `max` when enabled.
+#[must_use]
+fn can_step_increment(disabled: bool, current_val: f64, step: f64, max: Option<f64>) -> bool {
+    !disabled && max.is_none_or(|m| current_val + step <= m + 1e-9)
+}
+
+/// Returns whether decrementing by `step` stays within `min` when enabled.
+#[must_use]
+fn can_step_decrement(disabled: bool, current_val: f64, step: f64, min: Option<f64>) -> bool {
+    !disabled && min.is_none_or(|m| current_val - step >= m - 1e-9)
+}
+
+/// Builds the CSS class string for the `NumberInput` wrapper element.
+#[must_use]
+fn build_number_input_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("number_input", class);
+    ["sd-number-input-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `NumberInput` container element.
+#[must_use]
+fn build_number_input_container_classes(
+    size: crate::a11y::ControlSize,
+    has_error: bool,
+    glow: Option<bool>,
+    disabled: bool,
+    class: &str,
+) -> String {
+    let resolved = crate::util::resolve_component_theme(
+        "number_input",
+        size,
+        glow,
+        class,
+        "sd-number-input--glow",
+    );
+    let size_class = format!("sd-number-input{}", size.class_modifier());
+    let error_class = if has_error { "sd-number-input--error" } else { "" };
+    let disabled_class = if disabled { "sd-number-input--disabled" } else { "" };
+    [
+        "sd-number-input-container",
+        size_class.as_str(),
+        resolved.base_override.as_str(),
+        error_class,
+        resolved.radius_class.as_str(),
+        resolved.glow_class.as_str(),
+        disabled_class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 /// Numeric `NumberInput` / `SpinButton` control with stepper buttons, decimal precision,
 /// min/max bounds, prefix/suffix support, and keyboard navigation.
 #[component]
@@ -60,46 +129,14 @@ pub fn NumberInput(
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, || 0.0);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
-    let help_id = if help_text.is_some() {
-        Some(format!("{input_id}-help"))
-    } else {
-        None
-    };
-    let err_id = if error.is_some() {
-        Some(format!("{input_id}-err"))
-    } else {
-        None
-    };
-    let described_by = match (&help_id, &err_id) {
-        (Some(h), Some(e)) => Some(format!("{h} {e}")),
-        (Some(h), None) => Some(h.clone()),
-        (None, Some(e)) => Some(e.clone()),
-        (None, None) => None,
-    };
-
-    let size_class = format!("sd-number-input{}", size.class_modifier());
-    let resolved = crate::util::resolve_component_theme(
-        "number_input",
-        size,
-        glow,
-        &class,
-        "sd-number-input--glow",
-    );
-    let base_override = resolved.base_override;
-    let class_modifiers = resolved.class_modifiers;
-    let radius_class = resolved.radius_class;
-    let glow_class = resolved.glow_class;
-
-    #[cfg(feature = "theme")]
-    let error_class = crate::theme::use_theme().read().input_border_class(error.is_some()).to_string();
-    #[cfg(not(feature = "theme"))]
-    let error_class = if error.is_some() { "sd-number-input--error".to_string() } else { String::new() };
+    let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
+    let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
+    let described_by = build_described_by(help_id.as_deref(), err_id.as_deref());
 
     let current_val = *value.read();
     let display_str = format_number_string(current_val, precision);
-
-    let can_increment = !disabled && max.is_none_or(|m| current_val + step <= m + 1e-9);
-    let can_decrement = !disabled && min.is_none_or(|m| current_val - step >= m - 1e-9);
+    let can_increment = can_step_increment(disabled, current_val, step, max);
+    let can_decrement = can_step_decrement(disabled, current_val, step, min);
 
     let do_update = move |new_val: f64| {
         let clamped = format_and_clamp_number(new_val, min, max, precision);
@@ -124,18 +161,19 @@ pub fn NumberInput(
         }
     };
 
-    let disabled_class = if disabled { "sd-number-input--disabled" } else { "" };
+    let is_err = error.is_some();
+    let wrapper_class = build_number_input_wrapper_classes(&class);
+    let container_class =
+        build_number_input_container_classes(size, is_err, glow, disabled, &class);
     let up_disabled_class = if !can_increment { "sd-number-input__stepper--disabled" } else { "" };
     let down_disabled_class = if !can_decrement { "sd-number-input__stepper--disabled" } else { "" };
-
-    let is_err = error.is_some();
 
     let mut is_focused = use_signal(|| false);
     let mut raw_text = use_signal(|| display_str.clone());
 
     rsx! {
         div {
-            class: "sd-number-input-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             if let Some(lbl) = &label {
                 label {
                     r#for: "{input_id}",
@@ -145,7 +183,7 @@ pub fn NumberInput(
             }
 
             div {
-                class: "sd-number-input-container {size_class} {base_override} {error_class} {radius_class} {glow_class} {disabled_class}",
+                class: "{container_class}",
 
                 if let Some(pref) = &prefix {
                     span { class: "sd-number-input__prefix", "{pref}" }

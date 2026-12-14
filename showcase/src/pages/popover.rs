@@ -9,7 +9,7 @@ pub fn PopoverPage() -> Element {
     let mut selected_pos = use_signal(|| PopoverPosition::Bottom);
     let with_arrow = use_signal(|| true);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "opened",
             r#type: "Signal<bool>",
@@ -42,34 +42,7 @@ pub fn PopoverPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut opened = use_signal(|| false);
-
-Popover {
-    opened: opened,
-    position: PopoverPosition::Bottom,
-    with_arrow: true,
-    PopoverTrigger {
-        Button {
-            variant: ButtonVariant::Primary,
-            "Open Popover"
-        }
-    }
-    PopoverDropdown {
-        div { class: "space-y-3",
-            h4 { class: "font-semibold text-sm text-white", "Quick Configuration" }
-            p { class: "text-xs text-zinc-400", "Anchored floating panel with arrow and click-outside dismiss." }
-            Button {
-                variant: ButtonVariant::Secondary,
-                size: ButtonSize::Sm,
-                onclick: move |_| opened.set(false),
-                "Save and Close"
-            }
-        }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Popover" }
@@ -141,7 +114,7 @@ Popover {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "popover_1.rs",
                 props: props,
             }
         }

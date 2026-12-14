@@ -13,7 +13,7 @@ pub fn GroupPage() -> Element {
     let wrap = use_signal(|| true);
     let grow = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "gap",
             r#type: "SpacingToken",
@@ -52,19 +52,7 @@ pub fn GroupPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Group {
-    gap: SpacingToken::Md,
-    align: AlignItems::Center,
-    justify: JustifyContent::SpaceBetween,
-    wrap: true,
-    grow: false,
-    Button { variant: ButtonVariant::Primary, "Azione Primaria" }
-    Button { variant: ButtonVariant::Secondary, "Azione Secondaria" }
-    Badge { label: "Active State".to_string(), variant: BadgeVariant::Success }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Group" }
@@ -165,7 +153,7 @@ pub fn GroupPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "group_1.rs",
                 props: props,
             }
         }

@@ -10,7 +10,7 @@ use crate::components::showcase_tabs::ShowcaseTabs;
 pub fn CenterPage() -> Element {
     let mut inline = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "inline",
             r#type: "bool",
@@ -31,16 +31,7 @@ pub fn CenterPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"Center {
-    class: "h-48 w-full rounded-xl bg-white/[0.03] border sd-border-accent",
-    div { class: "flex flex-col items-center gap-2",
-        CheckIcon { size: 28 }
-        span { class: "font-mono text-sm sd-text-accent-bright font-bold", "Allineato al centro" }
-    }
-}"#
-    .to_string();
-
-    rsx! {
+rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Center" }
@@ -103,7 +94,7 @@ pub fn CenterPage() -> Element {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "center_1.rs",
                 props: props,
             }
         }

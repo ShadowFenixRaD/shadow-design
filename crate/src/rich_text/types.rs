@@ -1,0 +1,250 @@
+use shadow_icons::IconKind;
+
+use crate::locale::Locale;
+
+/// Viewing and editing mode for [`RichTextEditor`](super::RichTextEditor).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum RichTextMode {
+    #[default]
+    Wysiwyg,
+    Markdown,
+    Split,
+}
+
+/// Formatting commands supported by the rich text toolbar.
+#[derive(Clone, PartialEq, Debug)]
+pub enum RichTextCommand {
+    Bold,
+    Italic,
+    Underline,
+    Strikethrough,
+    Highlight,
+    ClearFormat,
+    Heading(u8),
+    Blockquote,
+    BulletList,
+    OrderedList,
+    CodeBlock,
+    InsertTable,
+    InsertLink,
+    InsertImage,
+}
+
+enum LinePrefix {
+    Fixed(&'static str),
+    Ordered,
+}
+
+impl RichTextCommand {
+    /// Returns the dedicated icon for this formatting command.
+    #[must_use]
+    pub fn icon(&self) -> IconKind {
+        match self {
+            Self::Bold => IconKind::Bold,
+            Self::Italic => IconKind::Italic,
+            Self::Underline => IconKind::Underline,
+            Self::Strikethrough => IconKind::Strikethrough,
+            Self::Highlight => IconKind::Highlighter,
+            Self::ClearFormat => IconKind::RemoveFormatting,
+            Self::Heading(1) => IconKind::Heading1,
+            Self::Heading(2) => IconKind::Heading2,
+            Self::Heading(3) => IconKind::Heading3,
+            Self::Heading(_) => IconKind::Heading1,
+            Self::Blockquote => IconKind::Quote,
+            Self::BulletList => IconKind::List,
+            Self::OrderedList => IconKind::ListOrdered,
+            Self::CodeBlock => IconKind::Code,
+            Self::InsertTable => IconKind::Table,
+            Self::InsertLink => IconKind::Link,
+            Self::InsertImage => IconKind::Image,
+        }
+    }
+
+    /// Returns the accessible English tooltip/label for this command.
+    #[must_use]
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::Bold => "Bold (Ctrl+B)",
+            Self::Italic => "Italic (Ctrl+I)",
+            Self::Underline => "Underline (Ctrl+U)",
+            Self::Strikethrough => "Strikethrough",
+            Self::Highlight => "Highlight",
+            Self::ClearFormat => "Clear formatting",
+            Self::Heading(1) => "Heading 1",
+            Self::Heading(2) => "Heading 2",
+            Self::Heading(3) => "Heading 3",
+            Self::Heading(_) => "Heading",
+            Self::Blockquote => "Quote",
+            Self::BulletList => "Bullet list",
+            Self::OrderedList => "Ordered list",
+            Self::CodeBlock => "Code block",
+            Self::InsertTable => "Insert table",
+            Self::InsertLink => "Insert link",
+            Self::InsertImage => "Insert image",
+        }
+    }
+
+    /// Applies this command to a selected markdown snippet using English defaults.
+    #[must_use]
+    pub fn apply_to_text(&self, text: &str) -> String {
+        self.apply_to_text_with_table(text, "Header 1", "Header 2", "Cell 1", "Cell 2")
+    }
+
+    pub(crate) fn apply_to_text_with_locale(&self, text: &str, locale: &Locale) -> String {
+        self.apply_to_text_with_table(
+            text,
+            &locale.rte_table_header_1,
+            &locale.rte_table_header_2,
+            &locale.rte_table_cell_1,
+            &locale.rte_table_cell_2,
+        )
+    }
+
+    fn apply_to_text_with_table(
+        &self,
+        text: &str,
+        h1: &str,
+        h2: &str,
+        c1: &str,
+        c2: &str,
+    ) -> String {
+        match self {
+            Self::Bold => toggle_wrap(text, "**", "**"),
+            Self::Italic => {
+                if text.starts_with('*')
+                    && text.ends_with('*')
+                    && text.len() >= 2
+                    && !text.starts_with("**")
+                {
+                    text[1..text.len() - 1].to_string()
+                } else {
+                    format!("*{text}*")
+                }
+            }
+            Self::Underline => toggle_wrap(text, "<u>", "</u>"),
+            Self::Strikethrough => toggle_wrap(text, "~~", "~~"),
+            Self::Highlight => toggle_wrap(text, "<mark>", "</mark>"),
+            Self::ClearFormat => text
+                .replace("**", "")
+                .replace('*', "")
+                .replace("~~", "")
+                .replace('`', "")
+                .replace("<u>", "")
+                .replace("</u>", "")
+                .replace("<mark>", "")
+                .replace("</mark>", ""),
+            Self::Heading(lvl) => {
+                let hashes = "#".repeat((*lvl as usize).clamp(1, 6));
+                format!("{hashes} {text}")
+            }
+            Self::Blockquote => prefix_lines(text, LinePrefix::Fixed("> ")),
+            Self::BulletList => prefix_lines(text, LinePrefix::Fixed("- ")),
+            Self::OrderedList => prefix_lines(text, LinePrefix::Ordered),
+            Self::CodeBlock => format!("```\n{text}\n```"),
+            Self::InsertTable => format!("| {h1} | {h2} |\n| --- | --- |\n| {c1} | {c2} |"),
+            Self::InsertLink => format!("[{text}](https://)"),
+            Self::InsertImage => format!("![{text}](https://)"),
+        }
+    }
+
+    pub(crate) fn empty_selection_cursor_offset(&self) -> usize {
+        match self {
+            Self::Bold | Self::Strikethrough => 2,
+            Self::Italic => 1,
+            Self::Underline => 3,
+            Self::Highlight => 6,
+            Self::CodeBlock => 4,
+            Self::InsertLink => 1,
+            Self::InsertImage => 2,
+            Self::Heading(lvl) => (*lvl as usize).clamp(1, 6) + 1,
+            Self::Blockquote | Self::BulletList => 2,
+            Self::OrderedList => 3,
+            Self::ClearFormat | Self::InsertTable => usize::MAX,
+        }
+    }
+
+    pub(crate) fn js_command_kind(&self) -> &'static str {
+        match self {
+            Self::Bold => "bold",
+            Self::Italic => "italic",
+            Self::Underline => "underline",
+            Self::Strikethrough => "strike",
+            Self::Highlight => "highlight",
+            Self::ClearFormat => "clear",
+            Self::Heading(1) => "h1",
+            Self::Heading(2) => "h2",
+            Self::Heading(3) => "h3",
+            Self::Heading(_) => "p",
+            Self::Blockquote => "blockquote",
+            Self::BulletList => "ul",
+            Self::OrderedList => "ol",
+            Self::CodeBlock => "pre",
+            Self::InsertTable => "table",
+            Self::InsertLink => "link",
+            Self::InsertImage => "image",
+        }
+    }
+}
+
+fn toggle_wrap(text: &str, prefix: &str, suffix: &str) -> String {
+    if text.len() >= prefix.len() + suffix.len()
+        && text.starts_with(prefix)
+        && text.ends_with(suffix)
+    {
+        text[prefix.len()..text.len() - suffix.len()].to_string()
+    } else {
+        format!("{prefix}{text}{suffix}")
+    }
+}
+
+fn prefix_lines(text: &str, mode: LinePrefix) -> String {
+    let format_line = |idx: usize, line: &str| match mode {
+        LinePrefix::Fixed(prefix) => format!("{prefix}{line}"),
+        LinePrefix::Ordered => format!("{}. {line}", idx + 1),
+    };
+    if !text.contains('\n') {
+        return format_line(0, text);
+    }
+    text.split('\n')
+        .enumerate()
+        .map(|(i, line)| format_line(i, line))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct ActiveFormats {
+    pub bold: bool,
+    pub italic: bool,
+    pub underline: bool,
+    pub strikethrough: bool,
+    pub highlight: bool,
+    pub h1: bool,
+    pub h2: bool,
+    pub h3: bool,
+    pub blockquote: bool,
+    pub bullet_list: bool,
+    pub ordered_list: bool,
+    pub code_block: bool,
+}
+
+impl ActiveFormats {
+    pub(crate) fn from_flags(flags: &str) -> Self {
+        let b = flags.as_bytes();
+        let bit = |idx: usize| b.get(idx).copied() == Some(b'1');
+        Self {
+            bold: bit(0),
+            italic: bit(1),
+            underline: bit(2),
+            strikethrough: bit(3),
+            highlight: bit(4),
+            h1: bit(5),
+            h2: bit(6),
+            h3: bit(7),
+            blockquote: bit(8),
+            bullet_list: bit(9),
+            ordered_list: bit(10),
+            code_block: bit(11),
+        }
+    }
+}

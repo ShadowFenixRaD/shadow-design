@@ -1,24 +1,17 @@
 // ==============================================================================
 // Shadow Design — ProgressBar & Progress Styles
 // ==============================================================================
-@use '../variables' as *;
-@use '../mixins' as *;
-
 @layer sd-components {
   @keyframes sd-indeterminate-shimmer {
-    0% {
-      transform: translateX(-125%);
-    }
-    100% {
-      transform: translateX(275%);
-    }
+    0% { transform: translateX(-125%); }
+    100% { transform: translateX(275%); }
   }
 
   .sd-progress-wrapper {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--sd-space-1);
   }
 
   .sd-progress__header {
@@ -30,59 +23,49 @@
   .sd-progress__label {
     font-size: 0.75rem;
     font-family: var(--sd-font-mono);
-    color: $zinc-400;
+    color: var(--sd-text-secondary);
   }
 
   .sd-progress {
     position: relative;
     width: 100%;
-    background-color: $color-surface-1;
-    border: 1px solid var(--sd-border-subtle);
-    border-radius: $radius-full;
+    background-color: var(--sd-surface-primary);
+    border: var(--sd-border-width) solid var(--sd-border-subtle);
+    border-radius: var(--sd-radius-full);
     overflow: hidden;
 
-    &--sm {
-      height: 4px;
-    }
-
-    &--md {
-      height: 8px;
-    }
-
-    &--lg {
-      height: 12px;
-    }
+    &--sm { height: 4px; }
+    &--md { height: 8px; }
+    &--lg { height: 12px; }
 
     &__bar {
       height: 100%;
       border-radius: inherit;
-      transition: width $duration-normal ease;
+      transition: width var(--sd-duration-overlay) var(--sd-ease-out);
     }
 
-    // Varianti Cromatiche
     &--primary &__bar {
-      background: linear-gradient(90deg, var(--sd-accent), var(--sd-accent));
-      box-shadow: 0 0 12px color-mix(in srgb, var(--sd-accent) 55%, transparent);
+      background: var(--sd-accent);
+      box-shadow: 0 0 12px var(--sd-accent-glow);
     }
 
     &--success &__bar {
-      background: linear-gradient(90deg, #059669, #10b981);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      background: var(--sd-status-success);
+      box-shadow: 0 0 12px var(--sd-status-success-glow);
     }
 
     &--warning &__bar {
-      background: linear-gradient(90deg, #d97706, #f59e0b);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+      background: var(--sd-status-warning);
+      box-shadow: 0 0 12px var(--sd-status-warning-glow);
     }
 
     &--danger &__bar {
-      background: linear-gradient(90deg, #e11d48, #f43f5e);
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+      background: var(--sd-status-danger);
+      box-shadow: 0 0 12px var(--sd-status-danger-glow);
     }
 
-    // Modalità Indeterminata
     &--indeterminate &__bar {
-      width: 40% !important;
+      max-width: 40%;
       will-change: transform;
       animation: sd-indeterminate-shimmer 1.6s infinite ease-in-out;
     }

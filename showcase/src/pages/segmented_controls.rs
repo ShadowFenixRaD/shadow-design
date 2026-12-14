@@ -12,7 +12,7 @@ pub fn SegmentedControlsPage() -> Element {
     let is_full_width = use_signal(|| false);
     let is_disabled = use_signal(|| false);
 
-    let props = vec![
+    let props: &'static [PropRow] = &[
         PropRow {
             name: "options",
             r#type: "Vec<SegmentOption>",
@@ -45,19 +45,7 @@ pub fn SegmentedControlsPage() -> Element {
         },
     ];
 
-    let code_snippet = r#"let mut storage_mode = use_signal(|| "sqlite".to_string());
-
-SegmentedControl {
-    value: storage_mode,
-    options: vec![
-        SegmentOption::new("ram", "RAM").with_icon(IconKind::Terminal.into()),
-        SegmentOption::new("sqlite", "SQLite").with_icon(IconKind::Server.into()),
-        SegmentOption::new("encrypted", "Cifrato").with_icon(IconKind::Lock.into()),
-    ],
-}"#
-    .to_string();
-
-    let storage_options = vec![
+let storage_options = vec![
         SegmentOption::new("ram", "RAM Volatile").with_icon(IconKind::Terminal.into()),
         SegmentOption::new("sqlite", "SQLite").with_icon(IconKind::Server.into()),
         SegmentOption::new("encrypted", "Cifrato PQ").with_icon(IconKind::Lock.into()),
@@ -144,7 +132,7 @@ SegmentedControl {
                         }
                     }
                 },
-                code: code_snippet,
+                snippet: "segmented_controls_1.rs",
                 props: props,
             }
         }

@@ -1,0 +1,3 @@
+SparklesIcon {
+    size: 20,
+}

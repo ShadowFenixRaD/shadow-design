@@ -1,6 +1,7 @@
 #![cfg(feature = "all")]
 
 use shadow_design::prelude::*;
+use shadow_icons::{IconKind, SvgIcon};
 
 #[test]
 fn test_avatar_sizes_and_presence() {

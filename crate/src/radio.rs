@@ -29,6 +29,67 @@ pub struct RadioContext {
     pub disabled: bool,
 }
 
+/// Builds the CSS class string for the `RadioGroup` wrapper element.
+#[must_use]
+fn build_radio_group_wrapper_classes(class: &str) -> String {
+    let (_, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("radio_group", class);
+    ["sd-radio-group-wrapper", class_modifiers.as_str(), class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Builds the CSS class string for the `RadioGroup` items container.
+#[must_use]
+fn build_radio_group_items_classes(orientation: RadioOrientation, class: &str) -> String {
+    let (base_override, _) =
+        crate::util::resolve_component_base_and_modifiers("radio_group", class);
+    [
+        "sd-radio-group-items",
+        orientation.scss_class(),
+        base_override.as_str(),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// Builds the CSS class string for the `Radio` root `<label>` element.
+#[must_use]
+fn build_radio_classes(disabled: bool, class: &str) -> String {
+    let disabled_class = if disabled { "sd-radio--disabled" } else { "" };
+    ["sd-radio", disabled_class, class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Returns the CSS class string for the visual radio circle indicator.
+#[must_use]
+fn build_radio_circle_classes(is_selected: bool) -> &'static str {
+    if is_selected {
+        "sd-radio__circle sd-radio__circle--checked"
+    } else {
+        "sd-radio__circle"
+    }
+}
+
+/// Builds the CSS class string for `RadioCard`.
+#[must_use]
+fn build_radio_card_classes(is_selected: bool, disabled: bool, class: &str) -> String {
+    let selected_class = if is_selected { "sd-radio-card--selected" } else { "" };
+    let disabled_class = if disabled { "sd-radio-card--disabled" } else { "" };
+    ["sd-radio-card", selected_class, disabled_class, class]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Semantic grouping for mutually exclusive radio buttons.
 #[component]
 pub fn RadioGroup(
@@ -53,15 +114,13 @@ pub fn RadioGroup(
         disabled,
     });
 
-    let orient_class = orientation.scss_class();
-
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("radio_group", &class);
-
+    let wrapper_class = build_radio_group_wrapper_classes(&class);
+    let items_class = build_radio_group_items_classes(orientation, &class);
     let is_err = error.is_some();
 
     rsx! {
         div {
-            class: "sd-radio-group-wrapper {class_modifiers} {class}",
+            class: "{wrapper_class}",
             role: "radiogroup",
             "aria-labelledby": label.as_ref().map(|_| format!("{group_id}-label")),
             "aria-invalid": if is_err { "true" } else { "false" },
@@ -75,7 +134,7 @@ pub fn RadioGroup(
             }
 
             div {
-                class: "sd-radio-group-items {orient_class} {base_override}",
+                class: "{items_class}",
                 {children}
             }
 
@@ -115,25 +174,8 @@ pub fn Radio(
     let radio_id = crate::a11y::use_unique_id("sd-radio", id);
     let is_selected = active_signal.is_some_and(|s| *s.read() == value);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let active_theme_class = match &theme_val.primary_color {
-        crate::theme::PrimaryColor::Violet => "sd-radio__circle--checked",
-        crate::theme::PrimaryColor::Obsidian => "sd-radio__circle--checked-obsidian",
-        crate::theme::PrimaryColor::Crimson => "sd-radio__circle--checked-crimson",
-        crate::theme::PrimaryColor::Cyan => "sd-radio__circle--checked-cyan",
-        crate::theme::PrimaryColor::Emerald => "sd-radio__circle--checked-emerald",
-        crate::theme::PrimaryColor::Custom { .. } => "sd-radio__circle--checked",
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let active_theme_class = "sd-radio__circle--checked";
-
-    let selected_class = if is_selected { active_theme_class } else { "" };
-    let disabled_class = if is_disabled { "sd-radio--disabled" } else { "" };
+    let root_class = build_radio_classes(is_disabled, &class);
+    let circle_class = build_radio_circle_classes(is_selected);
 
     let value_for_click = value.clone();
     let handle_select = move || {
@@ -150,7 +192,7 @@ pub fn Radio(
     rsx! {
         label {
             r#for: "{radio_id}",
-            class: "sd-radio {disabled_class} {class}",
+            class: "{root_class}",
             onclick: {
                 let handle = handle_select;
                 move |_| {
@@ -171,7 +213,7 @@ pub fn Radio(
             }
 
             span {
-                class: "sd-radio__circle {selected_class}",
+                class: "{circle_class}",
                 span { class: "sd-radio__dot" }
             }
 
@@ -214,53 +256,14 @@ pub fn RadioCard(
     let card_id = crate::a11y::use_unique_id("sd-radio-card", id);
     let is_selected = active_signal.is_some_and(|s| *s.read() == value);
 
-    #[cfg(feature = "theme")]
-    let theme = crate::theme::use_theme();
-    #[cfg(feature = "theme")]
-    let theme_val = theme.read();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let active_border_class = if is_selected {
-        match &theme_val.primary_color {
-            crate::theme::PrimaryColor::Violet => "sd-radio-card--selected-violet",
-            crate::theme::PrimaryColor::Obsidian => "sd-radio-card--selected-obsidian",
-            crate::theme::PrimaryColor::Crimson => "sd-radio-card--selected-crimson",
-            crate::theme::PrimaryColor::Cyan => "sd-radio-card--selected-cyan",
-            crate::theme::PrimaryColor::Emerald => "sd-radio-card--selected-emerald",
-            crate::theme::PrimaryColor::Custom { .. } => "sd-radio-card--selected-violet",
-        }
-    } else {
-        ""
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let active_border_class = if is_selected { "sd-radio-card--selected-violet" } else { "" };
-
-    let disabled_class = if is_disabled { "sd-radio-card--disabled" } else { "" };
-
+    let card_class = build_radio_card_classes(is_selected, is_disabled, &class);
+    let circle_class = build_radio_circle_classes(is_selected);
     let val_click1 = value.clone();
     let val_click2 = value.clone();
 
-    #[cfg(feature = "theme")]
-    let active_theme_class = match &theme_val.primary_color {
-        crate::theme::PrimaryColor::Violet => "sd-radio__circle--checked",
-        crate::theme::PrimaryColor::Obsidian => "sd-radio__circle--checked-obsidian",
-        crate::theme::PrimaryColor::Crimson => "sd-radio__circle--checked-crimson",
-        crate::theme::PrimaryColor::Cyan => "sd-radio__circle--checked-cyan",
-        crate::theme::PrimaryColor::Emerald => "sd-radio__circle--checked-emerald",
-        crate::theme::PrimaryColor::Custom { .. } => "sd-radio__circle--checked",
-    };
-    #[cfg(not(feature = "theme"))]
-    let active_theme_class = "sd-radio__circle--checked";
-
-    let circle_selected_class = if is_selected { active_theme_class } else { "" };
-
     rsx! {
         div {
-            class: "sd-radio-card {radius_class} {active_border_class} {disabled_class} {class}",
+            class: "{card_class}",
             role: "radio",
             "aria-checked": "{is_selected}",
             tabindex: if is_disabled { "-1" } else { "0" },
@@ -321,7 +324,7 @@ pub fn RadioCard(
                     }
 
                     span {
-                        class: "sd-radio__circle {circle_selected_class}",
+                        class: "{circle_class}",
                         span { class: "sd-radio__dot" }
                     }
                 }

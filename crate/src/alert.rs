@@ -86,6 +86,47 @@ impl AlertVariant {
     }
 }
 
+/// Computes the ARIA `role` and `aria-live` attributes for an alert.
+#[must_use]
+fn alert_aria_attrs(
+    variant: AlertVariant,
+    live: bool,
+) -> (Option<&'static str>, Option<&'static str>) {
+    if !live {
+        return (None, None);
+    }
+    match variant {
+        AlertVariant::Danger | AlertVariant::Warning => (Some("alert"), Some("assertive")),
+        AlertVariant::Info | AlertVariant::Success => (Some("status"), Some("polite")),
+    }
+}
+
+/// Builds the CSS class string for the `Alert` root container.
+#[must_use]
+fn build_alert_classes(variant: AlertVariant, glow: Option<bool>, class: &str) -> String {
+    let resolved = crate::util::resolve_component_theme_with_variant(
+        "alert",
+        crate::a11y::ControlSize::Md,
+        glow,
+        class,
+        variant.glow_class(),
+        Some((variant.name(), variant.scss_class())),
+    );
+    [
+        "sd-alert",
+        resolved.base_override.as_str(),
+        resolved.variant_class.as_str(),
+        resolved.glow_class.as_str(),
+        resolved.radius_class.as_str(),
+        resolved.class_modifiers.as_str(),
+        class,
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 /// Alert notification box component with ARIA live region support and variant semantic glows.
 #[component]
 pub fn Alert(
@@ -127,51 +168,9 @@ pub fn Alert(
 
     let title_variant_class = variant.title_class();
     let icon_color_class = variant.icon_color_class();
-
-    let (base_override, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("alert", &class);
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
-    #[cfg(feature = "theme")]
-    let radius_class = theme_val.radius_scale.md();
-    #[cfg(feature = "theme")]
-    let variant_class = theme_val.resolve_variant_class("alert", variant.name(), variant.scss_class());
-    #[cfg(feature = "theme")]
-    let glow_class = if theme_val.is_component_glow_enabled("alert", glow) {
-        variant.glow_class().to_string()
-    } else {
-        String::new()
-    };
-
-    #[cfg(not(feature = "theme"))]
-    let variant_class = variant.scss_class().to_string();
-    #[cfg(not(feature = "theme"))]
-    let radius_class = "";
-    #[cfg(not(feature = "theme"))]
-    let glow_class = if glow.unwrap_or(false) {
-        variant.glow_class().to_string()
-    } else {
-        String::new()
-    };
-
+    let root_class = build_alert_classes(variant, glow, &class);
     let icon_kind = variant.icon_kind();
-    let role = if live {
-        match variant {
-            AlertVariant::Danger | AlertVariant::Warning => Some("alert"),
-            AlertVariant::Info | AlertVariant::Success => Some("status"),
-        }
-    } else {
-        None
-    };
-
-    let aria_live = if live {
-        match variant {
-            AlertVariant::Danger | AlertVariant::Warning => Some("assertive"),
-            AlertVariant::Info | AlertVariant::Success => Some("polite"),
-        }
-    } else {
-        None
-    };
+    let (role, aria_live) = alert_aria_attrs(variant, live);
 
     let prefix_text = severity_label.as_deref().unwrap_or_else(|| variant.default_prefix());
     let close_btn_label = close_label.unwrap_or_else(|| locale.close.clone());
@@ -181,7 +180,7 @@ pub fn Alert(
             role: role,
             "aria-live": aria_live,
             "aria-labelledby": if title.is_some() { Some(title_id.as_str()) } else { None },
-            class: "sd-alert {base_override} {variant_class} {glow_class} {radius_class} {class_modifiers} {class}",
+            class: "{root_class}",
             span {
                 class: "sd-alert__icon {icon_color_class}",
                 "aria-hidden": "true",

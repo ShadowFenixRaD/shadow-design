@@ -62,6 +62,31 @@ impl DeliveryStatus {
             DeliveryStatus::Failed => "Invio non riuscito",
         }
     }
+
+    #[cfg(feature = "icon")]
+    #[must_use]
+    pub fn icon_kind(&self) -> IconKind {
+        match self {
+            DeliveryStatus::Sending => IconKind::Clock,
+            DeliveryStatus::Sent => IconKind::Check,
+            DeliveryStatus::Delivered => IconKind::CheckCheck,
+            DeliveryStatus::Failed => IconKind::AlertCircle,
+        }
+    }
+}
+
+#[must_use]
+fn build_bubble_class(
+    direction: BubbleDirection,
+    base_override: &str,
+    class_modifiers: &str,
+    extra_class: &str,
+) -> String {
+    let dir_class = direction.scss_class();
+    format!("sd-chat-bubble {dir_class} {base_override} {class_modifiers} {extra_class}")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// MessageBubble component for conversations, instant messages, and P2P feeds.
@@ -75,23 +100,16 @@ pub fn MessageBubble(
     #[props(default)] class: String,
     children: Element,
 ) -> Element {
-    let dir_class = direction.scss_class();
-
-    #[cfg(feature = "theme")]
-    let theme_val = crate::theme::use_theme()();
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("chat_bubble", &class);
-    #[cfg(feature = "theme")]
-    let radius = theme_val.radius_scale.lg();
-
-    #[cfg(not(feature = "theme"))]
-    let radius = "";
+    let bubble_class = build_bubble_class(direction, &base_override, &class_modifiers, &class);
+    let container_dir_class = direction.container_class();
 
     rsx! {
         div {
-            class: "sd-chat-bubble-container {direction.container_class()}",
+            class: "sd-chat-bubble-container {container_dir_class}",
             div {
-                class: "sd-chat-bubble {dir_class} {radius} {base_override} {class_modifiers} {class}",
+                class: "{bubble_class}",
 
                 if let Some(sender) = sender_name {
                     div {
@@ -127,19 +145,15 @@ pub fn MessageBubble(
                             span {
                                 class: "sd-chat-bubble__status {delivery.scss_class()}",
                                 title: "{delivery.label()}",
-                                match delivery {
-                                    DeliveryStatus::Sending => rsx! {
-                                        Icon { kind: IconKind::Clock, size: 12 }
-                                    },
-                                    DeliveryStatus::Sent => rsx! {
-                                        Icon { kind: IconKind::Check, size: 12 }
-                                    },
-                                    DeliveryStatus::Delivered => rsx! {
-                                        Icon { kind: IconKind::CheckCheck, size: 12 }
-                                    },
-                                    DeliveryStatus::Failed => rsx! {
-                                        Icon { kind: IconKind::AlertCircle, size: 12 }
-                                    },
+                                {
+                                    #[cfg(feature = "icon")]
+                                    {
+                                        rsx! { Icon { kind: delivery.icon_kind(), size: 12 } }
+                                    }
+                                    #[cfg(not(feature = "icon"))]
+                                    {
+                                        rsx! {}
+                                    }
                                 }
                             }
                         }

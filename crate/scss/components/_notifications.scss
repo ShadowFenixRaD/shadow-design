@@ -1,151 +1,147 @@
-// ==============================================================================
-// Shadow Design — Toast & Notification Styles
-// ==============================================================================
-@use '../variables' as *;
 @use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
-.sd-notification-container {
-  position: fixed;
-  bottom: 12px;
-  right: 12px;
-  z-index: z('notification');
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(380px, calc(100vw - 24px));
-  max-width: 380px;
-  pointer-events: none;
-
-  @media (min-width: 640px) {
-    bottom: 20px;
-    right: 20px;
-  }
-}
-
-.sd-notification-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.sd-toast {
-  pointer-events: auto;
-  position: relative;
-  overflow: hidden;
-  padding: 16px 16px 16px 20px;
-  background-color: var(--sd-surface-secondary, #0e0e14);
-  border: $border-hairline;
-  border-radius: var(--sd-radius-md, $radius-md);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.85);
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-family: var(--sd-font-sans);
-  transition: all $duration-normal ease;
-  @include specular-top(0.1);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--sd-toast-accent, currentColor);
-    box-shadow: 0 0 12px var(--sd-toast-glow, transparent);
-  }
-
-  &--info {
-    --sd-toast-accent: #{$color-info};
-    --sd-toast-glow: color-mix(in srgb, var(--sd-accent) 40%, transparent);
-  }
-
-  &--success {
-    --sd-toast-accent: #{$color-success};
-    --sd-toast-glow: rgba(16, 185, 129, 0.4);
-  }
-
-  &--warning {
-    --sd-toast-accent: #{$color-warning};
-    --sd-toast-glow: rgba(245, 158, 11, 0.4);
-  }
-
-  &--danger {
-    --sd-toast-accent: #{$color-danger};
-    --sd-toast-glow: rgba(244, 63, 94, 0.4);
-  }
-
-  &--glow-info {
-    box-shadow: 0 0 24px color-mix(in srgb, var(--sd-accent) 28%, transparent), 0 16px 32px rgba(0, 0, 0, 0.85);
-  }
-
-  &--glow-success {
-    box-shadow: 0 0 24px rgba(16, 185, 129, 0.28), 0 16px 32px rgba(0, 0, 0, 0.85);
-  }
-
-  &--glow-warning {
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28), 0 16px 32px rgba(0, 0, 0, 0.85);
-  }
-
-  &--glow-danger {
-    box-shadow: 0 0 24px rgba(244, 63, 94, 0.32), 0 16px 32px rgba(0, 0, 0, 0.85);
-  }
-
-  &__icon {
-    flex-shrink: 0;
-    margin-top: 2px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    &--info { color: var(--sd-accent-strong); }
-    &--success { color: #34d399; }
-    &--warning { color: #fbbf24; }
-    &--danger { color: #fb7185; }
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
+  .sd-notification-container {
+    position: fixed;
+    bottom: var(--sd-space-3);
+    right: var(--sd-space-3);
+    z-index: z('notification');
     display: flex;
     flex-direction: column;
-    gap: 2px;
-  }
+    gap: var(--sd-space-2);
+    width: min(380px, calc(100vw - 24px));
+    max-width: 380px;
+    pointer-events: none;
 
-  &__title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--sd-text-primary, #ffffff);
-    line-height: 1.3;
-  }
-
-  &__body {
-    font-size: 0.75rem;
-    color: $zinc-300;
-    line-height: 1.5;
-  }
-
-  &__close {
-    flex-shrink: 0;
-    padding: 4px;
-    color: $zinc-500;
-    border-radius: var(--sd-radius-sm);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: -4px;
-    margin-top: -4px;
-    transition: all $duration-fast ease;
-
-    &:hover {
-      color: var(--sd-text-primary, #ffffff);
-      background-color: rgba(255, 255, 255, 0.08);
+    @media (min-width: 640px) {
+      bottom: 20px;
+      right: 20px;
     }
   }
-}
+
+  .sd-notification-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sd-space-2);
+    width: 100%;
+  }
+
+  .sd-toast {
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    padding: var(--sd-space-4) var(--sd-space-4) var(--sd-space-4) 20px;
+    background-color: var(--sd-surface-secondary);
+    border: var(--sd-border-width) solid var(--sd-border-default);
+    border-radius: var(--sd-radius-md);
+    box-shadow: var(--sd-shadow-xl);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sd-space-3);
+    font-family: var(--sd-font-sans);
+    transition: all var(--sd-duration-overlay) var(--sd-ease-out);
+    @include specular-top(0.1);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--sd-toast-accent, currentColor);
+      box-shadow: 0 0 12px var(--sd-toast-glow, transparent);
+    }
+
+    &--info {
+      --sd-toast-accent: var(--sd-status-info);
+      --sd-toast-glow: var(--sd-status-info-glow);
+    }
+
+    &--success {
+      --sd-toast-accent: var(--sd-status-success);
+      --sd-toast-glow: var(--sd-status-success-glow);
+    }
+
+    &--warning {
+      --sd-toast-accent: var(--sd-status-warning);
+      --sd-toast-glow: var(--sd-status-warning-glow);
+    }
+
+    &--danger {
+      --sd-toast-accent: var(--sd-status-danger);
+      --sd-toast-glow: var(--sd-status-danger-glow);
+    }
+
+    &--glow-info {
+      box-shadow: var(--sd-shadow-xl), 0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-status-info-glow);
+    }
+
+    &--glow-success {
+      box-shadow: var(--sd-shadow-xl), 0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-status-success-glow);
+    }
+
+    &--glow-warning {
+      box-shadow: var(--sd-shadow-xl), 0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-status-warning-glow);
+    }
+
+    &--glow-danger {
+      box-shadow: var(--sd-shadow-xl), 0 0 calc(24px * var(--sd-glow-strength, 1)) var(--sd-status-danger-glow);
+    }
+
+    &__icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      &--info    { color: var(--sd-status-info-text); }
+      &--success { color: var(--sd-status-success-text); }
+      &--warning { color: var(--sd-status-warning-text); }
+      &--danger  { color: var(--sd-status-danger-text); }
+    }
+
+    &__content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    &__title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--sd-text-primary);
+      line-height: 1.3;
+    }
+
+    &__body {
+      font-size: 0.75rem;
+      color: var(--sd-text-secondary);
+      line-height: 1.5;
+    }
+
+    &__close {
+      flex-shrink: 0;
+      padding: var(--sd-space-1);
+      color: var(--sd-text-muted);
+      border-radius: var(--sd-radius-sm);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: -4px;
+      margin-top: -4px;
+      transition: all var(--sd-duration-micro) var(--sd-ease-out);
+
+      &:hover {
+        color: var(--sd-text-primary);
+        background-color: var(--sd-surface-hover);
+      }
+    }
+  }
 }
