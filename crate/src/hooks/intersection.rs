@@ -16,8 +16,10 @@ fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> 
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Retry a few times if the element is not mounted yet, so the observer
+        // never silently fails to register.
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_io=window._sd_io||{{}};if(window._sd_io[k])window._sd_io[k].disconnect();const el=document.getElementById(\"{el_id_clone}\");if(!el)return;const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;}})();"
+            "(function(){{const k=\"{key_for_effect}\";window._sd_io=window._sd_io||{{}};if(window._sd_io[k]){{window._sd_io[k].disconnect();delete window._sd_io[k];}}let tries=0;function tryObserve(){{const el=document.getElementById(\"{el_id_clone}\");if(!el){{if(++tries<20)requestAnimationFrame(tryObserve);return;}}const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;}}tryObserve();}})();"
         );
 
         spawn(async move {

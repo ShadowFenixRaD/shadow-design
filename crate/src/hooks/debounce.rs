@@ -58,6 +58,10 @@ pub fn use_throttle<T: Clone + PartialEq + 'static>(
                         throttled.set(v);
                     } else {
                         cd.store(false, Ordering::Relaxed);
+                        // Final flush: a value may have been stored after the last take.
+                        if let Some(v) = tr.lock().ok().and_then(|mut g| g.take()) {
+                            throttled.set(v);
+                        }
                         break;
                     }
                 }

@@ -18,6 +18,7 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
         let mut alt = false;
         let mut meta = false;
         let mut key_name = String::new();
+        let mut wildcard_key = false;
 
         for part in shortcut_str.split('+').map(str::trim) {
             match part.to_lowercase().as_str() {
@@ -25,12 +26,23 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
                 "shift" => shift = true,
                 "alt" => alt = true,
                 "cmd" | "meta" | "win" => meta = true,
+                "plus" => key_name.push('+'),
+                "" => wildcard_key = true,
                 k => key_name = k.to_string(),
             }
         }
 
+        // A trailing "+" (e.g. "Ctrl++") only matches when the key itself is "+";
+        // the JS wildcard path (l === "") is reserved for modifier-only shortcuts.
+        let js_key_match = if wildcard_key && key_name.is_empty() {
+            "(p===l||l===\"\".toLowerCase())"
+        } else if !key_name.is_empty() {
+            "(p===l)"
+        } else {
+            "(p===\"\")"
+        };
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l=\"{key_name}\".toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&(p===l||l===\"\")){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();"
+            "(function(){{const k=\"{key_for_effect}\";window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l=\"{key_name}\".toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&{js_key_match}){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();"
         );
 
         spawn(async move {
