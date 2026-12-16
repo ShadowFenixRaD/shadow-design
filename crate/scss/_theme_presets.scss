@@ -35,7 +35,7 @@
     --sd-glow-strength: 0.5;
   }
 
-  [data-sd-color-scheme="light"] {
+  [data-sd-color-scheme="light"][data-theme="shadow"] {
     --sd-primary-color: #7c3aed;
     --sd-accent: #7c3aed;
     --sd-accent-default: #7c3aed;
