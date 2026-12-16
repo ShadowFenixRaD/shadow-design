@@ -1,3 +1,6 @@
+// `unreachable_code` fires from the dioxus `Routable` derive macro expansion (upstream issue).
+#![allow(unreachable_code)]
+
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 pub use shadow_design::VERSION;
