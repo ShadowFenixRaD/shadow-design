@@ -35,7 +35,7 @@ pub fn AreaChart(
     let x_step = m.x_step(n);
 
     // Compute scales and coordinates (Stacked or Normal)
-    let (series_renders, max_val_used) = if stacked {
+    let (series_renders, min_val, range) = if stacked {
         let mut max_sum = 1.0f64;
         for pt in &data {
             let sum: f64 = active_series.iter().filter_map(|(_, s)| pt.get(&s.name)).sum();
@@ -69,9 +69,10 @@ pub fn AreaChart(
             renders.push((orig_idx, color, top_coords, bottom_coords));
         }
 
-        (renders, max_sum)
+        (renders, 0.0, max_sum)
     } else {
-        let (min_val, max_val) = compute_min_max(&data, &series);
+        let active_refs: Vec<&ChartSeries> = active_series.iter().map(|&(_, s)| s).collect();
+        let (min_val, max_val) = compute_min_max(&data, &active_refs);
         let range = safe_range(min_val, max_val);
 
         let renders = active_series
@@ -93,8 +94,11 @@ pub fn AreaChart(
             })
             .collect();
 
-        (renders, max_val)
+        (renders, min_val, range)
     };
+
+    // Value rendered at the top of the plot (y = pad_top), used for the axis top tick.
+    let top_of_scale = min_val + range;
 
     let tooltip_data = if with_tooltip {
         hover_index().and_then(|idx| {
@@ -149,7 +153,7 @@ pub fn AreaChart(
         .map(|(i, pt)| ChartAxisTick::new(m.point_x(i, x_step), m.baseline_y + 20.0, pt.label.clone()))
         .collect();
     ticks.push(
-        ChartAxisTick::new(m.pad_left - 8.0, m.pad_top + 6.0, format!("{max_val_used:.0}"))
+        ChartAxisTick::new(m.pad_left - 8.0, m.pad_top + 6.0, format!("{top_of_scale:.0}"))
             .with_anchor("end")
             .with_fill("rgba(255, 255, 255, 0.40)")
             .with_font_size("10"),

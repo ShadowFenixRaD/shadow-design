@@ -178,6 +178,7 @@ pub fn PieChart(
                             key: "slice-{idx}",
                             d: "{path_d}",
                             fill: "{color}",
+                            fill_rule: "evenodd",
                             stroke: if is_hovered { "#ffffff" } else { "#09090b" },
                             stroke_width: if is_hovered { "2.5" } else { "{stroke_width}" },
                             opacity: if hover_index().is_some() && !is_hovered { "0.6" } else { "1.0" },

@@ -29,7 +29,8 @@ pub fn LineChart(
     let m = ChartPlotMetrics::cartesian();
     let active_series = filter_active_series(&series, &hidden_series());
 
-    let (min_val, max_val) = compute_min_max(&data, &series);
+    let active_refs: Vec<&ChartSeries> = active_series.iter().map(|&(_, s)| s).collect();
+    let (min_val, max_val) = compute_min_max(&data, &active_refs);
     let range = safe_range(min_val, max_val);
 
     let n = data.len();

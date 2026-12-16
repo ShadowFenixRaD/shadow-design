@@ -132,7 +132,7 @@ pub fn get_series_color(index: usize, custom: Option<&str>) -> String {
 
 /// Computes the min and max bounds of a series of optional values.
 #[must_use]
-pub fn compute_min_max(points: &[ChartDataPoint], series: &[ChartSeries]) -> (f64, f64) {
+pub fn compute_min_max(points: &[ChartDataPoint], series: &[&ChartSeries]) -> (f64, f64) {
     let mut min_val = 0.0f64;
     let mut max_val = 1.0f64;
     let mut initialized = false;

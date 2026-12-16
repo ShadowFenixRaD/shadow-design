@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use super::primitives::{
-    generate_svg_area_path, generate_svg_path, safe_range, ChartContainer, ChartGradient,
+    generate_svg_area_path, generate_svg_path, ChartContainer, ChartGradient,
     ChartGradientDefs, ChartTooltip, CurveType,
 };
 
@@ -39,7 +39,8 @@ pub fn Sparkline(
 
     let min_val = data.iter().copied().fold(f64::INFINITY, f64::min);
     let max_val = data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let range = safe_range(min_val, max_val);
+    // Normalize to [0, 1] even for flat ranges so `range` can never be 0 or NaN.
+    let range = (max_val - min_val).max(f64::EPSILON);
 
     let w = width as f64;
     let h = height as f64;
