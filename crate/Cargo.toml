@@ -280,7 +280,6 @@ chart-heatmap = ["chart_heatmap"]
 # Epic #11: Rich Content, Media & Document Cards
 rich_text = ["icon"]
 rich-text = ["rich_text"]
-rich-text-editor = ["rich_text"]
 document_card = ["avatar", "icon"]
 document-card = ["document_card"]
 masonry = ["icon"]
