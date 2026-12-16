@@ -227,6 +227,14 @@
       }
     }
 
+    &--open > &__item {
+      color: var(--sd-text-primary);
+
+      & > .sd-nav-link__icon {
+        color: var(--sd-accent-strong);
+      }
+    }
+
     &--disabled {
       opacity: 0.35;
       pointer-events: none;
