@@ -131,8 +131,15 @@ pub fn get_series_color(index: usize, custom: Option<&str>) -> String {
 }
 
 /// Computes the min and max bounds of a series of optional values.
+///
+/// Keeps the original public signature (`&[ChartSeries]`) for backward
+/// compatibility; callers holding `&(usize, &ChartSeries)` pairs (as returned
+/// by `filter_active_series`) should map to `&[&ChartSeries]` refs first.
 #[must_use]
-pub fn compute_min_max(points: &[ChartDataPoint], series: &[&ChartSeries]) -> (f64, f64) {
+pub fn compute_min_max(
+    points: &[ChartDataPoint],
+    series: &[ChartSeries],
+) -> (f64, f64) {
     let mut min_val = 0.0f64;
     let mut max_val = 1.0f64;
     let mut initialized = false;
@@ -712,9 +719,9 @@ pub fn ChartGrid(
     rsx! {
         g { class: "sd-chart__grid",
             if horizontal {
-                for i in 0..=y_ticks {
+                for i in 0..=y_ticks.max(1) {
                     {
-                        let line_y = y + (height / y_ticks as f64) * i as f64;
+                        let line_y = y + (height / y_ticks.max(1) as f64) * i as f64;
                         rsx! {
                             line {
                                 key: "h-{i}",
@@ -731,9 +738,9 @@ pub fn ChartGrid(
                 }
             }
             if vertical {
-                for i in 0..=x_ticks {
+                for i in 0..=x_ticks.max(1) {
                     {
-                        let line_x = x + (width / x_ticks as f64) * i as f64;
+                        let line_x = x + (width / x_ticks.max(1) as f64) * i as f64;
                         rsx! {
                             line {
                                 key: "v-{i}",

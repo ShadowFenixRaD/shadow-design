@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use super::js_string;
+
 /// Registers a keyboard shortcut (e.g. "Ctrl+K", "Escape", "Shift+Enter", "Alt+S")
 /// and invokes the provided callback when triggered.
 pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 'static) {
@@ -18,31 +20,47 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
         let mut alt = false;
         let mut meta = false;
         let mut key_name = String::new();
-        let mut wildcard_key = false;
+        let mut literal_plus = false;
 
-        for part in shortcut_str.split('+').map(str::trim) {
+        // Split on '+' but keep a trailing empty part so "Ctrl++" yields
+        // ["Ctrl", "", ""] instead of losing the final "+".
+        let mut parts = shortcut_str.split('+').map(str::trim).peekable();
+        while let Some(part) = parts.next() {
             match part.to_lowercase().as_str() {
                 "ctrl" | "control" => ctrl = true,
                 "shift" => shift = true,
                 "alt" => alt = true,
                 "cmd" | "meta" | "win" => meta = true,
                 "plus" => key_name.push('+'),
-                "" => wildcard_key = true,
+                "" => {
+                    // Empty segment: a literal "+" only when another "+" follows
+                    // (i.e. "Ctrl++"); otherwise it is a wildcard slot.
+                    if parts.peek().is_some() {
+                        literal_plus = true;
+                    }
+                }
                 k => key_name = k.to_string(),
             }
         }
 
-        // A trailing "+" (e.g. "Ctrl++") only matches when the key itself is "+";
-        // the JS wildcard path (l === "") is reserved for modifier-only shortcuts.
-        let js_key_match = if wildcard_key && key_name.is_empty() {
-            "(p===l||l===\"\".toLowerCase())"
+        // "Ctrl++" matches only when the pressed key itself is "+"; a bare
+        // modifier shortcut (e.g. "Ctrl") stays a wildcard that matches any key.
+        let single_char_key = key_name.chars().count() <= 1;
+        let js_key_match = if literal_plus {
+            "(p===\"+\")".to_string()
         } else if !key_name.is_empty() {
-            "(p===l)"
+            if single_char_key {
+                "(p===l||p.toUpperCase()===l.toUpperCase())".to_string()
+            } else {
+                "(p===l)".to_string()
+            }
         } else {
-            "(p===\"\")"
+            "(true)".to_string()
         };
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l=\"{key_name}\".toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&{js_key_match}){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();"
+            "(function(){{const k={key_js};window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l={key_name_js}.toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&{js_key_match}){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();",
+            key_js = js_string(&key_for_effect),
+            key_name_js = js_string(&key_name),
         );
 
         spawn(async move {
@@ -56,7 +74,8 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
     let key_for_drop = listener_key;
     use_drop(move || {
         let _ = document::eval(&format!(
-            "if(window._sd_hk&&window._sd_hk[\"{key_for_drop}\"]){{window.removeEventListener(\"keydown\",window._sd_hk[\"{key_for_drop}\"]);delete window._sd_hk[\"{key_for_drop}\"];}}"
+            "if(window._sd_hk&&window._sd_hk[{key_js}]){{window.removeEventListener(\"keydown\",window._sd_hk[{key_js}]);delete window._sd_hk[{key_js}];}}",
+            key_js = js_string(&key_for_drop),
         ));
     });
 }

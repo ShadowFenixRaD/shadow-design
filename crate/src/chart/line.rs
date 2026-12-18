@@ -29,25 +29,26 @@ pub fn LineChart(
     let m = ChartPlotMetrics::cartesian();
     let active_series = filter_active_series(&series, &hidden_series());
 
-    let active_refs: Vec<&ChartSeries> = active_series.iter().map(|&(_, s)| s).collect();
-    let (min_val, max_val) = compute_min_max(&data, &active_refs);
+    let active_series_refs: Vec<ChartSeries> = active_series.iter().map(|&(_, s)| (*s).clone()).collect();
+    let (min_val, max_val) = compute_min_max(&data, &active_series_refs);
     let range = safe_range(min_val, max_val);
 
     let n = data.len();
     let x_step = m.x_step(n);
 
-    // Coordinate segments for each series
-    let series_lines: Vec<(String, bool, Vec<Vec<(f64, f64)>>)> = active_series
+    // Coordinate segments for each series (points keep their original data index
+    // so hover highlighting works when segments are split by null values).
+    let series_lines: Vec<(String, bool, Vec<Vec<(usize, f64, f64)>>)> = active_series
         .iter()
         .map(|&(orig_idx, s)| {
             let color = get_series_color(orig_idx, s.color.as_deref());
-            let mut segments: Vec<Vec<(f64, f64)>> = Vec::new();
-            let mut current_segment: Vec<(f64, f64)> = Vec::new();
+            let mut segments: Vec<Vec<(usize, f64, f64)>> = Vec::new();
+            let mut current_segment: Vec<(usize, f64, f64)> = Vec::new();
 
             for (i, pt) in data.iter().enumerate() {
                 let cx = m.point_x(i, x_step);
                 if let Some(v) = pt.get(&s.name) {
-                    current_segment.push((cx, m.value_y(v, min_val, range)));
+                    current_segment.push((i, cx, m.value_y(v, min_val, range)));
                 } else if !connect_nulls && !current_segment.is_empty() {
                     segments.push(std::mem::take(&mut current_segment));
                 }
@@ -81,11 +82,11 @@ pub fn LineChart(
             .iter()
             .flat_map(|(color, _, segments)| {
                 segments.iter().flat_map(|seg| {
-                    seg.iter().enumerate().map(|(pt_idx, &(cx, cy))| ChartDot {
+                    seg.iter().map(|&(data_idx, cx, cy)| ChartDot {
                         x: cx,
                         y: cy,
                         color: color.clone(),
-                        index: pt_idx,
+                        index: data_idx,
                     })
                 })
             })
@@ -116,7 +117,8 @@ pub fn LineChart(
             for (line_idx, (color, dashed, segments)) in series_lines.iter().enumerate() {
                 for (seg_idx, seg) in segments.iter().enumerate() {
                     {
-                        let path_d = generate_svg_path(seg, curve_type);
+                        let path_d =
+                            generate_svg_path(&seg.iter().map(|&(_, x, y)| (x, y)).collect::<Vec<_>>(), curve_type);
                         rsx! {
                             path {
                                 key: "line-{line_idx}-{seg_idx}",
