@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "crate/tests/rich_text_tests.rs": {
-    "mtime": 1797242960.1554058,
-    "seen": 1797615099.3599687,
-    "ast_hash": "c93a40738105cd033e00bbdae4822dca",
+    "mtime": 1797616222.497221,
+    "seen": 1797616332.7596326,
+    "ast_hash": "d39edeb891611824486e0c26b664b313",
     "semantic_hash": ""
   },
   ".agents/rules/ai_coding_agent.md": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "crate/src/rich_text/editor.rs": {
-    "mtime": 1797242960.1454058,
-    "seen": 1797615099.3597217,
-    "ast_hash": "507b98be478d887dceb3951dbc9a3669",
+    "mtime": 1797616250.2429302,
+    "seen": 1797616332.7593496,
+    "ast_hash": "d23a6c7f0824bd273f92577574c54771",
     "semantic_hash": ""
   },
   "crate/src/rich_text/html.rs": {
@@ -1626,9 +1626,9 @@
     "semantic_hash": ""
   },
   "crate/src/rich_text/logic.rs": {
-    "mtime": 1797242960.1454058,
-    "seen": 1797615099.359731,
-    "ast_hash": "33a471f23b517e528b1919a4b6678e31",
+    "mtime": 1797616250.2249305,
+    "seen": 1797616332.7593606,
+    "ast_hash": "f682436d686a30eccc1df4e7f0976fa4",
     "semantic_hash": ""
   },
   "crate/src/rich_text/markdown.rs": {
@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "crate/src/rich_text/types.rs": {
-    "mtime": 1797242960.1454058,
-    "seen": 1797615099.359748,
-    "ast_hash": "03d516973b66b1230e9f05d1d64d6220",
+    "mtime": 1797616204.0534143,
+    "seen": 1797616332.759379,
+    "ast_hash": "a7b36b5350fde602b72bd57c6026aca2",
     "semantic_hash": ""
   },
   "crate/src/select/combobox.rs": {
