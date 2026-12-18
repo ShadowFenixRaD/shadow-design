@@ -201,8 +201,6 @@
     }
   }
 
-  // Supporto Prefers-Reduced-Motion (A11Y-15) — le demo con .sd-motion-demo rimangono sempre attive
-  
 // Bounce & Pulse Utilities
 @keyframes sd-bounce {
   0%, 100% {
@@ -229,39 +227,39 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in:not(.sd-motion-demo),
-    .animate-slide-in-right:not(.sd-motion-demo),
-    .animate-slide-in-left:not(.sd-motion-demo),
-    .animate-slide-in-bottom:not(.sd-motion-demo),
-    .animate-slide-in-top:not(.sd-motion-demo),
-    .animate-scale-in:not(.sd-motion-demo),
-    .animate-modal-enter:not(.sd-motion-demo),
-    .animate-toast-enter:not(.sd-motion-demo),
-    .animate-toast-exit:not(.sd-motion-demo),
-    .animate-dropdown-enter:not(.sd-motion-demo),
-    .animate-drawer-left:not(.sd-motion-demo),
-    .animate-drawer-right:not(.sd-motion-demo),
-    .animate-drawer-slide-left:not(.sd-motion-demo),
-    .animate-drawer-slide-right:not(.sd-motion-demo),
-    .animate-tactile-press:not(.sd-motion-demo),
-    .sd-tab-panel:not(.sd-motion-demo) {
+    .animate-fade-in,
+    .animate-slide-in-right,
+    .animate-slide-in-left,
+    .animate-slide-in-bottom,
+    .animate-slide-in-top,
+    .animate-scale-in,
+    .animate-modal-enter,
+    .animate-toast-enter,
+    .animate-toast-exit,
+    .animate-dropdown-enter,
+    .animate-drawer-left,
+    .animate-drawer-right,
+    .animate-drawer-slide-left,
+    .animate-drawer-slide-right,
+    .animate-tactile-press,
+    .sd-tab-panel {
       animation-duration: 1ms !important;
       animation-iteration-count: 1 !important;
     }
 
-    .animate-bounce:not(.sd-motion-demo),
-    .animate-pulse:not(.sd-motion-demo),
-    .animate-pulse-glow:not(.sd-motion-demo),
-    .sd-badge__dot-ping:not(.sd-motion-demo) {
+    .animate-bounce,
+    .animate-pulse,
+    .animate-pulse-glow,
+    .sd-badge__dot-ping {
       animation: none !important;
     }
 
-    .animate-spin:not(.sd-motion-demo) {
+    .animate-spin {
       animation-duration: 1.5s !important;
     }
 
-    .tactile-press:active:not(.sd-motion-demo),
-    .sd-card--interactive:hover:not(.sd-motion-demo) {
+    .tactile-press:active,
+    .sd-card--interactive:hover {
       transform: none !important;
     }
 
