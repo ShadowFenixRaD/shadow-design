@@ -144,6 +144,25 @@ $typography-scale: (
     --sd-status-danger-border: rgba(244, 63, 94, 0.36);
     --sd-status-danger-glow: rgba(244, 63, 94, 0.32);
 
+    --sd-status-cyan: #06b6d4;
+    --sd-status-cyan-text: #67e8f9;
+    --sd-status-cyan-bg: rgba(6, 182, 212, 0.12);
+    --sd-status-cyan-border: rgba(6, 182, 212, 0.36);
+    --sd-status-cyan-glow: rgba(6, 182, 212, 0.32);
+
+    // Code Syntax Highlighting Tokens
+    --sd-code-fn: #60a5fa;
+    --sd-code-type: #38bdf8;
+    --sd-code-number: #fb923c;
+
+    // Scrollbar & Specular Utilities (theme-aware)
+    --sd-scrollbar-thumb: rgba(255, 255, 255, 0.2);
+    --sd-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+    --sd-specular-top: rgba(255, 255, 255, 0.15);
+    --sd-glow-crimson: rgba(255, 23, 68, 0.45);
+    --sd-glow-cyan: rgba(0, 240, 255, 0.45);
+    --sd-glow-emerald: rgba(0, 255, 157, 0.45);
+
     // Interactive Focus Ring
     --sd-focus-ring-width: 2px;
     --sd-focus-ring-offset: 2px;
@@ -207,6 +226,25 @@ $typography-scale: (
     --sd-status-danger-bg: rgba(190, 18, 60, 0.08);
     --sd-status-danger-border: rgba(190, 18, 60, 0.28);
     --sd-status-danger-glow: rgba(190, 18, 60, 0.20);
+
+    --sd-status-cyan: #0e7490;
+    --sd-status-cyan-text: #155e75;
+    --sd-status-cyan-bg: rgba(14, 116, 144, 0.08);
+    --sd-status-cyan-border: rgba(14, 116, 144, 0.28);
+    --sd-status-cyan-glow: rgba(14, 116, 144, 0.20);
+
+    // Code Syntax Highlighting Tokens (Light)
+    --sd-code-fn: #1d4ed8;
+    --sd-code-type: #0e7490;
+    --sd-code-number: #c2410c;
+
+    // Scrollbar & Specular Utilities (Light)
+    --sd-scrollbar-thumb: rgba(9, 9, 11, 0.24);
+    --sd-scrollbar-thumb-hover: rgba(9, 9, 11, 0.4);
+    --sd-specular-top: rgba(9, 9, 11, 0.08);
+    --sd-glow-crimson: rgba(190, 18, 60, 0.3);
+    --sd-glow-cyan: rgba(14, 116, 144, 0.3);
+    --sd-glow-emerald: rgba(4, 120, 87, 0.3);
 
     // Light Mode adaptive utility overrides
     .text-white,

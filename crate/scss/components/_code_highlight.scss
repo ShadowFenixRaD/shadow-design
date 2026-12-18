@@ -99,11 +99,11 @@
 
   .sd-token {
     &-keyword  { color: var(--sd-accent-strong); font-weight: 500; }
-    &-fn       { color: #60a5fa; }
-    &-type     { color: #38bdf8; }
+    &-fn       { color: var(--sd-code-fn); }
+    &-type     { color: var(--sd-code-type); }
     &-string   { color: var(--sd-status-success-text); }
     &-comment  { color: var(--sd-text-muted); font-style: italic; }
-    &-number   { color: #fb923c; }
+    &-number   { color: var(--sd-code-number); }
     &-operator,
     &-plain    { color: var(--sd-text-primary); }
   }

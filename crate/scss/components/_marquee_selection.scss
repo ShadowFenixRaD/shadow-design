@@ -16,4 +16,12 @@
     border-radius: var(--sd-radius-xs);
     box-shadow: 0 0 calc(14px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
   }
+
+  // Applied by the inline JS engine to [data-marquee-item] children that
+  // intersect the lasso; gives selection a visible default state.
+  [data-marquee-item].sd-marquee-item--selected {
+    outline: var(--sd-border-width) solid var(--sd-accent);
+    outline-offset: -1px;
+    box-shadow: 0 0 calc(10px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
+  }
 }

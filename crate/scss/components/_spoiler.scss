@@ -46,13 +46,6 @@
       }
     }
 
-    &--collapsed {
-      .sd-spoiler__content {
-        opacity: 1;
-        pointer-events: auto;
-      }
-    }
-
     &--expanded .sd-spoiler__overlay {
       display: none;
     }
