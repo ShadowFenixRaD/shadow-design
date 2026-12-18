@@ -39,11 +39,12 @@ macro_rules! define_icon {
                 IconPack::Icons => {
                     #[cfg(feature = "pack-icons")]
                     {
+                        let icon_ty = ::icons::IconType::$icons_ty;
                         return rsx! {
                             span {
                                 class: "shrink-0 inline-flex items-center justify-center {class}",
                                 style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
-                                ::icons::DioxusIcon { icon: ::icons::IconType::$icons_ty }
+                                ::icons::DioxusIcon { icon: icon_ty }
                             }
                         };
                     }
@@ -166,14 +167,14 @@ define_icon!(FileIcon, ::dioxus_icons_phosphor::regular::File, File, File);
 define_icon!(FileTextIcon, ::dioxus_icons_phosphor::regular::FileText, CircleQuestionMark, CircleQuestionMark);
 define_icon!(EditIcon, ::dioxus_icons_phosphor::regular::PencilSimple, Pencil, Pencil);
 define_icon!(FilterIcon, ::dioxus_icons_phosphor::regular::Funnel, CircleQuestionMark, CircleQuestionMark);
-define_icon!(SlidersIcon, ::dioxus_icons_phosphor::regular::Sliders, CircleQuestionMark, CircleQuestionMark);
+define_icon!(SlidersIcon, ::dioxus_icons_phosphor::regular::Sliders, SlidersHorizontal, CircleQuestionMark);
 define_icon!(ToggleRightIcon, ::dioxus_icons_phosphor::regular::ToggleRight, CircleQuestionMark, CircleQuestionMark);
 define_icon!(SquareIcon, ::dioxus_icons_phosphor::regular::Square, CircleQuestionMark, CircleQuestionMark);
 define_icon!(GridIcon, ::dioxus_icons_phosphor::regular::SquaresFour, CircleQuestionMark, CircleQuestionMark);
-define_icon!(ColumnsIcon, ::dioxus_icons_phosphor::regular::Columns, CircleQuestionMark, CircleQuestionMark);
+define_icon!(ColumnsIcon, ::dioxus_icons_phosphor::regular::Columns, Columns2, CircleQuestionMark);
 define_icon!(LayoutIcon, ::dioxus_icons_phosphor::regular::Layout, CircleQuestionMark, CircleQuestionMark);
-define_icon!(Maximize2Icon, ::dioxus_icons_phosphor::regular::ArrowsOut, CircleQuestionMark, CircleQuestionMark);
-define_icon!(Minimize2Icon, ::dioxus_icons_phosphor::regular::ArrowsIn, CircleQuestionMark, CircleQuestionMark);
+define_icon!(Maximize2Icon, ::dioxus_icons_phosphor::regular::ArrowsOut, Maximize2, CircleQuestionMark);
+define_icon!(Minimize2Icon, ::dioxus_icons_phosphor::regular::ArrowsIn, Minimize2, CircleQuestionMark);
 define_icon!(ArrowUpIcon, ::dioxus_icons_phosphor::regular::ArrowUp, ArrowUp, ArrowUp);
 define_icon!(ArrowDownIcon, ::dioxus_icons_phosphor::regular::ArrowDown, ArrowDown, ArrowDown);
 define_icon!(ArrowLeftIcon, ::dioxus_icons_phosphor::regular::ArrowLeft, ArrowLeft, ArrowLeft);
