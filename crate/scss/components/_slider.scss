@@ -126,7 +126,7 @@
     top: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    z-index: 5;
+    z-index: z('local-overlay');
     display: inline-flex;
     align-items: center;
     justify-content: center;

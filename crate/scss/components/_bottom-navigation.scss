@@ -100,7 +100,7 @@
       transform: scale(0.8);
       transform-origin: top right;
       pointer-events: none;
-      z-index: 2;
+      z-index: z('local-raised');
     }
 
     &__active-pill {

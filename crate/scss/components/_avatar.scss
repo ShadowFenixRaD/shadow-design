@@ -1,4 +1,5 @@
 // Shadow Design — Avatar & AvatarGroup Styles
+@use '../zindex' as *;
 
 @layer sd-components {
   @keyframes sd-pulse-p2p {
@@ -103,7 +104,7 @@
       border-radius: var(--sd-radius-full);
       border-style: solid;
       border-color: var(--sd-surface-void);
-      z-index: 2;
+      z-index: z('local-raised');
 
       &--online {
         background-color: var(--sd-status-success);
@@ -139,7 +140,7 @@
       }
 
       &:hover {
-        z-index: 5;
+        z-index: z('local-overlay');
         transform: translateY(-2px);
       }
     }
