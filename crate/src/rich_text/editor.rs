@@ -21,6 +21,8 @@ pub fn RichTextEditor(
     #[props(default = true)] sticky_toolbar: bool,
     #[props(default = true)] show_toolbar: bool,
     #[props(default)] toolbar: Option<Element>,
+    /// Initial editing mode only: this prop is read once at mount and does not
+    /// react to later changes. Switch modes via the toolbar mode switcher.
     #[props(default)] mode: Option<RichTextMode>,
     #[props(default)] min_height: Option<String>,
     #[props(default)] on_change: Option<EventHandler<String>>,

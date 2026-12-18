@@ -170,7 +170,7 @@ pub(crate) fn wysiwyg_query_formats_script() -> String {
 
 pub(crate) fn wysiwyg_read_state_script() -> String {
     format!(
-        "{JS_ACTIVE_FORMATS_HELPER}const e=document.getElementById(await dioxus.recv());return e?[e.innerHTML||\"\",queryActiveFormats(e)]:[\"\",\"\"];"
+        "{JS_ACTIVE_FORMATS_HELPER}const e=document.getElementById(await dioxus.recv());if(e&&!e.innerHTML.replace(/<br\\s*\\/?>/gi,'').trim())e.innerHTML='';return e?[e.innerHTML||\"\",queryActiveFormats(e)]:[\"\",\"\"];"
     )
 }
 
