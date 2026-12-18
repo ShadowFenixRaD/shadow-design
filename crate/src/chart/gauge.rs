@@ -34,10 +34,15 @@ pub fn GaugeChart(
 
     let resolved_color = color.unwrap_or_else(|| {
         let mut chosen = "#a855f7".to_string();
+        // Pick the color of the highest matching threshold regardless of input order.
+        let mut best: Option<(f64, &str)> = None;
         for (thresh, col) in &thresholds {
-            if clamped_val >= *thresh {
-                chosen = col.clone();
+            if clamped_val >= *thresh && best.is_none_or(|(b, _)| *thresh >= b) {
+                best = Some((*thresh, col.as_str()));
             }
+        }
+        if let Some((_, col)) = best {
+            chosen = col.to_string();
         }
         chosen
     });
