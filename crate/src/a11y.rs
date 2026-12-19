@@ -48,7 +48,14 @@ pub fn AriaHeading(
 ) -> Element {
     let id_attr = id.as_deref();
     if let Some(raw_lvl) = level {
-        let lvl = raw_lvl.clamp(1, 6);
+        let raw = i32::from(raw_lvl);
+        let lvl = if raw < 1 {
+            1
+        } else if raw > 6 {
+            6
+        } else {
+            raw as u8
+        };
         rsx! {
             div {
                 id: id_attr,
@@ -67,6 +74,55 @@ pub fn AriaHeading(
             }
         }
     }
+}
+
+/// Manages focus restoration for modal overlays (A11Y-04).
+///
+/// Call from a component that stays mounted while `is_open` toggles.
+/// While the overlay is closed, the currently focused element (typically the
+/// opener that is about to open it) is remembered in a `window`-scoped slot
+/// keyed by a per-overlay token; when the overlay closes, focus is restored
+/// to that element. `HTMLElement.focus()` is a synchronous DOM API invoked
+/// inside `document::eval`, so no signal guard is ever held across an `.await`.
+pub fn use_focus_restore(is_open: Signal<bool>, restore_key: String) {
+    let mut saved = use_signal(String::new);
+
+    // Snapshot: while closed, remember the opener (the element focused at
+    // the moment the overlay is not open) keyed per overlay instance.
+    use_effect(move || {
+        if !*is_open.read() {
+            saved.set(restore_key.clone());
+            let key = restore_key.clone();
+            let _ = document::eval(&format!(
+                r#"
+                window.__sdFocusRestore = window.__sdFocusRestore || {{}};
+                window.__sdFocusRestore[{key:?}] = document.activeElement || null;
+                "#
+            ));
+        }
+    });
+
+    // Restore: when the overlay closes, refocus the saved element once.
+    use_effect(move || {
+        if *is_open.read() {
+            return;
+        }
+        let key = saved.read().clone();
+        if key.is_empty() {
+            return;
+        }
+        saved.set(String::new());
+        let _ = document::eval(&format!(
+            r#"
+            const map = window.__sdFocusRestore;
+            if (map) {{
+                const el = map[{key:?}];
+                if (el && el.focus) el.focus();
+                delete map[{key:?}];
+            }}
+            "#
+        ));
+    });
 }
 
 /// Manages body scroll locking with reference counting to support multiple simultaneous overlays.

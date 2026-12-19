@@ -276,8 +276,17 @@ pub(crate) fn select_option_class(selected: bool, disabled: bool, active: bool) 
 }
 
 #[must_use]
-pub(crate) fn select_menu_class(anim_class: &str, radius_class: &str) -> String {
-    join_classes(&["sd-select-menu", anim_class, radius_class])
+pub(crate) fn select_menu_class(
+    anim_class: &str,
+    radius_class: &str,
+    glow_active: bool,
+) -> String {
+    let glow_cls = if glow_active {
+        "sd-select-menu--glow"
+    } else {
+        ""
+    };
+    join_classes(&["sd-select-menu", anim_class, radius_class, glow_cls])
 }
 
 #[must_use]

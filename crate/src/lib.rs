@@ -71,13 +71,9 @@
 //! - **CSS Preflight Reset**: Normalizes browser default styles (`button`, `input`, `select`, etc.) to eliminate native browser artifacts.
 //! - **Pure-Black Void & `--sd-*` Design Tokens**: Anchored on a `#000000` pure-black void (`--sd-surface-void`) with layered optical depth (`--sd-surface-primary..tertiary`) and self-contained `--sd-*` CSS custom properties for accents, text, borders, shadows, and status ramps.
 //! - **Elevation Layers & Z-Index Stack**: Mathematically sound z-index scale (`_zindex.scss`) preventing dropdown, modal, drawer, or tooltip clipping.
-//! - **6 Built-in Theme Presets**: Design tokens and runtime presets via `Theme`:
-//!   - `Theme::shadow()` (`Ultraviolet Shadow`, Default): Pure-black `#000000` void (`--sd-surface-void`) with ultraviolet purple accents and specular highlights.
-//!   - `Theme::obsidian()` (`Obsidian Titanium`): Strict monochrome silver and titanium finish.
-//!   - `Theme::crimson()` (`Crimson Phoenix`): Deep black with vibrant phoenix crimson glow.
-//!   - `Theme::cyan()` (`Cyber Cyan`): High-contrast electric cyan aesthetic.
-//!   - `Theme::emerald()` (`Emerald Matrix`): Crisp emerald green telemetry style.
-//!   - `Theme::cartoon()` (`Cartoon`): High-contrast neo-brutalist aesthetic with crisp borders and hard block shadows.
+//! - **Built-in Theme Presets**: Design tokens and runtime theming via `ThemeProvider` / `ThemeState`:
+//!   - `ThemeState::shadow()` (`Ultraviolet Shadow`, Default): Pure-black `#000000` void (`--sd-surface-void`) with ultraviolet purple accents and specular highlights.
+//!   - `ThemeState::dynamic(DynamicTheme)`: Programmatic theming — compose tokens with `DynamicTheme::builder()` and apply at runtime via `ThemeProvider { theme: .. }` or `ThemeManager::apply`.
 //! - **Micro-Interactions**: Tactile button press feedback, smooth hover states, and ambient glow matrix.
 //! - **Keyframe Animations**: Smooth slide-in toast notifications, dialog zoom scaling, accordion unrolls, and indeterminate loaders.
 //!

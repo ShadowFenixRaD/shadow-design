@@ -40,6 +40,9 @@ pub fn Drawer(
     /// Header title for the drawer panel.
     #[props(default)]
     title: Option<String>,
+    /// Semantic heading level (1-6) for the visible title. Defaults to 3.
+    #[props(default)]
+    heading_level: Option<u8>,
     /// Accessible label when no visible title is provided.
     #[props(default)]
     aria_label: Option<String>,
@@ -67,6 +70,9 @@ pub fn Drawer(
     /// Drawer body contents.
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the backdrop root.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let resolved = crate::util::resolve_component_theme(
@@ -83,6 +89,7 @@ pub fn Drawer(
     let title_id = format!("{drawer_id}-title");
 
     crate::a11y::use_body_scroll_lock(is_open);
+    crate::a11y::use_focus_restore(is_open, format!("drawer-{drawer_id}"));
 
     if !open {
         return rsx! {};
@@ -109,6 +116,14 @@ pub fn Drawer(
     };
     let size_class = size.scss_class();
     let close_btn_label = close_label.unwrap_or_else(|| locale.close.clone());
+    let raw_lvl = i32::from(heading_level.unwrap_or(3));
+    let title_heading_level: u8 = if raw_lvl < 1 {
+        1
+    } else if raw_lvl > 6 {
+        6
+    } else {
+        raw_lvl as u8
+    };
 
     rsx! {
         div {
@@ -125,6 +140,7 @@ pub fn Drawer(
                     *is_open.write() = false;
                 }
             },
+            ..attributes,
             div {
                 role: "dialog",
                 id: "{drawer_id}",
@@ -188,6 +204,9 @@ pub fn Drawer(
                         h3 {
                             id: "{title_id}",
                             class: "sd-drawer__title",
+                            "data-sd-heading-level": "{title_heading_level}",
+                            role: "heading",
+                            "aria-level": "{title_heading_level}",
                             "{t}"
                         }
                     }

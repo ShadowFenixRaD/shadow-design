@@ -83,6 +83,7 @@ pub fn TextInput(
     #[props(default)] help_text: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] disabled: bool,
+    #[props(default)] required: bool,
     #[props(default)] clearable: bool,
     #[props(default)] glow: Option<bool>,
     #[props(default)] left_icon: Option<SvgIcon>,
@@ -94,6 +95,8 @@ pub fn TextInput(
     #[props(default)] input_type: Option<String>,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, String::new);
     let itype = input_type.unwrap_or_else(|| "text".to_string());
@@ -120,6 +123,13 @@ pub fn TextInput(
                     r#for: "{input_id}",
                     class: "sd-input-label",
                     "{lbl}"
+                    if required {
+                        span {
+                            class: "sd-input-required",
+                            "aria-hidden": "true",
+                            " *"
+                        }
+                    }
                 }
             }
             div {
@@ -151,12 +161,15 @@ pub fn TextInput(
                     value: "{value}",
                     placeholder: placeholder.as_deref().unwrap_or_default(),
                     disabled,
+                    required,
+                    "aria-required": if required { "true" } else { "false" },
                     "aria-invalid": if error.is_some() { "true" } else { "false" },
                     "aria-describedby": described_by.as_deref(),
                     class: "{input_class}",
                     oninput: move |e| {
                         *value.write() = e.value();
                     },
+                    ..attributes,
                 }
                 if has_clear {
                     CloseButton {

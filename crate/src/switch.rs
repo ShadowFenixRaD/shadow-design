@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use crate::a11y::ControlSize;
+
 /// Builds the CSS class string for the `Switch` root container.
 #[must_use]
 fn build_switch_root_classes(disabled: bool, class: &str) -> String {
@@ -21,18 +23,20 @@ fn build_switch_root_classes(disabled: bool, class: &str) -> String {
 
 /// Builds the CSS class string for the `Switch` track button.
 #[must_use]
-fn build_switch_track_classes(is_checked: bool, glow: Option<bool>, class: &str) -> String {
+fn build_switch_track_classes(is_checked: bool, glow: Option<bool>, size: ControlSize, class: &str) -> String {
     let checked_class = if is_checked { "sd-switch__track--checked" } else { "" };
     let effective_glow = if is_checked { glow } else { Some(false) };
     let resolved = crate::util::resolve_component_theme(
         "switch",
-        crate::a11y::ControlSize::Md,
+        size,
         effective_glow,
         class,
         "sd-switch__track--glow",
     );
+    let size_class = format!("sd-switch__track{}", size.class_modifier());
     [
         "sd-switch__track",
+        size_class.as_str(),
         checked_class,
         resolved.glow_class.as_str(),
     ]
@@ -59,6 +63,7 @@ pub fn Switch(
     #[props(default)] description: Option<String>,
     #[props(default)] disabled: bool,
     #[props(default)] glow: Option<bool>,
+    #[props(default)] size: ControlSize,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
@@ -70,7 +75,7 @@ pub fn Switch(
     let desc_id = description.as_ref().map(|_| format!("{switch_id}-desc"));
 
     let root_class = build_switch_root_classes(disabled, &class);
-    let track_class = build_switch_track_classes(is_checked, glow, &class);
+    let track_class = build_switch_track_classes(is_checked, glow, size, &class);
     let thumb_class = switch_thumb_class(is_checked);
 
     let do_toggle = move || {

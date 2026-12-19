@@ -93,6 +93,34 @@ fn dropdown_focusout_check_script(container_id: &str) -> String {
     )
 }
 
+/// Focuses a dropdown menu item by direction (next/prev wrap, home/end, first)
+/// inside the menu identified by `menu_id`. Free function to avoid closure-move
+/// ownership issues when shared across multiple event handlers.
+fn focus_menu_item_impl(menu_id: &str, dir: &'static str) {
+    let mid = menu_id.to_string();
+    spawn(async move {
+        let script = format!(
+            r#"
+            const menu = document.getElementById("{mid}");
+            if (menu) {{
+                const items = Array.from(menu.querySelectorAll('.sd-dropdown-item:not([disabled])'));
+                if (items.length > 0) {{
+                    const idx = items.indexOf(document.activeElement);
+                    let target = null;
+                    if ('{dir}' === 'next') target = items[(idx + 1) % items.length];
+                    else if ('{dir}' === 'prev') target = items[(idx - 1 + items.length) % items.length];
+                    else if ('{dir}' === 'home') target = items[0];
+                    else if ('{dir}' === 'end') target = items[items.length - 1];
+                    else if ('{dir}' === 'first') target = items[0];
+                    if (target) target.focus();
+                }}
+            }}
+            "#
+        );
+        let _ = document::eval(&script).await;
+    });
+}
+
 /// Dropdown menu container adhering to the APG Menu Button pattern.
 #[component]
 pub fn Dropdown(
@@ -124,12 +152,21 @@ pub fn Dropdown(
 ) -> Element {
     let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let mut trigger_mount = use_signal(|| None::<std::rc::Rc<MountedData>>);
+
+    let dropdown_id = crate::a11y::use_unique_id("sd-dropdown", id);
+    let trigger_id = format!("{dropdown_id}-trigger");
+    let menu_id = format!("{dropdown_id}-menu");
+
     let open = *is_open.read();
+    let trigger_aria = if open { "true" } else { "false" };
     let trigger_el = trigger.unwrap_or_else(|| {
         rsx! {
             button {
                 r#type: "button",
                 class: "sd-btn sd-btn--secondary sd-btn--md",
+                "aria-haspopup": "menu",
+                "aria-expanded": "{trigger_aria}",
+                "aria-controls": "{menu_id}",
                 "Menu"
                 Icon { kind: IconKind::ChevronDown, size: 14 }
             }
@@ -145,10 +182,6 @@ pub fn Dropdown(
         &class,
         "sd-dropdown-menu--glow",
     );
-
-    let dropdown_id = crate::a11y::use_unique_id("sd-dropdown", id);
-    let trigger_id = format!("{dropdown_id}-trigger");
-    let menu_id = format!("{dropdown_id}-menu");
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::DROPDOWN_ENTER;
@@ -171,6 +204,26 @@ pub fn Dropdown(
         }
     };
 
+    let menu_id_for_trigger = menu_id.clone();
+    let handle_trigger_keydown = move |e: KeyboardEvent| match e.key() {
+        Key::ArrowDown => {
+            e.prevent_default();
+            if !*is_open.read() {
+                *is_open.write() = true;
+            }
+            focus_menu_item_impl(&menu_id_for_trigger, "first");
+        }
+        Key::ArrowUp => {
+            e.prevent_default();
+            if !*is_open.read() {
+                *is_open.write() = true;
+            }
+            focus_menu_item_impl(&menu_id_for_trigger, "end");
+        }
+        _ => {}
+    };
+
+    let menu_id_for_menu = menu_id.clone();
     let handle_menu_keydown = move |e: KeyboardEvent| match e.key() {
         Key::Escape => {
             e.prevent_default();
@@ -180,9 +233,24 @@ pub fn Dropdown(
         Key::Tab => {
             *is_open.write() = false;
         }
+        Key::ArrowDown => {
+            e.prevent_default();
+            focus_menu_item_impl(&menu_id_for_menu, "next");
+        }
+        Key::ArrowUp => {
+            e.prevent_default();
+            focus_menu_item_impl(&menu_id_for_menu, "prev");
+        }
+        Key::Home => {
+            e.prevent_default();
+            focus_menu_item_impl(&menu_id_for_menu, "home");
+        }
+        Key::End => {
+            e.prevent_default();
+            focus_menu_item_impl(&menu_id_for_menu, "end");
+        }
         _ => {}
     };
-
     rsx! {
         div {
             id: "{dropdown_id}",
@@ -202,6 +270,7 @@ pub fn Dropdown(
             div {
                 id: "{trigger_id}",
                 onmounted: move |m| trigger_mount.set(Some(m.data())),
+                onkeydown: handle_trigger_keydown,
                 onclick: move |_| {
                     let next = !*is_open.read();
                     *is_open.write() = next;
