@@ -135,14 +135,10 @@ pub fn ControlledEditor() -> Element {
 
 With the `theme` feature enabled, components reactively read `ThemeProvider` / `use_theme()` and update on runtime changes. Without `theme`, components fall back to static BEM classes with zero context overhead.
 
-- **6 Built-in Presets**:
-  - `Theme::shadow()`: Ultraviolet Shadow (default `#000000` pure-black void + `#a855f7` amethyst accents)
-  - `Theme::obsidian()`: Obsidian Titanium (monochrome graphite & crisp white highlights)
-  - `Theme::crimson()`: Crimson Phoenix (deep void with crimson glow)
-  - `Theme::cyan()`: Cyber Cyan (electric cyan telemetry palette)
-  - `Theme::emerald()`: Emerald Matrix (emerald green accent palette)
-  - `Theme::cartoon()`: Cartoon Pop (neo-brutalist light scheme with sharp corners and hard block shadows)
-- **Customizations**: `ThemeBuilder`, `PrimaryColor::custom`, `RadiusScale` (`Sharp`, `Medium`, `Soft`), `GlowMode` (`Subtle`, `Expressive`, `Off`), `ElevationStyle` (`NeonGlow`, `HardBlock`, `SoftElevated`, `Flat`), `ComponentOverride`, and self-contained `--sd-*` CSS custom properties (`Theme::to_css_variables()`).
+- **Built-in Dark Default**: `ThemeState::shadow()` — Ultraviolet Shadow (default `#000000` pure-black void + `#a855f7` amethyst accents), bound to `data-theme="shadow"`.
+- **Programmatic Theming**: `ThemeState::dynamic(DynamicTheme)` — compose a flat map of `--sd-*` token overrides with `DynamicTheme::empty()`, `DynamicTheme::shadow_base()`, or the fluent `DynamicTheme::builder()` (`.accent`, `.surfaces`, `.radius`, `.glow`, `.color_scheme`, `.token`), then apply at runtime via `ThemeProvider { theme: .. }` or `ThemeManager::{apply, set_token, set_scheme, reset_to_shadow}`.
+- **Token Presets**: `ColorScheme` (`Dark`, `Light`), `RadiusPreset` (`Sharp`, `Medium`, `Soft`), and `GlowLevel` (`Off`, `Subtle`, `Expressive`), applied via `set_color_scheme`, `set_radius_preset`, and `set_glow_level` helpers; `apply_accent_color` derives the full `--sd-accent*` palette from a hex color.
+- **Self-Contained `--sd-*` CSS Custom Properties**: `DynamicTheme::to_inline_css_variables()` emits inline declarations, or `to_css_variables()` wraps them in `@layer overrides { :root { ... } }`.
 - **Localization**: Wrap your root with `LocaleProvider` (English is the default via `Locale::english()`) or override individual component labels via props.
 
 ---
@@ -154,8 +150,8 @@ All 102 canonical features defined in `Cargo.toml` (`default = ["all"]`, multi-w
 | Feature | Exports / Role | Description |
 | :--- | :--- | :--- |
 | `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
-| `serde` | `Serialize`, `Deserialize` | JSON serialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
-| `theme` | `Theme`, `ThemeBuilder`, `ThemeProvider`, `use_theme` | Reactive theme engine with 6 presets, custom HEX accents, and `--sd-*` variables |
+| `serde` | `Serialize`, `Deserialize` | JSON serialization for `ThemeState`, `DynamicTheme`, theme presets, and `SelectItem` |
+| `theme` | `ThemeState`, `DynamicTheme`, `ThemeProvider`, `use_theme` | Reactive theme engine: built-in Shadow dark default plus programmatic `DynamicTheme` token overrides |
 | `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
 | `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
 | `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |

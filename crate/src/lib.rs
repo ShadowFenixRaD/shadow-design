@@ -142,7 +142,7 @@
 //! | `coachmark` | `coachmark` | Step-by-step user onboarding guide bubble with step indicators |
 //! | `speed_dial` | `speed_dial` | Floating action button (FAB) with radial/linear expandable action items |
 //! | `affix` | `affix` | Fixed screen-coordinate overlay containers and BackToTop scroll trigger |
-//! | `serde` | `theme`, `select` | Optional JSON serialization/deserialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
+//! | `serde` | `theme`, `select` | Optional JSON serialization/deserialization for `ThemeState`, `DynamicTheme`, theme presets (`ColorScheme`, `RadiusPreset`, `GlowLevel`), and `SelectItem` |
 //! | `list` | `list` | Styled ordered and unordered lists with custom icon markers |
 //! | `timeline` | `timeline` | Chronological event timelines with active progress and custom bullets |
 //! | `table` | `table` | Sortable, paginated data tables with selection and loading overlay support |
