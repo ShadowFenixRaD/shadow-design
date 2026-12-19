@@ -4,6 +4,46 @@ use std::collections::BTreeMap;
 
 use super::tokens::{contrast_fg, hex_to_rgb, is_valid_hex_color, ColorScheme, GlowLevel, RadiusPreset};
 
+/// The accent hex stored by [`apply_accent_color`] and the seed for lazy
+/// `--sd-accent*` palette derivation in [`DynamicTheme::to_inline_css_variables`].
+const DEFAULT_ACCENT: &str = "#a855f7";
+
+/// `--sd-accent*` tokens owned by [`apply_accent_color`] and re-derived from the
+/// current [`ColorScheme`] on emit, so accent and scheme can be set in any order.
+const ACCENT_TOKENS: [&str; 13] = [
+    "--sd-primary-color",
+    "--sd-accent",
+    "--sd-accent-default",
+    "--sd-accent-rgb",
+    "--sd-accent-strong",
+    "--sd-accent-soft",
+    "--sd-accent-soft-bg",
+    "--sd-accent-border",
+    "--sd-accent-fg",
+    "--sd-accent-glow",
+    "--sd-focus-ring",
+    "--sd-highlight-color",
+    "--sd-ring-color",
+];
+
+/// Returns true if `name` is a valid CSS custom-property name (must start with
+/// `--` and contain only `[a-zA-Z0-9-_]`).
+#[must_use]
+pub fn is_valid_token_name(name: &str) -> bool {
+    name.starts_with("--")
+        && name.len() > 2
+        && name[2..].bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// Returns true if `value` is safe to emit inside an inline `style` attribute:
+/// non-empty, no `; { } < > " '` and no control characters. Parentheses are
+/// allowed so CSS functions like `color-mix(...)` and `rgba(...)` work.
+#[must_use]
+pub fn is_valid_token_value(value: &str) -> bool {
+    !value.trim().is_empty()
+        && value.bytes().all(|b| !b";{}<>\"'".contains(&b) && !b.is_ascii_control())
+}
+
 /// Programmatic theme backed by a flat map of `--sd-*` CSS custom properties.
 #[derive(Clone, PartialEq, Debug, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -38,13 +78,17 @@ impl DynamicTheme {
         }
     }
 
-    /// Sets a single `--sd-*` CSS custom property.
+    /// Sets a single `--sd-*` CSS custom property. Invalid names or values are
+    /// rejected as a no-op.
     pub fn set_token(&mut self, name: &str, value: &str) {
         let key = if name.starts_with("--") {
             name.to_string()
         } else {
             format!("--sd-{name}")
         };
+        if !is_valid_token_name(&key) || !is_valid_token_value(value) {
+            return;
+        }
         self.tokens.insert(key, value.to_string());
     }
 
@@ -58,16 +102,31 @@ impl DynamicTheme {
         self.tokens.remove(&key);
     }
 
-    /// Formats all tokens as inline CSS declarations.
+    /// Formats all tokens as inline CSS declarations. Accent-derived tokens are
+    /// re-derived from the current [`ColorScheme`], and invalid entries left by
+    /// deserialization are skipped.
     #[must_use]
     pub fn to_inline_css_variables(&self) -> String {
+        let accent = self
+            .tokens
+            .get("--sd-accent")
+            .filter(|hex| is_valid_hex_color(hex))
+            .map(String::as_str)
+            .unwrap_or(DEFAULT_ACCENT);
+        let palette = accent_palette(accent, self.color_scheme);
         let mut out = String::new();
         for (k, v) in &self.tokens {
-            out.push_str(k);
-            out.push_str(": ");
-            out.push_str(v);
-            out.push_str("; ");
+            if ACCENT_TOKENS.contains(&k.as_str()) {
+                continue; // re-emitted from the palette below (current scheme)
+            }
+            if is_valid_token_name(k) && is_valid_token_value(v) {
+                out.push_str(k);
+                out.push_str(": ");
+                out.push_str(v);
+                out.push_str("; ");
+            }
         }
+        out.push_str(&palette);
         out
     }
 
@@ -131,36 +190,54 @@ impl DynamicThemeBuilder {
     }
 }
 
-/// Computes and applies the full `--sd-accent*` palette from a hex color.
-pub fn apply_accent_color(theme: &mut DynamicTheme, hex: &str) {
+/// Computes the full `--sd-accent*` palette declarations for `hex` under
+/// `scheme`, ordered by token name for deterministic output.
+fn accent_palette(hex: &str, scheme: ColorScheme) -> String {
     let safe = if is_valid_hex_color(hex) {
         hex
     } else {
-        "#a855f7"
+        DEFAULT_ACCENT
     };
     let (r, g, b) = hex_to_rgb(safe).unwrap_or((168, 85, 247));
     let fg = contrast_fg(r, g, b);
-    let mix_target = match theme.color_scheme {
+    let mix_target = match scheme {
         ColorScheme::Light => "black",
         ColorScheme::Dark => "white",
     };
+    let palette = BTreeMap::from([
+        ("--sd-primary-color", safe.to_string()),
+        ("--sd-accent", safe.to_string()),
+        ("--sd-accent-default", safe.to_string()),
+        ("--sd-accent-rgb", format!("{r}, {g}, {b}")),
+        (
+            "--sd-accent-strong",
+            format!("color-mix(in srgb, {safe} 80%, {mix_target})"),
+        ),
+        ("--sd-accent-soft", format!("rgba({r}, {g}, {b}, 0.16)")),
+        ("--sd-accent-soft-bg", format!("rgba({r}, {g}, {b}, 0.2)")),
+        ("--sd-accent-border", format!("rgba({r}, {g}, {b}, 0.4)")),
+        ("--sd-accent-fg", fg.to_string()),
+        ("--sd-accent-glow", format!("rgba({r}, {g}, {b}, 0.4)")),
+        ("--sd-focus-ring", safe.to_string()),
+        ("--sd-highlight-color", format!("rgba({r}, {g}, {b}, 0.28)")),
+        ("--sd-ring-color", safe.to_string()),
+    ]);
+    let mut out = String::new();
+    for (k, v) in &palette {
+        out.push_str(k);
+        out.push_str(": ");
+        out.push_str(v);
+        out.push_str("; ");
+    }
+    out
+}
 
-    theme.set_token("--sd-primary-color", safe);
-    theme.set_token("--sd-accent", safe);
-    theme.set_token("--sd-accent-default", safe);
-    theme.set_token("--sd-accent-rgb", &format!("{r}, {g}, {b}"));
-    theme.set_token(
-        "--sd-accent-strong",
-        &format!("color-mix(in srgb, {safe} 80%, {mix_target})"),
-    );
-    theme.set_token("--sd-accent-soft", &format!("rgba({r}, {g}, {b}, 0.16)"));
-    theme.set_token("--sd-accent-soft-bg", &format!("rgba({r}, {g}, {b}, 0.2)"));
-    theme.set_token("--sd-accent-border", &format!("rgba({r}, {g}, {b}, 0.4)"));
-    theme.set_token("--sd-accent-fg", fg);
-    theme.set_token("--sd-accent-glow", &format!("rgba({r}, {g}, {b}, 0.4)"));
-    theme.set_token("--sd-focus-ring", safe);
-    theme.set_token("--sd-highlight-color", &format!("rgba({r}, {g}, {b}, 0.28)"));
-    theme.set_token("--sd-ring-color", safe);
+/// Stores the accent token for later palette derivation. Invalid hex is ignored.
+pub fn apply_accent_color(theme: &mut DynamicTheme, hex: &str) {
+    if !is_valid_hex_color(hex) {
+        return;
+    }
+    theme.set_token("--sd-accent", hex);
 }
 
 /// Sets the 4-level surface hierarchy (`--sd-surface-void` / `primary` / `secondary` / `tertiary`).
@@ -176,7 +253,7 @@ pub fn set_surface_scale(theme: &mut DynamicTheme, s0: &str, s1: &str, s2: &str,
     theme.set_token("--sd-surface-3", s3);
 }
 
-/// Sets `color_scheme` on `DynamicTheme` and updates default surfaces if not customized.
+/// Sets `color_scheme` on `DynamicTheme` and updates default surfaces and text if not customized.
 pub fn set_color_scheme(theme: &mut DynamicTheme, scheme: ColorScheme) {
     theme.color_scheme = scheme;
     match scheme {
