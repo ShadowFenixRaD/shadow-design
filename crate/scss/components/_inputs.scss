@@ -30,7 +30,7 @@
     height: var(--sd-control-h-md);
     background-color: var(--sd-surface-primary);
     color: var(--sd-text-primary);
-    border: var(--sd-border-width) solid var(--sd-border-default);
+    border: var(--sd-border-width) solid var(--sd-border-default); // DS-19: resting >=3:1
     border-radius: var(--sd-radius-md);
     padding: 0 var(--sd-space-4);
     font-family: var(--sd-font-sans);
@@ -97,6 +97,14 @@
       }
     }
 
+    // DS-22: glow persistente emesso da input.rs (`sd-input--glow`)
+    &--glow:not(:focus):not(:disabled) {
+      border-color: var(--sd-focus-ring);
+      box-shadow:
+        var(--sd-shadow-sm),
+        0 0 calc(16px * var(--sd-glow-strength, 1)) var(--sd-accent-glow);
+    }
+
     &:disabled {
       opacity: 0.45;
       cursor: not-allowed;
@@ -141,12 +149,17 @@
     }
 
     &--interactive {
+      // A11Y-17: hit area >= 28x28px; il glifo 16px resta nella stessa
+      // posizione (l'area cliccabile extra e gia garantita dal ::after di
+      // hit-target-expand, 32px desktop / 44px coarse pointer)
       pointer-events: auto;
       cursor: pointer;
       background: transparent;
       border: none;
       padding: 0;
       margin: 0;
+      min-width: 28px;
+      min-height: 28px;
       border-radius: var(--sd-radius-xs);
       @include focus-ring;
       @include hit-target-expand;

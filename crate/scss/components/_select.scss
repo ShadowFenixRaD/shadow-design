@@ -46,7 +46,7 @@
     padding: var(--sd-space-2) var(--sd-space-4);
     background-color: var(--sd-surface-primary);
     color: var(--sd-text-primary);
-    border: var(--sd-border-width) solid var(--sd-border-default);
+    border: var(--sd-border-width) solid var(--sd-border-default); // DS-19: resting >=3:1
     border-radius: var(--sd-radius-md);
     font-family: var(--sd-font-sans);
     font-size: 0.875rem;
@@ -122,9 +122,7 @@
     gap: var(--sd-space-2);
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include text-truncate; // DS-30: mixin al posto delle 3 proprietà ripetute
 
     &--placeholder {
       color: var(--sd-text-muted);
@@ -143,8 +141,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    min-width: 24px; // A11Y-17: hit-target >=24px
+    min-height: 24px;
+    width: 24px;
+    height: 24px;
     border-radius: var(--sd-radius-sm);
     background: transparent;
     border: none;
@@ -199,6 +199,7 @@
     box-shadow: var(--sd-shadow-lg);
     max-height: 280px;
     overflow-y: auto;
+    @include custom-scrollbar; // DS-30: scrollbar micro uniforme
     font-family: var(--sd-font-sans);
     padding: var(--sd-space-2);
     box-sizing: border-box;
@@ -247,6 +248,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-width: 24px; // A11Y-17: hit-target >=24px (glifo 11px invariato)
+    min-height: 24px;
     background: transparent;
     border: none;
     color: var(--sd-text-muted);
@@ -337,17 +340,13 @@
 
   .sd-select-item-label {
     font-size: 0.875rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include text-truncate; // DS-30
   }
 
   .sd-select-item-description {
     font-size: 0.75rem;
     color: var(--sd-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include text-truncate; // DS-30
   }
 
   .sd-select-item-check {

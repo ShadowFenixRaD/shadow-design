@@ -125,6 +125,8 @@
     &__close {
       flex-shrink: 0;
       padding: var(--sd-space-1);
+      min-width: 28px; // A11Y-17: hit-target >=24px (13px glifo + padding)
+      min-height: 28px;
       color: var(--sd-text-muted);
       border-radius: var(--sd-radius-sm);
       background: transparent;

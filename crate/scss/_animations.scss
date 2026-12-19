@@ -157,10 +157,6 @@
   }
 }
 
-// Legacy Aliases
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); } 50% { box-shadow: 0 0 34px rgba(168, 85, 247, 0.60); } }
-
 @keyframes sd-tactile-press {
   0%   { transform: scale(1); }
   40%  { transform: scale(0.93); }

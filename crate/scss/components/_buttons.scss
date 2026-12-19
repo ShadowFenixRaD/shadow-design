@@ -28,7 +28,7 @@
     box-sizing: border-box;
 
     @include focus-ring;
-    @include tactile-press(0.97);
+    @include tactile-press(0.97, (background-color var(--sd-duration-micro) var(--sd-ease-out), border-color var(--sd-duration-micro) var(--sd-ease-out), color var(--sd-duration-micro) var(--sd-ease-out), box-shadow var(--sd-duration-micro) var(--sd-ease-out), transform var(--sd-duration-micro) var(--sd-ease-out)));
 
     &__content {
       display: inline-flex;
@@ -70,8 +70,9 @@
     }
 
     &--loading {
-      cursor: wait;
+      cursor: default;
       pointer-events: none;
+      opacity: 0.7;
     }
 
     &--sm {

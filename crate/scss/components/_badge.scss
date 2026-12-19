@@ -69,7 +69,7 @@
       height: 100%;
       border-radius: var(--sd-radius-full);
       opacity: 0.75;
-      animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+      animation: sd-badge-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; // DS-24: keyframe in namespace sd-*
 
       &--default { background-color: var(--sd-text-muted); }
       &--primary,
@@ -98,7 +98,7 @@
     }
   }
 
-  @keyframes ping {
+  @keyframes sd-badge-ping {
     75%, 100% {
       transform: scale(2);
       opacity: 0;
