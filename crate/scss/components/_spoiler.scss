@@ -1,6 +1,8 @@
 // ==============================================================================
 // Shadow Design — Spoiler Component Styles
 // ==============================================================================
+@use '../zindex' as *;
+
 @layer sd-components {
   .sd-spoiler {
     position: relative;

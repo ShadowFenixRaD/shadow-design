@@ -6,7 +6,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: var(--sd-text-inverse);
+    background-color: var(--sd-text-primary);
     border: 2px solid var(--sd-surface-primary);
     box-shadow: var(--sd-shadow-sm);
     cursor: grab;
@@ -89,7 +89,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 2px solid var(--sd-text-inverse);
+      border: 2px solid var(--sd-text-primary);
       box-shadow: 0 0 4px rgba(0, 0, 0, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.6);
       transform: translate(-50%, -50%);
       pointer-events: none;
