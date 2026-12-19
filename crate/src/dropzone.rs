@@ -262,7 +262,7 @@ pub fn Dropzone(
                     }
                 } else if *is_dragging.read() {
                     div { class: "sd-dropzone-icon sd-dropzone-icon--active",
-                        Icon { kind: IconKind::Download, size: 36, class: "text-purple-300 animate-bounce" }
+                        Icon { kind: IconKind::Upload, size: 36, class: "text-purple-300 animate-bounce" }
                     }
                 } else {
                     div { class: "sd-dropzone-icon",

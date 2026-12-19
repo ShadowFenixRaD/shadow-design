@@ -2,22 +2,19 @@
 
 use dioxus::prelude::{use_signal, Signal};
 
-/// Cross-platform async sleep helper (tokio on native, gloo-timers on wasm32).
-#[allow(dead_code)]
+/// Cross-platform async sleep helper (gloo-timers on wasm32, tokio on native).
+#[cfg(target_arch = "wasm32")]
 pub(crate) async fn sleep_ms(ms: u64) {
-    #[cfg(target_arch = "wasm32")]
-    {
-        gloo_timers::future::TimeoutFuture::new(u32::try_from(ms).unwrap_or(u32::MAX)).await;
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
-    }
+    gloo_timers::future::TimeoutFuture::new(u32::try_from(ms).unwrap_or(u32::MAX)).await;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) async fn sleep_ms(ms: u64) {
+    tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
 }
 
 /// Returns the external signal if provided, otherwise creates an internal uncontrolled signal.
 /// Calls `use_signal` unconditionally to preserve Dioxus hook ordering.
-#[allow(dead_code)]
 pub(crate) fn use_controllable_signal<T: 'static>(
     external: Option<Signal<T>>,
     init: impl FnOnce() -> T,
@@ -36,7 +33,7 @@ pub(crate) struct ResolvedComponentTheme {
     pub glow_class: String,
 }
 
-#[allow(unused_variables)]
+#[must_use]
 pub(crate) fn resolve_component_base_and_modifiers(
     _component: &str,
     class: &str,
@@ -44,7 +41,7 @@ pub(crate) fn resolve_component_base_and_modifiers(
     (String::new(), class.to_string())
 }
 
-#[allow(unused_variables)]
+#[must_use]
 pub(crate) fn resolve_component_theme(
     _component: &str,
     _size: crate::a11y::ControlSize,
@@ -62,7 +59,7 @@ pub(crate) fn resolve_component_theme(
     )
 }
 
-#[allow(unused_variables)]
+#[must_use]
 pub(crate) fn resolve_component_theme_with_variant(
     _component: &str,
     _size: crate::a11y::ControlSize,

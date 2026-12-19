@@ -40,7 +40,10 @@ pub fn Sparkline(
     let min_val = data.iter().copied().fold(f64::INFINITY, f64::min);
     let max_val = data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     // Normalize to [0, 1] even for flat ranges so `range` can never be 0 or NaN.
+    // A flat (non-finite-span) series renders as a centered line instead of
+    // pinning to the bottom edge.
     let range = (max_val - min_val).max(f64::EPSILON);
+    let flat = (max_val - min_val) <= 0.0 || !max_val.is_finite() || !min_val.is_finite();
 
     let w = width as f64;
     let h = height as f64;
@@ -55,7 +58,11 @@ pub fn Sparkline(
         .enumerate()
         .map(|(i, &v)| {
             let cx = i as f64 * x_step;
-            let cy = pad_y + plot_h - ((v - min_val) / range) * plot_h;
+            let cy = if flat {
+                pad_y + plot_h / 2.0
+            } else {
+                pad_y + plot_h - ((v - min_val) / range) * plot_h
+            };
             (cx, cy)
         })
         .collect();

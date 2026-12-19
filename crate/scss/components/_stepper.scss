@@ -31,8 +31,7 @@
         }
 
         &:last-of-type > .sd-stepper-step__line,
-        &:has(+ .sd-stepper-completed) > .sd-stepper-step__line,
-        &:has(+ .sd-stepper-step--completed) > .sd-stepper-step__line {
+        &:has(+ .sd-stepper-completed) > .sd-stepper-step__line {
           display: none;
         }
 
@@ -45,8 +44,7 @@
         }
       }
 
-      .sd-stepper-completed,
-      .sd-stepper-step--completed {
+      .sd-stepper-completed {
         order: 2;
         flex: 0 0 100%;
         width: 100%;
@@ -88,8 +86,7 @@
         }
 
         &:last-of-type > .sd-stepper-step__line,
-        &:has(+ .sd-stepper-completed) > .sd-stepper-step__line,
-        &:has(+ .sd-stepper-step--completed) > .sd-stepper-step__line {
+        &:has(+ .sd-stepper-completed) > .sd-stepper-step__line {
           display: none;
         }
 
@@ -111,8 +108,7 @@
         }
       }
 
-      .sd-stepper-completed,
-      .sd-stepper-step--completed {
+      .sd-stepper-completed {
         margin-top: var(--sd-space-4);
         margin-left: var(--sd-space-6);
         padding-left: var(--sd-space-6);
@@ -279,8 +275,22 @@
     }
   }
 
-  .sd-stepper-completed,
-  .sd-stepper-step--completed {
+  .sd-stepper-completed {
     box-sizing: border-box;
+  }
+
+  // Completion container mirrors the completed-step circle/label styling so
+  // StepperCompleted children look consistent with sd-stepper-step--completed.
+  .sd-stepper-completed {
+    .sd-stepper-step__circle {
+      background: var(--sd-accent);
+      border: 1.5px solid var(--sd-accent-strong);
+      color: var(--sd-accent-fg);
+      box-shadow: 0 0 12px var(--sd-accent-glow);
+    }
+
+    .sd-stepper-step__label {
+      color: var(--sd-text-primary);
+    }
   }
 }

@@ -221,7 +221,7 @@
     background-color: var(--sd-surface-primary);
     border: var(--sd-border-width) solid var(--sd-border-subtle);
     border-radius: var(--sd-radius-sm);
-    z-index: 2;
+    z-index: z('local-raised');
   }
 
   .sd-select-search-icon {

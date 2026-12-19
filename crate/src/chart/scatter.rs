@@ -126,7 +126,7 @@ pub fn ScatterChart(
 
             let radius = pt
                 .z
-                .map(|z| 4.0 + ((z - min_z) / (max_z - min_z)) * 18.0)
+                .map(|z| (4.0 + ((z - min_z) / (max_z - min_z)) * 18.0).clamp(4.0, 22.0))
                 .unwrap_or(5.0);
             let color = pt.color.clone().unwrap_or_else(|| get_series_color(i, None));
             (i, cx, cy, radius, color, pt)
@@ -150,22 +150,38 @@ pub fn ScatterChart(
         None
     };
 
-    let ticks = vec![
-        ChartAxisTick::new(m.pad_left, m.baseline_y + 18.0, format!("{min_x:.1}"))
-            .with_anchor("start")
-            .with_font_size("10.5"),
-        ChartAxisTick::new(m.pad_left + m.plot_w, m.baseline_y + 18.0, format!("{max_x:.1}"))
-            .with_anchor("end")
-            .with_font_size("10.5"),
-        ChartAxisTick::new(m.pad_left - 8.0, m.baseline_y, format!("{min_y:.1}"))
-            .with_anchor("end")
-            .with_baseline("middle")
-            .with_font_size("10.5"),
-        ChartAxisTick::new(m.pad_left - 8.0, m.pad_top, format!("{max_y:.1}"))
-            .with_anchor("end")
-            .with_baseline("middle")
-            .with_font_size("10.5"),
-    ];
+    let ticks = {
+        let mut t = vec![
+            ChartAxisTick::new(m.pad_left, m.baseline_y + 18.0, format!("{min_x:.1}"))
+                .with_anchor("start")
+                .with_font_size("10.5"),
+            ChartAxisTick::new(m.pad_left + m.plot_w, m.baseline_y + 18.0, format!("{max_x:.1}"))
+                .with_anchor("end")
+                .with_font_size("10.5"),
+            ChartAxisTick::new(m.pad_left - 8.0, m.baseline_y, format!("{min_y:.1}"))
+                .with_anchor("end")
+                .with_baseline("middle")
+                .with_font_size("10.5"),
+            ChartAxisTick::new(m.pad_left - 8.0, m.pad_top, format!("{max_y:.1}"))
+                .with_anchor("end")
+                .with_baseline("middle")
+                .with_font_size("10.5"),
+        ];
+        if let Some(lbl) = &x_label {
+            t.push(
+                ChartAxisTick::new(m.pad_left + m.plot_w / 2.0, m.baseline_y + 34.0, lbl.clone())
+                    .with_font_size("11"),
+            );
+        }
+        if let Some(lbl) = &y_label {
+            t.push(
+                ChartAxisTick::new(14.0, m.pad_top + m.plot_h / 2.0, lbl.clone())
+                    .with_baseline("middle")
+                    .with_font_size("11"),
+            );
+        }
+        t
+    };
 
     rsx! {
         ChartFrame {

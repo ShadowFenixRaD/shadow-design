@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use super::js_string;
+
 /// Observes whether an element with `element_id` is currently intersecting the viewport.
 pub fn use_intersection_observer(
     element_id: impl Into<String>,
@@ -16,10 +18,13 @@ fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> 
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
-        // Retry a few times if the element is not mounted yet, so the observer
-        // never silently fails to register.
+        // Retry for ~1s if the element is not mounted (or is detached) yet, so the
+        // observer never silently fails to register behind conditional rendering
+        // or Suspense boundaries.
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_io=window._sd_io||{{}};if(window._sd_io[k]){{window._sd_io[k].disconnect();delete window._sd_io[k];}}let tries=0;function tryObserve(){{const el=document.getElementById(\"{el_id_clone}\");if(!el){{if(++tries<20)requestAnimationFrame(tryObserve);return;}}const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;}}tryObserve();}})();"
+            "(function(){{const k={key_js};window._sd_io=window._sd_io||{{}};if(window._sd_io[k]){{window._sd_io[k].disconnect();delete window._sd_io[k];}}let tries=0;function tryObserve(){{const el=document.getElementById({el_js});if(!el||!el.isConnected){{if(++tries<120)requestAnimationFrame(tryObserve);return;}}const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;}}tryObserve();}})();",
+            key_js = js_string(&key_for_effect),
+            el_js = js_string(&el_id_clone),
         );
 
         spawn(async move {
@@ -35,7 +40,8 @@ fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> 
     let key_for_drop = listener_key;
     use_drop(move || {
         let _ = document::eval(&format!(
-            "if(window._sd_io&&window._sd_io[\"{key_for_drop}\"]){{window._sd_io[\"{key_for_drop}\"].disconnect();delete window._sd_io[\"{key_for_drop}\"];}}"
+            "if(window._sd_io&&window._sd_io[{key_js}]){{window._sd_io[{key_js}].disconnect();delete window._sd_io[{key_js}];}}",
+            key_js = js_string(&key_for_drop),
         ));
     });
 

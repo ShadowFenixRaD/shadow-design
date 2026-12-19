@@ -152,6 +152,61 @@ fn test_markdown_to_html_emits_clean_semantic_html_without_tailwind() {
 }
 
 #[test]
+fn test_prefix_commands_toggle_on_double_invoke() {
+    // Heading: same level twice strips to plain; different level replaces; plain gets prefixed.
+    let h1 = RichTextCommand::Heading(1);
+    assert_eq!(h1.apply_to_text("Title"), "# Title");
+    assert_eq!(h1.apply_to_text("# Title"), "Title");
+    assert_eq!(RichTextCommand::Heading(2).apply_to_text("# Title"), "## Title");
+    assert_eq!(RichTextCommand::Heading(2).apply_to_text("## Title"), "Title");
+    assert_eq!(h1.apply_to_text("### Deep"), "# Deep");
+    assert_eq!(h1.apply_to_text("# Multi\n# Lines"), "Multi\nLines");
+
+    // Blockquote: toggles per line.
+    let bq = RichTextCommand::Blockquote;
+    assert_eq!(bq.apply_to_text("text"), "> text");
+    assert_eq!(bq.apply_to_text("> text"), "text");
+    assert_eq!(bq.apply_to_text("> a\n> b"), "a\nb");
+    assert_eq!(bq.apply_to_text("a\nb"), "> a\n> b");
+
+    // Bullet list: toggles per line.
+    let bl = RichTextCommand::BulletList;
+    assert_eq!(bl.apply_to_text("item"), "- item");
+    assert_eq!(bl.apply_to_text("- item"), "item");
+    assert_eq!(bl.apply_to_text("- a\n- b"), "a\nb");
+}
+
+#[test]
+fn test_ordered_list_renumbers_after_strip() {
+    let ol = RichTextCommand::OrderedList;
+    assert_eq!(ol.apply_to_text("a"), "1. a");
+    assert_eq!(ol.apply_to_text("1. a"), "1. a");
+    // Numbering is normalized, not appended twice.
+    assert_eq!(ol.apply_to_text("1. a\n2. b"), "1. a\n2. b");
+    // Mixed/arbitrary numbering is normalized to sequential numbers.
+    assert_eq!(ol.apply_to_text("3. x\n7. y"), "1. x\n2. y");
+    assert_eq!(ol.apply_to_text("1. x\n2. y"), "1. x\n2. y");
+}
+
+#[test]
+fn test_toggle_wrap_does_not_corrupt_nested_markers() {
+    // Unbalanced inner markers: wrapping again instead of corrupting.
+    assert_eq!(RichTextCommand::Bold.apply_to_text("**a** and **b**"), "****a** and **b****");
+    assert_eq!(RichTextCommand::Bold.apply_to_text("a** and **b"), "**a** and **b**");
+    // Simple balanced case still toggles off.
+    assert_eq!(RichTextCommand::Bold.apply_to_text("**bold**"), "bold");
+    assert_eq!(RichTextCommand::Bold.apply_to_text("bold"), "**bold**");
+    // Italic keeps its bold-guard and toggles safely.
+    assert_eq!(RichTextCommand::Italic.apply_to_text("*it*"), "it");
+    assert_eq!(RichTextCommand::Italic.apply_to_text("it"), "*it*");
+    assert_eq!(RichTextCommand::Italic.apply_to_text("**bold**"), "***bold***");
+    assert_eq!(RichTextCommand::Italic.apply_to_text("*a* and *b*"), "**a* and *b**");
+    // Strikethrough same balanced-pair rule.
+    assert_eq!(RichTextCommand::Strikethrough.apply_to_text("~~x~~ and ~~y~~"), "~~~~x~~ and ~~y~~~~");
+    assert_eq!(RichTextCommand::Strikethrough.apply_to_text("~~x~~"), "x");
+}
+
+#[test]
 fn test_rich_text_editor_renders_with_zero_required_props() {
     let mut dom = VirtualDom::new(|| {
         rsx! {

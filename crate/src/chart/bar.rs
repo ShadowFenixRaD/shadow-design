@@ -159,6 +159,15 @@ pub fn BarChart(
                                 {
                                     let total: f64 = active_series.iter().filter_map(|(_, s)| pt.get(&s.name)).sum();
                                     let mut current_bottom = m.baseline_y;
+                                    // Track the topmost positive segment so only it gets
+                                    // rounded corners; internal seams stay square.
+                                    let mut topmost_at: Option<usize> = None;
+                                    for (j, &(_, s)) in active_series.iter().enumerate() {
+                                        if pt.get(&s.name).is_some_and(|v| v > 0.0) {
+                                            topmost_at = Some(j);
+                                        }
+                                    }
+                                    let mut seg_idx = 0usize;
 
                                     rsx! {
                                         for &(orig_idx, s) in &active_series {
@@ -173,6 +182,8 @@ pub fn BarChart(
                                                 let by = current_bottom - bh;
                                                 let color = get_series_color(orig_idx, s.color.as_deref());
                                                 current_bottom = by;
+                                                let is_top = topmost_at == Some(seg_idx);
+                                                seg_idx += 1;
 
                                                 rsx! {
                                                     rect {
@@ -181,8 +192,8 @@ pub fn BarChart(
                                                         y: "{by}",
                                                         width: "{group_inner_w}",
                                                         height: "{bh}",
-                                                        rx: "{bar_radius}",
-                                                        ry: "{bar_radius}",
+                                                        rx: if is_top { bar_radius } else { 0 },
+                                                        ry: if is_top { bar_radius } else { 0 },
                                                         fill: "{color}",
                                                         stroke: if is_hovered { "#ffffff" } else { "none" },
                                                         stroke_width: if is_hovered { "1.5" } else { "0" },

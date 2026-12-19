@@ -251,7 +251,7 @@ pub fn TransferList(
                     title: "Move all right",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_target,
-                    Icon { kind: IconKind::ChevronRight, size: 16 }
+                    Icon { kind: IconKind::ArrowRight, size: 16 }
                 }
                 button {
                     r#type: "button",
@@ -274,7 +274,7 @@ pub fn TransferList(
                     title: "Move all left",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_source,
-                    Icon { kind: IconKind::ChevronLeft, size: 16 }
+                    Icon { kind: IconKind::ArrowLeft, size: 16 }
                 }
             }
 

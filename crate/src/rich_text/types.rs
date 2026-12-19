@@ -110,17 +110,10 @@ impl RichTextCommand {
     ) -> String {
         match self {
             Self::Bold => toggle_wrap(text, "**", "**"),
-            Self::Italic => {
-                if text.starts_with('*')
-                    && text.ends_with('*')
-                    && text.len() >= 2
-                    && !text.starts_with("**")
-                {
-                    text[1..text.len() - 1].to_string()
-                } else {
-                    format!("*{text}*")
-                }
-            }
+            Self::Italic => match unwrap_balanced(text, "*", "*") {
+                Some(inner) if !text.starts_with("**") => inner.to_string(),
+                _ => format!("*{text}*"),
+            },
             Self::Underline => toggle_wrap(text, "<u>", "</u>"),
             Self::Strikethrough => toggle_wrap(text, "~~", "~~"),
             Self::Highlight => toggle_wrap(text, "<mark>", "</mark>"),
@@ -133,10 +126,7 @@ impl RichTextCommand {
                 .replace("</u>", "")
                 .replace("<mark>", "")
                 .replace("</mark>", ""),
-            Self::Heading(lvl) => {
-                let hashes = "#".repeat((*lvl as usize).clamp(1, 6));
-                format!("{hashes} {text}")
-            }
+            Self::Heading(lvl) => toggle_heading(text, (*lvl as usize).clamp(1, 6)),
             Self::Blockquote => prefix_lines(text, LinePrefix::Fixed("> ")),
             Self::BulletList => prefix_lines(text, LinePrefix::Fixed("- ")),
             Self::OrderedList => prefix_lines(text, LinePrefix::Ordered),
@@ -187,29 +177,84 @@ impl RichTextCommand {
 }
 
 fn toggle_wrap(text: &str, prefix: &str, suffix: &str) -> String {
-    if text.len() >= prefix.len() + suffix.len()
-        && text.starts_with(prefix)
-        && text.ends_with(suffix)
-    {
-        text[prefix.len()..text.len() - suffix.len()].to_string()
-    } else {
-        format!("{prefix}{text}{suffix}")
+    match unwrap_balanced(text, prefix, suffix) {
+        Some(inner) => inner.to_string(),
+        None => format!("{prefix}{text}{suffix}"),
     }
 }
 
-fn prefix_lines(text: &str, mode: LinePrefix) -> String {
-    let format_line = |idx: usize, line: &str| match mode {
-        LinePrefix::Fixed(prefix) => format!("{prefix}{line}"),
-        LinePrefix::Ordered => format!("{}. {line}", idx + 1),
-    };
-    if !text.contains('\n') {
-        return format_line(0, text);
+/// Returns the inner content only when `text` is a genuine balanced
+/// `prefix..suffix` pair: no occurrence of either marker inside the inner
+/// content, so unwrapping never corrupts text that merely starts and ends
+/// with the markers (e.g. `**a** and **b**`).
+fn unwrap_balanced<'a>(text: &'a str, prefix: &str, suffix: &str) -> Option<&'a str> {
+    if text.len() < prefix.len() + suffix.len()
+        || !text.starts_with(prefix)
+        || !text.ends_with(suffix)
+    {
+        return None;
     }
+    let inner = &text[prefix.len()..text.len() - suffix.len()];
+    if inner.contains(prefix) || inner.contains(suffix) {
+        return None;
+    }
+    Some(inner)
+}
+
+/// Toggles heading level per line: same level strips to plain text,
+/// a different level replaces the hash count, plain lines get the prefix.
+fn toggle_heading(text: &str, level: usize) -> String {
+    let hashes = "#".repeat(level);
     text.split('\n')
-        .enumerate()
-        .map(|(i, line)| format_line(i, line))
+        .map(|line| {
+            let n = line.bytes().take_while(|b| *b == b'#').count();
+            let rest = &line[n..];
+            if (1..=6).contains(&n) && rest.starts_with(' ') {
+                if n == level {
+                    rest.trim_start().to_string()
+                } else {
+                    format!("{hashes} {}", rest.trim_start())
+                }
+            } else {
+                format!("{hashes} {line}")
+            }
+        })
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// Toggles a line prefix: lines already carrying the exact prefix are
+/// stripped (toggle off), all others receive it. Ordered lines are
+/// normalized: any existing `N. ` numbering is stripped and renumbered
+/// sequentially so it stays correct after strip/re-add.
+fn prefix_lines(text: &str, mode: LinePrefix) -> String {
+    match mode {
+        LinePrefix::Fixed(prefix) => text
+            .split('\n')
+            .map(|line| match line.strip_prefix(prefix) {
+                Some(rest) => rest.to_string(),
+                None => format!("{prefix}{line}"),
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+        LinePrefix::Ordered => text
+            .split('\n')
+            .map(strip_order_number)
+            .enumerate()
+            .map(|(i, line)| format!("{}. {line}", i + 1))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    }
+}
+
+/// Strips a leading `N. ` ordered-list marker from a line, if present.
+fn strip_order_number(line: &str) -> &str {
+    let digits = line.bytes().take_while(|b| b.is_ascii_digit()).count();
+    let rest = &line[digits..];
+    match rest.strip_prefix(". ") {
+        Some(inner) if digits > 0 => inner,
+        _ => line,
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]

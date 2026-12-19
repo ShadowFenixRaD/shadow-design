@@ -1,6 +1,8 @@
 // ==============================================================================
 // Shadow Design — Spoiler Component Styles
 // ==============================================================================
+@use '../zindex' as *;
+
 @layer sd-components {
   .sd-spoiler {
     position: relative;
@@ -26,7 +28,7 @@
       align-items: center;
       margin-top: var(--sd-space-2);
       position: relative;
-      z-index: 2;
+      z-index: z('local-raised');
     }
 
     &__btn {
@@ -43,13 +45,6 @@
       &:hover {
         color: var(--sd-text-primary);
         background-color: var(--sd-accent-soft);
-      }
-    }
-
-    &--collapsed {
-      .sd-spoiler__content {
-        opacity: 1;
-        pointer-events: auto;
       }
     }
 

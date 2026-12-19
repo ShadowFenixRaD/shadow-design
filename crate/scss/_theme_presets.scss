@@ -35,6 +35,9 @@
     --sd-glow-strength: 0.5;
   }
 
+  // Light accent override for the default Shadow theme only. DynamicTheme
+  // consumers set tokens via `DynamicTheme::to_css_variables` instead, so the
+  // scheme attribute alone does not retint them.
   [data-sd-color-scheme="light"][data-theme="shadow"] {
     --sd-primary-color: #7c3aed;
     --sd-accent: #7c3aed;

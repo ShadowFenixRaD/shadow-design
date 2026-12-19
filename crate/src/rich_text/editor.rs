@@ -21,6 +21,8 @@ pub fn RichTextEditor(
     #[props(default = true)] sticky_toolbar: bool,
     #[props(default = true)] show_toolbar: bool,
     #[props(default)] toolbar: Option<Element>,
+    /// Initial editing mode only: this prop is read once at mount and does not
+    /// react to later changes. Switch modes via the toolbar mode switcher.
     #[props(default)] mode: Option<RichTextMode>,
     #[props(default)] min_height: Option<String>,
     #[props(default)] on_change: Option<EventHandler<String>>,
@@ -70,9 +72,21 @@ pub fn RichTextEditor(
                 let html = markdown_to_html(&md);
                 let el_id = eid_effect.clone();
                 spawn(async move {
-                    let eval = document::eval(JS_SYNC_HTML_SCRIPT);
-                    let _ = eval.send([el_id, html]);
-                    let _ = eval.await;
+                    for attempt in 0..10u32 {
+                        if attempt > 0 {
+                            crate::util::sleep_ms(50).await;
+                        }
+                        let eval = document::eval(JS_SYNC_HTML_SCRIPT);
+                        if eval.send([el_id.clone(), html.clone()]).is_err() {
+                            continue;
+                        }
+                        match eval.await {
+                            // 1 = written or intentionally skipped (focused/no-op); 0 = element
+                            // missing or eval failed, so retry up to a bounded number of times.
+                            Ok(res) if res.as_i64() == Some(1) => break,
+                            _ => continue,
+                        }
+                    }
                 });
             }
         }

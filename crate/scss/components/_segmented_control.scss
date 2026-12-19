@@ -1,6 +1,7 @@
 // ==============================================================================
 // Shadow Design — SegmentedControl Styles
 // ==============================================================================
+@use '../zindex' as *;
 @use '../mixins' as *;
 
 @layer sd-components {
@@ -83,7 +84,7 @@
       cursor: pointer;
       white-space: nowrap;
       transition: all var(--sd-duration-micro) var(--sd-ease-out);
-      z-index: 1;
+      z-index: z('local');
       overflow: hidden;
 
       &:hover:not(&--disabled):not(&--active) {

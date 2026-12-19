@@ -57,7 +57,7 @@ pub fn DocumentCard(
                     }
                 } else {
                     div { class: "sd-doc-card__center-icon",
-                        Icon { kind: IconKind::Paperclip, size: 36, class: "text-zinc-500" }
+                        Icon { kind: IconKind::FileText, size: 36, class: "text-zinc-500" }
                         span {
                             class: "text-[11px] font-mono px-2 py-0.5 rounded border",
                             style: "{type_badge_style}",

@@ -166,7 +166,7 @@ pub fn Avatar(
                     }
                 } else {
                     Icon {
-                        kind: IconKind::Sparkles,
+                        kind: IconKind::User,
                         size: size.px_size() / 2,
                         class: "sd-avatar__icon text-zinc-400".to_string(),
                     }

@@ -71,8 +71,8 @@ pub fn AreaChart(
 
         (renders, 0.0, max_sum)
     } else {
-        let active_refs: Vec<&ChartSeries> = active_series.iter().map(|&(_, s)| s).collect();
-        let (min_val, max_val) = compute_min_max(&data, &active_refs);
+        let active_series_refs: Vec<ChartSeries> = active_series.iter().map(|&(_, s)| (*s).clone()).collect();
+        let (min_val, max_val) = compute_min_max(&data, &active_series_refs);
         let range = safe_range(min_val, max_val);
 
         let renders = active_series
@@ -104,10 +104,13 @@ pub fn AreaChart(
         hover_index().and_then(|idx| {
             let pt = data.get(idx)?;
             let cx = m.point_x(idx, x_step);
+            // Anchor the tooltip at the topmost visible series at the hovered
+            // index (highest y is baseline, so pick the minimum y).
             let cy = series_renders
-                .last()
-                .map(|s| s.2[idx].1)
-                .unwrap_or(m.pad_top + m.plot_h / 2.0);
+                .iter()
+                .filter_map(|s| s.2.get(idx).map(|p| p.1))
+                .fold(f64::INFINITY, f64::min)
+                .max(m.pad_top);
             Some(ChartTooltipData::from_series_point(
                 pt,
                 &active_series,

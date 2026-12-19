@@ -9,7 +9,7 @@ pub struct BottomNavItemProps {
     #[props(default)]
     pub label: String,
     /// Contextual vector icon.
-    #[props(default = SvgIcon::Kind(IconKind::Layers))]
+    #[props(default = SvgIcon::Kind(IconKind::Home))]
     pub icon: SvgIcon,
     /// Indicates whether this destination is currently active.
     #[props(default)]
