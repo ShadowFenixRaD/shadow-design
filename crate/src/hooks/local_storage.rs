@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 use std::sync::{Arc, Mutex};
 
+use super::js_string;
+
 /// Persists and synchronizes a reactive `Signal<String>` with browser `localStorage`.
 pub fn use_local_storage(
     key: impl Into<String>,
@@ -15,11 +17,11 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
     let last_saved = use_hook(|| Arc::new(Mutex::new(def_str)));
 
     // Initial load from localStorage
-    let key_load = key_str.clone();
+    let key_js = js_string(&key_str);
     use_hook(|| {
         spawn(async move {
             let eval = document::eval(&format!(
-                "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem(\"{key_load}\");return null;}}catch(e){{return null;}}"
+                "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem({key_js});return null;}}catch(e){{return null;}}"
             ));
             if let Ok(val) = eval.await {
                 if let Some(s) = val.as_str() {
@@ -45,11 +47,14 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
             *guard = current.clone();
         }
 
-        let json_val = serde_json::to_string(&current).unwrap_or_default();
-        let k = key_save.clone();
+        let js_call = format!(
+            "window.localStorage.setItem({k},{json_val});",
+            k = js_string(&key_save),
+            json_val = serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
+        );
         spawn(async move {
             let eval = document::eval(&format!(
-                "try{{if(typeof window!==\"undefined\"&&window.localStorage)window.localStorage.setItem(\"{k}\",{json_val});}}catch(e){{}}"
+                "try{{if(typeof window!==\"undefined\"&&window.localStorage){js_call}}}catch(e){{}}"
             ));
             let _ = eval.await;
         });

@@ -58,7 +58,7 @@ def main [] {
         }
         let sname = ($m | get 0.struct)
         let raw_rsx = ($shape_map | get $sname)
-        let svg_body = (rsx_to_svg $raw_rsx)
+        let svg_body = (hoist_shared_attrs (rsx_to_svg $raw_rsx))
         $out_entries = ($out_entries | append $"    // ($v) -> ($sname)\n    r#\"($svg_body)\"#")
     }
 
@@ -101,4 +101,29 @@ def rsx_to_svg [raw: string] {
         }
     }
     $elements | str join ""
+}
+
+# Strip presentation attributes that duplicate the wrapper <svg> defaults set in
+# icons/src/lib.rs (get_icon): fill="none", stroke="currentColor",
+# stroke-linecap="round", stroke-linejoin="round", stroke-width="16".
+# These are inherited by child elements, so storing them per-shape is pure bloat.
+# Any non-default attribute (e.g. fill="currentColor", other stroke-widths,
+# stroke-miterlimit, transform) does not match a pattern and stays inline.
+def hoist_shared_attrs [body: string] {
+    let hoisted = [
+        'fill="none"'
+        'stroke="currentColor"'
+        'stroke-linecap="round"'
+        'stroke-linejoin="round"'
+        'stroke-width="16"'
+    ]
+    mut text = $body
+    for h in $hoisted {
+        # Remove attribute plus one adjacent space; handle mid-attribute and
+        # attribute-at-end-of-string (no trailing space) cases.
+        $text = ($text | str replace -a $" ($h) " " ")
+        $text = ($text | str replace -a $"($h) " "")
+        $text = ($text | str replace -a $" ($h)" "")
+    }
+    $text
 }

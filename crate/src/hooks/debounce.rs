@@ -9,7 +9,17 @@ pub fn use_debounced_signal<T: Clone + PartialEq + 'static>(
     source: Signal<T>,
     delay_ms: u64,
 ) -> Signal<T> {
+    // Thin generic wrapper: immediately delegates to the concrete inner fn so
+    // the hook body is not monomorphized per type (AGENTS.md §9.5).
     let initial = source.read().clone();
+    use_debounced_signal_inner(source, delay_ms, initial)
+}
+
+fn use_debounced_signal_inner<T: Clone + 'static>(
+    source: Signal<T>,
+    delay_ms: u64,
+    initial: T,
+) -> Signal<T> {
     let mut debounced = use_signal(|| initial);
     let version = use_hook(|| Arc::new(AtomicU64::new(0)));
 
@@ -37,7 +47,16 @@ pub fn use_throttle<T: Clone + PartialEq + 'static>(
     source: Signal<T>,
     interval_ms: u64,
 ) -> Signal<T> {
+    // Thin generic wrapper: delegates to the concrete inner fn (AGENTS.md §9.5).
     let initial = source.read().clone();
+    use_throttle_inner(source, interval_ms, initial)
+}
+
+fn use_throttle_inner<T: Clone + 'static>(
+    source: Signal<T>,
+    interval_ms: u64,
+    initial: T,
+) -> Signal<T> {
     let mut throttled = use_signal(|| initial);
     let is_cooling_down = use_hook(|| Arc::new(AtomicBool::new(false)));
     let trailing_value = use_hook(|| Arc::new(Mutex::new(None::<T>)));
@@ -58,6 +77,10 @@ pub fn use_throttle<T: Clone + PartialEq + 'static>(
                         throttled.set(v);
                     } else {
                         cd.store(false, Ordering::Relaxed);
+                        // Final flush: a value may have been stored after the last take.
+                        if let Some(v) = tr.lock().ok().and_then(|mut g| g.take()) {
+                            throttled.set(v);
+                        }
                         break;
                     }
                 }

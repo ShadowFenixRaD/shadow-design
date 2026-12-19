@@ -6,7 +6,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #ffffff;
+    background-color: var(--sd-text-primary);
     border: 2px solid var(--sd-surface-primary);
     box-shadow: var(--sd-shadow-sm);
     cursor: grab;
@@ -89,7 +89,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 2px solid #ffffff;
+      border: 2px solid var(--sd-text-primary);
       box-shadow: 0 0 4px rgba(0, 0, 0, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.6);
       transform: translate(-50%, -50%);
       pointer-events: none;
@@ -296,14 +296,14 @@
       &:hover:not(:disabled) {
         transform: scale(1.18);
         border-color: var(--sd-border-strong);
-        z-index: 1;
+        z-index: z('local');
       }
 
       &--active {
         outline: var(--sd-focus-ring-width) solid var(--sd-text-primary);
         outline-offset: 1px;
         transform: scale(1.12);
-        z-index: 2;
+        z-index: z('local-raised');
       }
     }
   }
@@ -339,7 +339,7 @@
       border: var(--sd-border-width) solid var(--sd-border-strong);
       cursor: pointer;
       padding: 0;
-      z-index: 2;
+      z-index: z('local-raised');
       box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5);
       transition: transform var(--sd-duration-micro) var(--sd-ease-out), box-shadow var(--sd-duration-micro) var(--sd-ease-out);
 
@@ -392,7 +392,7 @@
       cursor: pointer;
       padding: var(--sd-space-1);
       border-radius: var(--sd-radius-xs);
-      z-index: 2;
+      z-index: z('local-raised');
       transition: color var(--sd-duration-micro) var(--sd-ease-out);
 
       &:hover {

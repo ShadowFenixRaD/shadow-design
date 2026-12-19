@@ -79,7 +79,7 @@ def apply-replacements [
         if ($r | describe | str starts-with "record") {
             { pattern: $r.pattern, replacement: $r.replacement, mode: ($r.mode? | default "literal") }
         } else {
-            { pattern: ($r | get 0), replacement: ($r | get 1), mode: ($r | get -i 2 | default "literal") }
+            { pattern: ($r | get 0), replacement: ($r | get 1), mode: (if ($r | length) > 2 { $r | get 2 } else { "literal" }) }
         }
     })
 

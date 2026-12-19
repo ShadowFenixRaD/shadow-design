@@ -20,20 +20,20 @@
     }
 
     &__title {
-      color: #ffffff;
+      color: var(--sd-text-primary);
     }
 
     &__subtitle {
-      color: rgba(255, 255, 255, 0.78);
+      color: var(--sd-text-secondary);
     }
 
     &__lightbox-bar {
-      color: #e4e4e7;
+      color: var(--sd-text-primary);
     }
 
     &__lightbox-nav {
-      background-color: rgba(255, 255, 255, 0.10);
-      color: #ffffff;
+      background-color: var(--sd-surface-hover);
+      color: var(--sd-text-primary);
 
       &:hover {
         background-color: var(--sd-accent);

@@ -364,7 +364,7 @@ pub fn CommandPalette(
                 div { class: "sd-command-palette-list",
                     if grouped_actions.is_empty() {
                         div { class: "sd-command-palette-empty",
-                            Icon { kind: IconKind::AlertCircle, size: 24 }
+                            Icon { kind: IconKind::Info, size: 24 }
                             span { "{locale.no_results}: \"{search_query()}\"" }
                         }
                     } else {

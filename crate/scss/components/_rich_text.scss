@@ -14,13 +14,26 @@
     border: var(--sd-border-width) solid var(--sd-border-default);
     border-radius: var(--sd-radius-lg);
     box-shadow: var(--sd-shadow-md);
-    overflow: clip;
+    // NOTE: no `overflow: clip` here — it creates a clipping/scroll context that
+    // kills `position: sticky` on the toolbar. Rounded corners are preserved by
+    // rounding the first/last direct children instead (see below).
     transition:
       border-color var(--sd-duration-micro) var(--sd-ease-out),
       box-shadow var(--sd-duration-micro) var(--sd-ease-out);
 
     &:focus-within {
       border-color: var(--sd-focus-ring);
+    }
+
+    // Keep rounded corners without an overflow clip (which would break sticky).
+    > :first-child {
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+    }
+
+    > :last-child {
+      border-bottom-left-radius: inherit;
+      border-bottom-right-radius: inherit;
     }
 
     &__toolbar {

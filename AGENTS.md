@@ -28,6 +28,11 @@ This repository maintains a knowledge graph in `graphify-out/`.
    - Never use `gemgit add -A` or `gemgit add .` when concurrent edits may exist; stage only exact verified files.
    - **NEVER** run destructive git commands (`restore`, `checkout`, `reset`, `stash`, `clean`, `revert`).
    - Never push to remote unless explicitly requested by the user.
+5. **Orchestrator-Led Subagent Delegation**:
+   - The orchestrator (main agent) MUST decompose the work and give each subworker an explicit, bounded brief: exact files it owns, the exact fix to apply, the exact verification commands to run, and what "done" means. Subworkers must not re-plan, expand scope, or invent tasks beyond their brief.
+   - Fan out independent work items to multiple subworkers in parallel (up to 3) to maximize velocity; each subworker touches only its assigned files so concurrent edits never conflict.
+   - Subworkers must NEVER run bare `cargo` commands without explicit features. Always pass the feature set from the brief, e.g. `cargo check -p shadow-design --features all`, `cargo clippy -p shadow-design --features all --all-targets -- -D warnings`, `cargo test -p shadow-design --features all`, and for the icons crate `cargo check -p shadow-icons --features <pack-feature>`. The orchestrator decides which features each verification uses.
+   - Subworkers report back root cause, changes, verification output, and commit hashes; they never push and never run destructive git commands.
 
 ---
 

@@ -1,3 +1,6 @@
+// `unreachable_code` fires from the dioxus `Routable` derive macro expansion (upstream issue).
+#![allow(unreachable_code)]
+
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 pub use shadow_design::VERSION;
@@ -157,6 +160,7 @@ fn NotFound(segments: Vec<String>) -> Element {
 pub const CRITICAL_CSS: Asset = asset!("/assets/critical.css");
 pub const STYLES: Asset = shadow_design::STYLES;
 pub const HEADER_SVG: Asset = asset!("/assets/header.svg");
+pub const FAVICON_SVG: Asset = asset!("/assets/favicon.svg");
 
 fn main() {
     shadow_icons::set_default_icon_pack(shadow_icons::IconPack::Phosphor);
@@ -166,7 +170,7 @@ fn main() {
 #[component]
 fn App() -> Element {
     rsx! {
-        document::Link { rel: "icon", r#type: "image/svg+xml", href: HEADER_SVG }
+        document::Link { rel: "icon", r#type: "image/svg+xml", href: FAVICON_SVG }
         document::Link { rel: "preconnect", href: "https://fonts.googleapis.com" }
         document::Link { rel: "preconnect", href: "https://fonts.gstatic.com" }
         document::Link { rel: "stylesheet", href: CRITICAL_CSS }

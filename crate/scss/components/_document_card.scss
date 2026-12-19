@@ -1,3 +1,5 @@
+@use '../zindex' as *;
+
 @layer sd-components {
   .sd-doc-card {
     position: relative;
@@ -52,7 +54,7 @@
       border: var(--sd-border-width) solid var(--sd-border-default);
       background: var(--sd-surface-backdrop);
       backdrop-filter: blur(8px);
-      z-index: 2;
+      z-index: z('local-raised');
     }
 
     &__actions {
@@ -67,7 +69,7 @@
       padding: var(--sd-space-1) var(--sd-space-2);
       border-radius: var(--sd-radius-md);
       border: var(--sd-border-width) solid var(--sd-border-subtle);
-      z-index: 5;
+      z-index: z('local-overlay');
       transition: all var(--sd-duration-overlay) var(--sd-ease-out);
     }
 

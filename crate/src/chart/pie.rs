@@ -52,14 +52,16 @@ pub fn PieChart(
     let outer_radius = 110.0;
     let inner_r = inner_radius.unwrap_or(0.0);
 
-    let total: f64 = data.iter().map(|s| s.value).sum();
+    // Negative segment values are meaningless for pie geometry; clamp to 0 so
+    // they render as empty slices instead of distorting the other angles.
+    let total: f64 = data.iter().map(|s| s.value.max(0.0)).sum();
 
     let mut current_angle = -PI / 2.0;
     let mut slices = Vec::with_capacity(data.len());
     let mut legend_series = Vec::with_capacity(data.len());
 
     for (i, seg) in data.iter().enumerate() {
-        let fraction = if total > 0.0 { seg.value / total } else { 0.0 };
+        let fraction = if total > 0.0 { seg.value.max(0.0) / total } else { 0.0 };
         let start_angle = current_angle;
         let end_angle = current_angle + fraction * 2.0 * PI;
         current_angle = end_angle;
@@ -178,6 +180,7 @@ pub fn PieChart(
                             key: "slice-{idx}",
                             d: "{path_d}",
                             fill: "{color}",
+                            fill_rule: "evenodd",
                             stroke: if is_hovered { "#ffffff" } else { "#09090b" },
                             stroke_width: if is_hovered { "2.5" } else { "{stroke_width}" },
                             opacity: if hover_index().is_some() && !is_hovered { "0.6" } else { "1.0" },
@@ -193,6 +196,30 @@ pub fn PieChart(
 
             if !center_ticks.is_empty() {
                 ChartAxisLabels { ticks: center_ticks }
+            }
+
+            if with_labels {
+                for (idx, _name, _val, frac, _color, start_a, end_a) in &slices {
+                    if *frac > 0.0 {
+                        {
+                            let mid_a = (start_a + end_a) / 2.0;
+                            let r_mid = (inner_r + outer_radius) / 2.0;
+                            let lx = center_x + r_mid * mid_a.cos();
+                            let ly = center_y + r_mid * mid_a.sin();
+                            rsx! {
+                                ChartAxisLabels {
+                                    key: "slice-label-{idx}",
+                                    ticks: vec![
+                                        ChartAxisTick::new(lx, ly + 4.0, format!("{:.0}%", frac * 100.0))
+                                            .with_fill("#ffffff")
+                                            .with_font_size("12")
+                                            .with_bold(true),
+                                    ],
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
