@@ -11,7 +11,8 @@ pub fn InputsPage() -> Element {
     let password = use_signal(|| "secret_password".to_string());
     let email = use_signal(|| "".to_string());
     // The error state must not fire on first paint (empty value): derive it
-    // from the username interaction, since TextInput has no oninput prop.
+    // from the username interaction, since TextInput's on_change only fires
+    // after the user types.
     let mut email_touched = use_signal(|| false);
     let mut show_password = use_signal(|| false);
 
@@ -71,10 +72,16 @@ pub fn InputsPage() -> Element {
             description: "Error message that activates the red border and alerts the user",
         },
         PropRow {
-            name: "help_text",
+            name: "description",
             r#type: "Option<String>",
             default: "None",
-            description: "Helper note or instructions rendered beneath the field",
+            description: "Helper note or instructions rendered beneath the field (legacy alias: help_text)",
+        },
+        PropRow {
+            name: "on_change",
+            r#type: "Option<EventHandler<String>>",
+            default: "None",
+            description: "Callback fired on every keystroke with the current text value",
         },
     ];
 
@@ -98,7 +105,7 @@ rsx! {
                                 placeholder: "Enter username...".to_string(),
                                 clearable: true,
                                 left_icon: Some(IconKind::Terminal.into()),
-                                help_text: "Unique identifier for the account".to_string(),
+                                description: "Unique identifier for the account".to_string(),
                                 on_left_icon_click: move |_| email_touched.set(true),
                             }
 
@@ -162,7 +169,7 @@ rsx! {
                         input_type: if show_password() { "text".to_string() } else { "password".to_string() },
                         right_icon: Some(if show_password() { IconKind::EyeOff.into() } else { IconKind::Eye.into() }),
                         on_right_icon_click: move |_| show_password.set(!show_password()),
-                        help_text: "Click the eye icon on the right to show or hide the plaintext password".to_string(),
+                        description: "Click the eye icon on the right to show or hide the plaintext password".to_string(),
                     }
                 }
             }

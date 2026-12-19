@@ -80,6 +80,8 @@ pub fn TextInput(
     #[props(default)] size: ControlSize,
     #[props(default)] label: Option<String>,
     #[props(default)] placeholder: Option<String>,
+    #[props(default)] description: Option<String>,
+    /// Legacy alias for `description`; ignored when `description` is set.
     #[props(default)] help_text: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] disabled: bool,
@@ -93,15 +95,18 @@ pub fn TextInput(
     #[props(default)] left_icon_label: Option<String>,
     #[props(default)] right_icon_label: Option<String>,
     #[props(default)] input_type: Option<String>,
+    /// Callback fired on every input change with the current text value.
+    #[props(default)] on_change: Option<EventHandler<String>>,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
     #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, String::new);
+    let description = description.or(help_text);
     let itype = input_type.unwrap_or_else(|| "text".to_string());
     let input_id = crate::a11y::use_unique_id("sd-input", id);
-    let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
+    let help_id = description.as_ref().map(|_| format!("{input_id}-help"));
     let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
     let described_by = build_described_by(help_id.as_deref(), err_id.as_deref());
 
@@ -167,7 +172,11 @@ pub fn TextInput(
                     "aria-describedby": described_by.as_deref(),
                     class: "{input_class}",
                     oninput: move |e| {
-                        *value.write() = e.value();
+                        let new_val = e.value();
+                        *value.write() = new_val.clone();
+                        if let Some(h) = &on_change {
+                            h.call(new_val);
+                        }
                     },
                     ..attributes,
                 }
@@ -213,7 +222,7 @@ pub fn TextInput(
                     span { "{err}" }
                 }
             }
-            if let Some(help) = help_text.as_ref() {
+            if let Some(help) = description.as_ref() {
                 div {
                     id: help_id.as_deref().unwrap_or(""),
                     class: "sd-input-help",

@@ -5,6 +5,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [Unreleased]
+
+### Added
+- **`TextInput` / `Textarea` (`input`, `textarea`)**: added `on_change: Option<EventHandler<String>>` on `TextInput`, fired on every keystroke with the current value (matching the `Select`/`Checkbox` `on_change` idiom; `Textarea` already had it). Added `description: Option<String>` as the canonical helper-text prop on `TextInput`, `Textarea`, and `AutoResizeTextarea`.
+- **Showcase**: `TextInput`/`Textarea` pages now use `description` and document the new `on_change` prop.
+
+### Changed
+- **`TextInput` / `Textarea` / `AutoResizeTextarea`**: `help_text` is now a legacy alias for `description` (ignored when `description` is set). Cross-component unification of `help_text` → `description` for `Radio`, `RadioCard`, and `NumberInput` is a pending follow-up.
+
+---
+
+## [Unreleased]
+
+### Changed (Breaking)
+- **Badge (`badge`)**: Renamed prop `label: String` → `content: String` (RS-25 API convention: content props use `content`). No deprecated alias; update usages to `content`.
+- **Tooltip (`tooltip`)**: `content` is now an optional `Option<String>` text fallback (deprecated in favor of children-based content). Prefer passing rich content via `children`; the tooltip renders `children` when no non-empty `content` is provided.
+
+---
+
 ## [0.7.0] — 2026-11-23
 
 ### Added
