@@ -1,17 +1,17 @@
 # Graph Report - shadow-design  (2026-12-19)
 
 ## Corpus Check
-- 496 files · ~264,083 words
+- 641 files · ~267,912 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 123 file(s) not represented in the graph (top: .scss 94, .nu 16, (none) 7)
+- Unclassified: 770 file(s) not represented in the graph (top: (none) 272, .timestamp 122, .d 104)
 
 ## Summary
-- 3000 nodes · 5598 edges · 342 communities (121 shown, 221 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 171 edges (avg confidence: 0.85)
+- 3035 nodes · 5653 edges · 357 communities (134 shown, 223 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 175 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `220771f2`
+- Built from commit: `f5cab729`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,7 +36,7 @@
 - multi.rs
 - reactive_hooks_tests.rs
 - src/overflow_set.rs
-- accordion/mod.rs
+- tree.rs
 - BadgeVariant
 - src/resizable.rs
 - SegmentedControlSize
@@ -52,10 +52,10 @@
 - primitives.rs
 - RichTextCommand
 - PopoverPosition
-- prelude
-- shadow_icons
 - PropRow
-- src/textarea.rs
+- PersonaProps
+- select.rs
+- AlertVariant
 - SvgIcon
 - CardShadow
 - line.rs
@@ -64,7 +64,7 @@
 - AGENTS.md — Shadow Design Workspace Guide
 - super
 - ThemeState
-- SelectItem
+- handle_select_nav_key
 - Signal
 - DeliveryStatus
 - UseForm<T>
@@ -105,7 +105,7 @@
 - ReactiveHooksPage
 - SkeletonShape
 - use_media_query
-- src/transfer_list.rs
+- accordion/mod.rs
 - HEADER_SVG
 - Shadow Icons (`shadow-icons`)
 - Shadow Design (`shadow-design`)
@@ -137,7 +137,7 @@
 - src/navbar.rs
 - Workstream: styles (Global styles)
 - phosphor.rs
-- ColorScheme
+- CloseButton
 - src/keytip.rs
 - FIX-components report (components worker)
 - Missing docs (public API)
@@ -156,7 +156,7 @@
 - Workstream: docs (Docs & polish)
 - GlowLevel
 - bottom_navigation.rs
-- tables.rs
+- components/mod.rs
 - workstream: display (Navigation & display)
 - workstream: styles (Global styles)
 - workstream: overlays (Overlays & feedback)
@@ -171,7 +171,7 @@
 - Triage theme workstream — 2026-12-19
 - workstream: showcase (Showcase app)
 - workstream: theme (Theme engine)
-- pages/icons.rs
+- prelude
 - A11Y-01.md
 - A11Y-02.md
 - A11Y-03.md
@@ -262,11 +262,26 @@
 - VQA-13.md
 - VQA-14.md
 - VQA-16.md
+- BadgeVariant
+- dynamic.rs
+- TextSize
+- src/command_palette.rs
+- src/textarea.rs
+- Drawer
+- nav_link/mod.rs
+- HeadingOrder
+- AccordionVariant
+- RE-VERIFICATION of STALE audit verdicts — current code (crate/src/theme/ rewrite)
+- Geist / Geist Mono — self-hosted font binaries (DS-08)
+- pages/form.rs
+- Switch
+- ds08-selfhosted-fonts-note.md
+- src/transfer_list.rs
 
 ## God Nodes (most connected - your core abstractions)
-1. `Element` - 363 edges
+1. `Element` - 365 edges
 2. `IconKind` - 165 edges
-3. `Signal` - 126 edges
+3. `Signal` - 127 edges
 4. `PropRow` - 107 edges
 5. `ShowcaseTabs()` - 91 edges
 6. `FeatureBanner()` - 88 edges
@@ -302,27 +317,27 @@
 - 2-file cycle: `crate/src/accordion/mod.rs -> crate/src/accordion/panel.rs -> crate/src/accordion/mod.rs`
 - 3-file cycle: `showcase/src/components/nav.rs -> showcase/src/main.rs -> showcase/src/pages/home.rs -> showcase/src/components/nav.rs`
 
-## Communities (342 total, 221 thin omitted)
+## Communities (357 total, 223 thin omitted)
 
 ### Community 0 - "handle_select_nav_key"
-Cohesion: 0.13
-Nodes (16): close_select_menu(), commit_single_create(), commit_single_selection(), focus_mounted_trigger(), Tab(), TabList(), TabListCtx, TabPanel() (+8 more)
+Cohesion: 0.11
+Nodes (17): ColorPickerProps, close_select_menu(), commit_single_create(), commit_single_selection(), focus_mounted_trigger(), Tab(), TabList(), TabListCtx (+9 more)
 
 ### Community 2 - "IconKind"
 Cohesion: 0.02
 Nodes (99): IconKind, AlertCircle, AlertTriangle, .ALL, ArrowDown, ArrowLeft, ArrowRight, ArrowUp (+91 more)
 
 ### Community 3 - "avatar.rs"
-Cohesion: 0.07
-Nodes (20): ActivityComment, ActivityEvent, ActivityFeed(), ActivityItem(), Avatar(), AvatarGroup(), AvatarSize, Lg (+12 more)
+Cohesion: 0.10
+Nodes (14): Avatar(), AvatarGroup(), AvatarSize, Lg, Md, Sm, Xl, Xs (+6 more)
 
 ### Community 4 - "notification.rs"
 Cohesion: 0.12
 Nodes (15): build_toast_class(), build_toast_icon_class(), NotificationContainer(), NotificationHandle, NotificationItem, NotificationProvider(), NotificationToast(), NotificationVariant (+7 more)
 
 ### Community 5 - "ButtonVariant"
-Cohesion: 0.09
-Nodes (16): AlertDialog(), ConfirmDialog(), AttachmentCard(), build_button_classes(), Button(), button_control_size(), ButtonSize, Lg (+8 more)
+Cohesion: 0.11
+Nodes (15): AlertDialog(), ConfirmDialog(), AttachmentCard(), build_button_classes(), Button(), button_control_size(), ButtonSize, Lg (+7 more)
 
 ### Community 6 - "AnimationVariant"
 Cohesion: 0.05
@@ -341,12 +356,12 @@ Cohesion: 0.29
 Nodes (7): LinePrefix, Fixed, Ordered, prefix_lines(), toggle_heading(), toggle_wrap(), unwrap_balanced()
 
 ### Community 10 - "DynamicTheme"
-Cohesion: 0.21
-Nodes (12): apply_accent_color(), apply_dynamic_overrides(), DynamicTheme, DynamicThemeBuilder, set_color_scheme(), set_glow_level(), set_radius_preset(), set_surface_scale() (+4 more)
+Cohesion: 0.20
+Nodes (10): apply_accent_color(), apply_dynamic_overrides(), DynamicTheme, DynamicThemeBuilder, set_color_scheme(), set_glow_level(), set_radius_preset(), set_surface_scale() (+2 more)
 
 ### Community 11 - "complex_tooling_tests.rs"
 Cohesion: 0.05
-Nodes (21): code_block_root_class(), code_display_title(), CodeBlock(), CodeHighlight(), is_keyword_for_lang(), JS_KEYWORDS, PY_KEYWORDS, RUST_KEYWORDS (+13 more)
+Nodes (22): code_block_root_class(), code_display_title(), CodeBlock(), CodeHighlight(), is_keyword_for_lang(), JS_KEYWORDS, PY_KEYWORDS, RUST_KEYWORDS (+14 more)
 
 ### Community 12 - "GridSpacing"
 Cohesion: 0.08
@@ -357,43 +372,43 @@ Cohesion: 0.16
 Nodes (13): VERSION, SidebarLink(), SidebarView(), CATEGORIES, ComponentCategory, ComponentItem, COMPONENTS, SearchPalette() (+5 more)
 
 ### Community 14 - "menubar/mod.rs"
-Cohesion: 0.18
-Nodes (14): MenubarContent(), MenubarContentProps, MenubarMenu(), MenubarMenuProps, MenubarTrigger(), MenubarTriggerProps, SingleMenuCtx, CommandBar() (+6 more)
+Cohesion: 0.14
+Nodes (16): MenubarItem(), MenubarItemProps, MenubarContent(), MenubarContentProps, MenubarMenu(), MenubarMenuProps, MenubarTrigger(), MenubarTriggerProps (+8 more)
 
 ### Community 15 - "stepper/mod.rs"
 Cohesion: 0.13
 Nodes (16): StepperCompleted(), StepperCompletedProps, Stepper(), StepperCtx, StepperOrientation, .ALL, Horizontal, Vertical (+8 more)
 
 ### Community 16 - "app_shell/mod.rs"
-Cohesion: 0.17
-Nodes (13): AppShellAside(), AppShellAsideProps, AppShellFooter(), AppShellFooterProps, AppShellHeader(), AppShellHeaderProps, AppShellMain(), AppShellMainProps (+5 more)
+Cohesion: 0.19
+Nodes (11): AppShellAside(), AppShellAsideProps, AppShellFooter(), AppShellFooterProps, AppShellHeader(), AppShellHeaderProps, AppShellMain(), AppShellMainProps (+3 more)
 
 ### Community 17 - "multi.rs"
-Cohesion: 0.18
-Nodes (24): use_locale(), Combobox(), active_option_id(), assert_unique_item_values(), filter_items(), find_typeahead_match(), has_exact_match(), merge_created_items() (+16 more)
+Cohesion: 0.15
+Nodes (20): use_locale(), Combobox(), active_option_id(), assert_unique_item_values(), filter_items(), find_typeahead_match(), has_exact_match(), merge_created_items() (+12 more)
 
 ### Community 18 - "reactive_hooks_tests.rs"
 Cohesion: 0.20
 Nodes (8): FormOptions, FormValidator, use_form(), UseForm, test_clipboard_initial_state(), test_debounced_signal_initial_value(), test_form_validation_and_errors(), TestFormModel
 
 ### Community 19 - "src/overflow_set.rs"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (16): Dropdown(), dropdown_container_class(), dropdown_item_class(), dropdown_menu_class(), DropdownCtx, DropdownDivider(), DropdownItem(), DropdownPlacement (+8 more)
 
-### Community 20 - "accordion/mod.rs"
-Cohesion: 0.07
-Nodes (20): AccordionControl(), AccordionItem(), Accordion(), AccordionContext, AccordionItemContext, AccordionVariant, Contained, Default (+12 more)
+### Community 20 - "tree.rs"
+Cohesion: 0.16
+Nodes (7): tree_node_aria_expanded(), tree_node_class(), tree_node_indent_style(), tree_view_class(), TreeNode, TreeNodeRow(), TreeView()
 
 ### Community 21 - "BadgeVariant"
-Cohesion: 0.09
-Nodes (20): Badge(), badge_glow_class(), BadgeVariant, Danger, Default, Outline, Primary, Success (+12 more)
+Cohesion: 0.15
+Nodes (9): BottomNavItem(), BottomNavItemProps, BottomNavigation(), BottomNavigationProps, BottomNavPosition, Absolute, .ALL, Fixed (+1 more)
 
 ### Community 22 - "src/resizable.rs"
 Cohesion: 0.21
 Nodes (13): clamp_panel_size(), format_panel_size_attr(), format_panel_style(), resizable_group_class(), resizable_handle_class(), resizable_init_script(), resizable_panel_class(), ResizableDirection (+5 more)
 
 ### Community 23 - "SegmentedControlSize"
-Cohesion: 0.40
+Cohesion: 0.28
 Nodes (5): build_segmented_control_classes(), SegmentedControlSize, Lg, Md, Sm
 
 ### Community 24 - "ControlSize"
@@ -401,7 +416,7 @@ Cohesion: 0.22
 Nodes (11): calculate_pagination_range(), PaginationControl(), PaginationControlProps, PaginationItem, Ellipsis, Page, test_pagination_range_at_start(), test_pagination_range_small_total() (+3 more)
 
 ### Community 25 - "src/slider.rs"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (16): build_slider_container_classes(), build_slider_wrapper_classes(), calc_percentage(), clamp_range_max(), clamp_range_min(), RangeSlider(), Slider(), SliderMark (+8 more)
 
 ### Community 26 - "Date"
@@ -418,15 +433,11 @@ Nodes (11): ComponentSpacing, Lg, Md, None, Sm, Xl, Xs, ImageList() (+3 more)
 
 ### Community 29 - "color_picker/logic.rs"
 Cohesion: 0.05
-Nodes (60): use_unique_id(), format_color(), hsl_to_rgba(), hsv_to_rgb(), hue_chroma_to_rgba(), parse_color(), parse_hex(), parse_hex_nibble() (+52 more)
+Nodes (59): use_unique_id(), format_color(), hsl_to_rgba(), hsv_to_rgb(), hue_chroma_to_rgba(), parse_color(), parse_hex(), parse_hex_nibble() (+51 more)
 
 ### Community 30 - "timeline.rs"
 Cohesion: 0.14
 Nodes (15): Timeline(), TimelineAlign, Left, Right, TimelineBulletState, Active, Completed, Default (+7 more)
-
-### Community 31 - "CommandAction"
-Cohesion: 0.07
-Nodes (27): action_matches_query(), clamp_active_index(), close_command_palette(), command_palette_dialog_class(), CommandAction, CommandPalette(), filter_command_actions(), group_actions_with_headers() (+19 more)
 
 ### Community 32 - "AGENTS.md — Shadow Design Workspace Guide"
 Cohesion: 0.08
@@ -444,17 +455,25 @@ Nodes (14): RichTextCommand, Blockquote, Bold, BulletList, ClearFormat, Heading,
 Cohesion: 0.07
 Nodes (28): Popover(), popover_dropdown_class(), popover_root_class(), popover_trigger_class(), PopoverContext, PopoverDropdown(), PopoverPosition, Bottom (+20 more)
 
-### Community 38 - "PropRow"
+### Community 36 - "PropRow"
 Cohesion: 0.12
-Nodes (13): PropRow, PropsTable(), SNIPPETS_DIR, PROPS, PROPS, PROPS, UserRegistrationModel, PROPS (+5 more)
+Nodes (6): FeatureBanner(), PropRow, ShowcaseTabs(), PROPS, PROPS, PROPS
 
-### Community 39 - "src/textarea.rs"
-Cohesion: 0.06
-Nodes (32): Alert(), alert_aria_attrs(), AlertVariant, Danger, Info, Success, Warning, build_alert_classes() (+24 more)
+### Community 37 - "PersonaProps"
+Cohesion: 0.18
+Nodes (5): ActivityComment, ActivityEvent, ActivityFeed(), ActivityItem(), PersonaProps
+
+### Community 38 - "select.rs"
+Cohesion: 0.14
+Nodes (9): PropsTable(), SNIPPETS_DIR, COMBOBOX_PROPS, MULTISELECT_PROPS, SELECT_PROPS, SELECTITEM_PROPS, PeerRecord, PROPS (+1 more)
+
+### Community 39 - "AlertVariant"
+Cohesion: 0.18
+Nodes (8): Alert(), alert_aria_attrs(), AlertVariant, Danger, Info, Success, Warning, build_alert_classes()
 
 ### Community 40 - "SvgIcon"
-Cohesion: 0.12
-Nodes (8): BreadcrumbItem(), BreadcrumbItemProps, MenubarItem(), MenubarItemProps, SegmentOption, SvgIcon, Custom, Kind
+Cohesion: 0.24
+Nodes (4): SegmentOption, SvgIcon, Custom, Kind
 
 ### Community 41 - "CardShadow"
 Cohesion: 0.14
@@ -465,12 +484,12 @@ Cohesion: 0.11
 Nodes (18): AreaChart(), BarChart(), BarChartType, Default, Percent, Stacked, LineChart(), ChartDataPoint (+10 more)
 
 ### Community 43 - "src/chip.rs"
-Cohesion: 0.11
-Nodes (24): ControlSize, Lg, Md, Sm, build_chip_classes(), build_chip_group_classes(), Chip(), chip_icon_size() (+16 more)
+Cohesion: 0.13
+Nodes (20): ControlSize, Lg, Md, Sm, build_chip_classes(), build_chip_group_classes(), Chip(), chip_icon_size() (+12 more)
 
 ### Community 44 - "New Features & UI Components"
-Cohesion: 0.06
-Nodes (34): Changelog — Shadow Design, [0.1.0] — 2026-10-09, [0.2.0] — 2026-10-11, [0.3.0] — 2026-10-14, [0.4.0] — 2026-10-20, [0.5.0] — 2026-10-24, [0.6.0] — 2026-11-20, [0.7.0] — 2026-11-23 (+26 more)
+Cohesion: 0.05
+Nodes (39): Changelog — Shadow Design, [0.1.0] — 2026-10-09, [0.2.0] — 2026-10-11, [0.3.0] — 2026-10-14, [0.4.0] — 2026-10-20, [0.5.0] — 2026-10-24, [0.6.0] — 2026-11-20, [0.7.0] — 2026-11-23 (+31 more)
 
 ### Community 45 - "AGENTS.md — Shadow Design Workspace Guide"
 Cohesion: 0.10
@@ -481,12 +500,12 @@ Cohesion: 0.33
 Nodes (4): AriaHeading(), NEXT_ID, use_body_scroll_lock(), use_focus_restore()
 
 ### Community 47 - "ThemeState"
-Cohesion: 0.14
-Nodes (15): use_notification(), ThemeManager, ThemeProvider(), ThemeState, use_theme(), ACCENT_PRESETS, LiveThemePreview(), RUST_DYNAMIC_EXAMPLE (+7 more)
+Cohesion: 0.09
+Nodes (22): use_notification(), ThemeManager, ThemeProvider(), ThemeState, use_theme(), ThemeKind, Dynamic, Shadow (+14 more)
 
-### Community 48 - "SelectItem"
-Cohesion: 0.15
-Nodes (9): collect_groups(), commit_multi_create(), SelectDropdownShell(), SelectGroupedOptions(), SelectOption(), SelectOptionRows(), SelectSearchableMenu(), SelectSearchBox() (+1 more)
+### Community 48 - "handle_select_nav_key"
+Cohesion: 0.16
+Nodes (11): display_label(), next_active_index(), prev_active_index(), test_display_label(), test_filter_items(), DropdownKeyAction, CommitCreate, CommitIndex (+3 more)
 
 ### Community 49 - "Signal"
 Cohesion: 0.19
@@ -509,16 +528,16 @@ Cohesion: 0.10
 Nodes (19): 1. [A11Y-10] Attribute spreading — FATTO (5 componenti), 2. [A11Y-21] Heading Modal/Drawer — FATTO, 3. [A11Y-04] Focus restore Modal/Drawer — FATTO, 4. [A11Y-23] Select backdrop consuma click — BLOCCATO (fuori perimetro) → fix esatto in FOLLOW-UPS, 5. [DS-12] `.sd-select-menu--glow` mai emessa — FATTO, 6. [RS-28] Unit test join_classes / resolve_component_theme — FATTO, 7. [RS-25] Rename deprecati — NON IMPLEMENTATO (human decision needed), 8. [DS-09] Doc "6 Built-in Theme Presets" — FATTO (+11 more)
 
 ### Community 55 - "breadcrumbs/mod.rs"
-Cohesion: 0.24
-Nodes (8): BreadcrumbData, Breadcrumbs(), BreadcrumbsProps, calculate_collapse_bounds(), test_breadcrumb_data_builder(), test_collapse_bounds_custom_overrides(), test_collapse_bounds_not_exceeding_max(), test_collapse_bounds_with_max_3()
+Cohesion: 0.17
+Nodes (10): BreadcrumbItem(), BreadcrumbItemProps, BreadcrumbData, Breadcrumbs(), BreadcrumbsProps, calculate_collapse_bounds(), test_breadcrumb_data_builder(), test_collapse_bounds_custom_overrides() (+2 more)
 
 ### Community 56 - "html.rs"
 Cohesion: 0.26
 Nodes (20): collect_list_items(), collect_table_rows(), collect_tr_recursive(), element_to_inline(), extract_code_lang(), find_tag_close(), has_block_child(), HtmlNode (+12 more)
 
 ### Community 57 - "VariantGrid"
-Cohesion: 0.12
-Nodes (9): DemoSection(), VariantGrid(), PROPS, PROPS, CHART_TABS, HEATMAP_MODES, PROPS, PROPS (+1 more)
+Cohesion: 0.10
+Nodes (10): DemoSection(), VariantGrid(), PROPS, PROPS, PROPS, CHART_TABS, HEATMAP_MODES, PROPS (+2 more)
 
 ### Community 58 - "get_series_color"
 Cohesion: 0.22
@@ -557,12 +576,12 @@ Cohesion: 0.17
 Nodes (13): define_icon!, default_icon_pack(), DEFAULT_ICON_PACK, get_icon(), Icon(), IconPack, DioxusIconComponent, DioxusIcons (+5 more)
 
 ### Community 68 - "JustifyContent"
-Cohesion: 0.16
-Nodes (8): Group(), JustifyContent, Center, End, SpaceAround, SpaceBetween, SpaceEvenly, Start
+Cohesion: 0.22
+Nodes (7): JustifyContent, Center, End, SpaceAround, SpaceBetween, SpaceEvenly, Start
 
 ### Community 69 - "icon"
 Cohesion: 0.12
-Nodes (6): CopyButton(), LoadingOverlay(), SidebarMenu(), SidebarMenuProps, NavLink(), NavLinkProps
+Nodes (3): DocumentCard(), LoadingOverlay(), Spoiler()
 
 ### Community 70 - "Esiti per issue"
 Cohesion: 0.12
@@ -585,7 +604,7 @@ Cohesion: 0.28
 Nodes (5): Burger(), BurgerSize, Lg, Md, Sm
 
 ### Community 76 - "CheckboxSize"
-Cohesion: 0.27
+Cohesion: 0.24
 Nodes (6): build_checkbox_box_classes(), build_checkbox_root_classes(), build_described_by(), Checkbox(), CheckboxSize, CheckboxSizeExt
 
 ### Community 77 - "src/number_input.rs"
@@ -640,6 +659,10 @@ Nodes (8): build_skeleton_class(), build_skeleton_group_class(), build_skeleton_
 Cohesion: 0.32
 Nodes (5): use_hotkey(), use_hotkey_inner(), use_media_query(), use_media_query_inner(), Layout()
 
+### Community 90 - "accordion/mod.rs"
+Cohesion: 0.17
+Nodes (8): AccordionControl(), AccordionItem(), AccordionContext, AccordionItemContext, Collapsible(), test_multiple_expansion_toggle(), test_single_expansion_toggle(), AccordionPanel()
+
 ### Community 91 - "HEADER_SVG"
 Cohesion: 0.40
 Nodes (4): CRITICAL_CSS, FAVICON_SVG, HEADER_SVG, STYLES
@@ -677,8 +700,8 @@ Cohesion: 0.50
 Nodes (4): ActionMenu(), menu_item(), MenuEntry, Separator
 
 ### Community 105 - "shared.rs"
-Cohesion: 0.17
-Nodes (18): display_label(), dropdown_anim_class(), join_classes(), next_active_index(), prev_active_index(), select_chevron_class(), select_container_class(), select_create_item_class() (+10 more)
+Cohesion: 0.19
+Nodes (20): collect_groups(), dropdown_anim_class(), join_classes(), select_chevron_class(), select_container_class(), select_create_item_class(), select_menu_class(), select_option_class() (+12 more)
 
 ### Community 106 - "ChartFrame"
 Cohesion: 0.15
@@ -713,8 +736,8 @@ Cohesion: 0.25
 Nodes (7): ContextMenu(), ContextMenuCheckboxItem(), ContextMenuContent(), ContextMenuContext, ContextMenuItem(), ContextMenuSeparator(), ContextMenuTrigger()
 
 ### Community 118 - "SpacingToken"
-Cohesion: 0.25
-Nodes (7): SpacingToken, Lg, Md, None, Sm, Xl, Xs
+Cohesion: 0.18
+Nodes (8): Group(), SpacingToken, Lg, Md, None, Sm, Xl, Xs
 
 ### Community 119 - "Workstream: overlays (Overlays & feedback)"
 Cohesion: 0.13
@@ -729,16 +752,16 @@ Cohesion: 0.50
 Nodes (3): Agent Scripts (`scripts/AI/`), Conventions, Script Index
 
 ### Community 122 - "Element"
-Cohesion: 0.06
-Nodes (96): Element, CodePreview(), App(), ComponentPage(), NotFound(), ThemeBuilderPage, AccordionPage(), ActivityFeedPage() (+88 more)
+Cohesion: 0.05
+Nodes (98): AppShell(), AppShellProps, Element, CodePreview(), App(), ComponentPage(), NotFound(), ThemeBuilderPage (+90 more)
 
 ### Community 125 - "Workstream: styles (Global styles)"
 Cohesion: 0.14
 Nodes (14): [A11Y-01] No visible focus indicator anywhere: reset and component styles strip outlines with no :focus-visible replacement, [A11Y-15] No prefers-reduced-motion support: infinite ping/pulse/spin animations and slide/scale entrances always run, [A11Y-17] Touch/pointer targets below 24x24px: TextInput icon buttons (16px), chip remove (~10px), search clear (~11px), select action buttons (20px), toast/alert close (~21-22px), [DS-04] specular-top mixin overwrites the preceding box-shadow: menus, modal, toast, tooltip, navbar and primary buttons lose their elevation shadow, [DS-05] [class*=...] substring selectors make hover:/active: utilities permanently active (and leak !important transforms), [DS-08] Geist / Geist Mono are declared but never loaded: the library renders in system fonts, [DS-15] Control heights don't align: Button md 40px vs Input/Select 42px; Input/Select/Switch have no size scale, [DS-21] Utility engine defines conflicting values for the same class and mislabeled opacities (border-white/10 = .18, border-emerald-500/30 = purple) (+6 more)
 
-### Community 127 - "ColorScheme"
-Cohesion: 0.15
-Nodes (7): ThemeKind, Dynamic, Shadow, ColorScheme, Dark, Light, ThemeHeader()
+### Community 127 - "CloseButton"
+Cohesion: 0.17
+Nodes (9): CloseButton(), CloseButtonSize, Lg, Md, Sm, CloseButtonVariant, Filled, Subtle (+1 more)
 
 ### Community 130 - "FIX-components report (components worker)"
 Cohesion: 0.15
@@ -784,29 +807,73 @@ Nodes (7): [DS-31] Premium polish: gradient hairlines, layered depth and a lit p
 Cohesion: 0.33
 Nodes (4): GlowLevel, Expressive, Off, Subtle
 
-### Community 236 - "tables.rs"
-Cohesion: 0.67
-Nodes (3): PeerRecord, PROPS, RECORDS
+### Community 236 - "components/mod.rs"
+Cohesion: 0.25
+Nodes (4): CodeBlock, all_cargo_features(), OptionChips(), RsxPreview()
+
+### Community 342 - "BadgeVariant"
+Cohesion: 0.19
+Nodes (11): Badge(), badge_glow_class(), BadgeVariant, Danger, Default, Outline, Primary, Success (+3 more)
+
+### Community 343 - "dynamic.rs"
+Cohesion: 0.30
+Nodes (8): accent_palette(), ACCENT_TOKENS, DEFAULT_ACCENT, is_valid_token_name(), is_valid_token_value(), contrast_fg(), hex_to_rgb(), is_valid_hex_color()
+
+### Community 344 - "TextSize"
+Cohesion: 0.21
+Nodes (10): Code(), Heading(), Kbd(), Text(), TextSize, Lg, Md, Sm (+2 more)
+
+### Community 345 - "src/command_palette.rs"
+Cohesion: 0.31
+Nodes (8): action_matches_query(), clamp_active_index(), close_command_palette(), command_palette_dialog_class(), CommandPalette(), filter_command_actions(), group_actions_with_headers(), scroll_item_script()
+
+### Community 346 - "src/textarea.rs"
+Cohesion: 0.29
+Nodes (7): AutoResizeTextarea(), build_textarea_classes(), build_textarea_wrapper_classes(), compute_textarea_rows(), format_textarea_counter(), Textarea(), textarea_resize_style()
+
+### Community 347 - "Drawer"
+Cohesion: 0.24
+Nodes (8): Drawer(), DrawerPosition, Left, Right, DrawerSize, Lg, Md, Sm
+
+### Community 348 - "nav_link/mod.rs"
+Cohesion: 0.36
+Nodes (4): SidebarMenu(), SidebarMenuProps, NavLink(), NavLinkProps
+
+### Community 349 - "HeadingOrder"
+Cohesion: 0.25
+Nodes (7): HeadingOrder, H1, H2, H3, H4, H5, H6
+
+### Community 350 - "AccordionVariant"
+Cohesion: 0.40
+Nodes (5): Accordion(), AccordionVariant, Contained, Default, Separated
+
+### Community 351 - "RE-VERIFICATION of STALE audit verdicts — current code (crate/src/theme/ rewrite)"
+Cohesion: 0.40
+Nodes (4): Bottom line, RE-VERIFICATION of STALE audit verdicts — current code (crate/src/theme/ rewrite), Red-flag scan of crate/src/theme/ (quick, not a full audit), Verdict summary
+
+### Community 354 - "Switch"
+Cohesion: 0.43
+Nodes (4): build_switch_root_classes(), build_switch_track_classes(), Switch(), switch_thumb_class()
 
 ## Knowledge Gaps
 - **430 isolated node(s):** `Sm`, `Md`, `Lg`, `Default`, `Contained` (+425 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1468 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **221 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1492 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **223 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Element` connect `Element` to `handle_select_nav_key`, `IconKind`, `avatar.rs`, `notification.rs`, `ButtonVariant`, `AnimationVariant`, `ListMarker`, `SortDirection`, `complex_tooling_tests.rs`, `GridSpacing`, `icons/src/lib.rs`, `menubar/mod.rs`, `stepper/mod.rs`, `app_shell/mod.rs`, `multi.rs`, `src/overflow_set.rs`, `accordion/mod.rs`, `BadgeVariant`, `src/resizable.rs`, `ControlSize`, `src/slider.rs`, `Date`, `IndicatorColor`, `ComponentSpacing`, `color_picker/logic.rs`, `timeline.rs`, `CommandAction`, `primitives.rs`, `PopoverPosition`, `prelude`, `PropRow`, `src/textarea.rs`, `SvgIcon`, `CardShadow`, `line.rs`, `src/chip.rs`, `super`, `ThemeState`, `SelectItem`, `Signal`, `DeliveryStatus`, `NavigationLinkItem`, `ProgressVariant`, `breadcrumbs/mod.rs`, `html.rs`, `VariantGrid`, `get_series_color`, `editor.rs`, `MarqueeSelection`, `HoverCardPosition`, `src/speed_dial.rs`, `pie.rs`, `icons/src/lib.rs`, `JustifyContent`, `icon`, `ScrollType`, `AffixPosition`, `src/media_card.rs`, `Burger`, `CheckboxSize`, `src/number_input.rs`, `src/virtual_list.rs`, `src/carousel.rs`, `AlignItems`, `ChartAxisTick`, `FieldsetVariant`, `SkeletonShape`, `use_media_query`, `src/transfer_list.rs`, `Locale`, `Orientation`, `src/rating.rs`, `ModalSize`, `MenuEntry`, `ChartFrame`, `ContactCard`, `src/highlight.rs`, `dioxus_icon_component.rs`, `src/dropzone.rs`, `RatioPreset`, `src/context_menu.rs`, `src/navbar.rs`, `phosphor.rs`, `ColorScheme`, `src/keytip.rs`, `src/input.rs`, `src/center.rs`, `src/coachmark.rs`, `SelectPage`?**
-  _High betweenness centrality (0.223) - this node is a cross-community bridge._
+- **Why does `Element` connect `Element` to `handle_select_nav_key`, `IconKind`, `avatar.rs`, `notification.rs`, `ButtonVariant`, `AnimationVariant`, `ListMarker`, `SortDirection`, `complex_tooling_tests.rs`, `GridSpacing`, `icons/src/lib.rs`, `menubar/mod.rs`, `stepper/mod.rs`, `app_shell/mod.rs`, `multi.rs`, `src/overflow_set.rs`, `tree.rs`, `BadgeVariant`, `src/resizable.rs`, `ControlSize`, `src/slider.rs`, `Date`, `IndicatorColor`, `ComponentSpacing`, `color_picker/logic.rs`, `timeline.rs`, `primitives.rs`, `PopoverPosition`, `PropRow`, `PersonaProps`, `select.rs`, `AlertVariant`, `SvgIcon`, `CardShadow`, `line.rs`, `src/chip.rs`, `super`, `ThemeState`, `Signal`, `DeliveryStatus`, `NavigationLinkItem`, `ProgressVariant`, `breadcrumbs/mod.rs`, `html.rs`, `VariantGrid`, `get_series_color`, `editor.rs`, `MarqueeSelection`, `HoverCardPosition`, `src/speed_dial.rs`, `pie.rs`, `icons/src/lib.rs`, `icon`, `ScrollType`, `AffixPosition`, `src/media_card.rs`, `Burger`, `CheckboxSize`, `src/number_input.rs`, `src/virtual_list.rs`, `src/carousel.rs`, `AlignItems`, `ChartAxisTick`, `FieldsetVariant`, `SkeletonShape`, `use_media_query`, `accordion/mod.rs`, `Locale`, `Orientation`, `src/rating.rs`, `ModalSize`, `MenuEntry`, `shared.rs`, `ChartFrame`, `ContactCard`, `src/highlight.rs`, `dioxus_icon_component.rs`, `src/dropzone.rs`, `RatioPreset`, `src/context_menu.rs`, `SpacingToken`, `src/navbar.rs`, `phosphor.rs`, `CloseButton`, `src/keytip.rs`, `src/input.rs`, `src/center.rs`, `src/coachmark.rs`, `SelectPage`, `components/mod.rs`, `BadgeVariant`, `TextSize`, `src/command_palette.rs`, `src/textarea.rs`, `Drawer`, `nav_link/mod.rs`, `AccordionVariant`, `Switch`, `src/transfer_list.rs`?**
+  _High betweenness centrality (0.229) - this node is a cross-community bridge._
 - **What connects `Sm`, `Md`, `Lg` to the rest of the system?**
   _430 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `handle_select_nav_key` be split into smaller, more focused modules?**
-  _Cohesion score 0.12648221343873517 - nodes in this community are weakly interconnected._
-- **Why does `IconKind` connect `IconKind` to `handle_select_nav_key`, `avatar.rs`, `notification.rs`, `ButtonVariant`, `SortDirection`, `rich_text/types.rs`, `icons/src/lib.rs`, `src/overflow_set.rs`, `accordion/mod.rs`, `BadgeVariant`, `color_picker/logic.rs`, `CommandAction`, `RichTextCommand`, `src/textarea.rs`, `SvgIcon`, `src/chip.rs`, `Signal`, `DeliveryStatus`, `NavigationLinkItem`, `src/speed_dial.rs`, `icons/src/lib.rs`, `AffixPosition`, `src/rating.rs`, `MenuEntry`, `bottom_navigation.rs`, `dioxus_icon_component.rs`, `src/context_menu.rs`, `phosphor.rs`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _Cohesion score 0.11333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `IconKind` connect `IconKind` to `handle_select_nav_key`, `notification.rs`, `ButtonVariant`, `SortDirection`, `rich_text/types.rs`, `icons/src/lib.rs`, `src/overflow_set.rs`, `color_picker/logic.rs`, `CommandAction`, `RichTextCommand`, `PersonaProps`, `AlertVariant`, `SvgIcon`, `src/chip.rs`, `Signal`, `DeliveryStatus`, `NavigationLinkItem`, `src/speed_dial.rs`, `icons/src/lib.rs`, `AffixPosition`, `BadgeVariant`, `src/command_palette.rs`, `accordion/mod.rs`, `src/rating.rs`, `MenuEntry`, `bottom_navigation.rs`, `dioxus_icon_component.rs`, `src/context_menu.rs`, `phosphor.rs`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Should `lib.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.031746031746031744 - nodes in this community are weakly interconnected._
-- **Why does `Signal` connect `handle_select_nav_key` to `IconKind`, `notification.rs`, `ButtonVariant`, `src/input.rs`, `SortDirection`, `icons/src/lib.rs`, `menubar/mod.rs`, `app_shell/mod.rs`, `multi.rs`, `reactive_hooks_tests.rs`, `src/overflow_set.rs`, `accordion/mod.rs`, `ControlSize`, `src/slider.rs`, `Date`, `color_picker/logic.rs`, `CommandAction`, `primitives.rs`, `PopoverPosition`, `src/textarea.rs`, `line.rs`, `src/chip.rs`, `super`, `ThemeState`, `SelectItem`, `Signal`, `breadcrumbs/mod.rs`, `editor.rs`, `HoverCardPosition`, `src/speed_dial.rs`, `UseWindowScroll`, `icon`, `Burger`, `CheckboxSize`, `src/number_input.rs`, `src/carousel.rs`, `ChartAxisTick`, `ReactiveHooksPage`, `use_media_query`, `src/transfer_list.rs`, `Locale`, `src/rating.rs`, `ModalSize`, `UseClipboard`, `MenuEntry`, `shared.rs`, `ChartFrame`, `debounce.rs`, `RatioPreset`, `src/context_menu.rs`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `Signal` connect `handle_select_nav_key` to `IconKind`, `notification.rs`, `ButtonVariant`, `src/input.rs`, `SortDirection`, `icons/src/lib.rs`, `menubar/mod.rs`, `app_shell/mod.rs`, `multi.rs`, `reactive_hooks_tests.rs`, `src/overflow_set.rs`, `tree.rs`, `ControlSize`, `src/slider.rs`, `Date`, `color_picker/logic.rs`, `primitives.rs`, `PopoverPosition`, `line.rs`, `src/chip.rs`, `super`, `ThemeState`, `handle_select_nav_key`, `Signal`, `breadcrumbs/mod.rs`, `editor.rs`, `HoverCardPosition`, `src/speed_dial.rs`, `UseWindowScroll`, `icon`, `Burger`, `CheckboxSize`, `src/number_input.rs`, `src/textarea.rs`, `src/carousel.rs`, `ChartAxisTick`, `ReactiveHooksPage`, `src/command_palette.rs`, `accordion/mod.rs`, `Drawer`, `use_media_query`, `nav_link/mod.rs`, `AccordionVariant`, `Locale`, `src/rating.rs`, `ModalSize`, `Switch`, `UseClipboard`, `src/transfer_list.rs`, `MenuEntry`, `shared.rs`, `ChartFrame`, `components/mod.rs`, `debounce.rs`, `RatioPreset`, `src/context_menu.rs`, `Element`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `IconKind` be split into smaller, more focused modules?**
   _Cohesion score 0.019996117258784703 - nodes in this community are weakly interconnected._
