@@ -93,7 +93,7 @@ let mut last_selected_file = use_signal(|| None::<String>);
                                     span { class: "text-zinc-400", "File selezionato:" }
                                     span { class: "sd-text-accent-bright font-bold", "{name}" }
                                 }
-                                Badge { label: "Caricato", variant: BadgeVariant::Success, dot: true }
+                                Badge { content: "Caricato", variant: BadgeVariant::Success, dot: true }
                             }
                         }
 

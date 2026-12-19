@@ -1,16 +1,19 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
-use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+use crate::components::{FeatureBanner, OptionChips, PropRow, RsxPreview, ShowcaseTabs};
 
 #[component]
 pub fn TooltipPage() -> Element {
+    let position = use_signal(|| TooltipPosition::Top);
+    let content = use_signal(|| "Tooltip ancorato in alto (Top)".to_string());
+
     let props: &'static [PropRow] = &[
         PropRow {
-            name: "content",
-            r#type: "String",
+            name: "children",
+            r#type: "Element",
             default: "-",
-            description: "Text displayed inside the floating tooltip bubble",
+            description: "Contenuto rich (o trigger) del tooltip",
         },
         PropRow {
             name: "position",
@@ -20,10 +23,11 @@ pub fn TooltipPage() -> Element {
                 "Posizione di ancoraggio rispetto all'elemento figlio (Top, Bottom, Left, Right)",
         },
         PropRow {
-            name: "children",
-            r#type: "Element",
-            default: "-",
-            description: "Elemento target che attiva il tooltip al passaggio del cursore",
+            name: "content",
+            r#type: "Option<String>",
+            default: "None",
+            description:
+                "Testo semplice di fallback nel bubble (deprecato: preferire children)",
         },
     ];
 
@@ -38,43 +42,54 @@ rsx! {
 
             ShowcaseTabs {
                 preview: rsx! {
-                    div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-6",
-                        Tooltip {
-                            content: "Tooltip ancorato in alto (Top)".to_string(),
-                            position: TooltipPosition::Top,
-                            Button {
-                                variant: ButtonVariant::Secondary,
-                                "Hover Top"
+                    div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
+                        div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-6",
+                            Tooltip {
+                                position: position(),
+                                span { class: "text-sm text-zinc-300", "{content()}" }
+                                Button {
+                                    variant: ButtonVariant::Secondary,
+                                    "Hover me ({position:?})"
+                                }
                             }
                         }
-                        Tooltip {
-                            content: "Tooltip ancorato in basso (Bottom)".to_string(),
-                            position: TooltipPosition::Bottom,
-                            Button {
-                                variant: ButtonVariant::Secondary,
-                                "Hover Bottom"
+
+                        div { class: "space-y-4 text-xs font-mono",
+                            OptionChips {
+                                label: "Posizione",
+                                options: &[
+                                    TooltipPosition::Top,
+                                    TooltipPosition::Bottom,
+                                    TooltipPosition::Left,
+                                    TooltipPosition::Right,
+                                ],
+                                selected: position,
+                                inline: true,
                             }
-                        }
-                        Tooltip {
-                            content: "Tooltip ancorato a sinistra (Left)".to_string(),
-                            position: TooltipPosition::Left,
-                            Button {
-                                variant: ButtonVariant::Secondary,
-                                "Hover Left"
-                            }
-                        }
-                        Tooltip {
-                            content: "Tooltip ancorato a destra (Right)".to_string(),
-                            position: TooltipPosition::Right,
-                            Button {
-                                variant: ButtonVariant::Secondary,
-                                "Hover Right"
+
+                            div { class: "space-y-1.5",
+                                span { class: "text-zinc-400 block uppercase tracking-wider text-[10px]", "Contenuto" }
+                                TextInput {
+                                    value: content,
+                                    placeholder: "Testo del tooltip...".to_string(),
+                                }
                             }
                         }
                     }
                 },
-                snippet: "tooltip_1.rs",
+                code: Some(format!(
+                    "Tooltip {{\n    position: TooltipPosition::{:?},\n    span {{ \"{content}\" }}\n    Button {{ ... }}\n}}",
+                    position()
+                )),
                 props: props,
+            }
+
+            RsxPreview {
+                title: "RSX generato dal playground",
+                code: format!(
+                    "Tooltip {{\n    position: TooltipPosition::{:?},\n    span {{ \"{content}\" }}\n    Button {{ ... }}\n}}",
+                    position()
+                ),
             }
         }
     }

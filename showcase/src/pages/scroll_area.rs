@@ -199,7 +199,7 @@ rsx! {
                                                     }
                                                 }
                                                 Badge {
-                                                    label: if i % 3 == 0 { "VERIFIED".to_string() } else if i % 2 == 0 { "SYNC".to_string() } else { "LOG".to_string() },
+                                                    content: if i % 3 == 0 { "VERIFIED".to_string() } else if i % 2 == 0 { "SYNC".to_string() } else { "LOG".to_string() },
                                                     variant: if i % 3 == 0 { BadgeVariant::Success } else if i % 2 == 0 { BadgeVariant::Warning } else { BadgeVariant::Default },
                                                 }
                                             }
@@ -226,7 +226,7 @@ rsx! {
                                                 div { class: "flex justify-between items-center",
                                                     span { class: "text-xs font-bold text-zinc-200", "Nodo di Routing #{i}" }
                                                     Badge {
-                                                        label: "ATTIVO".to_string(),
+                                                        content: "ATTIVO".to_string(),
                                                         variant: BadgeVariant::Success,
                                                     }
                                                 }

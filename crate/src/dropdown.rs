@@ -314,6 +314,10 @@ pub fn DropdownItem(
     /// Item label contents.
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the item `<button>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let ctx = try_use_context::<DropdownCtx>();
     let (base_override, class_modifiers) =
@@ -341,6 +345,7 @@ pub fn DropdownItem(
                     }
                 }
             },
+            ..attributes,
             if let Some(i) = icon {
                 span {
                     class: "sd-dropdown-item__icon",

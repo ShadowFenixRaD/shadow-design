@@ -201,7 +201,7 @@ let current_p = page();
                                             }
                                         }
                                         Badge {
-                                            label: if verified { "VERIFIED".to_string() } else { "PENDING".to_string() },
+                                            content: if verified { "VERIFIED".to_string() } else { "PENDING".to_string() },
                                             variant: if verified { BadgeVariant::Success } else { BadgeVariant::Default },
                                         }
                                     }

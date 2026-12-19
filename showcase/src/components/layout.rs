@@ -61,7 +61,7 @@ pub fn Layout() -> Element {
                     }
                     div { class: "hidden sm:flex shrink-0",
                         Badge {
-                            label: format!("v{VERSION} • Dioxus 0.7"),
+                            content: format!("v{VERSION} • Dioxus 0.7"),
                             variant: BadgeVariant::Primary,
                             pill: true,
                         }

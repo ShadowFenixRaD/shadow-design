@@ -59,11 +59,11 @@ rsx! {
                                 class: "w-full",
                                 div { class: "p-3.5 rounded-xl bg-white/[0.04] border sd-border-accent flex items-center justify-between",
                                     span { class: "text-xs font-mono sd-text-accent-bright font-semibold", "Modulo Alpha (Security Core)" }
-                                    Badge { label: "99.98% SLA".to_string(), variant: BadgeVariant::Success, dot: true }
+                                    Badge { content: "99.98% SLA".to_string(), variant: BadgeVariant::Success, dot: true }
                                 }
                                 div { class: "p-3.5 rounded-xl bg-zinc-900/70 border border-white/10 flex items-center justify-between",
                                     span { class: "text-xs font-mono text-zinc-300", "Servizio Router Mesh P2P" }
-                                    Badge { label: "Attivo".to_string(), variant: BadgeVariant::Primary }
+                                    Badge { content: "Attivo".to_string(), variant: BadgeVariant::Primary }
                                 }
                                 div { class: "p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between",
                                     span { class: "text-xs font-mono text-zinc-400", "Canale Telemetrico e Log" }

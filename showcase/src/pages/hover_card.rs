@@ -67,7 +67,7 @@ rsx! {
                                         div { class: "space-y-1.5 flex-1 min-w-0",
                                             div { class: "flex items-center justify-between gap-2",
                                                 h4 { class: "font-bold text-sm text-white", "Shadowfenix RaD" }
-                                                Badge { label: "Verified".to_string(), variant: BadgeVariant::Primary, pill: true }
+                                                Badge { content: "Verified".to_string(), variant: BadgeVariant::Primary, pill: true }
                                             }
                                             p { class: "text-xs text-zinc-400 leading-relaxed",
                                                 "Research and development lab specializing in Rust & Dioxus web/desktop architectures."

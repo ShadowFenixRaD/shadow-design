@@ -67,6 +67,10 @@ pub fn Switch(
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the focusable track `<button>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
@@ -102,6 +106,7 @@ pub fn Switch(
                 "aria-labelledby": label_id.as_deref(),
                 "aria-describedby": desc_id.as_deref(),
                 onclick: move |_| do_toggle(),
+                ..attributes,
                 span {
                     class: "{thumb_class}",
                     "aria-hidden": "true",

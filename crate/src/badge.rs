@@ -94,14 +94,23 @@ fn build_badge_classes(
     .join(" ")
 }
 
+/// Accessible badge for status labels and counters.
+///
+/// Text is provided via the `content` prop. The former `label` prop was
+/// renamed to `content` in 0.7.0 (RS-25 API convention).
 #[component]
 pub fn Badge(
-    #[props(default)] label: String,
+    /// Text displayed inside the badge.
+    #[props(default)] content: String,
     #[props(default)] variant: BadgeVariant,
     #[props(default)] pill: bool,
     #[props(default)] dot: bool,
     #[props(default)] glow: Option<bool>,
     #[props(default)] class: String,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the root `<span>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let badge_class = build_badge_classes(variant, pill, glow, &class);
     let dot_kind = variant.dot_color_class();
@@ -109,13 +118,14 @@ pub fn Badge(
     rsx! {
         span {
             class: "{badge_class}",
+            ..attributes,
             if dot {
                 span { class: "sd-badge__dot-container",
                     span { class: "sd-badge__dot-ping sd-badge__dot-ping--{dot_kind}" }
                     span { class: "sd-badge__dot sd-badge__dot--{dot_kind}" }
                 }
             }
-            "{label}"
+            "{content}"
         }
     }
 }

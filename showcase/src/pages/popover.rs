@@ -97,7 +97,7 @@ rsx! {
                                     div { class: "space-y-3 p-1 min-w-[200px]",
                                         div { class: "flex items-center justify-between pb-2 border-b border-white/[0.06]",
                                             h4 { class: "font-semibold text-xs text-white uppercase tracking-wider", "Popover Panel" }
-                                            Badge { label: "Active".to_string(), variant: BadgeVariant::Success }
+                                            Badge { content: "Active".to_string(), variant: BadgeVariant::Success }
                                         }
                                         p { class: "text-xs text-zinc-400 leading-relaxed", "This floating panel is anchored precisely to the trigger element with automatic positioning and arrow alignment." }
                                         div { class: "pt-2 flex justify-end gap-2",

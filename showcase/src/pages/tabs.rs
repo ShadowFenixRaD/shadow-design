@@ -101,8 +101,8 @@ pub fn TabsPage() -> Element {
                                                 match val {
                                                     "account" => rsx! {
                                                         div { class: "flex items-center gap-2 pt-2",
-                                                            Badge { label: "Role: Developer Pro".to_string(), variant: BadgeVariant::Primary, pill: true }
-                                                            Badge { label: "Active".to_string(), variant: BadgeVariant::Success, dot: true }
+                                                            Badge { content: "Role: Developer Pro".to_string(), variant: BadgeVariant::Primary, pill: true }
+                                                            Badge { content: "Active".to_string(), variant: BadgeVariant::Success, dot: true }
                                                         }
                                                     },
                                                     "security" => rsx! {

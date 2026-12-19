@@ -1,19 +1,28 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
-use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+use crate::components::{FeatureBanner, OptionChips, PropRow, RsxPreview, ShowcaseTabs};
 
 #[component]
 pub fn BadgesPage() -> Element {
-    let mut selected_variant = use_signal(|| BadgeVariant::Primary);
+    let selected_variant = use_signal(|| BadgeVariant::Primary);
     let is_pill = use_signal(|| true);
     let has_dot = use_signal(|| true);
     let enable_glow = use_signal(|| false);
     let badge_text = use_signal(|| "Online".to_string());
 
+    let rsx_code = format!(
+        "Badge {{\n    content: \"{}\",\n    variant: BadgeVariant::{:?},\n    pill: {},\n    dot: {},\n    glow: {},\n}}",
+        badge_text(),
+        selected_variant(),
+        is_pill(),
+        has_dot(),
+        if enable_glow() { "Some(true)" } else { "None" }
+    );
+
     let props: &'static [PropRow] = &[
         PropRow {
-            name: "label",
+            name: "content",
             r#type: "String",
             default: "-",
             description: "Text displayed inside the badge",
@@ -65,7 +74,7 @@ rsx! {
                         // Live Preview
                         div { class: "p-8 rounded-xl sd-surface border border-white/[0.08] flex items-center justify-center min-h-[140px] shadow-inner",
                             Badge {
-                                label: badge_text(),
+                                content: badge_text(),
                                 variant: selected_variant(),
                                 pill: is_pill(),
                                 dot: has_dot(),
@@ -83,23 +92,18 @@ rsx! {
                                 }
                             }
 
-                            div {
-                                span { class: "text-zinc-400 block mb-1.5 uppercase tracking-wider text-[10px]", "Variante Semantica:" }
-                                div { class: "flex flex-wrap gap-1.5",
-                                    for v in [BadgeVariant::Default, BadgeVariant::Primary, BadgeVariant::Success, BadgeVariant::Warning, BadgeVariant::Danger, BadgeVariant::Outline] {
-                                        button {
-                                            key: "{v:?}",
-                                            r#type: "button",
-                                            class: if selected_variant() == v {
-                                                "px-2.5 py-1 rounded bg-white/[0.08] sd-text-accent-bright border sd-border-accent font-bold cursor-pointer shadow-sm"
-                                            } else {
-                                                "px-2.5 py-1 rounded bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06] cursor-pointer transition-colors"
-                                            },
-                                            onclick: move |_| selected_variant.set(v),
-                                            "{v:?}"
-                                        }
-                                    }
-                                }
+                            OptionChips {
+                                label: "Variante Semantica",
+                                options: &[
+                                    BadgeVariant::Default,
+                                    BadgeVariant::Primary,
+                                    BadgeVariant::Success,
+                                    BadgeVariant::Warning,
+                                    BadgeVariant::Danger,
+                                    BadgeVariant::Outline,
+                                ],
+                                selected: selected_variant,
+                                inline: true,
                             }
 
                             div { class: "grid grid-cols-2 gap-3 pt-2 border-t border-white/[0.06]",
@@ -123,7 +127,13 @@ rsx! {
                     }
                 },
                 snippet: "badges_1.rs",
+                code: Some(rsx_code.clone()),
                 props: props,
+            }
+
+            RsxPreview {
+                title: "RSX generato dal playground",
+                code: rsx_code,
             }
 
             // Visual Catalog
@@ -132,19 +142,19 @@ rsx! {
                 subtitle: "Comparative preview of all states and visual combinations".to_string(),
                 div { class: "space-y-4",
                     div { class: "flex flex-wrap items-center gap-2.5",
-                        Badge { label: "Default".to_string(), variant: BadgeVariant::Default }
-                        Badge { label: "Primary".to_string(), variant: BadgeVariant::Primary }
-                        Badge { label: "Success".to_string(), variant: BadgeVariant::Success }
-                        Badge { label: "Warning".to_string(), variant: BadgeVariant::Warning }
-                        Badge { label: "Danger".to_string(), variant: BadgeVariant::Danger }
-                        Badge { label: "Outline".to_string(), variant: BadgeVariant::Outline }
+                        Badge { content: "Default".to_string(), variant: BadgeVariant::Default }
+                        Badge { content: "Primary".to_string(), variant: BadgeVariant::Primary }
+                        Badge { content: "Success".to_string(), variant: BadgeVariant::Success }
+                        Badge { content: "Warning".to_string(), variant: BadgeVariant::Warning }
+                        Badge { content: "Danger".to_string(), variant: BadgeVariant::Danger }
+                        Badge { content: "Outline".to_string(), variant: BadgeVariant::Outline }
                     }
                     div { class: "flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/[0.06]",
-                        Badge { label: "Offline".to_string(), variant: BadgeVariant::Default, pill: true, dot: true }
-                        Badge { label: "Processing".to_string(), variant: BadgeVariant::Primary, pill: true, dot: true }
-                        Badge { label: "Operational".to_string(), variant: BadgeVariant::Success, pill: true, dot: true }
-                        Badge { label: "Degraded".to_string(), variant: BadgeVariant::Warning, pill: true, dot: true }
-                        Badge { label: "Critical".to_string(), variant: BadgeVariant::Danger, pill: true, dot: true }
+                        Badge { content: "Offline".to_string(), variant: BadgeVariant::Default, pill: true, dot: true }
+                        Badge { content: "Processing".to_string(), variant: BadgeVariant::Primary, pill: true, dot: true }
+                        Badge { content: "Operational".to_string(), variant: BadgeVariant::Success, pill: true, dot: true }
+                        Badge { content: "Degraded".to_string(), variant: BadgeVariant::Warning, pill: true, dot: true }
+                        Badge { content: "Critical".to_string(), variant: BadgeVariant::Danger, pill: true, dot: true }
                     }
                 }
             }

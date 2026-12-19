@@ -76,8 +76,8 @@ rsx! {
                                 Button { variant: ButtonVariant::Primary, size: ButtonSize::Sm, "Primario" }
                                 Button { variant: ButtonVariant::Secondary, size: ButtonSize::Sm, "Secondario" }
                                 Button { variant: ButtonVariant::Ghost, size: ButtonSize::Sm, "Ghost" }
-                                Badge { label: "Mesh Online".to_string(), variant: BadgeVariant::Success, dot: true }
-                                Badge { label: "Kyber-1024".to_string(), variant: BadgeVariant::Primary }
+                                Badge { content: "Mesh Online".to_string(), variant: BadgeVariant::Success, dot: true }
+                                Badge { content: "Kyber-1024".to_string(), variant: BadgeVariant::Primary }
                                 div { class: "px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs font-mono text-zinc-300", "Custom Box" }
                             }
                         }

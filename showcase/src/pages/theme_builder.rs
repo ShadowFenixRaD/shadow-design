@@ -169,13 +169,13 @@ fn ThemeHeader(
                     div { class: "flex flex-wrap items-center gap-2.5",
                         Heading { order: HeadingOrder::H2, "Theme Engine & Studio" }
                         Badge {
-                            label: format!("ThemeKind::{kind:?}"),
+                            content: format!("ThemeKind::{kind:?}"),
                             variant: if is_dynamic { BadgeVariant::Primary } else { BadgeVariant::Success },
                             dot: true,
                             pill: true,
                         }
                         Badge {
-                            label: format!("{} ({token_count} overrides)", scheme.name()),
+                            content: format!("{} ({token_count} overrides)", scheme.name()),
                             variant: BadgeVariant::Outline,
                             pill: true,
                         }
@@ -394,7 +394,7 @@ fn LiveThemePreview(state: ThemeState) -> Element {
                     Button { variant: ButtonVariant::Primary, "Primary" }
                     Button { variant: ButtonVariant::Secondary, "Secondary" }
                     Button { variant: ButtonVariant::Ghost, "Ghost" }
-                    Badge { label: "Accent".to_string(), variant: BadgeVariant::Primary, pill: true, dot: true }
+                    Badge { content: "Accent".to_string(), variant: BadgeVariant::Primary, pill: true, dot: true }
                 }
 
                 TextInput {

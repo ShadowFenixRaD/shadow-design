@@ -77,8 +77,8 @@ rsx! {
                                     span { class: "text-sm font-bold text-white font-mono", "{selected_preset().label()}" }
                                     span { class: "text-xs sd-text-accent-bright font-mono mt-1", "ratio = {selected_preset().value():.3}" }
                                     div { class: "mt-3 flex items-center gap-2",
-                                        Badge { label: "Zero CLS".to_string(), variant: BadgeVariant::Success, dot: true }
-                                        Badge { label: "Responsive Fit".to_string(), variant: BadgeVariant::Primary }
+                                        Badge { content: "Zero CLS".to_string(), variant: BadgeVariant::Success, dot: true }
+                                        Badge { content: "Responsive Fit".to_string(), variant: BadgeVariant::Primary }
                                     }
                                 }
                             }

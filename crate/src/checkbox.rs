@@ -106,6 +106,10 @@ pub fn Checkbox(
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<bool>>,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the focusable hidden `<input>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut checked = crate::util::use_controllable_signal(checked, || false);
     let is_checked = *checked.read();
@@ -146,6 +150,7 @@ pub fn Checkbox(
                         }
                     }
                 },
+                ..attributes,
             }
             span {
                 class: "{box_class}",

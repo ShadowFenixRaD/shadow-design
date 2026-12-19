@@ -17,6 +17,10 @@ pub fn Navbar(
     class: String,
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the root `<nav>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut is_open = use_signal(|| false);
     let locale = crate::locale::use_locale();
@@ -62,6 +66,7 @@ pub fn Navbar(
         nav {
             "aria-label": "{nav_aria_label}",
             class: "sd-navbar {base_override} {collapsible_class} {open_class} {class_modifiers} {class}",
+            ..attributes,
             div {
                 class: "sd-navbar__inner",
                 if let Some(brand_el) = brand {

@@ -82,7 +82,7 @@ pub fn App() -> Element {
                 div { class: "relative z-10 space-y-5",
                     div { class: "flex flex-wrap items-center gap-2 sm:gap-3",
                         Badge {
-                            label: "SHADOWFENIX ECOSYSTEM".to_string(),
+                            content: "SHADOWFENIX ECOSYSTEM".to_string(),
                             variant: BadgeVariant::Primary,
                             pill: true,
                             dot: true,
@@ -206,7 +206,7 @@ pub fn App() -> Element {
                     }
                     div { class: "flex flex-wrap gap-1.5",
                         for feat in &cargo_features {
-                            Badge { label: (*feat).to_string(), variant: BadgeVariant::Primary }
+                            Badge { content: (*feat).to_string(), variant: BadgeVariant::Primary }
                         }
                     }
                 }
@@ -219,10 +219,10 @@ pub fn App() -> Element {
                         "Each component includes interactive tabs for real-time testing, copyable RSX code snippet viewer, and API parameter reference tables."
                     }
                     div { class: "flex flex-wrap gap-2",
-                        Badge { label: "Dioxus 0.7".to_string(), variant: BadgeVariant::Success, dot: true }
-                        Badge { label: "Geist Fonts".to_string(), variant: BadgeVariant::Default }
-                        Badge { label: "Native SVG".to_string(), variant: BadgeVariant::Primary }
-                        Badge { label: "SCSS Nativo Dioxus".to_string(), variant: BadgeVariant::Default }
+                        Badge { content: "Dioxus 0.7".to_string(), variant: BadgeVariant::Success, dot: true }
+                        Badge { content: "Geist Fonts".to_string(), variant: BadgeVariant::Default }
+                        Badge { content: "Native SVG".to_string(), variant: BadgeVariant::Primary }
+                        Badge { content: "SCSS Nativo Dioxus".to_string(), variant: BadgeVariant::Default }
                     }
                 }
             }
