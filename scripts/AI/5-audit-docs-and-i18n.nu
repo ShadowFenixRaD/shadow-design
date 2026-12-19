@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Description: Audit feature docs/nav parity, version parity, IconKind counts, CHANGELOG parity, and residual Italian text.
+# Description: Audit feature docs/nav parity, version parity, IconKind counts, CHANGELOG stub pointer, and residual Italian text.
 # Usage: nu scripts/AI/5-audit-docs-and-i18n.nu [--strict] [--samples <n>]
 # Reused modules: scripts/AI/1-lib.nu
 
@@ -135,12 +135,15 @@ def main [--strict, --samples: int = 5] {
     if ($icon_mismatches | is-not-empty) { $issues = $issues + 1 }
     print $"[3] IconKind count \(actual=($icon_count)\): (if ($icon_mismatches | is-empty) { 'ok' } else { $icon_mismatches | str join ' | ' })"
 
-    # (4) CHANGELOG parity
+    # (4) CHANGELOG: root CHANGELOG.md is now a stub pointer to crate/CHANGELOG.md
+    # (single source of truth). Verify the pointer instead of byte-equality.
     let ch_root = (open --raw ($root | path join "CHANGELOG.md"))
     let ch_crate = (open --raw ($root | path join "crate" "CHANGELOG.md"))
-    let ch_ok = ($ch_root == $ch_crate)
+    let ch_ptr_ok = ($ch_root | str contains "crate/CHANGELOG.md")
+    let ch_crate_ok = (($ch_crate | str length) > 0) and not ($ch_crate | str contains "Moved")
+    let ch_ok = ($ch_ptr_ok and $ch_crate_ok)
     if not $ch_ok { $issues = $issues + 1 }
-    print $"[4] CHANGELOG.md == crate/CHANGELOG.md: (if $ch_ok { 'ok' } else { 'MISMATCH' })"
+    print $"[4] CHANGELOG stub -> crate/CHANGELOG.md: (if $ch_ok { 'ok' } else { 'BROKEN POINTER' })"
 
     # (5) Residual Italian text
     let it_re = '(?i)([àèéìòù]|\b(della|delle|degli|dello|nella|nelle|negli|alla|alle|agli|dalla|dalle|sulla|sulle|puoi|tutti|tutte|oppure|esempio|esempi|componenti|componente|pulsante|pulsanti|scheda|schede|finestra|finestre|pannello|pannelli|ricerca|cerca|seleziona|caricamento|errore|successo|chiudi|nessuna|nessun|opzione|opzioni|dimensione|dimensioni|colore|colori|sfondo|testo|icone|icona|utilizzo|avviare|espositore|libreria|struttura|inserimento|navigazione|grafici|valore|valori|stile|stili|stato|stati|senza|tramite|predefinito|predefinita|personalizzazione|aggiungi|rimuovi|copiato|appunti|sicurezza|questo|questa|questi|queste|anche|molto|ogni|altri|altro|altra|altre|nuovo|nuova|nuovi|nuove)\b)'

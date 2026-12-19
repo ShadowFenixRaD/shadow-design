@@ -68,7 +68,7 @@ pub fn TabsPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Tabs Component" }
+                Heading { order: HeadingOrder::H2, "Tabs" }
                 Text { dimmed: true, size: TextSize::Sm, "Accessible horizontal tab navigation supporting native icons, notification badges, optional reactive binding via TabListCtx, and smooth conditional rendering." }
             }
 

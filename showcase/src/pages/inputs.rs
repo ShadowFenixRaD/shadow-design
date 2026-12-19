@@ -10,6 +10,9 @@ pub fn InputsPage() -> Element {
     let search_query = use_signal(|| "".to_string());
     let password = use_signal(|| "secret_password".to_string());
     let email = use_signal(|| "".to_string());
+    // The error state must not fire on first paint (empty value): derive it
+    // from the username interaction, since TextInput has no oninput prop.
+    let mut email_touched = use_signal(|| false);
     let mut show_password = use_signal(|| false);
 
     let props: &'static [PropRow] = &[
@@ -96,6 +99,7 @@ rsx! {
                                 clearable: true,
                                 left_icon: Some(IconKind::Terminal.into()),
                                 help_text: "Unique identifier for the account".to_string(),
+                                on_left_icon_click: move |_| email_touched.set(true),
                             }
 
                             TextInput {
@@ -110,7 +114,9 @@ rsx! {
                                 value: email,
                                 label: "Email Address".to_string(),
                                 placeholder: "dev@shadowfenix.org".to_string(),
-                                error: if email().is_empty() { Some("Email is a required field".to_string()) } else { None },
+                                // Only validate after the user interacted with a field,
+                                // so no error state is shown on first paint.
+                                error: if email_touched() && email().is_empty() { Some("Email is a required field".to_string()) } else { None },
                             }
                         }
 

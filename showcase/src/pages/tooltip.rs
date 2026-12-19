@@ -30,7 +30,7 @@ pub fn TooltipPage() -> Element {
 rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Tooltip Component" }
+                Heading { order: HeadingOrder::H2, "Tooltip" }
                 Text { dimmed: true, size: TextSize::Sm, "Micro-etichette fluttuanti con animazione di dissolvenza, posizionamento a 4 direzioni e rifinitura specular-top." }
             }
 

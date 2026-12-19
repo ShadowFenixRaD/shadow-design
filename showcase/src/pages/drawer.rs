@@ -53,7 +53,7 @@ pub fn DrawerPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Drawer Component" }
+                Heading { order: HeadingOrder::H2, "Drawer" }
                 Text { dimmed: true, size: TextSize::Sm, "Side slide-over panel with dimmed backdrop, click-outside dismissal, and scalable width." }
             }
 

@@ -67,7 +67,7 @@ pub fn CheckboxPage() -> Element {
 rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Checkbox Component" }
+                Heading { order: HeadingOrder::H2, "Checkbox" }
                 Text { dimmed: true, size: TextSize::Sm, "Tactile checkboxes with animated feedback, three size options (Sm/Md/Lg), indeterminate state, error handling, and customizable perimeter glow." }
             }
 
