@@ -59,9 +59,9 @@ impl AlertVariant {
     pub fn icon_kind(&self) -> IconKind {
         match self {
             AlertVariant::Info => IconKind::Info,
-            AlertVariant::Success => IconKind::Check,
+            AlertVariant::Success => IconKind::CheckCircle,
             AlertVariant::Warning => IconKind::AlertTriangle,
-            AlertVariant::Danger => IconKind::AlertCircle,
+            AlertVariant::Danger => IconKind::XCircle,
         }
     }
 

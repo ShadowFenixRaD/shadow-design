@@ -23,7 +23,8 @@ pub fn AlertDialog(
     /// Whether the action is destructive (renders danger styling and crimson glow). Defaults to true.
     #[props(default = true)]
     is_destructive: bool,
-    /// Optional custom icon. Defaults to [`IconKind::AlertTriangle`].
+    /// Optional custom icon. Defaults to [`IconKind::AlertTriangle`] for destructive dialogs
+    /// and [`IconKind::CheckCircle`] for non-destructive confirmations.
     #[props(default)]
     icon: Option<IconKind>,
     /// Callback triggered when the confirm button is pressed.
@@ -52,7 +53,12 @@ pub fn AlertDialog(
         return rsx! {};
     }
 
-    let dialog_icon = icon.unwrap_or(IconKind::AlertTriangle);
+    // Destructive dialogs warn; plain confirmations indicate a positive action.
+    let dialog_icon = icon.unwrap_or(if is_destructive {
+        IconKind::AlertTriangle
+    } else {
+        IconKind::CheckCircle
+    });
 
     let glow_class = if glow == Some(true) || (glow.is_none() && is_destructive) {
         "sd-alert-dialog--glow"
