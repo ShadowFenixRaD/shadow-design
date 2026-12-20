@@ -109,7 +109,10 @@ pub fn Textarea(
     /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Helper text or secondary instruction below the field.
+    /// Helper text or secondary instruction below the field (canonical name: `description`).
+    #[props(default)]
+    description: Option<String>,
+    /// Legacy alias for `description`; ignored when `description` is set.
     #[props(default)]
     help_text: Option<String>,
     /// Error message that highlights the border in crimson/error and shows the message.
@@ -156,11 +159,12 @@ pub fn Textarea(
     on_change: Option<EventHandler<String>>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, String::new);
+    let description = description.or(help_text);
     let text_val = value();
     let locale = use_locale();
     let textarea_id = crate::a11y::use_unique_id("textarea", None);
     let err_id = error.as_ref().map(|_| format!("{textarea_id}-err"));
-    let help_id = if error.is_none() && help_text.is_some() {
+    let help_id = if error.is_none() && description.is_some() {
         Some(format!("{textarea_id}-help"))
     } else {
         None
@@ -229,7 +233,7 @@ pub fn Textarea(
                 }
             }
 
-            if error.is_some() || help_text.is_some() || show_count {
+            if error.is_some() || description.is_some() || show_count {
                 div {
                     class: "sd-textarea-footer",
                     if let Some(ref err) = error {
@@ -240,7 +244,7 @@ pub fn Textarea(
                             Icon { kind: IconKind::AlertCircle, size: 14 }
                             span { "{err}" }
                         }
-                    } else if let Some(help) = help_text {
+                    } else if let Some(help) = description {
                         span { id: help_id.as_deref(), class: "sd-textarea-help", "{help}" }
                     } else {
                         span {}
@@ -270,7 +274,10 @@ pub fn AutoResizeTextarea(
     /// Informative placeholder text shown when the field is empty.
     #[props(default)]
     placeholder: Option<String>,
-    /// Helper text or secondary instruction below the field.
+    /// Helper text or secondary instruction below the field (canonical name: `description`).
+    #[props(default)]
+    description: Option<String>,
+    /// Legacy alias for `description`; ignored when `description` is set.
     #[props(default)]
     help_text: Option<String>,
     /// Error message.
@@ -319,6 +326,7 @@ pub fn AutoResizeTextarea(
             value,
             label,
             placeholder,
+            description,
             help_text,
             error,
             disabled,

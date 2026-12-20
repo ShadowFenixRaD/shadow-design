@@ -24,9 +24,13 @@ impl TooltipPosition {
 /// Accessible tooltip component displaying supplementary context on hover and focus.
 #[component]
 pub fn Tooltip(
-    /// Text content displayed in the tooltip bubble.
+    /// Plain-text content displayed inside the tooltip bubble.
+    ///
+    /// The bubble renders only this text (when non-empty); `children` is
+    /// the trigger element wrapped by the tooltip, not bubble content.
+    /// Rich bubble content is not supported yet — use `content` for text.
     #[props(default)]
-    content: String,
+    content: Option<String>,
     /// Optional unique identifier for the tooltip.
     #[props(default)]
     id: Option<String>,
@@ -48,6 +52,10 @@ pub fn Tooltip(
     /// Interactive element wrapped by the tooltip.
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the wrapper root.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut is_visible = use_signal(|| false);
     let mut is_dismissed = use_signal(|| false);
@@ -107,6 +115,7 @@ pub fn Tooltip(
                     is_visible.set(false);
                 }
             },
+            ..attributes,
             span {
                 class: "sd-tooltip__trigger",
                 "aria-describedby": "{describedby_id}",
@@ -116,7 +125,9 @@ pub fn Tooltip(
                 role: "tooltip",
                 id: "{tip_id}",
                 class: "sd-tooltip__bubble {base_override} {position_class} {glow_class}",
-                "{content}"
+                if let Some(text) = content.clone().filter(|t| !t.is_empty()) {
+                    "{text}"
+                }
             }
         }
     }

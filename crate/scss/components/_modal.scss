@@ -1,3 +1,4 @@
+@use '../variables' as *;
 @use '../zindex' as *;
 @use '../mixins' as *;
 
@@ -63,7 +64,7 @@
 
     &__title {
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: $weight-title; // DS-29: scale dei pesi tipografici
       line-height: 1.2;
       letter-spacing: -0.01em;
       color: var(--sd-text-primary);
@@ -96,6 +97,7 @@
       max-height: calc(85vh - 120px);
       overflow-y: auto;
       overflow-x: hidden;
+      @include custom-scrollbar; // DS-30
       box-sizing: border-box;
       color: var(--sd-text-primary);
 

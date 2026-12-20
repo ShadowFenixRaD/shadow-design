@@ -66,8 +66,8 @@ rsx! {
                                         span { class: "text-sm font-bold text-white font-mono", "Perfettamente Centrato" }
                                         span { class: "text-xs sd-text-accent-bright font-mono mt-1", "display: flex; justify-center; items-center;" }
                                         div { class: "mt-3 flex items-center gap-2",
-                                            Badge { label: "H-Center".to_string(), variant: BadgeVariant::Primary }
-                                            Badge { label: "V-Center".to_string(), variant: BadgeVariant::Success }
+                                            Badge { content: "H-Center".to_string(), variant: BadgeVariant::Primary }
+                                            Badge { content: "V-Center".to_string(), variant: BadgeVariant::Success }
                                         }
                                     }
                                 }

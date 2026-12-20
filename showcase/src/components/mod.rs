@@ -3,7 +3,9 @@ pub mod clipboard;
 pub mod demo;
 pub mod layout;
 pub mod nav;
+pub mod playground;
 pub mod props_table;
+pub use playground::{OptionChips, RsxPreview};
 pub mod showcase_tabs;
 
 pub use banner::FeatureBanner;

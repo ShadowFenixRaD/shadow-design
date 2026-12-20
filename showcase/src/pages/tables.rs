@@ -118,7 +118,7 @@ pub fn TablesPage() -> Element {
             } else {
                 BadgeVariant::Danger
             };
-            rsx! { Badge { variant: badge_variant, label: format!("{lat} ms") } }
+            rsx! { Badge { variant: badge_variant, content: format!("{lat} ms") } }
         })
         .with_align(TableAlign::Center)
         .with_width("120px")
@@ -228,7 +228,7 @@ pub fn TablesPage() -> Element {
                             TableRow { key: "{algo}",
                                 TableCell { "{algo}" }
                                 TableCell { align: TableAlign::Center,
-                                    Badge { variant: badge_var, label: badge_lbl.to_string() }
+                                    Badge { variant: badge_var, content: badge_lbl.to_string() }
                                 }
                                 TableCell { align: TableAlign::Right, "{key_size}" }
                             }

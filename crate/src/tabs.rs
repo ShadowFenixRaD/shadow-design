@@ -119,6 +119,10 @@ pub fn Tab(
     /// Tab label contents.
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the tab `<button>`.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let ctx = try_use_context::<TabListCtx>();
     let fallback_active = use_signal(String::new);
@@ -200,6 +204,7 @@ pub fn Tab(
                 }
             },
             onkeydown: handle_keydown,
+            ..attributes,
             if let Some(i) = icon {
                 span {
                     class: "sd-tab__icon",

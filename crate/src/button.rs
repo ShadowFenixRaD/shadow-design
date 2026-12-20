@@ -133,7 +133,10 @@ pub fn Button(
     #[props(default)] aria_label: Option<String>,
     #[props(default)] aria_pressed: Option<bool>,
     #[props(default)] button_type: Option<String>,
+    #[props(default)]
     onclick: Option<EventHandler<MouseEvent>>,
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let btn_class = build_button_classes(variant, size, full_width, loading, glow, &class);
@@ -157,6 +160,7 @@ pub fn Button(
                     }
                 }
             },
+            ..attributes,
             span {
                 class: if loading { "sd-btn__content sd-btn__content--hidden" } else { "sd-btn__content" },
                 if let Some(licon) = left_icon {

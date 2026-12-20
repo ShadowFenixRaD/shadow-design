@@ -39,7 +39,7 @@
     white-space: nowrap;
     transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
-    @include tactile-press(0.97);
+    @include tactile-press(0.97, all var(--sd-duration-micro) var(--sd-ease-out));
 
     &:hover {
       color: var(--sd-text-primary);

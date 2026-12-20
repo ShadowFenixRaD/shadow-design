@@ -63,8 +63,9 @@ fn App() -> Element {
 
 ### Reactive Theme Engine, `Locale`, and Optional State
 
-- **6 Built-in Presets**: `Theme::shadow()` (default Ultraviolet Shadow with `#000000` void and `#a855f7` accents), `Theme::obsidian()`, `Theme::crimson()`, `Theme::cyan()`, `Theme::emerald()`, and `Theme::cartoon()`.
-- **Self-Contained `--sd-*` Tokens**: `Theme::to_css_variables()` emits scoped `--sd-surface-*`, `--sd-accent-*`, `--sd-border-*`, `--sd-shadow-*`, and `--sd-glow-strength` variables inside `@layer sd-theme`, plus semantic `z('<layer>')` Z-index layers.
+- **Built-in Dark Default**: `ThemeState::shadow()` — Ultraviolet Shadow with `#000000` void (`--sd-surface-void`) and `#a855f7` accents, bound to `data-theme="shadow"`.
+- **Programmatic Theming**: `ThemeState::dynamic(DynamicTheme)` — compose `--sd-*` token overrides with `DynamicTheme::builder()` (`.accent`, `.surfaces`, `.radius`, `.glow`, `.token`) and apply at runtime via `ThemeProvider { theme: .. }` or `ThemeManager::apply`.
+- **Self-Contained `--sd-*` Tokens**: `DynamicTheme` emits scoped `--sd-surface-*`, `--sd-accent-*`, `--sd-border-*`, `--sd-shadow-*`, and `--sd-glow-strength` variables as inline CSS (`to_inline_css_variables()`) or wrapped in `@layer overrides` (`to_css_variables()`).
 - **Zero-Cost Static Fallback**: Disabling the `theme` feature compiles components with static BEM classes and zero context overhead.
 - **English-Default `Locale`**: All built-in UI strings read from `Locale` (`LocaleProvider` / `use_locale()`), defaulting to `Locale::english()`.
 - **Optional Props & `use_controllable_signal`**: Stateful components (such as `TextInput`, `Switch`, `Modal`, `Select`, `SegmentedControl`, and `RichTextEditor`) accept optional `Signal<T>` props and sensible defaults for rapid uncontrolled prototyping or full reactive binding.
@@ -75,18 +76,17 @@ use shadow_design::prelude::*;
 
 #[component]
 fn App() -> Element {
-    let custom_theme = ThemeBuilder::new()
-        .primary_color(PrimaryColor::custom("Amber Glow", "#f59e0b"))
-        .radius_scale(RadiusScale::Medium)
-        .glow_mode(GlowMode::Subtle)
-        .elevation_style(ElevationStyle::NeonGlow)
-        .override_component("card", |c| c.with_base_class("sd-card--elevated"))
+    let custom_theme = DynamicTheme::builder()
+        .accent("#f59e0b")
+        .radius(RadiusPreset::Soft)
+        .glow(GlowLevel::Expressive)
+        .token("--sd-border-color", "rgba(245, 158, 11, 0.4)")
         .build();
 
     rsx! {
         document::Link { rel: "stylesheet", href: STYLES }
         ThemeProvider {
-            theme: custom_theme,
+            theme: ThemeState::dynamic(custom_theme),
             LocaleProvider {
                 NotificationProvider {
                     RichTextEditor {}
@@ -104,8 +104,8 @@ All 102 canonical features in `crate/Cargo.toml` (multi-word features also expos
 | Feature | Exports / Role | Description |
 | :--- | :--- | :--- |
 | `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
-| `serde` | `Serialize`, `Deserialize` | JSON serialization for `Theme`, presets, `ComponentOverride`, and `SelectItem` |
-| `theme` | `Theme`, `ThemeBuilder`, `ThemeProvider`, `use_theme` | Reactive theme engine with 6 presets, custom HEX accents, and `--sd-*` variables |
+| `serde` | `Serialize`, `Deserialize` | JSON serialization for `ThemeState`, `DynamicTheme`, theme presets, and `SelectItem` |
+| `theme` | `ThemeState`, `DynamicTheme`, `ThemeProvider`, `use_theme` | Reactive theme engine: built-in Shadow dark default plus programmatic `DynamicTheme` token overrides |
 | `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
 | `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
 | `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |

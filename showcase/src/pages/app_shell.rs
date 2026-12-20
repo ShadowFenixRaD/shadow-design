@@ -116,7 +116,7 @@ pub fn AppShellPage() -> Element {
                             }
                             div { class: "flex items-center gap-2",
                                 Badge {
-                                    label: "Z-Layers: Header(30) Nav(25) Aside(25) Footer(20) Shell(10)".to_string(),
+                                    content: "Z-Layers: Header(30) Nav(25) Aside(25) Footer(20) Shell(10)".to_string(),
                                     variant: BadgeVariant::Primary,
                                 }
                             }
@@ -191,7 +191,7 @@ pub fn AppShellPage() -> Element {
                                         div { class: "p-4 space-y-4",
                                             div { class: "flex items-center justify-between",
                                                 span { class: "text-xs font-semibold text-zinc-400 uppercase tracking-wider", "Ispettore Nodo" }
-                                                Badge { label: "Online".to_string(), variant: BadgeVariant::Success, dot: true }
+                                                Badge { content: "Online".to_string(), variant: BadgeVariant::Success, dot: true }
                                             }
                                             for (label, value, val_cls) in aside_cards {
                                                 div { key: "{label}", class: "p-3 rounded-lg sd-surface border border-white/[0.08] space-y-2",

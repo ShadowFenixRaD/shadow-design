@@ -38,6 +38,9 @@ pub fn Modal(
     /// Header title for the modal dialog.
     #[props(default)]
     title: Option<String>,
+    /// Semantic heading level (1-6) for the visible title. Defaults to 3.
+    #[props(default)]
+    heading_level: Option<u8>,
     /// Accessible label when no visible title is provided.
     #[props(default)]
     aria_label: Option<String>,
@@ -62,6 +65,9 @@ pub fn Modal(
     /// Dialog contents.
     #[props(default)]
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the backdrop root.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let resolved = crate::util::resolve_component_theme(
@@ -78,6 +84,7 @@ pub fn Modal(
     let title_id = format!("{modal_id}-title");
 
     crate::a11y::use_body_scroll_lock(is_open);
+    crate::a11y::use_focus_restore(is_open, format!("modal-{modal_id}"));
 
     if !open {
         return rsx! {};
@@ -93,6 +100,14 @@ pub fn Modal(
     let anim_class = "animate-modal-enter";
 
     let close_btn_label = close_label.unwrap_or_else(|| locale.close.clone());
+    let raw_lvl = i32::from(heading_level.unwrap_or(3));
+    let title_heading_level: u8 = if raw_lvl < 1 {
+        1
+    } else if raw_lvl > 6 {
+        6
+    } else {
+        raw_lvl as u8
+    };
 
     rsx! {
         div {
@@ -109,6 +124,7 @@ pub fn Modal(
                     *is_open.write() = false;
                 }
             },
+            ..attributes,
             div {
                 role: "dialog",
                 id: "{modal_id}",
@@ -172,6 +188,9 @@ pub fn Modal(
                         h3 {
                             id: "{title_id}",
                             class: "sd-modal-dialog__title",
+                            "data-sd-heading-level": "{title_heading_level}",
+                            role: "heading",
+                            "aria-level": "{title_heading_level}",
                             "{t}"
                         }
                     }

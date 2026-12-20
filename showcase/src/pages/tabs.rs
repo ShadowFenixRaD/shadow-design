@@ -68,7 +68,7 @@ pub fn TabsPage() -> Element {
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Tabs Component" }
+                Heading { order: HeadingOrder::H2, "Tabs" }
                 Text { dimmed: true, size: TextSize::Sm, "Accessible horizontal tab navigation supporting native icons, notification badges, optional reactive binding via TabListCtx, and smooth conditional rendering." }
             }
 
@@ -101,8 +101,8 @@ pub fn TabsPage() -> Element {
                                                 match val {
                                                     "account" => rsx! {
                                                         div { class: "flex items-center gap-2 pt-2",
-                                                            Badge { label: "Role: Developer Pro".to_string(), variant: BadgeVariant::Primary, pill: true }
-                                                            Badge { label: "Active".to_string(), variant: BadgeVariant::Success, dot: true }
+                                                            Badge { content: "Role: Developer Pro".to_string(), variant: BadgeVariant::Primary, pill: true }
+                                                            Badge { content: "Active".to_string(), variant: BadgeVariant::Success, dot: true }
                                                         }
                                                     },
                                                     "security" => rsx! {

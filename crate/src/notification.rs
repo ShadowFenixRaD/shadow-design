@@ -349,6 +349,13 @@ fn NotificationToast(item: NotificationItem, on_dismiss: EventHandler<()>) -> El
     rsx! {
         div {
             class: "{toast_class}",
+            // A11Y-08: Escape on the focused toast dismisses it.
+            tabindex: "0",
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::Escape {
+                    on_dismiss.call(());
+                }
+            },
             onmouseenter: move |_| is_paused.set(true),
             onmouseleave: move |_| is_paused.set(false),
             onfocusin: move |_| is_paused.set(true),

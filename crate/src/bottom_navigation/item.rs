@@ -49,7 +49,7 @@ pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
         rsx! {
             span { class: "sd-bottom-nav-item__badge-wrapper",
                 Badge {
-                    label: b.clone(),
+                    content: b.clone(),
                     variant: variant,
                     pill: true,
                 }

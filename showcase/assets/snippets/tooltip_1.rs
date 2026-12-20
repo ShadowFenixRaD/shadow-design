@@ -1,5 +1,5 @@
 Tooltip {
-    content: "Copy command to clipboard".to_string(),
+    content: "Copia il comando negli appunti".to_string(),
     position: TooltipPosition::Top,
     Button {
         variant: ButtonVariant::Secondary,

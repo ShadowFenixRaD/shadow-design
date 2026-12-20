@@ -88,10 +88,10 @@ pub fn TextareaPage() -> Element {
             description: "Error message styling the border and displaying helper text",
         },
         PropRow {
-            name: "help_text",
+            name: "description",
             r#type: "Option<String>",
             default: "None",
-            description: "Instruction or support note positioned below the field",
+            description: "Instruction or support note positioned below the field (legacy alias: help_text)",
         },
     ];
 
@@ -117,7 +117,7 @@ let bio_chars = bio().chars().count();
                                 value: bio,
                                 label: Some("User Biography".to_string()),
                                 placeholder: Some("Write a short introduction...".to_string()),
-                                help_text: Some("Maximum 200 characters allowed".to_string()),
+                                description: Some("Maximum 200 characters allowed".to_string()),
                                 show_count: true,
                                 max_length: Some(200),
                                 clearable: true,
@@ -128,7 +128,7 @@ let bio_chars = bio().chars().count();
                                 value: auto_note,
                                 label: Some("Live Notes (AutoResizeTextarea)".to_string()),
                                 placeholder: Some("Add lines to see automatic height expansion...".to_string()),
-                                help_text: Some("Minimum 2 rows, adapts cleanly to text without dead space".to_string()),
+                                description: Some("Minimum 2 rows, adapts cleanly to text without dead space".to_string()),
                                 min_rows: 2,
                                 max_rows: Some(6),
                                 clearable: true,
@@ -186,7 +186,7 @@ let bio_chars = bio().chars().count();
                     Textarea {
                         value: resize_demo_text,
                         label: Some("Full Resize (resize_width: true, resize_height: true)".to_string()),
-                        help_text: Some("Drag the bottom-right corner horizontally or vertically".to_string()),
+                        description: Some("Drag the bottom-right corner horizontally or vertically".to_string()),
                         resize_width: true,
                         resize_height: true,
                         min_rows: 3,

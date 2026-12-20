@@ -119,6 +119,8 @@ pub fn Card(
     #[props(default)] id: Option<String>,
     #[props(default)] title: Option<String>,
     #[props(default)] subtitle: Option<String>,
+    /// Semantic heading level for the title (1-6, clamped). Default: 3.
+    #[props(default)] heading_level: Option<u8>,
     #[props(default)] avatar: Option<Element>,
     #[props(default)] variant: CardVariant,
     #[props(default)] shadow: CardShadow,
@@ -136,6 +138,8 @@ pub fn Card(
     #[props(default)] href: Option<String>,
     #[props(default)] footer: Option<Element>,
     #[props(default)] children: Element,
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let card_id = crate::a11y::use_unique_id("card", id);
     let title_id = format!("{card_id}-title");
@@ -148,6 +152,10 @@ pub fn Card(
     let has_avatar = avatar.is_some();
     let has_title_or_sub = title.is_some() || subtitle.is_some();
     let header_layout_class = card_header_layout_class(has_avatar, has_title_or_sub);
+
+    // A11Y-21: configurable heading level (clamped 1-6, explicit if/else).
+    let heading_level = heading_level.unwrap_or(3);
+    let title_heading_level: u8 = heading_level.clamp(1, 6);
 
     let alt_str = image_alt.as_deref().unwrap_or_default();
     let img_style = image_height
@@ -201,6 +209,7 @@ pub fn Card(
                 }
             },
             onkeydown: handle_keydown,
+            ..attributes,
 
             // Intestazione con Avatar, Titolo e Sottotitolo
             if has_avatar || has_title_or_sub {
@@ -216,6 +225,9 @@ pub fn Card(
                                 h3 {
                                     id: "{title_id}",
                                     class: "sd-card__title",
+                                    role: "heading",
+                                    "aria-level": "{title_heading_level}",
+                                    "data-sd-heading-level": "{title_heading_level}",
                                     if let Some(url) = &href {
                                         a {
                                             href: "{url}",

@@ -19,6 +19,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_select_menu_class_emits_glow_modifier() {
+        assert_eq!(
+            super::logic::select_menu_class("animate-dropdown-enter", "rounded-md", true),
+            "sd-select-menu animate-dropdown-enter rounded-md sd-select-menu--glow"
+        );
+        assert_eq!(
+            super::logic::select_menu_class("animate-dropdown-enter", "", false),
+            "sd-select-menu animate-dropdown-enter"
+        );
+    }
+
+    #[test]
     fn test_select_item_builders() {
         let item = SelectItem::new("val1", "Label 1")
             .with_description("Desc 1")

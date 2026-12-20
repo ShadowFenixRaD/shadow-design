@@ -88,7 +88,7 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         rsx! {
             span { class: "sd-nav-link__badge",
                 Badge {
-                    label: b.clone(),
+                    content: b.clone(),
                     variant: variant,
                     pill: true,
                 }

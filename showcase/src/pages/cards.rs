@@ -262,7 +262,7 @@ pub fn CardsPage() -> Element {
                                 },
                                 div { class: "space-y-2",
                                     p { class: "text-xs text-zinc-300", "Card informative content with high-contrast typography and calibrated optical borders." }
-                                    Badge { label: "Zero-Knowledge Validated".to_string(), variant: BadgeVariant::Success, dot: true }
+                                    Badge { content: "Zero-Knowledge Validated".to_string(), variant: BadgeVariant::Success, dot: true }
                                 }
                             }
                         }

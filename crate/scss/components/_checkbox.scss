@@ -56,7 +56,7 @@
       border: var(--sd-border-width) solid var(--sd-border-strong);
       transition: all var(--sd-duration-micro) var(--sd-ease-out);
 
-      @include tactile-press(0.92);
+      @include tactile-press(0.92, all var(--sd-duration-micro) var(--sd-ease-out));
 
       &--sm {
         width: 16px;

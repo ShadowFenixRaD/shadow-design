@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
-use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
+use crate::components::{FeatureBanner, OptionChips, PropRow, RsxPreview, ShowcaseTabs};
 
 #[component]
 pub fn CheckboxPage() -> Element {
@@ -12,6 +12,17 @@ pub fn CheckboxPage() -> Element {
     let error_state = use_signal(|| false);
     let disabled_active = use_signal(|| true);
     let mut custom_glow = use_signal(|| true);
+    let demo_size = use_signal(|| CheckboxSize::Md);
+    let demo_indeterminate = use_signal(|| false);
+    let demo_checked = use_signal(|| false);
+
+    let demo_rsx = format!(
+        "Checkbox {{\n    checked: {},\n    size: CheckboxSize::{:?},\n    indeterminate: {},\n    label: \"{}\",\n}}",
+        demo_checked(),
+        demo_size(),
+        demo_indeterminate(),
+        if demo_indeterminate() { "Partial selection" } else { "Playground demo" }
+    );
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -67,7 +78,7 @@ pub fn CheckboxPage() -> Element {
 rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Checkbox Component" }
+                Heading { order: HeadingOrder::H2, "Checkbox" }
                 Text { dimmed: true, size: TextSize::Sm, "Tactile checkboxes with animated feedback, three size options (Sm/Md/Lg), indeterminate state, error handling, and customizable perimeter glow." }
             }
 
@@ -146,6 +157,39 @@ rsx! {
                                 }
                             }
 
+                            div { class: "p-4 rounded-xl sd-panel border border-white/[0.08] space-y-3",
+                                h4 { class: "text-xs font-bold text-white uppercase tracking-wider", "Per-Prop Playground" }
+                                OptionChips {
+                                    label: "Size",
+                                    options: &[CheckboxSize::Sm, CheckboxSize::Md, CheckboxSize::Lg],
+                                    selected: demo_size,
+                                    inline: true,
+                                }
+                                Checkbox {
+                                    checked: demo_indeterminate,
+                                    label: Some("Indeterminate".to_string()),
+                                    size: CheckboxSize::Sm,
+                                }
+                                Checkbox {
+                                    checked: demo_checked,
+                                    label: Some("Checked".to_string()),
+                                    size: CheckboxSize::Sm,
+                                }
+                                div { class: "pt-1",
+                                    Checkbox {
+                                        checked: demo_checked,
+                                        size: demo_size(),
+                                        indeterminate: demo_indeterminate(),
+                                        label: if demo_indeterminate() {
+                                            "Partial selection".to_string()
+                                        } else {
+                                            "Playground demo".to_string()
+                                        },
+                                        glow: *custom_glow.read(),
+                                    }
+                                }
+                            }
+
                             div { class: "p-5 rounded-xl sd-surface border border-white/[0.08] space-y-3 font-mono text-xs shadow-inner",
                                 p { class: "text-zinc-400 font-semibold uppercase text-[10px] tracking-wider", "Reactive Checkbox State:" }
                                 div { class: "p-3 rounded-lg bg-black/60 border border-white/[0.04] space-y-1.5",
@@ -172,6 +216,11 @@ rsx! {
                 },
                 snippet: "checkbox_1.rs",
                 props: props
+            }
+
+            RsxPreview {
+                title: "RSX generato dal playground",
+                code: demo_rsx,
             }
         }
     }

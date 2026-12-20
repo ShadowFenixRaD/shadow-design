@@ -137,6 +137,23 @@ fn ComponentPage(slug: String) -> Element {
         "transfer-list" => rsx! { TransferListPage {} },
         "facepile" => rsx! { FacepilePage {} },
         "activity-feed" => rsx! { ActivityFeedPage {} },
+        // Singular aliases matching the nav registry slugs (showcase/src/components/nav.rs).
+        "button" => rsx! { ButtonsPage {} },
+        "card" => rsx! { CardsPage {} },
+        "input" => rsx! { InputsPage {} },
+        "badge" => rsx! { BadgesPage {} },
+        "alert" => rsx! { AlertsPage {} },
+        "modal" => rsx! { ModalsPage {} },
+        "notification" => rsx! { NotificationsPage {} },
+        "avatar" => rsx! { AvatarsPage {} },
+        "attachment-card" => rsx! { AttachmentCardsPage {} },
+        "segmented-control" => rsx! { SegmentedControlsPage {} },
+        "divider" => rsx! { DividersPage {} },
+        "tree" => rsx! { TreesPage {} },
+        "skeleton" => rsx! { SkeletonsPage {} },
+        "list" => rsx! { ListsPage {} },
+        "timeline" => rsx! { TimelinesPage {} },
+        "table" => rsx! { TablesPage {} },
         _ => rsx! { NotFound { segments: vec![slug] } },
     }
 }

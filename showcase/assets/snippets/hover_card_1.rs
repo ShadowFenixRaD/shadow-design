@@ -15,7 +15,7 @@ HoverCard {
             div { class: "space-y-1.5 flex-1 min-w-0",
                 div { class: "flex items-center justify-between",
                     h4 { class: "font-bold text-sm text-white", "Shadowfenix RaD" }
-                    Badge { label: "Core Team".to_string(), variant: BadgeVariant::Primary, pill: true }
+                    Badge { content: "Core Team".to_string(), variant: BadgeVariant::Primary, pill: true }
                 }
                 p { class: "text-xs text-zinc-400", "High-performance component ecosystem for Dioxus 0.7." }
             }

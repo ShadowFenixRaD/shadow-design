@@ -69,7 +69,11 @@ pub(crate) fn resolve_select_chrome(
             &resolved.radius_class,
             &resolved.glow_class,
         ),
-        menu_cls: select_menu_class(anim_class, &resolved.radius_class),
+        menu_cls: select_menu_class(
+            anim_class,
+            &resolved.radius_class,
+            !resolved.glow_class.is_empty(),
+        ),
         chevron_cls: select_chevron_class(open),
     }
 }
@@ -480,8 +484,10 @@ pub(crate) fn SelectDropdownShell(
         if let Some(close) = on_backdrop_close {
             div {
                 class: "sd-select-backdrop",
-                onclick: move |e| {
-                    e.stop_propagation();
+                // Click-through: do NOT stop propagation (A11Y-23) — the
+                // outside click must still reach the document/target; the
+                // close is idempotent.
+                onclick: move |_| {
                     close.call(());
                 },
             }

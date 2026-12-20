@@ -161,6 +161,10 @@ pub fn Alert(
     on_close: Option<EventHandler<MouseEvent>>,
     /// Alert body message contents.
     children: Element,
+    /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the alert root.
+    /// Custom CSS classes should be passed via the `class` prop instead.
+    #[props(extends = GlobalAttributes)]
+    attributes: Vec<Attribute>,
 ) -> Element {
     let locale = use_locale();
     let alert_id = crate::a11y::use_unique_id("sd-alert", id);
@@ -181,6 +185,7 @@ pub fn Alert(
             "aria-live": aria_live,
             "aria-labelledby": if title.is_some() { Some(title_id.as_str()) } else { None },
             class: "{root_class}",
+            ..attributes,
             span {
                 class: "sd-alert__icon {icon_color_class}",
                 "aria-hidden": "true",

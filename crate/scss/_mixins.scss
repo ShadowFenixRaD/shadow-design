@@ -83,8 +83,10 @@
 }
 
 // Feedback tattile al tocco/click con supporto reduced-motion (A11Y-15)
-@mixin tactile-press($scale: 0.96) {
-  transition: transform $duration-fast $ease-tactile;
+// (DS-11) $transition preservato: le proprietà transitate dal componente (es. `all`
+// in tabs/checkbox) non vengono sovrascritte; se non specificato si usa solo transform.
+@mixin tactile-press($scale: 0.96, $transition: transform $duration-fast $ease-tactile) {
+  transition: $transition;
   @media (prefers-reduced-motion: no-preference) {
     &:active {
       transform: scale($scale);

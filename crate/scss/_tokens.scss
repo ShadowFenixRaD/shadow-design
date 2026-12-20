@@ -110,8 +110,8 @@ $typography-scale: (
 
     // Semantic Borders (1px solid unified)
     --sd-border-subtle: rgba(255, 255, 255, 0.10);
-    --sd-border-default: rgba(255, 255, 255, 0.18);
-    --sd-border-strong: rgba(255, 255, 255, 0.32);
+    --sd-border-default: rgba(255, 255, 255, 0.30); // DS-19: >=3:1 su superficie void (WCAG 1.4.11)
+    --sd-border-strong: rgba(255, 255, 255, 0.42);
 
     // Unified Progressive Diffuse Shadows (Dark)
     --sd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
@@ -193,8 +193,8 @@ $typography-scale: (
     --sd-text-inverse: #ffffff;
 
     --sd-border-subtle: rgba(9, 9, 11, 0.08);
-    --sd-border-default: rgba(9, 9, 11, 0.16);
-    --sd-border-strong: rgba(9, 9, 11, 0.28);
+    --sd-border-default: rgba(9, 9, 11, 0.40); // DS-19: >=3:1 su superficie light
+    --sd-border-strong: rgba(9, 9, 11, 0.52);
 
     // Unified Progressive Diffuse Shadows (Light)
     --sd-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.06), 0 1px 3px rgba(9, 9, 11, 0.04);
