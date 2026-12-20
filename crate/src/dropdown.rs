@@ -82,9 +82,10 @@ fn dropdown_item_class(
 }
 
 fn dropdown_focusout_check_script(container_id: &str) -> String {
+    let cid_js = crate::a11y::js_string(container_id);
     format!(
         r#"
-        const el = document.getElementById("{container_id}");
+        const el = document.getElementById({cid_js});
         if (el && !el.contains(document.activeElement)) {{
             return true;
         }}
@@ -98,20 +99,22 @@ fn dropdown_focusout_check_script(container_id: &str) -> String {
 /// ownership issues when shared across multiple event handlers.
 fn focus_menu_item_impl(menu_id: &str, dir: &'static str) {
     let mid = menu_id.to_string();
+    let mid_js = crate::a11y::js_string(&mid);
+    let dir_js = crate::a11y::js_string(dir);
     spawn(async move {
         let script = format!(
             r#"
-            const menu = document.getElementById("{mid}");
+            const menu = document.getElementById({mid_js});
             if (menu) {{
                 const items = Array.from(menu.querySelectorAll('.sd-dropdown-item:not([disabled])'));
                 if (items.length > 0) {{
                     const idx = items.indexOf(document.activeElement);
                     let target = null;
-                    if ('{dir}' === 'next') target = items[(idx + 1) % items.length];
-                    else if ('{dir}' === 'prev') target = items[(idx - 1 + items.length) % items.length];
-                    else if ('{dir}' === 'home') target = items[0];
-                    else if ('{dir}' === 'end') target = items[items.length - 1];
-                    else if ('{dir}' === 'first') target = items[0];
+                    if ({dir_js} === 'next') target = items[(idx + 1) % items.length];
+                    else if ({dir_js} === 'prev') target = items[(idx - 1 + items.length) % items.length];
+                    else if ({dir_js} === 'home') target = items[0];
+                    else if ({dir_js} === 'end') target = items[items.length - 1];
+                    else if ({dir_js} === 'first') target = items[0];
                     if (target) target.focus();
                 }}
             }}
