@@ -1,7 +1,5 @@
 use dioxus::prelude::*;
 
-use super::js_string;
-
 /// Registers a keyboard shortcut (e.g. "Ctrl+K", "Escape", "Shift+Enter", "Alt+S")
 /// and invokes the provided callback when triggered.
 pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 'static) {
@@ -59,8 +57,8 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
         };
         let js = format!(
             "(function(){{const k={key_js};window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l={key_name_js}.toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&{js_key_match}){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();",
-            key_js = js_string(&key_for_effect),
-            key_name_js = js_string(&key_name),
+            key_js = crate::a11y::js_string(&key_for_effect),
+            key_name_js = crate::a11y::js_string(&key_name),
         );
 
         spawn(async move {
@@ -75,7 +73,7 @@ fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
     use_drop(move || {
         let _ = document::eval(&format!(
             "if(window._sd_hk&&window._sd_hk[{key_js}]){{window.removeEventListener(\"keydown\",window._sd_hk[{key_js}]);delete window._sd_hk[{key_js}];}}",
-            key_js = js_string(&key_for_drop),
+            key_js = crate::a11y::js_string(&key_for_drop),
         ));
     });
 }

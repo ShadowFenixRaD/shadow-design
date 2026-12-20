@@ -1,7 +1,5 @@
 use dioxus::prelude::*;
 
-use super::js_string;
-
 /// Observes whether an element with `element_id` is currently intersecting the viewport.
 pub fn use_intersection_observer(
     element_id: impl Into<String>,
@@ -23,8 +21,8 @@ fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> 
         // or Suspense boundaries.
         let js = format!(
             "(function(){{const k={key_js};window._sd_io=window._sd_io||{{}};if(window._sd_io[k]){{window._sd_io[k].disconnect();delete window._sd_io[k];}}let tries=0;function tryObserve(){{const el=document.getElementById({el_js});if(!el||!el.isConnected){{if(++tries<120)requestAnimationFrame(tryObserve);return;}}const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;}}tryObserve();}})();",
-            key_js = js_string(&key_for_effect),
-            el_js = js_string(&el_id_clone),
+            key_js = crate::a11y::js_string(&key_for_effect),
+            el_js = crate::a11y::js_string(&el_id_clone),
         );
 
         spawn(async move {
@@ -41,7 +39,7 @@ fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> 
     use_drop(move || {
         let _ = document::eval(&format!(
             "if(window._sd_io&&window._sd_io[{key_js}]){{window._sd_io[{key_js}].disconnect();delete window._sd_io[{key_js}];}}",
-            key_js = js_string(&key_for_drop),
+            key_js = crate::a11y::js_string(&key_for_drop),
         ));
     });
 

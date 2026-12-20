@@ -191,7 +191,7 @@ pub fn Card(
     let handle_keydown = move |evt: KeyboardEvent| {
         if is_button && (evt.key() == Key::Enter || evt.key() == Key::Character(" ".to_string())) {
             evt.prevent_default();
-            let script = format!(r#"document.getElementById("{}")?.click();"#, card_id_kd);
+            let script = format!("document.getElementById({})?.click();", crate::a11y::js_string(&card_id_kd));
             let _ = document::eval(&script);
         }
     };
