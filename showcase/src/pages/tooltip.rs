@@ -13,7 +13,7 @@ pub fn TooltipPage() -> Element {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "Contenuto rich (o trigger) del tooltip",
+            description: "Elemento trigger che attiva il tooltip al passaggio del cursore",
         },
         PropRow {
             name: "position",
@@ -27,7 +27,7 @@ pub fn TooltipPage() -> Element {
             r#type: "Option<String>",
             default: "None",
             description:
-                "Testo semplice di fallback nel bubble (deprecato: preferire children)",
+                "Testo semplice visualizzato nel bubble (children resta il trigger)",
         },
     ];
 
@@ -45,8 +45,8 @@ rsx! {
                     div { class: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-start",
                         div { class: "p-12 rounded-xl sd-surface border border-white/[0.08] shadow-inner flex flex-wrap items-center justify-center gap-6",
                             Tooltip {
+                                content: content(),
                                 position: position(),
-                                span { class: "text-sm text-zinc-300", "{content()}" }
                                 Button {
                                     variant: ButtonVariant::Secondary,
                                     "Hover me ({position:?})"
@@ -78,7 +78,7 @@ rsx! {
                     }
                 },
                 code: Some(format!(
-                    "Tooltip {{\n    position: TooltipPosition::{:?},\n    span {{ \"{content}\" }}\n    Button {{ ... }}\n}}",
+                    "Tooltip {{\n    content: \"{content}\".to_string(),\n    position: TooltipPosition::{:?},\n    Button {{ ... }}\n}}",
                     position()
                 )),
                 props: props,
@@ -87,7 +87,7 @@ rsx! {
             RsxPreview {
                 title: "RSX generato dal playground",
                 code: format!(
-                    "Tooltip {{\n    position: TooltipPosition::{:?},\n    span {{ \"{content}\" }}\n    Button {{ ... }}\n}}",
+                    "Tooltip {{\n    content: \"{content}\".to_string(),\n    position: TooltipPosition::{:?},\n    Button {{ ... }}\n}}",
                     position()
                 ),
             }

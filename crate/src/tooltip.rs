@@ -24,12 +24,11 @@ impl TooltipPosition {
 /// Accessible tooltip component displaying supplementary context on hover and focus.
 #[component]
 pub fn Tooltip(
-    /// Optional rich content displayed in the tooltip bubble.
+    /// Plain-text content displayed inside the tooltip bubble.
     ///
-    /// Prefer passing `children` for rich content; when `children` is
-    /// non-empty it takes precedence. `content` is kept as a simple-text
-    /// fallback for backward compatibility (deprecated in favor of
-    /// children-based content, see RS-25).
+    /// The bubble renders only this text (when non-empty); `children` is
+    /// the trigger element wrapped by the tooltip, not bubble content.
+    /// Rich bubble content is not supported yet — use `content` for text.
     #[props(default)]
     content: Option<String>,
     /// Optional unique identifier for the tooltip.

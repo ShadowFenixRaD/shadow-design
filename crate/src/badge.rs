@@ -97,7 +97,7 @@ fn build_badge_classes(
 /// Accessible badge for status labels and counters.
 ///
 /// Text is provided via the `content` prop. The former `label` prop was
-/// renamed to `content` in 0.7.0 (RS-25 API convention).
+/// renamed to `content` in 0.8.0 (RS-25 API convention).
 #[component]
 pub fn Badge(
     /// Text displayed inside the badge.

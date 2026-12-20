@@ -14,13 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ### Changed
 - **`TextInput` / `Textarea` / `AutoResizeTextarea`**: `help_text` is now a legacy alias for `description` (ignored when `description` is set). Cross-component unification of `help_text` → `description` for `Radio`, `RadioCard`, and `NumberInput` is a pending follow-up.
 
----
-
-## [Unreleased]
-
 ### Changed (Breaking)
 - **Badge (`badge`)**: Renamed prop `label: String` → `content: String` (RS-25 API convention: content props use `content`). No deprecated alias; update usages to `content`.
-- **Tooltip (`tooltip`)**: `content` is now an optional `Option<String>` text fallback (deprecated in favor of children-based content). Prefer passing rich content via `children`; the tooltip renders `children` when no non-empty `content` is provided.
+- **Tooltip (`tooltip`)**: `content` is now an optional `Option<String>` plain-text fallback for the bubble. `children` remains the trigger element (not bubble content); the bubble renders only non-empty `content`. Previously `content: String` was required.
 
 ---
 
