@@ -29,6 +29,7 @@ pub mod a11y;
 pub mod arc;
 pub mod cable;
 pub mod canvas;
+pub mod enum_card;
 pub mod hit;
 pub mod node;
 pub mod port;
@@ -45,6 +46,7 @@ pub mod prelude {
         find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
     };
     pub use crate::canvas::{Canvas, CanvasNode};
+    pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
     pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
     pub use crate::struct_card::{Field, StructCard, StructCardView};
