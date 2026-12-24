@@ -2,6 +2,10 @@
 // BEM with sd- prefix, inside the sd-components cascade layer.
 // Colors only via --sd-* tokens with fallbacks; no raw z-index values.
 
+@use "port";
+@use "arc";
+@use "cable";
+
 @layer sd-components {
   .sd-canvas {
     position: relative;

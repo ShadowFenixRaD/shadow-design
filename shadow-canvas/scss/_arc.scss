@@ -1,0 +1,53 @@
+// Arc/connector styles (BEM sd-arc*).
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-arc {
+    overflow: visible;
+  }
+
+  .sd-arc__path {
+    fill: none;
+    stroke-width: var(--sd-arc-width, 2px);
+    stroke: var(--sd-arc-value, #60a5fa);
+  }
+
+  .sd-arc__arrow {
+    stroke: none;
+    fill: var(--sd-arc-value, #60a5fa);
+  }
+
+  .sd-arc--error .sd-arc__path {
+    stroke: var(--sd-arc-error, #f87171);
+  }
+
+  .sd-arc--error .sd-arc__arrow {
+    fill: var(--sd-arc-error, #f87171);
+  }
+
+  .sd-arc--fallback .sd-arc__path {
+    stroke: var(--sd-arc-fallback, #fbbf24);
+  }
+
+  .sd-arc--fallback .sd-arc__arrow {
+    fill: var(--sd-arc-fallback, #fbbf24);
+  }
+
+  .sd-arc--relief .sd-arc__path {
+    stroke: var(--sd-arc-relief, #9ca3af);
+  }
+
+  .sd-arc--relief .sd-arc__arrow {
+    fill: var(--sd-arc-relief, #9ca3af);
+  }
+
+  .sd-arc__merge {
+    stroke: none;
+    fill: var(--sd-arc-fallback, #fbbf24);
+  }
+
+  .sd-arc__label {
+    font-size: var(--sd-font-size-sm, 12px);
+    fill: var(--sd-text-secondary, #a1a1aa);
+  }
+}

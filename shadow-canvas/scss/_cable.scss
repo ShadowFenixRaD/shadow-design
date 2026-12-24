@@ -1,0 +1,36 @@
+// Cable styles (BEM sd-cable*).
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-cable {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 8px;
+    border-radius: 4px;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+  }
+
+  .sd-cable--shared {
+    background-color: var(--sd-cable-shared, #38bdf8);
+  }
+
+  .sd-cable--mutable {
+    background-color: var(--sd-cable-mutable, #f97316);
+  }
+
+  .sd-cable--auto {
+    border-style: dashed;
+    opacity: 0.75;
+  }
+
+  .sd-cable--conflict {
+    border-color: var(--sd-danger, #ef4444);
+    box-shadow: 0 0 0 1px var(--sd-danger, #ef4444);
+  }
+
+  .sd-cable__glyph {
+    font-size: var(--sd-font-size-xs, 10px);
+    color: var(--sd-text-primary, #fafafa);
+  }
+}
