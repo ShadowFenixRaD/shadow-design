@@ -1,11 +1,14 @@
 //! # shadow-canvas
 //!
 //! Canvas core for the Shadow Design graph stack: pure viewport transform,
-//! hit-testing, and orthogonal routing logic, plus a pan/zoom `Canvas`
-//! Dioxus component.
+//! hit-testing, and orthogonal routing logic, plus Dioxus components:
+//! a pan/zoom `Canvas`, `Port` endpoints (literal/connection duality),
+//! styled `ArcView` connectors, and `CableView` time-region cables with
+//! conflict detection.
 //!
-//! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`a11y`]) do
-//! not depend on Dioxus, so they can be used and tested headlessly.
+//! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`a11y`]) and
+//! the pure parts of [`port`], [`arc`], and [`cable`] do not depend on
+//! Dioxus, so they can be used and tested headlessly.
 //!
 //! ## Styles
 //!

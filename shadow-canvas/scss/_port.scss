@@ -1,0 +1,40 @@
+// Port component styles (BEM sd-port*).
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-port {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sd-port--left {
+    flex-direction: row-reverse;
+  }
+
+  .sd-port__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+  }
+
+  .sd-port--literal .sd-port__dot {
+    background-color: var(--sd-port-literal, #38bdf8);
+  }
+
+  .sd-port--connection .sd-port__dot {
+    background-color: var(--sd-port-connection, #4ade80);
+  }
+
+  .sd-port__label {
+    font-size: var(--sd-font-size-sm, 12px);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-port__label--empty {
+    display: none;
+  }
+}
