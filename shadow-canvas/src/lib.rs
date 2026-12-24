@@ -27,6 +27,7 @@
 
 pub mod a11y;
 pub mod arc;
+pub mod call;
 pub mod cable;
 pub mod canvas;
 pub mod enum_card;
@@ -45,6 +46,9 @@ pub mod prelude {
     };
     pub use crate::cable::{
         find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
+    };
+    pub use crate::call::{
+        call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
     };
     pub use crate::canvas::{Canvas, CanvasNode};
     pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
