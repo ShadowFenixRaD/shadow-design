@@ -33,6 +33,7 @@ pub mod hit;
 pub mod node;
 pub mod port;
 pub mod routing;
+pub mod struct_card;
 pub mod viewport;
 
 pub mod prelude {
@@ -46,6 +47,7 @@ pub mod prelude {
     pub use crate::canvas::{Canvas, CanvasNode};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
     pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
+    pub use crate::struct_card::{Field, StructCard, StructCardView};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
     pub use crate::routing::{route, Dir};
     pub use crate::viewport::ViewTransform;
