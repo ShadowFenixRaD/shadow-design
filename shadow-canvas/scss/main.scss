@@ -1,0 +1,48 @@
+// shadow-canvas component styles.
+// BEM with sd- prefix, inside the sd-components cascade layer.
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-canvas {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    background-color: var(--sd-surface-void, #000000);
+    background-image:
+      linear-gradient(var(--sd-canvas-grid, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, var(--sd-canvas-grid, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .sd-canvas--panning {
+    cursor: grabbing;
+  }
+
+  .sd-canvas__world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .sd-canvas__arcs {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .sd-canvas__node {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-border-default, #27272a);
+    border-radius: var(--sd-radius-md, 8px);
+    background-color: var(--sd-surface-primary, #101012);
+    color: var(--sd-text-primary, #fafafa);
+  }
+}

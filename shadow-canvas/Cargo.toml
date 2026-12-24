@@ -1,0 +1,14 @@
+[package]
+name = "shadow-canvas"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Canvas core for the Shadow Design graph stack: viewport transforms, hit testing, orthogonal routing, and a pan/zoom Canvas component"
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+dioxus = { workspace = true, features = ["macro", "html", "signals", "asset"] }
+serde = { workspace = true, optional = true }
