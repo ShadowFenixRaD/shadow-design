@@ -31,6 +31,7 @@ pub mod cable;
 pub mod canvas;
 pub mod enum_card;
 pub mod hit;
+pub mod impl_card;
 pub mod node;
 pub mod port;
 pub mod routing;
@@ -48,6 +49,7 @@ pub mod prelude {
     pub use crate::canvas::{Canvas, CanvasNode};
     pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
+    pub use crate::impl_card::{ImplCard, ImplCardView};
     pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
     pub use crate::struct_card::{Field, StructCard, StructCardView};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
