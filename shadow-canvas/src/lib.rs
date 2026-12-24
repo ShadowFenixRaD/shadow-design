@@ -16,6 +16,7 @@
 //! ```
 
 pub mod a11y;
+pub mod arc;
 pub mod canvas;
 pub mod hit;
 pub mod port;
@@ -24,6 +25,7 @@ pub mod viewport;
 
 pub mod prelude {
     pub use crate::a11y::js_string;
+    pub use crate::arc::{arc_path, merge_point, Arc, ArcStyle, ArcView};
     pub use crate::canvas::{Canvas, CanvasNode};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
