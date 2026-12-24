@@ -13,7 +13,8 @@ pub struct CanvasNode {
     pub id: String,
     /// Node rectangle in world coordinates.
     pub rect: Rect,
-    /// Paint order; higher `z` draws on top.
+    /// Paint order; higher `z` draws on top (applied via z-sorted DOM
+    /// order, not CSS z-index).
     pub z: i32,
 }
 
@@ -78,7 +79,9 @@ pub fn Canvas(
         }
     };
 
-    let on_surface_up = move |_ev: PointerEvent| {
+    // Shared release handler: pointerup, and also pointerleave/pointercancel
+    // so a release outside the surface cannot leave pan/drag stuck on.
+    let on_surface_release = move |_ev: PointerEvent| {
         *panning.write() = false;
         *dragging_node.write() = None;
     };
@@ -120,9 +123,10 @@ pub fn Canvas(
     let node_items: Vec<(String, String)> = sorted
         .into_iter()
         .map(|node| {
+            // No CSS z-index: stacking comes from the z-sorted DOM order.
             let style = format!(
-                "left: {}px; top: {}px; width: {}px; height: {}px; z-index: {};",
-                node.rect.x, node.rect.y, node.rect.w, node.rect.h, node.z
+                "left: {}px; top: {}px; width: {}px; height: {};",
+                node.rect.x, node.rect.y, node.rect.w, node.rect.h
             );
             (node.id, style)
         })
@@ -143,7 +147,9 @@ pub fn Canvas(
             class: "{root_class}",
             onpointerdown: on_surface_down,
             onpointermove: on_surface_move,
-            onpointerup: on_surface_up,
+            onpointerup: on_surface_release,
+            onpointerleave: on_surface_release,
+            onpointercancel: on_surface_release,
             onwheel: on_wheel,
             svg {
                 class: "sd-canvas__arcs",

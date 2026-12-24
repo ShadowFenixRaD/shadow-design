@@ -37,6 +37,10 @@ impl Dir {
 const STUB: f64 = 24.0;
 /// Clearance added around obstacles before detouring around them.
 const MARGIN: f64 = 16.0;
+/// Nudge keeping detour lines strictly outside obstacle edges.
+const DETOUR_EPS: f64 = 1e-6;
+/// Maximum number of detour refinement passes in [`route`].
+const MAX_DETOUR_PASSES: usize = 16;
 
 fn stub(p: (f64, f64), dir: Dir) -> (f64, f64) {
     let v = dir.vector();
@@ -54,17 +58,63 @@ fn dedup(points: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 }
 
 /// Appends detour waypoints that steer an orthogonal segment `a`-`b` around
-/// the (already expanded) obstacle rect `r` along its near edge.
-fn push_detour(out: &mut Vec<(f64, f64)>, a: (f64, f64), b: (f64, f64), r: &Rect) {
+/// the (already expanded) obstacle rects overlapping it. A horizontal segment
+/// detours above or below the union span of all overlapping rects; a vertical
+/// segment detours left or right of their union span. The nearer side wins.
+/// Routing around the union keeps overlapping obstacle groups clear in one
+/// step instead of ping-ponging between individual rects.
+fn push_detour(out: &mut Vec<(f64, f64)>, a: (f64, f64), b: (f64, f64), expanded: &[Rect]) {
     const EPS: f64 = 1e-9;
     if (a.1 - b.1).abs() < EPS {
-        // Horizontal segment: detour above or below.
-        let line = if a.1 < r.y + r.h / 2.0 { r.y } else { r.y + r.h };
+        // Horizontal segment: detour above or below the union span.
+        let x0 = a.0.min(b.0);
+        let x1 = a.0.max(b.0);
+        let mut top = f64::INFINITY;
+        let mut bottom = f64::NEG_INFINITY;
+        let mut any = false;
+        for r in expanded {
+            if r.x < x1 && r.x + r.w > x0 {
+                any = true;
+                top = top.min(r.y);
+                bottom = bottom.max(r.y + r.h);
+            }
+        }
+        if !any {
+            return;
+        }
+        let above = top - DETOUR_EPS;
+        let below = bottom + DETOUR_EPS;
+        let line = if (a.1 - above).abs() <= (a.1 - below).abs() {
+            above
+        } else {
+            below
+        };
         out.push((a.0, line));
         out.push((b.0, line));
     } else {
-        // Vertical segment: detour left or right.
-        let line = if a.0 < r.x + r.w / 2.0 { r.x } else { r.x + r.w };
+        // Vertical segment: detour left or right of the union span.
+        let y0 = a.1.min(b.1);
+        let y1 = a.1.max(b.1);
+        let mut left = f64::INFINITY;
+        let mut right = f64::NEG_INFINITY;
+        let mut any = false;
+        for r in expanded {
+            if r.y < y1 && r.y + r.h > y0 {
+                any = true;
+                left = left.min(r.x);
+                right = right.max(r.x + r.w);
+            }
+        }
+        if !any {
+            return;
+        }
+        let before = left - DETOUR_EPS;
+        let after = right + DETOUR_EPS;
+        let line = if (a.0 - before).abs() <= (a.0 - after).abs() {
+            before
+        } else {
+            after
+        };
         out.push((line, a.1));
         out.push((line, b.1));
     }
@@ -74,6 +124,13 @@ fn push_detour(out: &mut Vec<(f64, f64)>, a: (f64, f64), b: (f64, f64), r: &Rect
 /// `from_dir`) to `to` (entering along `to_dir`), detouring around obstacle
 /// rects. Returns the waypoints including both endpoints; consecutive points
 /// always share an x or a y coordinate.
+///
+/// Detour refinement is iterative and bounded: at most 16 passes, each
+/// re-routing every segment that still crosses an expanded obstacle around
+/// the union of all obstacles overlapping it. The bound guarantees
+/// termination even for overlapping obstacle groups that could otherwise
+/// oscillate; with pathological layouts the returned polyline may still
+/// cross an obstacle.
 #[must_use]
 pub fn route(
     from: (f64, f64),
@@ -89,18 +146,26 @@ pub fn route(
     } else {
         (s1.0, s2.1)
     };
-    let base = dedup(vec![from, s1, corner, s2, to]);
+    let mut out = dedup(vec![from, s1, corner, s2, to]);
     let expanded: Vec<Rect> = obstacles.iter().map(|r| r.expanded(MARGIN)).collect();
-    let mut out: Vec<(f64, f64)> = Vec::with_capacity(base.len() + 2);
-    out.push(base[0]);
-    for pair in base.windows(2) {
-        let (a, b) = (pair[0], pair[1]);
-        if let Some(r) = expanded.iter().find(|r| r.intersects_segment(a, b)) {
-            push_detour(&mut out, a, b, r);
+    for _ in 0..MAX_DETOUR_PASSES {
+        let mut changed = false;
+        let mut next: Vec<(f64, f64)> = Vec::with_capacity(out.len() + 2);
+        next.push(out[0]);
+        for pair in out.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            if expanded.iter().any(|r| r.intersects_segment(a, b)) {
+                push_detour(&mut next, a, b, &expanded);
+                changed = true;
+            }
+            next.push(b);
         }
-        out.push(b);
+        out = dedup(next);
+        if !changed {
+            break;
+        }
     }
-    dedup(out)
+    out
 }
 
 #[cfg(test)]
@@ -167,6 +232,21 @@ mod tests {
         assert_eq!(pts.last(), Some(&(0.0, 300.0)));
         assert_orthogonal(&pts);
         assert_avoids(&pts, &obstacle);
+        assert!(pts.len() > 4, "expected a detour, got {pts:?}");
+    }
+
+    #[test]
+    fn detours_around_two_overlapping_blockers() {
+        // Two rects that overlap each other; a single-rect detour around
+        // either one alone would still cross the other.
+        let a = Rect::new(100.0, 50.0, 80.0, 100.0);
+        let b = Rect::new(140.0, 120.0, 100.0, 60.0);
+        let obstacles = [a, b];
+        let pts = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
+        assert_eq!(pts.first(), Some(&(0.0, 100.0)));
+        assert_eq!(pts.last(), Some(&(300.0, 100.0)));
+        assert_orthogonal(&pts);
+        assert_avoids(&pts, &obstacles);
         assert!(pts.len() > 4, "expected a detour, got {pts:?}");
     }
 
