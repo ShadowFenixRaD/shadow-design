@@ -1,0 +1,176 @@
+//! Pan/zoom canvas component built on the pure core modules.
+
+use dioxus::html::geometry::WheelDelta;
+use dioxus::prelude::*;
+
+use crate::hit::Rect;
+use crate::viewport::ViewTransform;
+
+/// A canvas node rectangle rendered by [`Canvas`] in z-order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CanvasNode {
+    /// Unique node identifier, echoed back through `on_node_move`.
+    pub id: String,
+    /// Node rectangle in world coordinates.
+    pub rect: Rect,
+    /// Paint order; higher `z` draws on top (applied via z-sorted DOM
+    /// order, not CSS z-index).
+    pub z: i32,
+}
+
+/// Infinite pan/zoom canvas surface.
+///
+/// Pan by pointer-dragging the empty surface; zoom with the wheel around the
+/// cursor, clamped to `min_scale`/`max_scale`. Pass `viewport` to control the
+/// transform externally, or omit it and let the canvas own an internal
+/// transform. `nodes` are rendered z-ordered and draggable: dragging one
+/// emits `on_node_move` with its new world-space position. Extra content can
+/// be provided via the children slot inside the transformed world layer.
+#[component]
+pub fn Canvas(
+    /// Optional externally controlled viewport transform.
+    #[props(default)] viewport: Option<Signal<ViewTransform>>,
+    /// Fires with the new transform on every pan or zoom change.
+    #[props(default)] on_viewport: Option<Callback<ViewTransform>>,
+    /// Nodes rendered and dragged by the canvas.
+    #[props(default)] nodes: Vec<CanvasNode>,
+    /// Minimum zoom scale.
+    #[props(default = 0.2)] min_scale: f64,
+    /// Maximum zoom scale.
+    #[props(default = 4.0)] max_scale: f64,
+    /// Fires while dragging a node with its id and new world position.
+    #[props(default)] on_node_move: Option<Callback<(String, (f64, f64))>>,
+    /// Extra content rendered inside the transformed world layer.
+    children: Element,
+) -> Element {
+    let internal_viewport: Signal<ViewTransform> = use_signal(ViewTransform::default);
+    let mut view = viewport.unwrap_or(internal_viewport);
+    let mut panning = use_signal(|| false);
+    let mut pan_origin = use_signal(|| (0.0f64, 0.0f64));
+    let mut dragging_node: Signal<Option<String>> = use_signal(|| None);
+
+    let on_surface_down = move |ev: PointerEvent| {
+        let c = ev.client_coordinates();
+        *pan_origin.write() = (c.x, c.y);
+        *panning.write() = true;
+    };
+
+    let on_surface_move = move |ev: PointerEvent| {
+        let c = ev.client_coordinates();
+        let drag = dragging_node.read().clone();
+        if let Some(id) = drag {
+            if let Some(cb) = &on_node_move {
+                cb.call((id, view.read().screen_to_world((c.x, c.y))));
+            }
+            return;
+        }
+        if !*panning.read() {
+            return;
+        }
+        let (ox, oy) = *pan_origin.read();
+        let cur = *view.read();
+        let next = ViewTransform {
+            offset: (cur.offset.0 + c.x - ox, cur.offset.1 + c.y - oy),
+            scale: cur.scale,
+        };
+        *view.write() = next;
+        if let Some(cb) = &on_viewport {
+            cb.call(next);
+        }
+    };
+
+    // Shared release handler: pointerup, and also pointerleave/pointercancel
+    // so a release outside the surface cannot leave pan/drag stuck on.
+    let on_surface_release = move |_ev: PointerEvent| {
+        *panning.write() = false;
+        *dragging_node.write() = None;
+    };
+
+    let on_wheel = move |ev: WheelEvent| {
+        ev.prevent_default();
+        let dy = match ev.delta() {
+            WheelDelta::Pixels(v) => v.y,
+            WheelDelta::Lines(v) => v.y * 16.0,
+            WheelDelta::Pages(v) => v.y * 100.0,
+        };
+        let factor = if dy < 0.0 {
+            1.1
+        } else if dy > 0.0 {
+            1.0 / 1.1
+        } else {
+            return;
+        };
+        let c = ev.client_coordinates();
+        let center = (c.x, c.y);
+        let cur = *view.read();
+        let target = (cur.scale * factor).clamp(min_scale, max_scale);
+        if (target - cur.scale).abs() < f64::EPSILON {
+            return;
+        }
+        let world = cur.screen_to_world(center);
+        let next = ViewTransform {
+            offset: (center.0 - world.0 * target, center.1 - world.1 * target),
+            scale: target,
+        };
+        *view.write() = next;
+        if let Some(cb) = &on_viewport {
+            cb.call(next);
+        }
+    };
+
+    let mut sorted = nodes.clone();
+    sorted.sort_by_key(|n| n.z);
+    let node_items: Vec<(String, String)> = sorted
+        .into_iter()
+        .map(|node| {
+            // No CSS z-index: stacking comes from the z-sorted DOM order.
+            let style = format!(
+                "left: {}px; top: {}px; width: {}px; height: {};",
+                node.rect.x, node.rect.y, node.rect.w, node.rect.h
+            );
+            (node.id, style)
+        })
+        .collect();
+
+    let v = *view.read();
+    let world_style = format!(
+        "transform: translate({}px, {}px) scale({});",
+        v.offset.0, v.offset.1, v.scale
+    );
+    let root_class = if *panning.read() {
+        "sd-canvas sd-canvas--panning"
+    } else {
+        "sd-canvas"
+    };
+    rsx! {
+        div {
+            class: "{root_class}",
+            onpointerdown: on_surface_down,
+            onpointermove: on_surface_move,
+            onpointerup: on_surface_release,
+            onpointerleave: on_surface_release,
+            onpointercancel: on_surface_release,
+            onwheel: on_wheel,
+            svg {
+                class: "sd-canvas__arcs",
+            }
+            div {
+                class: "sd-canvas__world",
+                style: "{world_style}",
+                for (node_id, style) in node_items {
+                    div {
+                        key: "{node_id}",
+                        class: "sd-canvas__node",
+                        "data-sd-canvas-node": "{node_id}",
+                        style: "{style}",
+                        onpointerdown: move |ev: PointerEvent| {
+                            ev.stop_propagation();
+                            *dragging_node.write() = Some(node_id.clone());
+                        },
+                    }
+                }
+                {children}
+            }
+        }
+    }
+}
