@@ -91,10 +91,12 @@ fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> 
 }
 
 fn dropzone_init_script(dropzone_id: &str) -> String {
+    let id_js = crate::a11y::js_string(dropzone_id);
+    let input_js = crate::a11y::js_string(&format!("{dropzone_id}-input"));
     format!(
         r#"
-        const el = document.getElementById("{dropzone_id}");
-        const inp = document.getElementById("{dropzone_id}-input");
+        const el = document.getElementById({id_js});
+        const inp = document.getElementById({input_js});
         if (!el || !inp) return;
 
         function sendFiles(fileList) {{

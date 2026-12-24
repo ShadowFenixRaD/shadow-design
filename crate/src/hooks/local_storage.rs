@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use std::sync::{Arc, Mutex};
 
-use super::js_string;
-
 /// Persists and synchronizes a reactive `Signal<String>` with browser `localStorage`.
 pub fn use_local_storage(
     key: impl Into<String>,
@@ -17,7 +15,7 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
     let last_saved = use_hook(|| Arc::new(Mutex::new(def_str)));
 
     // Initial load from localStorage
-    let key_js = js_string(&key_str);
+    let key_js = crate::a11y::js_string(&key_str);
     use_hook(|| {
         spawn(async move {
             let eval = document::eval(&format!(
@@ -49,7 +47,7 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
 
         let js_call = format!(
             "window.localStorage.setItem({k},{json_val});",
-            k = js_string(&key_save),
+            k = crate::a11y::js_string(&key_save),
             json_val = serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
         );
         spawn(async move {

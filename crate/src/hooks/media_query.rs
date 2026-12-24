@@ -13,8 +13,10 @@ fn use_media_query_inner(query: &str) -> Signal<bool> {
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        let key_js = crate::a11y::js_string(&key_for_effect);
+        let q_js = crate::a11y::js_string(&q_clone);
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_mq=window._sd_mq||{{}};if(window._sd_mq[k])window._sd_mq[k].mql.removeEventListener(\"change\",window._sd_mq[k].handler);const m=window.matchMedia(\"{q_clone}\");dioxus.send(m.matches);function oc(e){{dioxus.send(e.matches);}}m.addEventListener(\"change\",oc);window._sd_mq[k]={{mql:m,handler:oc}};}})();"
+            "(function(){{const k={key_js};window._sd_mq=window._sd_mq||{{}};if(window._sd_mq[k])window._sd_mq[k].mql.removeEventListener(\"change\",window._sd_mq[k].handler);const m=window.matchMedia({q_js});dioxus.send(m.matches);function oc(e){{dioxus.send(e.matches);}}m.addEventListener(\"change\",oc);window._sd_mq[k]={{mql:m,handler:oc}};}})();"
         );
 
         spawn(async move {
@@ -29,8 +31,9 @@ fn use_media_query_inner(query: &str) -> Signal<bool> {
 
     let key_for_drop = listener_key;
     use_drop(move || {
+        let key_js = crate::a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
-            "if(window._sd_mq&&window._sd_mq[\"{key_for_drop}\"]){{window._sd_mq[\"{key_for_drop}\"].mql.removeEventListener(\"change\",window._sd_mq[\"{key_for_drop}\"].handler);delete window._sd_mq[\"{key_for_drop}\"];}}"
+            "if(window._sd_mq&&window._sd_mq[{key_js}]){{window._sd_mq[{key_js}].mql.removeEventListener(\"change\",window._sd_mq[{key_js}].handler);delete window._sd_mq[{key_js}];}}"
         ));
     });
 
