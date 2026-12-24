@@ -4,7 +4,9 @@
 
 @use "port";
 @use "arc";
+@use "call";
 @use "cable";
+@use "node";
 
 @layer sd-components {
   .sd-canvas {

@@ -1,0 +1,63 @@
+// Call card + error-style selector styles (BEM sd-call*).
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-call__selector {
+    display: inline-flex;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    overflow: hidden;
+  }
+
+  .sd-call__option {
+    border: none;
+    border-right: 1px solid var(--sd-border-default, #3f3f46);
+    background: none;
+    color: var(--sd-text-secondary, #a1a1aa);
+    font-size: var(--sd-font-size-xs, 11px);
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+
+  .sd-call__option:last-child {
+    border-right: none;
+  }
+
+  // Selected segment reflects the WrittenAs state.
+  .sd-call__option[aria-pressed="true"] {
+    background-color: var(--sd-accent-soft, #2e1065);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  .sd-call__topology {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  // Exit slot where a `?` error arc lands.
+  .sd-call__error-exit {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--sd-error-default, #f87171);
+  }
+
+  // Panic marker for unwrap/expect: thread-crashing failure, no arc.
+  .sd-call__panic {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 10px solid var(--sd-warning-default, #fbbf24);
+  }
+
+  // Merge indicator for the unwrap_or family fallback arc.
+  .sd-call__fallback-merge {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--sd-accent-default, #8b5cf6);
+    background-color: var(--sd-surface-secondary, #18181b);
+  }
+}

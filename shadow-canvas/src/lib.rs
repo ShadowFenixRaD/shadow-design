@@ -3,12 +3,19 @@
 //! Canvas core for the Shadow Design graph stack: pure viewport transform,
 //! hit-testing, and orthogonal routing logic, plus Dioxus components:
 //! a pan/zoom `Canvas`, `Port` endpoints (literal/connection duality),
-//! styled `ArcView` connectors, and `CableView` time-region cables with
-//! conflict detection.
+//! styled `ArcView` connectors, `CableView` time-region cables with
+//! conflict detection, and Unfold node cards (function, struct, enum, impl,
+//! call) with lifetime chips.
 //!
 //! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`a11y`]) and
 //! the pure parts of [`port`], [`arc`], and [`cable`] do not depend on
 //! Dioxus, so they can be used and tested headlessly.
+//!
+//! ## Node cards
+//!
+//! The node card components (`node`, `struct_card`, `enum_card`, `impl_card`,
+//! `call`) are library building blocks; their showcase demo
+//! integration is deferred to a future slice.
 //!
 //! ## Styles
 //!
@@ -20,11 +27,16 @@
 
 pub mod a11y;
 pub mod arc;
+pub mod call;
 pub mod cable;
 pub mod canvas;
+pub mod enum_card;
 pub mod hit;
+pub mod impl_card;
+pub mod node;
 pub mod port;
 pub mod routing;
+pub mod struct_card;
 pub mod viewport;
 
 pub mod prelude {
@@ -35,8 +47,15 @@ pub mod prelude {
     pub use crate::cable::{
         find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
     };
+    pub use crate::call::{
+        call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
+    };
     pub use crate::canvas::{Canvas, CanvasNode};
+    pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
+    pub use crate::impl_card::{ImplCard, ImplCardView};
+    pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
+    pub use crate::struct_card::{Field, StructCard, StructCardView};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
     pub use crate::routing::{route, Dir};
     pub use crate::viewport::ViewTransform;
