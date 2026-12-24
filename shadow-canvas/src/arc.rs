@@ -82,6 +82,19 @@ pub fn merge_point(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0)
 }
 
+/// Position of the merge indicator circle for an arc, or `None` when no
+/// indicator should render. Per issue #127 only fallback arcs mark their
+/// merge point (where the flow merges back into the normal path); other
+/// styles never get a marker. The position is the [`merge_point`] of the
+/// first and last waypoint, and requires at least two waypoints.
+#[must_use]
+pub fn merge_marker_position(style: ArcStyle, points: &[(f64, f64)]) -> Option<(f64, f64)> {
+    if style != ArcStyle::Fallback || points.len() < 2 {
+        return None;
+    }
+    Some(merge_point(*points.first().unwrap(), *points.last().unwrap()))
+}
+
 /// Renders a single [`Arc`] as an SVG path with an arrowhead marker and an
 /// optional label at the arc midpoint. Example of the pure pipeline that
 /// feeds it (uses [`crate::routing::route`] for waypoints):
@@ -141,6 +154,14 @@ pub fn ArcView(arc: Arc) -> Element {
                     stroke_dasharray: "{dasharray}",
                 }
             }
+            if let Some(pos) = merge_marker_position(arc.style, &arc.points) {
+                circle {
+                    cx: pos.0,
+                    cy: pos.1,
+                    r: "4",
+                    class: "sd-arc__merge",
+                }
+            }
             if let Some(text) = &arc.label {
                 text {
                     x: label_pos.0,
@@ -155,7 +176,7 @@ pub fn ArcView(arc: Arc) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{arc_path, merge_point, ArcStyle};
+    use super::{arc_path, merge_marker_position, merge_point, ArcStyle};
     use crate::routing::{route, Dir};
 
     #[test]
@@ -201,6 +222,17 @@ mod tests {
         assert_eq!(m, (50.0, 20.0));
         assert_eq!(m, merge_point((0.0, 0.0), (100.0, 40.0)));
         assert_eq!(merge_point((10.0, 10.0), (10.0, 10.0)), (10.0, 10.0));
+    }
+
+    #[test]
+    fn merge_marker_position_fallback_only() {
+        let pts = [(0.0, 0.0), (0.0, 40.0), (100.0, 40.0)];
+        assert_eq!(merge_marker_position(ArcStyle::Fallback, &pts), Some((50.0, 20.0)));
+        assert_eq!(merge_marker_position(ArcStyle::Value, &pts), None);
+        assert_eq!(merge_marker_position(ArcStyle::Error, &pts), None);
+        assert_eq!(merge_marker_position(ArcStyle::Relief, &pts), None);
+        assert_eq!(merge_marker_position(ArcStyle::Fallback, &[(1.0, 2.0)]), None);
+        assert_eq!(merge_marker_position(ArcStyle::Fallback, &[]), None);
     }
 
     #[test]

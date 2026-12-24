@@ -41,6 +41,11 @@
     fill: var(--sd-arc-relief, #9ca3af);
   }
 
+  .sd-arc__merge {
+    stroke: none;
+    fill: var(--sd-arc-fallback, #fbbf24);
+  }
+
   .sd-arc__label {
     font-size: var(--sd-font-size-sm, 12px);
     fill: var(--sd-text-secondary, #a1a1aa);

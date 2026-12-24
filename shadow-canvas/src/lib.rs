@@ -29,7 +29,9 @@ pub mod viewport;
 
 pub mod prelude {
     pub use crate::a11y::js_string;
-    pub use crate::arc::{arc_path, merge_point, Arc, ArcStyle, ArcView};
+    pub use crate::arc::{
+        arc_path, merge_marker_position, merge_point, Arc, ArcStyle, ArcView,
+    };
     pub use crate::cable::{
         find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
     };

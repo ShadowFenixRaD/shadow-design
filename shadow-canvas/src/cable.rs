@@ -73,16 +73,20 @@ pub struct Cable {
     pub auto: bool,
 }
 
-/// Finds conflicting cable pairs: any two cables whose regions overlap in
-/// time conflict (two `&mut` cannot overlap, and shared+mutable overlap is
-/// an error too; per the graph conventions any overlapping pair is reported).
-/// Returns id pairs in deterministic `(i, j)` order with `i < j`.
+/// Finds conflicting cable pairs, following the borrow rule of issue #128:
+/// a conflict is an overlap between incompatible cables only, namely a
+/// `&mut` overlapping another `&mut`, or a `&mut` overlapping a `&`.
+/// Two simultaneous shared (`&`) borrows are legal in Rust and are never
+/// reported, even when their regions overlap. Returns id pairs in
+/// deterministic `(i, j)` order with `i < j`.
 #[must_use]
 pub fn find_cable_conflicts(cables: &[Cable]) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for i in 0..cables.len() {
         for j in (i + 1)..cables.len() {
-            if cables[i].region.overlaps(&cables[j].region) {
+            let incompatible =
+                cables[i].kind == CableKind::Mutable || cables[j].kind == CableKind::Mutable;
+            if incompatible && cables[i].region.overlaps(&cables[j].region) {
                 out.push((cables[i].id.clone(), cables[j].id.clone()));
             }
         }
@@ -162,20 +166,22 @@ mod tests {
     }
 
     #[test]
-    fn two_shared_overlap_conflicts() {
+    fn two_shared_overlap_is_not_a_conflict() {
+        // Two simultaneous & borrows are legal in Rust (issue #128).
         let cables = [
             cable("s1", CableKind::Shared, 0.0, 12.0),
             cable("s2", CableKind::Shared, 6.0, 18.0),
         ];
-        assert_eq!(find_cable_conflicts(&cables), vec![("s1".to_string(), "s2".to_string())]);
+        assert!(find_cable_conflicts(&cables).is_empty());
     }
 
     #[test]
     fn conflict_pairs_are_deterministic_and_ordered() {
+        // a+b and a+c conflict (shared+mutable overlaps); b+c do not overlap.
         let cables = [
             cable("a", CableKind::Shared, 0.0, 30.0),
             cable("b", CableKind::Mutable, 5.0, 10.0),
-            cable("c", CableKind::Shared, 25.0, 35.0),
+            cable("c", CableKind::Mutable, 25.0, 35.0),
         ];
         let conflicts = find_cable_conflicts(&cables);
         assert_eq!(
