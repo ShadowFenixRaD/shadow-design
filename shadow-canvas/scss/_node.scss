@@ -1,0 +1,69 @@
+// Node card styles (BEM sd-node*).
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-node {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--sd-border-default, #27272a);
+    border-radius: var(--sd-radius-md, 8px);
+    background-color: var(--sd-surface-primary, #101012);
+    color: var(--sd-text-primary, #fafafa);
+    padding: var(--sd-spacing-sm, 8px);
+  }
+
+  .sd-node__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sd-node__title {
+    font-weight: 600;
+    font-size: var(--sd-font-size-md, 14px);
+  }
+
+  .sd-node__sig {
+    font-size: var(--sd-font-size-sm, 12px);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-node__chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    padding: 0 6px;
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+  }
+
+  // Written lifetime declarations: accent border, normal text.
+  .sd-node--lifetime-explicit {
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  // Elided lifetimes: muted, dashed border (fidelity: nothing was written).
+  .sd-node--lifetime-elided {
+    border-style: dashed;
+    border-color: var(--sd-border-default, #3f3f46);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-node__ports {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sd-node__exit {
+    align-self: flex-end;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--sd-error-default, #f87171);
+  }
+}
