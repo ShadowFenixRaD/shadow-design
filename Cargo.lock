@@ -4990,6 +4990,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "shadow-graph"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "shadow-canvas",
+]
+
+[[package]]
 name = "shadow-icons"
 version = "0.1.0"
 dependencies = [
