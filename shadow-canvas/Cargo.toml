@@ -10,5 +10,5 @@ default = []
 serde = ["dep:serde"]
 
 [dependencies]
-dioxus = { workspace = true, features = ["macro", "html", "signals", "asset"] }
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "asset"] }
 serde = { workspace = true, optional = true }
