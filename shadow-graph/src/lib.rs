@@ -28,9 +28,20 @@
 //! [`layout`](crate::layout::layout) is a pure function of the graph: the
 //! same input graph always produces byte-identical coordinates.
 
+pub mod edge;
+pub mod model;
+
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
 pub use shadow_canvas::arc::ArcStyle;
 pub use shadow_canvas::hit::Rect;
 pub use shadow_canvas::port::{PortKind, PortSide, PortState};
 pub use shadow_canvas::routing::Dir;
+
+pub mod prelude {
+    pub use crate::edge::{EdgeStyle, GraphEdge};
+    pub use crate::model::{
+        EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
+    };
+    pub use crate::{ArcStyle, PortKind, PortSide, Rect};
+}
