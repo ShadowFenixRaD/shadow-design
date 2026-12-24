@@ -29,6 +29,7 @@
 //! same input graph always produces byte-identical coordinates.
 
 pub mod edge;
+pub mod layout;
 pub mod model;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
@@ -40,6 +41,7 @@ pub use shadow_canvas::routing::Dir;
 
 pub mod prelude {
     pub use crate::edge::{EdgeStyle, GraphEdge};
+    pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
