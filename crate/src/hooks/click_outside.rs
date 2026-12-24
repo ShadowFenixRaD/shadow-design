@@ -15,8 +15,10 @@ fn use_click_outside_inner(element_id: &str, on_click_outside: Callback<()>) {
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        let key_js = crate::a11y::js_string(&key_for_effect);
+        let el_js = crate::a11y::js_string(&el_id);
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_co=window._sd_co||{{}};if(window._sd_co[k])document.removeEventListener(\"pointerdown\",window._sd_co[k],true);window._sd_co[k]=function(e){{const el=document.getElementById(\"{el_id}\");if(el&&!el.contains(e.target))dioxus.send(true);}};document.addEventListener(\"pointerdown\",window._sd_co[k],true);}})();"
+            "(function(){{const k={key_js};window._sd_co=window._sd_co||{{}};if(window._sd_co[k])document.removeEventListener(\"pointerdown\",window._sd_co[k],true);window._sd_co[k]=function(e){{const el=document.getElementById({el_js});if(el&&!el.contains(e.target))dioxus.send(true);}};document.addEventListener(\"pointerdown\",window._sd_co[k],true);}})();"
         );
 
         spawn(async move {
@@ -29,8 +31,9 @@ fn use_click_outside_inner(element_id: &str, on_click_outside: Callback<()>) {
 
     let key_for_drop = listener_key;
     use_drop(move || {
+        let key_js = crate::a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
-            "if(window._sd_co&&window._sd_co[\"{key_for_drop}\"]){{document.removeEventListener(\"pointerdown\",window._sd_co[\"{key_for_drop}\"],true);delete window._sd_co[\"{key_for_drop}\"];}}"
+            "if(window._sd_co&&window._sd_co[{key_js}]){{document.removeEventListener(\"pointerdown\",window._sd_co[{key_js}],true);delete window._sd_co[{key_js}];}}"
         ));
     });
 }
