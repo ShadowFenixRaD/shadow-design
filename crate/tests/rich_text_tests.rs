@@ -373,6 +373,21 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_body_cells_beyond_header_count_are_kept() {
+    // M1 leftover from #106: body cells past the header count were dropped.
+    let html = markdown_to_html("| A | B |\n| --- | --- |\n| 1 | 2 | 3 |");
+    assert!(
+        html.contains("<td>3</td>"),
+        "third body cell must survive: {html}"
+    );
+    assert_eq!(
+        html.matches("<td>").count(),
+        3,
+        "every body row cell must be emitted: {html}"
+    );
+}
+
+#[test]
 fn test_headerless_table_not_promoted_to_header() {
     let md = html_to_markdown("<table><tr><td>a</td></tr><tr><td>b</td></tr></table>");
     let mut lines = md.lines();

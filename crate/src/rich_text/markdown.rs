@@ -67,7 +67,10 @@ pub fn markdown_to_html(md: &str) -> String {
                 html.push_str("</tr></thead>");
                 i += 2;
 
-                let mut has_body = false;
+                // Collect all body rows first: body cells beyond the header
+                // count must not be silently dropped (audit finding M1 from
+                // #106), so rows are widened to the maximum column count.
+                let mut body_rows: Vec<Vec<String>> = Vec::new();
                 while i < lines.len() {
                     let row_trimmed = lines[i].trim();
                     if row_trimmed.is_empty() {
@@ -76,21 +79,24 @@ pub fn markdown_to_html(md: &str) -> String {
                     let Some(cells) = parse_table_row(row_trimmed) else {
                         break;
                     };
-                    if !has_body {
-                        html.push_str("<tbody>");
-                        has_body = true;
-                    }
-                    html.push_str("<tr>");
-                    for col_idx in 0..headers.len() {
-                        let cell = cells.get(col_idx).map(String::as_str).unwrap_or("");
-                        html.push_str("<td>");
-                        html.push_str(&format_inline(cell));
-                        html.push_str("</td>");
-                    }
-                    html.push_str("</tr>");
+                    body_rows.push(cells);
                     i += 1;
                 }
-                if has_body {
+                if !body_rows.is_empty() {
+                    let col_count = headers.len().max(
+                        body_rows.iter().map(Vec::len).max().unwrap_or(0),
+                    );
+                    html.push_str("<tbody>");
+                    for cells in &body_rows {
+                        html.push_str("<tr>");
+                        for col_idx in 0..col_count {
+                            let cell = cells.get(col_idx).map(String::as_str).unwrap_or("");
+                            html.push_str("<td>");
+                            html.push_str(&format_inline(cell));
+                            html.push_str("</td>");
+                        }
+                        html.push_str("</tr>");
+                    }
                     html.push_str("</tbody>");
                 }
                 html.push_str("</table>");
