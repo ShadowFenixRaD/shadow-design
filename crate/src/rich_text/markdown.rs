@@ -442,18 +442,24 @@ fn format_inline(text: &str) -> String {
 
         // Emphasis with runs of `*` (#153): a run of 3+ opens bold+italic
         // together; a run of 2 opens bold. A closing run of 3+ stars first
-        // closes an unclosed inner italic (odd star parity inside) before
-        // closing the bold, so `***bold***` and `**bold *italic***` parse.
+        // closes an unclosed inner italic (odd star parity inside AND a
+        // 3+ star closer) before closing the bold, so `***bold***` and
+        // `**bold *italic***` parse. A bold closed by a plain `**` keeps
+        // stray inner stars literal instead of falling through to the
+        // single-star branch (review E1: `**a*b**` was broken); surplus
+        // stars of a longer closer run are consumed as only two stars and
+        // re-scan as literal text after `</strong>` (review E2:
+        // `**bold***` keeps the third star outside the bold).
         let star_run = star_run_len(text, i);
         if star_run >= 2 && !text[i + star_run..].starts_with(char::is_whitespace) {
             let content = &text[i + star_run..];
             if let Some((pos, close_run)) = find_star_run(content, 2) {
                 let inner = &content[..pos];
-                let closes_inner_italic = unmatched_star_parity(inner) == 1;
+                let closes_inner_italic = unmatched_star_parity(inner) == 1 && close_run >= 3;
                 let valid = if star_run >= 3 {
                     close_run >= 3
                 } else {
-                    close_run >= 2 && (!closes_inner_italic || close_run >= 3)
+                    close_run >= 2
                 };
                 if !inner.trim().is_empty() && valid {
                     if star_run >= 3 {
@@ -467,20 +473,21 @@ fn format_inline(text: &str) -> String {
                         out.push_str(&format_inline(&format!("{inner}*")));
                     } else {
                         out.push_str(&format_inline(inner));
-                        if star_run == 2 {
-                            // Stars beyond the closing `**` stay literal (for
-                            // a `***` closer the extra star closes the em).
-                            for _ in 0..close_run.saturating_sub(2) {
-                                out.push('*');
-                            }
-                        }
                     }
                     if star_run >= 3 {
                         out.push_str("</strong></em>");
                     } else {
                         out.push_str("</strong>");
                     }
-                    i += star_run + pos + close_run;
+                    // A bold closed without the inner-italic trick consumes
+                    // only two stars of the closer; surplus stars stay as
+                    // literal text via the rescan.
+                    let consumed_close = if closes_inner_italic || star_run >= 3 {
+                        close_run
+                    } else {
+                        2
+                    };
+                    i += star_run + pos + consumed_close;
                     continue;
                 }
             }
@@ -570,6 +577,12 @@ fn find_star_run(s: &str, min_len: usize) -> Option<(usize, usize)> {
     let bytes = s.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
+        if bytes[i] == b'\\' && i + 1 < bytes.len() && bytes[i + 1].is_ascii() {
+            // `\X` escapes (as emitted by `html_to_markdown`) hide the next
+            // character from star-run detection (review E1).
+            i += 2;
+            continue;
+        }
         if bytes[i] == b'`' {
             let end = s[i + 1..].find('`')?;
             i += end + 2;
@@ -596,6 +609,12 @@ fn unmatched_star_parity(s: &str) -> usize {
     let mut i = 0;
     let bytes = s.as_bytes();
     while i < bytes.len() {
+        if bytes[i] == b'\\' && i + 1 < bytes.len() && bytes[i + 1].is_ascii() {
+            // Skip escaped characters so `\*` never counts as a delimiter
+            // star (review E1).
+            i += 2;
+            continue;
+        }
         if bytes[i] == b'`' {
             match s[i + 1..].find('`') {
                 Some(end) => i += end + 2,
@@ -642,6 +661,13 @@ fn find_closing_single_star(s: &str) -> Option<usize> {
                 i += 1 + end + 1;
                 continue;
             }
+        }
+        if rest.starts_with('\\') && rest[1..].bytes().next().is_some_and(|b| b.is_ascii()) {
+            // `\X` escapes hide the next character from closer detection
+            // (review E1); only skip when the escaped byte is ASCII so the
+            // index always lands on a character boundary.
+            i += 2;
+            continue;
         }
         if rest.starts_with("**") {
             i += 2;

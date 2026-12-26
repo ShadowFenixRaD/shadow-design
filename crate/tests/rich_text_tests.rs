@@ -732,6 +732,54 @@ fn test_clear_format_only_strips_genuine_wrappers() {
     );
 }
 
+// --- Regression tests for review round 2 (E1-E6, 2026-12-26) ---
+
+#[test]
+fn test_bold_containing_single_or_escaped_stars() {
+    // E1: ordinary bold content with a single or escaped star must render
+    // as bold, not fall through to the single-star branch.
+    assert_eq!(
+        markdown_to_html("**a*b**"),
+        "<p><strong>a*b</strong></p>",
+        "bold with inner single star (base/CommonMark behavior)"
+    );
+    assert_eq!(
+        markdown_to_html("**a *b**"),
+        "<p><strong>a *b</strong></p>",
+        "bold with trailing unpaired star"
+    );
+    assert_eq!(
+        markdown_to_html("**a\\*b**"),
+        "<p><strong>a*b</strong></p>",
+        "bold with escaped star must decode the escape"
+    );
+    // html_to_markdown emits `**bold\***` for <strong>bold*</strong>; the
+    // escape-aware star scan must keep the HTML->MD->HTML cycle stable.
+    let md = html_to_markdown("<strong>bold*</strong>");
+    assert_eq!(md, "**bold\\***", "serializer escapes the star: {md}");
+    let html = markdown_to_html(&md);
+    assert_eq!(html, "<p><strong>bold*</strong></p>", "re-parse: {html}");
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "round trip must be stable");
+}
+
+#[test]
+fn test_surplus_closer_star_stays_outside_strong() {
+    // E2: with a 3-star closing run after a 2-star opener, the surplus star
+    // must stay outside <strong> (CommonMark/base behavior).
+    assert_eq!(
+        markdown_to_html("**bold***"),
+        "<p><strong>bold</strong>*</p>",
+        "surplus closer star belongs after </strong>"
+    );
+    // The round trip must be stable too (no re-escape divergence).
+    let md = html_to_markdown("<strong>bold</strong>*");
+    let html = markdown_to_html(&md);
+    assert_eq!(html, "<p><strong>bold</strong>*</p>", "re-parse: {html}");
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "round trip must be stable: {md2}");
+}
+
 #[test]
 fn test_div_mixed_content_text_is_not_dropped() {
     let md = html_to_markdown("<div>before<p>para</p>after</div>");
