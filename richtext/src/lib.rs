@@ -7,8 +7,8 @@
 
 pub(crate) mod editor;
 pub(crate) mod html;
-pub(crate) mod logic;
 pub(crate) mod locale;
+pub(crate) mod logic;
 pub(crate) mod markdown;
 pub(crate) mod toolbar;
 pub(crate) mod types;

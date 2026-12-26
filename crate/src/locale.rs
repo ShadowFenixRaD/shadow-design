@@ -222,8 +222,7 @@ pub fn LocaleProvider(
         // strings update on locale changes exactly as when the editor read the
         // central `Locale` directly. `peek()` in the initializer avoids
         // subscribing the provider itself (its previous behavior).
-        let mut rte_locale =
-            use_signal(move || shadow_richtext::RteLocale::from(&*active.peek()));
+        let mut rte_locale = use_signal(move || shadow_richtext::RteLocale::from(&*active.peek()));
         use_effect(move || {
             let snapshot = active.read();
             rte_locale.set(shadow_richtext::RteLocale::from(&*snapshot));
