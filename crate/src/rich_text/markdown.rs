@@ -434,14 +434,44 @@ fn format_inline(text: &str) -> String {
             }
         }
 
-        if let Some(after_bold) = rest.strip_prefix("**") {
-            if let Some(end) = find_closing_marker(after_bold, "**") {
-                let inner = &after_bold[..end];
-                if !inner.trim().is_empty() {
-                    out.push_str("<strong>");
-                    out.push_str(&format_inline(inner));
-                    out.push_str("</strong>");
-                    i += 2 + end + 2;
+        // Emphasis with runs of `*` (#153): a run of 3+ opens bold+italic
+        // together; a run of 2 opens bold. A closing run of 3+ stars first
+        // closes an unclosed inner italic (odd star parity inside) before
+        // closing the bold, so `***bold***` and `**bold *italic***` parse.
+        let star_run = star_run_len(text, i);
+        if star_run >= 2 && !text[i + star_run..].starts_with(char::is_whitespace) {
+            let content = &text[i + star_run..];
+            if let Some((pos, close_run)) = find_star_run(content, 2) {
+                let inner = &content[..pos];
+                let closes_inner_italic = unmatched_star_parity(inner) == 1;
+                let valid = if star_run >= 3 {
+                    close_run >= 3
+                } else {
+                    close_run >= 2 && (!closes_inner_italic || close_run >= 3)
+                };
+                if !inner.trim().is_empty() && valid {
+                    if star_run >= 3 {
+                        out.push_str("<em><strong>");
+                    } else {
+                        out.push_str("<strong>");
+                    }
+                    if closes_inner_italic {
+                        // The first star of the closing run closes the inner
+                        // italic; feed it to the recursive parse.
+                        out.push_str(&format_inline(&format!("{inner}*")));
+                    } else {
+                        out.push_str(&format_inline(inner));
+                        // Stars beyond the closing `**` stay literal.
+                        for _ in 0..close_run.saturating_sub(2) {
+                            out.push('*');
+                        }
+                    }
+                    if star_run >= 3 {
+                        out.push_str("</strong></em>");
+                    } else {
+                        out.push_str("</strong>");
+                    }
+                    i += star_run + pos + close_run;
                     continue;
                 }
             }
@@ -517,6 +547,64 @@ fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
         }
     }
     None
+}
+
+/// Length of the run of `*` characters at byte offset `start` of `text`.
+fn star_run_len(text: &str, start: usize) -> usize {
+    text[start..].bytes().take_while(|&b| b == b'*').count()
+}
+
+/// Finds the first run of at least `min_len` consecutive `*` characters
+/// outside backtick spans in `s`; returns `(offset, run_length)`. An
+/// unterminated code span hides any closer after it.
+fn find_star_run(s: &str, min_len: usize) -> Option<(usize, usize)> {
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'`' {
+            match s[i + 1..].find('`') {
+                Some(end) => i += end + 2,
+                None => return None,
+            }
+            continue;
+        }
+        if bytes[i] == b'*' {
+            let run = star_run_len(s, i);
+            if run >= min_len {
+                return Some((i, run));
+            }
+            i += run;
+            continue;
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Parity of the star-delimiter run lengths in `s` (outside code spans). A
+/// non-zero value means `s` holds an unclosed single-`*` italic opener,
+/// e.g. the `*italic` of `**bold *italic***`.
+fn unmatched_star_parity(s: &str) -> usize {
+    let mut parity = 0;
+    let mut i = 0;
+    let bytes = s.as_bytes();
+    while i < bytes.len() {
+        if bytes[i] == b'`' {
+            match s[i + 1..].find('`') {
+                Some(end) => i += end + 2,
+                None => break,
+            }
+            continue;
+        }
+        if bytes[i] == b'*' {
+            let run = star_run_len(s, i);
+            parity ^= run % 2;
+            i += run;
+            continue;
+        }
+        i += 1;
+    }
+    parity
 }
 
 fn find_closing_marker(s: &str, marker: &str) -> Option<usize> {

@@ -373,6 +373,31 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_triple_star_bold_italic_emphasis() {
+    assert_eq!(
+        markdown_to_html("***bold***"),
+        "<p><em><strong>bold</strong></em></p>"
+    );
+    let nested = markdown_to_html("**bold *italic*** rest");
+    assert!(
+        nested.contains("<strong>bold <em>italic</em></strong> rest"),
+        "nested emphasis inside bold must parse: {nested}"
+    );
+    let deep = markdown_to_html("***a *b* c***");
+    assert!(
+        deep.contains("<em><strong>a <em>b</em> c</strong></em>"),
+        "bold+italic wrapper with inner emphasis: {deep}"
+    );
+    // Plain single/double cases are unchanged.
+    assert_eq!(markdown_to_html("**bold**"), "<p><strong>bold</strong></p>");
+    assert_eq!(markdown_to_html("*it*"), "<p><em>it</em></p>");
+    assert!(markdown_to_html("a **b** c").contains("a <strong>b</strong> c"));
+    assert!(markdown_to_html("**a *b* c**").contains("<strong>a <em>b</em> c</strong>"));
+    // Unmatched stars stay literal.
+    assert!(markdown_to_html("**unclosed").contains("**unclosed"));
+}
+
+#[test]
 fn test_nested_table_preserved_as_inline_text() {
     // Documented behavior (#152): nested tables flatten to inline text with
     // `<br>` row boundaries; the outer cell keeps its boundaries.
