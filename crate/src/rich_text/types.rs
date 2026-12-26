@@ -111,7 +111,12 @@ impl RichTextCommand {
         match self {
             Self::Bold => toggle_wrap(text, "**", "**"),
             Self::Italic => match unwrap_balanced(text, "*", "*") {
-                Some(inner) if !text.starts_with("**") => inner.to_string(),
+                // Invariant: `unwrap_balanced` returns `Some` only when the
+                // inner content contains no `*` at all, so a matched pair is
+                // always a genuine `*...*` wrapper and can never be part of a
+                // `**...**` bold run (issue #156: the old `!starts_with("**")`
+                // guard was unreachable-false).
+                Some(inner) => inner.to_string(),
                 _ => format!("*{text}*"),
             },
             Self::Underline => toggle_wrap(text, "<u>", "</u>"),
