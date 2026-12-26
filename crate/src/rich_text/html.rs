@@ -219,9 +219,7 @@ fn escape_md_line(line: &str) -> String {
         let digits = bytes.iter().take_while(|b| b.is_ascii_digit()).count();
         if let Some(&sep) = bytes.get(digits) {
             let after_sep = bytes.get(digits + 1);
-            if (sep == b'.' || sep == b')')
-                && after_sep.is_none_or(|&b| b == b' ' || b == b'\t')
-            {
+            if (sep == b'.' || sep == b')') && after_sep.is_none_or(|&b| b == b' ' || b == b'\t') {
                 out.push_str(&line[..digits]);
                 out.push('\\');
                 out.push(sep as char);
@@ -268,9 +266,7 @@ fn is_block_tag(tag: &str) -> bool {
 
 fn has_block_child(nodes: &[HtmlNode]) -> bool {
     nodes.iter().any(|node| match node {
-        HtmlNode::Element { tag, children, .. } => {
-            is_block_tag(tag) || has_block_child(children)
-        }
+        HtmlNode::Element { tag, children, .. } => is_block_tag(tag) || has_block_child(children),
         HtmlNode::Text(_) => false,
     })
 }
@@ -323,9 +319,7 @@ fn nodes_to_blocks(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
                             .or_else(|| extract_code_lang(node))
                             .unwrap_or_default();
                         let raw_body = match code_node {
-                            Some(HtmlNode::Element { children: cc, .. }) => {
-                                nodes_to_plain_pre(cc)
-                            }
+                            Some(HtmlNode::Element { children: cc, .. }) => nodes_to_plain_pre(cc),
                             _ => nodes_to_plain_pre(children),
                         };
                         let body = raw_body.strip_suffix('\n').unwrap_or(&raw_body);
@@ -433,9 +427,7 @@ fn collect_list_items(
                 // breaking the item into a continuation line that re-parses
                 // outside the list (#150). Emit `<br>` so the item stays one
                 // entry; `format_inline` decodes `<br>` back to a line break.
-                let text = nodes_to_inline(&inline_parts)
-                    .trim()
-                    .replace('\n', "<br>");
+                let text = nodes_to_inline(&inline_parts).trim().replace('\n', "<br>");
                 let marker = if ordered {
                     let m = format!("{index}. ");
                     index += 1;
@@ -546,7 +538,12 @@ fn collect_nested_table_text(nodes: &[HtmlNode], rows: &mut Vec<String>) {
                     let cells: Vec<String> = children
                         .iter()
                         .filter_map(|c| {
-                            if let HtmlNode::Element { tag: ct, children: cc, .. } = c {
+                            if let HtmlNode::Element {
+                                tag: ct,
+                                children: cc,
+                                ..
+                            } = c
+                            {
                                 if ct == "td" || ct == "th" {
                                     return Some(nodes_to_inline(cc).trim().to_string());
                                 }
@@ -577,11 +574,7 @@ fn span_attr(cell: &HtmlNode, name: &str) -> usize {
 /// silently dropped by the markdown conversion. Rows outside any section (and
 /// `tbody`/`tfoot` rows) are body rows; only `thead` rows may become the
 /// Markdown header (#157).
-fn collect_tr_recursive(
-    nodes: &[HtmlNode],
-    in_thead: bool,
-    rows: &mut Vec<(bool, Vec<String>)>,
-) {
+fn collect_tr_recursive(nodes: &[HtmlNode], in_thead: bool, rows: &mut Vec<(bool, Vec<String>)>) {
     // Fixed cells carried over from previous rows (rowspan), indexed by how
     // many rows ahead they apply (`pending[k]` = cells for the k-th next row).
     let mut pending: Vec<Vec<Option<String>>> = Vec::new();
@@ -611,9 +604,7 @@ fn collect_tr_recursive(
                             // Line breaks (from `<br>` or nested tables)
                             // become `<br>` so cell structure survives and
                             // round trips stay stable (#150/#152).
-                            let content = nodes_to_inline(cchildren)
-                                .trim()
-                                .replace('\n', "<br>");
+                            let content = nodes_to_inline(cchildren).trim().replace('\n', "<br>");
                             let colspan = span_attr(cell, "colspan");
                             let rowspan = span_attr(cell, "rowspan");
                             while matches!(row.get(col), Some(Some(_))) {
@@ -658,9 +649,7 @@ fn nodes_to_inline(nodes: &[HtmlNode]) -> String {
     let mut out = String::new();
     for node in nodes {
         match node {
-            HtmlNode::Text(t) => {
-                out.push_str(&escape_md_text(&t.replace(['\u{00A0}', '\n'], " ")))
-            }
+            HtmlNode::Text(t) => out.push_str(&escape_md_text(&t.replace(['\u{00A0}', '\n'], " "))),
             HtmlNode::Element {
                 tag,
                 attrs,

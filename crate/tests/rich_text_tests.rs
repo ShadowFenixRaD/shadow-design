@@ -1,17 +1,28 @@
 #![cfg(feature = "rich_text")]
 
 use dioxus::prelude::*;
+use shadow_design::rich_text::{
+    html_to_markdown, markdown_to_html, RichTextCommand, RichTextEditor, RichTextMode,
+};
 use shadow_icons::IconKind;
-use shadow_design::rich_text::{html_to_markdown, markdown_to_html, RichTextCommand, RichTextEditor, RichTextMode};
 
 fn assert_roundtrip_idempotent(md: &str) {
     let html1 = markdown_to_html(md);
     let md1 = html_to_markdown(&html1);
-    assert_eq!(md1, md, "first round-trip mismatch for markdown:\n{md}\nhtml:\n{html1}");
+    assert_eq!(
+        md1, md,
+        "first round-trip mismatch for markdown:\n{md}\nhtml:\n{html1}"
+    );
     let html2 = markdown_to_html(&md1);
     let md2 = html_to_markdown(&html2);
-    assert_eq!(md2, md, "second round-trip mismatch (not idempotent) for markdown:\n{md}");
-    assert_eq!(html2, html1, "HTML output not idempotent for markdown:\n{md}");
+    assert_eq!(
+        md2, md,
+        "second round-trip mismatch (not idempotent) for markdown:\n{md}"
+    );
+    assert_eq!(
+        html2, html1,
+        "HTML output not idempotent for markdown:\n{md}"
+    );
 }
 
 #[test]
@@ -47,10 +58,22 @@ fn test_rich_text_command_distinct_icons_and_english_labels() {
     }
 
     assert_ne!(RichTextCommand::Bold.icon(), RichTextCommand::Italic.icon());
-    assert_ne!(RichTextCommand::Italic.icon(), RichTextCommand::Underline.icon());
-    assert_ne!(RichTextCommand::Underline.icon(), RichTextCommand::Highlight.icon());
-    assert_ne!(RichTextCommand::Heading(1).icon(), RichTextCommand::Heading(2).icon());
-    assert_ne!(RichTextCommand::Heading(2).icon(), RichTextCommand::OrderedList.icon());
+    assert_ne!(
+        RichTextCommand::Italic.icon(),
+        RichTextCommand::Underline.icon()
+    );
+    assert_ne!(
+        RichTextCommand::Underline.icon(),
+        RichTextCommand::Highlight.icon()
+    );
+    assert_ne!(
+        RichTextCommand::Heading(1).icon(),
+        RichTextCommand::Heading(2).icon()
+    );
+    assert_ne!(
+        RichTextCommand::Heading(2).icon(),
+        RichTextCommand::OrderedList.icon()
+    );
 
     for cmd in &commands {
         let lbl = cmd.label();
@@ -86,14 +109,26 @@ fn test_markdown_roundtrip_headings_paragraphs_blank_lines() {
 fn test_markdown_roundtrip_code_blocks_and_inline_code() {
     let fenced = "```rust\nfn main() {\n    println!(\"*not italic*\");\n}\n```";
     let fenced_html = markdown_to_html(fenced);
-    assert!(fenced_html.contains("<pre>"), "expected <pre> in: {fenced_html}");
-    assert!(fenced_html.contains("language-rust"), "expected language-rust in: {fenced_html}");
-    assert!(!fenced_html.contains("<em>"), "stars inside code block must not italicize: {fenced_html}");
+    assert!(
+        fenced_html.contains("<pre>"),
+        "expected <pre> in: {fenced_html}"
+    );
+    assert!(
+        fenced_html.contains("language-rust"),
+        "expected language-rust in: {fenced_html}"
+    );
+    assert!(
+        !fenced_html.contains("<em>"),
+        "stars inside code block must not italicize: {fenced_html}"
+    );
     assert_roundtrip_idempotent(fenced);
 
     let inline_code = "Use `**not bold** and *not italic*` safely.";
     let inline_html = markdown_to_html(inline_code);
-    assert!(inline_html.contains("<code>**not bold** and *not italic*</code>"), "got: {inline_html}");
+    assert!(
+        inline_html.contains("<code>**not bold** and *not italic*</code>"),
+        "got: {inline_html}"
+    );
     assert!(!inline_html.contains("<strong>"), "got: {inline_html}");
     assert!(!inline_html.contains("<em>"), "got: {inline_html}");
     assert_roundtrip_idempotent(inline_code);
@@ -114,16 +149,30 @@ fn test_markdown_roundtrip_lists_quote_hr_inline_and_table() {
 #[test]
 fn test_markdown_to_html_xss_url_neutralization() {
     let link_xss = markdown_to_html("[Click](javascript:alert(1))");
-    assert!(!link_xss.to_lowercase().contains("javascript:"), "XSS link leaked: {link_xss}");
+    assert!(
+        !link_xss.to_lowercase().contains("javascript:"),
+        "XSS link leaked: {link_xss}"
+    );
 
     let mixed_case_xss = markdown_to_html("[Click](  JaVaScRiPt:alert(1))");
-    assert!(!mixed_case_xss.to_lowercase().contains("javascript:"), "Mixed-case XSS leaked: {mixed_case_xss}");
+    assert!(
+        !mixed_case_xss.to_lowercase().contains("javascript:"),
+        "Mixed-case XSS leaked: {mixed_case_xss}"
+    );
 
     let img_xss = markdown_to_html("![Alt](javascript:alert(1))");
-    assert!(!img_xss.to_lowercase().contains("javascript:"), "XSS img leaked: {img_xss}");
+    assert!(
+        !img_xss.to_lowercase().contains("javascript:"),
+        "XSS img leaked: {img_xss}"
+    );
 
-    let html_xss = html_to_markdown("<a href=\"javascript:alert(1)\">Click</a><img src=\"javascript:alert(2)\" alt=\"Pic\">");
-    assert!(!html_xss.to_lowercase().contains("javascript:"), "HTML-to-MD XSS leaked: {html_xss}");
+    let html_xss = html_to_markdown(
+        "<a href=\"javascript:alert(1)\">Click</a><img src=\"javascript:alert(2)\" alt=\"Pic\">",
+    );
+    assert!(
+        !html_xss.to_lowercase().contains("javascript:"),
+        "HTML-to-MD XSS leaked: {html_xss}"
+    );
 }
 
 #[test]
@@ -131,8 +180,14 @@ fn test_markdown_to_html_emits_clean_semantic_html_without_tailwind() {
     let md = "# Title\n\n## Sub\n\n### Small\n\n> Quote\n\n- A\n- B\n\n1. First\n2. Second\n\n**bold** *italic* ~~del~~ `code` <u>u</u> <mark>m</mark>\n\n[Link](https://example.com) ![Img](https://example.com/a.png)\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n---\n\n```rust\nlet a = 1;\n```";
     let html = markdown_to_html(md);
 
-    assert!(!html.contains("purple-"), "found hardcoded purple-* class in: {html}");
-    assert!(!html.contains("zinc-"), "found hardcoded zinc-* class in: {html}");
+    assert!(
+        !html.contains("purple-"),
+        "found hardcoded purple-* class in: {html}"
+    );
+    assert!(
+        !html.contains("zinc-"),
+        "found hardcoded zinc-* class in: {html}"
+    );
     assert!(html.contains("<h1>"));
     assert!(html.contains("<h2>"));
     assert!(html.contains("<h3>"));
@@ -157,8 +212,14 @@ fn test_prefix_commands_toggle_on_double_invoke() {
     let h1 = RichTextCommand::Heading(1);
     assert_eq!(h1.apply_to_text("Title"), "# Title");
     assert_eq!(h1.apply_to_text("# Title"), "Title");
-    assert_eq!(RichTextCommand::Heading(2).apply_to_text("# Title"), "## Title");
-    assert_eq!(RichTextCommand::Heading(2).apply_to_text("## Title"), "Title");
+    assert_eq!(
+        RichTextCommand::Heading(2).apply_to_text("# Title"),
+        "## Title"
+    );
+    assert_eq!(
+        RichTextCommand::Heading(2).apply_to_text("## Title"),
+        "Title"
+    );
     assert_eq!(h1.apply_to_text("### Deep"), "# Deep");
     assert_eq!(h1.apply_to_text("# Multi\n# Lines"), "Multi\nLines");
 
@@ -191,18 +252,33 @@ fn test_ordered_list_renumbers_after_strip() {
 #[test]
 fn test_toggle_wrap_does_not_corrupt_nested_markers() {
     // Unbalanced inner markers: wrapping again instead of corrupting.
-    assert_eq!(RichTextCommand::Bold.apply_to_text("**a** and **b**"), "****a** and **b****");
-    assert_eq!(RichTextCommand::Bold.apply_to_text("a** and **b"), "**a** and **b**");
+    assert_eq!(
+        RichTextCommand::Bold.apply_to_text("**a** and **b**"),
+        "****a** and **b****"
+    );
+    assert_eq!(
+        RichTextCommand::Bold.apply_to_text("a** and **b"),
+        "**a** and **b**"
+    );
     // Simple balanced case still toggles off.
     assert_eq!(RichTextCommand::Bold.apply_to_text("**bold**"), "bold");
     assert_eq!(RichTextCommand::Bold.apply_to_text("bold"), "**bold**");
     // Italic keeps its bold-guard and toggles safely.
     assert_eq!(RichTextCommand::Italic.apply_to_text("*it*"), "it");
     assert_eq!(RichTextCommand::Italic.apply_to_text("it"), "*it*");
-    assert_eq!(RichTextCommand::Italic.apply_to_text("**bold**"), "***bold***");
-    assert_eq!(RichTextCommand::Italic.apply_to_text("*a* and *b*"), "**a* and *b**");
+    assert_eq!(
+        RichTextCommand::Italic.apply_to_text("**bold**"),
+        "***bold***"
+    );
+    assert_eq!(
+        RichTextCommand::Italic.apply_to_text("*a* and *b*"),
+        "**a* and *b**"
+    );
     // Strikethrough same balanced-pair rule.
-    assert_eq!(RichTextCommand::Strikethrough.apply_to_text("~~x~~ and ~~y~~"), "~~~~x~~ and ~~y~~~~");
+    assert_eq!(
+        RichTextCommand::Strikethrough.apply_to_text("~~x~~ and ~~y~~"),
+        "~~~~x~~ and ~~y~~~~"
+    );
     assert_eq!(RichTextCommand::Strikethrough.apply_to_text("~~x~~"), "x");
 }
 
@@ -239,25 +315,46 @@ fn test_rich_text_editor_renders_with_explicit_value_and_custom_toolbar() {
 #[test]
 fn test_unclosed_code_fence_is_plain_text_not_code_block() {
     let html = markdown_to_html("```rust\nlet x = 1;");
-    assert!(!html.contains("<pre>"), "unclosed fence must not emit <pre>: {html}");
-    assert!(!html.contains("<code"), "unclosed fence must not emit <code>: {html}");
-    assert!(html.contains("let x = 1;"), "fence content must remain visible: {html}");
+    assert!(
+        !html.contains("<pre>"),
+        "unclosed fence must not emit <pre>: {html}"
+    );
+    assert!(
+        !html.contains("<code"),
+        "unclosed fence must not emit <code>: {html}"
+    );
+    assert!(
+        html.contains("let x = 1;"),
+        "fence content must remain visible: {html}"
+    );
 }
 
 #[test]
 fn test_heading_without_space_after_hashes() {
     let html = markdown_to_html("##Foo");
-    assert!(html.contains("<h2>Foo</h2>"), "##Foo must render as h2: {html}");
+    assert!(
+        html.contains("<h2>Foo</h2>"),
+        "##Foo must render as h2: {html}"
+    );
     let html_no_hash = markdown_to_html("####### seven hashes");
-    assert!(!html_no_hash.contains("<h"), "7 hashes must not be a heading: {html_no_hash}");
+    assert!(
+        !html_no_hash.contains("<h"),
+        "7 hashes must not be a heading: {html_no_hash}"
+    );
     let lone_hash = markdown_to_html("#");
-    assert!(!lone_hash.contains("<h1>"), "lone # must not be an empty heading: {lone_hash}");
+    assert!(
+        !lone_hash.contains("<h1>"),
+        "lone # must not be an empty heading: {lone_hash}"
+    );
 }
 
 #[test]
 fn test_blockquote_without_space_and_nested_blockquotes() {
     let simple = markdown_to_html(">quote");
-    assert!(simple.contains("<blockquote>quote</blockquote>"), ">quote needs no space: {simple}");
+    assert!(
+        simple.contains("<blockquote>quote</blockquote>"),
+        ">quote needs no space: {simple}"
+    );
 
     let nested = markdown_to_html(">>deep");
     assert!(
@@ -281,10 +378,16 @@ fn test_nested_lists_and_alternate_markers() {
     );
 
     let plus = markdown_to_html("+ one\n+ two");
-    assert!(plus.contains("<ul><li>one</li><li>two</li></ul>"), "+ marker must work: {plus}");
+    assert!(
+        plus.contains("<ul><li>one</li><li>two</li></ul>"),
+        "+ marker must work: {plus}"
+    );
 
     let paren = markdown_to_html("1) one\n2) two");
-    assert!(paren.contains("<ol><li>one</li><li>two</li></ol>"), "1) marker must work: {paren}");
+    assert!(
+        paren.contains("<ol><li>one</li><li>two</li></ol>"),
+        "1) marker must work: {paren}"
+    );
 
     let mixed_deep = markdown_to_html("1. first\n   1. inner\n2. second");
     assert!(
@@ -296,23 +399,41 @@ fn test_nested_lists_and_alternate_markers() {
 #[test]
 fn test_table_escaped_pipe_does_not_split_cell() {
     let html = markdown_to_html("| a \\| b | c |\n| --- | --- |\n| 1 | 2 |");
-    assert!(html.contains("<th>a | b</th>"), "escaped pipe must stay in one cell: {html}");
-    assert!(!html.contains("<th>a</th>"), "escaped pipe must not split the header: {html}");
-    assert!(html.contains("<td>1</td><td>2</td>"), "body row must keep two columns: {html}");
+    assert!(
+        html.contains("<th>a | b</th>"),
+        "escaped pipe must stay in one cell: {html}"
+    );
+    assert!(
+        !html.contains("<th>a</th>"),
+        "escaped pipe must not split the header: {html}"
+    );
+    assert!(
+        html.contains("<td>1</td><td>2</td>"),
+        "body row must keep two columns: {html}"
+    );
 }
 
 #[test]
 fn test_empty_strong_and_italic_with_spaces() {
     let empty_bold = markdown_to_html("x ** ** y");
-    assert!(!empty_bold.contains("<strong>"), "empty ** must not render strong: {empty_bold}");
+    assert!(
+        !empty_bold.contains("<strong>"),
+        "empty ** must not render strong: {empty_bold}"
+    );
 
     let empty_del = markdown_to_html("x ~~ ~~ y");
-    assert!(!empty_del.contains("<del>"), "empty ~~ must not render del: {empty_del}");
+    assert!(
+        !empty_del.contains("<del>"),
+        "empty ~~ must not render del: {empty_del}"
+    );
 
     // Inline `* text *` renders italic. (At line start `* text` is a list
     // marker per CommonMark, so the emphasis case is tested inline.)
     let spaced_italic = markdown_to_html("word * text * word");
-    assert!(spaced_italic.contains("<em>text</em>"), "inline * text * must render italic: {spaced_italic}");
+    assert!(
+        spaced_italic.contains("<em>text</em>"),
+        "inline * text * must render italic: {spaced_italic}"
+    );
 }
 
 #[test]
@@ -334,23 +455,53 @@ fn test_urls_with_spaces_angle_bracket_and_truncation() {
 
 #[test]
 fn test_sanitize_url_protocol_relative_and_obfuscated_schemes() {
-    assert!(!markdown_to_html("[L](//evil.com)").contains("href"), "protocol-relative must be rejected");
-    assert!(!markdown_to_html("[L](/\\evil.com)").contains("href"), "backslash protocol-relative must be rejected");
-    assert!(!markdown_to_html("[L](\\/\\/evil.com)").contains("href"), "escaped backslash variant must be rejected");
-    assert!(!markdown_to_html("[L](java\tscript:alert(1))").contains("href"), "tab inside scheme must be rejected");
-    assert!(!markdown_to_html("[L](java\x09script:alert(1))").contains("href"), "control char inside scheme must be rejected");
-    assert!(markdown_to_html("[L](HTTPS://Example.com/x)").contains("href"), "legitimate scheme must still pass");
+    assert!(
+        !markdown_to_html("[L](//evil.com)").contains("href"),
+        "protocol-relative must be rejected"
+    );
+    assert!(
+        !markdown_to_html("[L](/\\evil.com)").contains("href"),
+        "backslash protocol-relative must be rejected"
+    );
+    assert!(
+        !markdown_to_html("[L](\\/\\/evil.com)").contains("href"),
+        "escaped backslash variant must be rejected"
+    );
+    assert!(
+        !markdown_to_html("[L](java\tscript:alert(1))").contains("href"),
+        "tab inside scheme must be rejected"
+    );
+    assert!(
+        !markdown_to_html("[L](java\x09script:alert(1))").contains("href"),
+        "control char inside scheme must be rejected"
+    );
+    assert!(
+        markdown_to_html("[L](HTTPS://Example.com/x)").contains("href"),
+        "legitimate scheme must still pass"
+    );
     let root_rel = markdown_to_html("[L](/local/path)");
-    assert!(root_rel.contains("href=\"/local/path\""), "root-relative path must pass: {root_rel}");
+    assert!(
+        root_rel.contains("href=\"/local/path\""),
+        "root-relative path must pass: {root_rel}"
+    );
     let frag = markdown_to_html("[L](#anchor)");
-    assert!(frag.contains("href=\"#anchor\""), "fragment must pass: {frag}");
+    assert!(
+        frag.contains("href=\"#anchor\""),
+        "fragment must pass: {frag}"
+    );
 }
 
 #[test]
 fn test_unclosed_html_comment_does_not_leak_or_hang() {
     let out = html_to_markdown("<p>ok</p><!-- never closed");
-    assert!(out.contains("ok"), "content before comment must survive: {out}");
-    assert!(!out.contains("!--"), "unclosed comment must not leak as text: {out}");
+    assert!(
+        out.contains("ok"),
+        "content before comment must survive: {out}"
+    );
+    assert!(
+        !out.contains("!--"),
+        "unclosed comment must not leak as text: {out}"
+    );
 }
 
 #[test]
@@ -360,14 +511,26 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
     let colspan_md = html_to_markdown(
         "<table><tr><td colspan=\"2\">A</td><td>B</td></tr><tr><td>C</td><td>D</td></tr></table>",
     );
-    assert!(colspan_md.contains("| A | A | B |"), "colspan must repeat content: {colspan_md}");
-    assert!(colspan_md.contains("| C | D |"), "unspanned rows stay aligned: {colspan_md}");
+    assert!(
+        colspan_md.contains("| A | A | B |"),
+        "colspan must repeat content: {colspan_md}"
+    );
+    assert!(
+        colspan_md.contains("| C | D |"),
+        "unspanned rows stay aligned: {colspan_md}"
+    );
 
     let rowspan_md = html_to_markdown(
         "<table><tr><td rowspan=\"2\">A</td><td>B</td></tr><tr><td>C</td></tr></table>",
     );
-    assert!(rowspan_md.contains("| A | B |"), "rowspan first row: {rowspan_md}");
-    assert!(rowspan_md.contains("| A | C |"), "rowspan must repeat content into next row: {rowspan_md}");
+    assert!(
+        rowspan_md.contains("| A | B |"),
+        "rowspan first row: {rowspan_md}"
+    );
+    assert!(
+        rowspan_md.contains("| A | C |"),
+        "rowspan must repeat content into next row: {rowspan_md}"
+    );
 }
 
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
@@ -391,9 +554,19 @@ fn test_body_cells_beyond_header_count_are_kept() {
 fn test_headerless_table_not_promoted_to_header() {
     let md = html_to_markdown("<table><tr><td>a</td></tr><tr><td>b</td></tr></table>");
     let mut lines = md.lines();
-    assert_eq!(lines.next().unwrap().trim(), "|  |", "header must be an empty placeholder: {md}");
-    assert!(lines.next().unwrap().starts_with("| ---"), "separator second: {md}");
-    assert!(md.contains("| a |") && md.contains("| b |"), "body rows kept: {md}");
+    assert_eq!(
+        lines.next().unwrap().trim(),
+        "|  |",
+        "header must be an empty placeholder: {md}"
+    );
+    assert!(
+        lines.next().unwrap().starts_with("| ---"),
+        "separator second: {md}"
+    );
+    assert!(
+        md.contains("| a |") && md.contains("| b |"),
+        "body rows kept: {md}"
+    );
     let md2 = html_to_markdown(&markdown_to_html(&md));
     assert_eq!(md2, md, "round trip must be stable");
 }
@@ -412,7 +585,10 @@ fn test_thead_rows_become_the_header() {
 fn test_editor_locale_label_for_a11y() {
     // The contenteditable region gets its accessible name from the locale
     // (#155); every preset must provide a non-empty label.
-    for locale in [shadow_design::locale::Locale::english(), shadow_design::locale::Locale::italian()] {
+    for locale in [
+        shadow_design::locale::Locale::english(),
+        shadow_design::locale::Locale::italian(),
+    ] {
         assert!(
             !locale.rte_editor_label.trim().is_empty(),
             "locale must provide an editor label"
@@ -474,7 +650,10 @@ fn test_nested_table_preserved_as_inline_text() {
         "nested table must flatten with row boundaries: {md}"
     );
     let html = markdown_to_html(&md);
-    assert!(html.contains("<td>a b<br>c d</td>") || html.contains("<th>a b<br>c d</th>"), "cell content must survive: {html}");
+    assert!(
+        html.contains("<td>a b<br>c d</td>") || html.contains("<th>a b<br>c d</th>"),
+        "cell content must survive: {html}"
+    );
     let md2 = html_to_markdown(&html);
     assert_eq!(md2, md, "round trip must be stable");
 }
@@ -490,16 +669,25 @@ fn test_stray_list_content_is_not_dropped() {
     // Stray non-li element (e.g. a pasted div) is preserved as an implicit
     // item too, sharing the list's ordered numbering.
     let md_div = html_to_markdown("<ol><div>hi</div><li>b</li></ol>");
-    assert!(md_div.contains("1. hi"), "stray element text must survive: {md_div}");
+    assert!(
+        md_div.contains("1. hi"),
+        "stray element text must survive: {md_div}"
+    );
     assert!(md_div.contains("2. b"), "ordered item numbering: {md_div}");
 }
 
 #[test]
 fn test_br_inside_list_item_stays_one_entry() {
     let md = html_to_markdown("<ul><li>a<br>b</li></ul>");
-    assert_eq!(md, "- a<br>b", "<br> must not break the list item into two lines");
+    assert_eq!(
+        md, "- a<br>b",
+        "<br> must not break the list item into two lines"
+    );
     let html = markdown_to_html(&md);
-    assert!(html.contains("<li>a<br>b</li>"), "br must render inside the item: {html}");
+    assert!(
+        html.contains("<li>a<br>b</li>"),
+        "br must render inside the item: {html}"
+    );
     let md2 = html_to_markdown(&html);
     assert_eq!(md2, md, "round trip must be stable");
 }
@@ -524,14 +712,14 @@ fn test_clear_format_only_strips_genuine_wrappers() {
         "a ~~ b ~~ c"
     );
     // Genuine paired wrappers are stripped.
-    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("**bold**"), "bold");
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("**bold**"),
+        "bold"
+    );
     assert_eq!(RichTextCommand::ClearFormat.apply_to_text("*it*"), "it");
     assert_eq!(RichTextCommand::ClearFormat.apply_to_text("~~x~~"), "x");
     assert_eq!(RichTextCommand::ClearFormat.apply_to_text("`c`"), "c");
-    assert_eq!(
-        RichTextCommand::ClearFormat.apply_to_text("<u>u</u>"),
-        "u"
-    );
+    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("<u>u</u>"), "u");
     assert_eq!(
         RichTextCommand::ClearFormat.apply_to_text("<mark>m</mark>"),
         "m"
@@ -547,7 +735,13 @@ fn test_clear_format_only_strips_genuine_wrappers() {
 #[test]
 fn test_div_mixed_content_text_is_not_dropped() {
     let md = html_to_markdown("<div>before<p>para</p>after</div>");
-    assert!(md.contains("before"), "text before block child must survive: {md}");
+    assert!(
+        md.contains("before"),
+        "text before block child must survive: {md}"
+    );
     assert!(md.contains("para"), "block child text must survive: {md}");
-    assert!(md.contains("after"), "text after block child must survive: {md}");
+    assert!(
+        md.contains("after"),
+        "text after block child must survive: {md}"
+    );
 }

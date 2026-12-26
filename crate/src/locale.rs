@@ -185,7 +185,10 @@ impl Locale {
 
 /// Provides a global [`Locale`] configuration to the Dioxus component tree.
 #[component]
-pub fn LocaleProvider(#[props(default)] locale: Option<Signal<Locale>>, children: Element) -> Element {
+pub fn LocaleProvider(
+    #[props(default)] locale: Option<Signal<Locale>>,
+    children: Element,
+) -> Element {
     let owned = use_signal(Locale::default);
     let active = locale.unwrap_or(owned);
     use_context_provider(|| active);

@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use dioxus::prelude::*;
 
@@ -26,7 +26,8 @@ pub fn RichTextEditor(
     #[props(default)] toolbar: Option<Element>,
     /// Initial editing mode only: this prop is read once at mount and does not
     /// react to later changes. Switch modes via the toolbar mode switcher.
-    #[props(default)] mode: Option<RichTextMode>,
+    #[props(default)]
+    mode: Option<RichTextMode>,
     #[props(default)] min_height: Option<String>,
     #[props(default)] on_change: Option<EventHandler<String>>,
     #[props(default)] class: String,

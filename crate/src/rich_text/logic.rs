@@ -46,14 +46,26 @@ pub(crate) fn join_classes(parts: &[&str]) -> String {
 
 #[must_use]
 pub(crate) fn rte_control_class(active: bool, disabled: bool) -> String {
-    let active_cls = if active { "sd-rte__control--active" } else { "" };
-    let disabled_cls = if disabled { "sd-rte__control--disabled" } else { "" };
+    let active_cls = if active {
+        "sd-rte__control--active"
+    } else {
+        ""
+    };
+    let disabled_cls = if disabled {
+        "sd-rte__control--disabled"
+    } else {
+        ""
+    };
     join_classes(&["sd-rte__control", active_cls, disabled_cls])
 }
 
 #[must_use]
 pub(crate) fn rte_toolbar_class(sticky: bool) -> String {
-    let sticky_cls = if sticky { "sticky top-0 z-layer-sticky" } else { "" };
+    let sticky_cls = if sticky {
+        "sticky top-0 z-layer-sticky"
+    } else {
+        ""
+    };
     join_classes(&["sd-rte__toolbar", sticky_cls])
 }
 

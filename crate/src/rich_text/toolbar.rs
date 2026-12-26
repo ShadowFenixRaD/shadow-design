@@ -50,10 +50,7 @@ pub fn RichTextControlsGroup(children: Element) -> Element {
 
 /// Modular toolbar container for [`RichTextEditor`](super::RichTextEditor).
 #[component]
-pub fn RichTextToolbar(
-    #[props(default = true)] sticky: bool,
-    children: Element,
-) -> Element {
+pub fn RichTextToolbar(#[props(default = true)] sticky: bool, children: Element) -> Element {
     let toolbar_cls = rte_toolbar_class(sticky);
 
     rsx! {

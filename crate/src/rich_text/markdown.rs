@@ -83,9 +83,9 @@ pub fn markdown_to_html(md: &str) -> String {
                     i += 1;
                 }
                 if !body_rows.is_empty() {
-                    let col_count = headers.len().max(
-                        body_rows.iter().map(Vec::len).max().unwrap_or(0),
-                    );
+                    let col_count = headers
+                        .len()
+                        .max(body_rows.iter().map(Vec::len).max().unwrap_or(0));
                     html.push_str("<tbody>");
                     for cells in &body_rows {
                         html.push_str("<tr>");
