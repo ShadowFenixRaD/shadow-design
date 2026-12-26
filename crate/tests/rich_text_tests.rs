@@ -441,15 +441,30 @@ fn test_urls_with_spaces_angle_bracket_and_truncation() {
     // Documented behavior: angle brackets allow spaces; bare URLs truncate
     // at the first whitespace.
     let angle = markdown_to_html("[L](<https://example.com/a b>)");
+    assert_eq!(
+        angle, "<p><a href=\"https://example.com/a b\">L</a></p>",
+        "angle-bracket URL must keep spaces and leak no stray ')' (E3): {angle}"
+    );
     assert!(
-        angle.contains("href=\"https://example.com/a b\""),
-        "angle-bracket URL must keep spaces: {angle}"
+        !angle.contains(")</p>"),
+        "no stray ')' may follow an angle-bracket link: {angle}"
     );
 
     let bare = markdown_to_html("[L](https://example.com/a b)");
+    assert_eq!(
+        bare, "<p><a href=\"https://example.com/a\">L</a></p>",
+        "bare URL truncates at whitespace and consumes the rest of the span (P1): {bare}"
+    );
+
+    // An angle-bracket form without the closing `)` is not a link at all.
+    let unclosed = markdown_to_html("[L](<https://example.com/a>");
     assert!(
-        bare.contains("href=\"https://example.com/a\""),
-        "bare URL with space must truncate at whitespace: {bare}"
+        !unclosed.contains("<a "),
+        "unclosed angle form must stay literal: {unclosed}"
+    );
+    assert!(
+        unclosed.contains("&lt;https://example.com/a&gt;"),
+        "unclosed angle form must render as text: {unclosed}"
     );
 }
 

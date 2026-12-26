@@ -528,8 +528,11 @@ fn format_inline(text: &str) -> String {
 }
 
 /// Parses `[label](url)` or `[label](<url with spaces>)`.
-/// Documented URL behavior: angle brackets `<...>` allow spaces in the URL;
-/// bare URLs are truncated at the first whitespace character.
+/// Documented URL behavior: angle brackets `<...>` allow spaces in the URL
+/// (the closing `>` and `)` are both consumed, review E3); bare URLs are
+/// truncated at the first whitespace character, but the full `(...)` span is
+/// consumed so the remainder does not leak as visible text after the link
+/// (review proposal P1).
 fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
     debug_assert!(s.starts_with('['));
     let close_bracket = s[1..].find("](")?;
@@ -543,7 +546,12 @@ fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
     let url_slice = &raw_slice[skipped..];
     if let Some(after_lt) = url_slice.strip_prefix('<') {
         let end = after_lt.find('>')?;
-        return Some((label, &after_lt[..end], url_start + 1 + end + 1));
+        // The angle-bracket form must be closed by `)` as well; consume both
+        // `>` and `)` (review E3: a stray `)` used to leak into the output).
+        if !after_lt[end + 1..].starts_with(')') {
+            return None;
+        }
+        return Some((label, &after_lt[..end], url_start + 1 + end + 2));
     }
     let mut depth = 1usize;
     for (idx, ch) in url_slice.char_indices() {
@@ -557,6 +565,23 @@ fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
             }
             '\n' | '\r' => return None,
             c if c.is_whitespace() => {
+                // Truncate the URL at the whitespace, but consume the whole
+                // `(...)` span so the remainder does not render as visible
+                // junk after the link (review proposal P1).
+                let mut inner_depth = 1usize;
+                for (jdx, ch2) in url_slice[idx..].char_indices() {
+                    match ch2 {
+                        '(' => inner_depth += 1,
+                        ')' => {
+                            inner_depth -= 1;
+                            if inner_depth == 0 {
+                                return Some((label, &url_slice[..idx], url_start + idx + jdx + 1));
+                            }
+                        }
+                        '\n' | '\r' => break,
+                        _ => {}
+                    }
+                }
                 return Some((label, &url_slice[..idx], url_start + idx));
             }
             _ => {}
