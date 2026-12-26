@@ -11,6 +11,7 @@ pub(crate) mod html;
 pub(crate) mod locale;
 pub(crate) mod logic;
 pub(crate) mod markdown;
+pub mod stepmap;
 pub(crate) mod toolbar;
 pub(crate) mod types;
 pub(crate) mod util;
@@ -22,6 +23,7 @@ pub use editor::*;
 pub use html::html_to_markdown;
 pub use logic::sanitize_url;
 pub use markdown::markdown_to_html;
+pub use stepmap::{MapResult, Mapping, StepMap};
 pub use toolbar::*;
 pub use types::{RichTextCommand, RichTextMode};
 
