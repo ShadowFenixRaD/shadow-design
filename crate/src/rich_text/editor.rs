@@ -1,3 +1,6 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use dioxus::prelude::*;
 
 use crate::locale::use_locale;
@@ -34,6 +37,15 @@ pub fn RichTextEditor(
     let mut last_mode = use_signal(|| *current_mode.peek());
     let mut active_formats = use_signal(ActiveFormats::default);
 
+    // Generation counter coordinating the fire-and-forget `document::eval`
+    // tasks (issue #148): every oninput DOM-read task and every effect-driven
+    // innerHTML sync bumps the generation; a task that observes an advanced
+    // generation aborts its state write so a stale DOM snapshot can never
+    // overwrite newer content. NOTE: the original race could not be
+    // runtime-confirmed in a webview (uncertain finding); this is defensive
+    // ordering insurance.
+    let dom_generation = use_signal(|| Arc::new(AtomicU64::new(0)));
+
     let locale = use_locale();
     let effective_placeholder = placeholder.unwrap_or_else(|| locale.rte_placeholder.clone());
     let h_style = min_height.unwrap_or_else(|| "240px".to_string());
@@ -56,6 +68,7 @@ pub fn RichTextEditor(
     );
 
     let eid_effect = editor_id.clone();
+    let gen_effect = dom_generation.read().clone();
     use_effect(move || {
         let md = value();
         let mode_val = current_mode();
@@ -71,8 +84,16 @@ pub fn RichTextEditor(
             } else {
                 let html = markdown_to_html(&md);
                 let el_id = eid_effect.clone();
+                let gen = gen_effect.clone();
+                // Claim a generation for this sync: any in-flight oninput read
+                // task will see the advance and skip its stale `value.set`.
+                let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
                 spawn(async move {
                     for attempt in 0..10u32 {
+                        // Abort if a newer input/sync superseded this task.
+                        if gen.load(Ordering::SeqCst) != my_gen {
+                            break;
+                        }
                         if attempt > 0 {
                             crate::util::sleep_ms(50).await;
                         }
@@ -240,12 +261,23 @@ pub fn RichTextEditor(
                         },
                         oninput: {
                             let el_id = eid_sync.clone();
+                            let gen = dom_generation.read().clone();
                             move |_| {
                                 let el_id = el_id.clone();
+                                let gen = gen.clone();
+                                // Claim a generation for this read: any older
+                                // still-running task aborts its stale write.
+                                let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
                                 spawn(async move {
                                     let eval = document::eval(&wysiwyg_read_state_script());
                                     let _ = eval.send(el_id);
                                     if let Ok(res) = eval.await {
+                                        // Abort if a newer input (or an effect
+                                        // sync) advanced the generation while
+                                        // this DOM read was in flight (#148).
+                                        if gen.load(Ordering::SeqCst) != my_gen {
+                                            return;
+                                        }
                                         if let Some(arr) = res.as_array() {
                                             let h = arr.first().and_then(|v| v.as_str()).unwrap_or("");
                                             let flags = arr.get(1).and_then(|v| v.as_str()).unwrap_or("");
