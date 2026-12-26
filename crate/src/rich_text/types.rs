@@ -49,6 +49,9 @@ impl RichTextCommand {
             Self::Heading(1) => IconKind::Heading1,
             Self::Heading(2) => IconKind::Heading2,
             Self::Heading(3) => IconKind::Heading3,
+            // The icon set only provides Heading1..Heading3 glyphs, so H4-H6
+            // fall back to the Heading1 icon. The WYSIWYG command mapping
+            // still emits the correct h4/h5/h6 block format.
             Self::Heading(_) => IconKind::Heading1,
             Self::Blockquote => IconKind::Quote,
             Self::BulletList => IconKind::List,
@@ -160,10 +163,14 @@ impl RichTextCommand {
             Self::Strikethrough => "strike",
             Self::Highlight => "highlight",
             Self::ClearFormat => "clear",
-            Self::Heading(1) => "h1",
-            Self::Heading(2) => "h2",
-            Self::Heading(3) => "h3",
-            Self::Heading(_) => "p",
+            Self::Heading(lvl) => match (*lvl).clamp(1, 6) {
+                1 => "h1",
+                2 => "h2",
+                3 => "h3",
+                4 => "h4",
+                5 => "h5",
+                _ => "h6",
+            },
             Self::Blockquote => "blockquote",
             Self::BulletList => "ul",
             Self::OrderedList => "ol",

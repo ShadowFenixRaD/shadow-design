@@ -59,6 +59,49 @@ mod tests {
     }
 
     #[test]
+    fn test_heading_command_kind_maps_all_levels_to_wysiwyg_blocks() {
+        // Regression for issue #93: Heading(4..=6) used to map to "p",
+        // silently downgrading H4-H6 to a paragraph in WYSIWYG mode while
+        // Markdown mode emitted `####`.
+        for lvl in 1..=6u8 {
+            let cmd = RichTextCommand::Heading(lvl);
+            assert_eq!(
+                cmd.js_command_kind(),
+                format!("h{lvl}"),
+                "Heading({lvl}) must map to the h{lvl} WYSIWYG command kind"
+            );
+        }
+        // Out-of-range levels clamp like the markdown path does.
+        assert_eq!(RichTextCommand::Heading(0).js_command_kind(), "h1");
+        assert_eq!(RichTextCommand::Heading(9).js_command_kind(), "h6");
+    }
+
+    #[test]
+    fn test_wysiwyg_exec_script_supports_h4_to_h6_blocks() {
+        // Locks the JS command map in sync with `js_command_kind`: every
+        // heading kind emitted by Rust must exist as a formatBlock tag in
+        // the WYSIWYG evaluator script.
+        let script = logic::wysiwyg_exec_script();
+        for lvl in 1..=6u8 {
+            let needle = format!("h{lvl}:'<h{lvl}>'");
+            assert!(
+                script.contains(&needle),
+                "wysiwyg exec script must map '{needle}' (issue #93)"
+            );
+        }
+    }
+
+    #[test]
+    fn test_heading_4_to_6_markdown_serialization_matches_wysiwyg_levels() {
+        for lvl in 1..=6u8 {
+            let cmd = RichTextCommand::Heading(lvl);
+            let md = cmd.apply_to_text("Title");
+            let expected = format!("{} Title", "#".repeat(lvl as usize));
+            assert_eq!(md, expected);
+        }
+    }
+
+    #[test]
     fn test_html_to_markdown_div_br_and_nbsp() {
         let html = "<div>First&nbsp;line</div><div>Second<br>Third</div>";
         let md = html_to_markdown(html);
