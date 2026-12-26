@@ -117,7 +117,9 @@ impl RichTextCommand {
             Self::Underline => toggle_wrap(text, "<u>", "</u>"),
             Self::Strikethrough => toggle_wrap(text, "~~", "~~"),
             Self::Highlight => toggle_wrap(text, "<mark>", "</mark>"),
-            Self::ClearFormat => clear_inline_format(text),
+            // Block prefixes/fences are stripped before inline wrappers so a
+            // quoted or listed wrapper (`> **x**`) unwraps fully (#154).
+            Self::ClearFormat => clear_inline_format(&clear_block_format(text)),
             Self::Heading(lvl) => toggle_heading(text, (*lvl as usize).clamp(1, 6)),
             Self::Blockquote => prefix_lines(text, LinePrefix::Fixed("> ")),
             Self::BulletList => prefix_lines(text, LinePrefix::Fixed("- ")),
@@ -185,6 +187,56 @@ const INLINE_WRAPPERS: [(&str, &str); 6] = [
     ("`", "`"),
     ("*", "*"),
 ];
+
+/// Strips block-level Markdown formatting (#154): blockquote markers,
+/// unordered/ordered list markers, and code fences (fenced content is kept
+/// as plain lines). Inline wrappers are handled separately by
+/// `clear_inline_format`.
+fn clear_block_format(text: &str) -> String {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let mut out: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let line = lines[i];
+        if line.trim_start().starts_with("```") {
+            // Unwrap the fenced block: keep the inner lines, drop the fences.
+            i += 1;
+            while i < lines.len() && !lines[i].trim_start().starts_with("```") {
+                out.push(lines[i].to_string());
+                i += 1;
+            }
+            i += 1; // skip the closing fence when present
+            continue;
+        }
+        out.push(strip_line_prefixes(line));
+        i += 1;
+    }
+    out.join("\n")
+}
+
+/// Strips one line's block-level prefixes: (nested) blockquote markers,
+/// `- `/`* `/`+ ` bullets, and `N. `/`N) ` ordered markers.
+fn strip_line_prefixes(line: &str) -> String {
+    let mut rest = line;
+    while let Some(after) = rest.strip_prefix('>') {
+        rest = after.strip_prefix(' ').unwrap_or(after);
+    }
+    for marker in ["- ", "* ", "+ "] {
+        if let Some(after) = rest.strip_prefix(marker) {
+            return after.to_string();
+        }
+    }
+    let digits = rest.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits > 0 {
+        let after = &rest[digits..];
+        for sep in [". ", ") "] {
+            if let Some(inner) = after.strip_prefix(sep) {
+                return inner.to_string();
+            }
+        }
+    }
+    rest.to_string()
+}
 
 /// Strips only genuine paired formatting wrappers (reusing the
 /// `unwrap_balanced` rule) instead of blanket-deleting marker characters,

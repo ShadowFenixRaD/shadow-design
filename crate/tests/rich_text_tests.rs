@@ -373,6 +373,23 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_clear_format_strips_block_prefixes() {
+    let cmd = RichTextCommand::ClearFormat;
+    assert_eq!(cmd.apply_to_text("> **quoted**"), "quoted");
+    assert_eq!(cmd.apply_to_text("> plain quote"), "plain quote");
+    assert_eq!(cmd.apply_to_text(">> nested"), "nested");
+    assert_eq!(cmd.apply_to_text("- item"), "item");
+    assert_eq!(cmd.apply_to_text("* item"), "item");
+    assert_eq!(cmd.apply_to_text("+ item"), "item");
+    assert_eq!(cmd.apply_to_text("1. item"), "item");
+    assert_eq!(cmd.apply_to_text("3) item"), "item");
+    assert_eq!(cmd.apply_to_text("```\ncode *here*\n```"), "code *here*");
+    assert_eq!(cmd.apply_to_text("> quote\n- mixed"), "quote\nmixed");
+    // Plain prose without block prefixes is untouched (#149 still holds).
+    assert_eq!(cmd.apply_to_text("normal 2 * 3 text"), "normal 2 * 3 text");
+}
+
+#[test]
 fn test_triple_star_bold_italic_emphasis() {
     assert_eq!(
         markdown_to_html("***bold***"),
