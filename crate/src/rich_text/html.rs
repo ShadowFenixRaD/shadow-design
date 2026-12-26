@@ -521,6 +521,35 @@ fn collect_table_rows(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
     }
 }
 
+/// Flattens a nested table into one text line per row (cells joined with
+/// spaces), used by the `table` case of `element_to_inline` (#152).
+fn collect_nested_table_text(nodes: &[HtmlNode], rows: &mut Vec<String>) {
+    for node in nodes {
+        if let HtmlNode::Element { tag, children, .. } = node {
+            match tag.as_str() {
+                "tr" => {
+                    let cells: Vec<String> = children
+                        .iter()
+                        .filter_map(|c| {
+                            if let HtmlNode::Element { tag: ct, children: cc, .. } = c {
+                                if ct == "td" || ct == "th" {
+                                    return Some(nodes_to_inline(cc).trim().to_string());
+                                }
+                            }
+                            None
+                        })
+                        .collect();
+                    if !cells.is_empty() {
+                        rows.push(cells.join(" "));
+                    }
+                }
+                "thead" | "tbody" | "tfoot" => collect_nested_table_text(children, rows),
+                _ => {}
+            }
+        }
+    }
+}
+
 fn span_attr(cell: &HtmlNode, name: &str) -> usize {
     cell.attr(name)
         .and_then(|v| v.parse::<usize>().ok())
@@ -557,9 +586,12 @@ fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
                             }
                             // `|` is already escaped inside `nodes_to_inline`
                             // (text-node escaping), so no extra pass here.
+                            // Line breaks (from `<br>` or nested tables)
+                            // become `<br>` so cell structure survives and
+                            // round trips stay stable (#150/#152).
                             let content = nodes_to_inline(cchildren)
                                 .trim()
-                                .replace('\n', " ");
+                                .replace('\n', "<br>");
                             let colspan = span_attr(cell, "colspan");
                             let rowspan = span_attr(cell, "rowspan");
                             while matches!(row.get(col), Some(Some(_))) {
@@ -670,6 +702,16 @@ fn element_to_inline(tag: &str, attrs: &[(String, String)], children: &[HtmlNode
                 }
             }
             inner
+        }
+        // Documented behavior (#152): Markdown table syntax cannot nest, so a
+        // nested table inside a cell is flattened to inline text -- one line
+        // per row (cells joined with spaces), rows joined with `<br>` so row
+        // boundaries survive serialization. Text content is preserved; the
+        // nested column/row structure is intentionally not representable.
+        "table" => {
+            let mut rows: Vec<String> = Vec::new();
+            collect_nested_table_text(children, &mut rows);
+            rows.join("<br>")
         }
         _ => nodes_to_inline(children),
     }

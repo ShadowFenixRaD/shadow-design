@@ -373,6 +373,23 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_nested_table_preserved_as_inline_text() {
+    // Documented behavior (#152): nested tables flatten to inline text with
+    // `<br>` row boundaries; the outer cell keeps its boundaries.
+    let md = html_to_markdown(
+        "<table><tr><td><table><tr><td>a</td><td>b</td></tr>\n<tr><td>c</td><td>d</td></tr></table></td></tr></table>",
+    );
+    assert!(
+        md.contains("a b<br>c d"),
+        "nested table must flatten with row boundaries: {md}"
+    );
+    let html = markdown_to_html(&md);
+    assert!(html.contains("<td>a b<br>c d</td>") || html.contains("<th>a b<br>c d</th>"), "cell content must survive: {html}");
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "round trip must be stable");
+}
+
+#[test]
 fn test_stray_list_content_is_not_dropped() {
     let md = html_to_markdown("<ul>x<li>a</li></ul>");
     assert!(md.contains("- x"), "stray text must be emitted: {md}");
