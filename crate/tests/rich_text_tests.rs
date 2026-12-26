@@ -796,6 +796,34 @@ fn test_surplus_closer_star_stays_outside_strong() {
 }
 
 #[test]
+fn test_headerless_multicolumn_table_survives_html_md_html() {
+    // E4 (review round 2): the HTML->MD->HTML direction the original test
+    // missed. The placeholder header is padded to the widest body row, so a
+    // header-less multi-column table must survive as a table (#157) instead
+    // of degrading to paragraphs.
+    let md = html_to_markdown(
+        "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>",
+    );
+    assert_eq!(
+        md.lines().next().unwrap(),
+        "|  |  |",
+        "placeholder header must have one cell per column: {md}"
+    );
+    let html = markdown_to_html(&md);
+    assert!(html.contains("<table>"), "table must survive: {html}");
+    assert!(
+        html.contains("<td>a</td><td>b</td>"),
+        "body cells must survive: {html}"
+    );
+    assert!(
+        !html.contains("<p>|"),
+        "must not degrade to paragraphs: {html}"
+    );
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "round trip must be stable");
+}
+
+#[test]
 fn test_div_mixed_content_text_is_not_dropped() {
     let md = html_to_markdown("<div>before<p>para</p>after</div>");
     assert!(

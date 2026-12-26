@@ -488,10 +488,11 @@ fn collect_list_items(
 
 fn collect_table_rows(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
     // Each row carries its source section. Only rows from <thead> become the
-    // Markdown header; a header-less table keeps an empty header cell instead
-    // of promoting its first body row (#157). The placeholder round-trips
-    // stably: re-parsing produces an empty <thead>, which serializes back to
-    // the same Markdown.
+    // Markdown header; a header-less table keeps an empty placeholder header
+    // instead of promoting its first body row (#157). The placeholder is
+    // padded by `format_row` to one cell per column, so it always matches the
+    // separator's column count and re-parses as a table with an empty
+    // <thead>, which serializes back to the same Markdown (review E4).
     let mut rows: Vec<(bool, Vec<String>)> = Vec::new();
     collect_tr_recursive(nodes, false, &mut rows);
     if rows.is_empty() {
