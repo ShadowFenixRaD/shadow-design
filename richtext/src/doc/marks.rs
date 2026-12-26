@@ -8,6 +8,8 @@
 //! crate exists in `Cargo.lock` only as a transitive dependency, so pulling it
 //! in as a direct dependency would still be a new declared dep.
 
+use std::fmt;
+
 /// A set of inline formatting marks (bold, italic, …) stored as a bit set.
 ///
 /// Marks are immutable values: [`Marks::insert`], [`Marks::remove`] and
@@ -108,6 +110,39 @@ impl Marks {
     pub const fn with_highlight(self) -> Self {
         self.insert(Self::HIGHLIGHT)
     }
+
+    /// Canonical lowercase name of a single mark (for [`fmt::Display`]).
+    fn name(mark: Self) -> &'static str {
+        match mark {
+            Self::BOLD => "bold",
+            Self::ITALIC => "italic",
+            Self::UNDERLINE => "underline",
+            Self::STRIKE => "strike",
+            Self::CODE => "code",
+            Self::HIGHLIGHT => "highlight",
+            _ => "",
+        }
+    }
+}
+
+impl fmt::Display for Marks {
+    /// Renders the present marks as pipe-separated canonical names in
+    /// [`Marks::ALL`] order (`"bold|italic"`); the empty set renders as the
+    /// empty string. Deterministic regardless of construction order, since
+    /// the bit set has a canonical iteration order.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut first = true;
+        for mark in Self::ALL {
+            if self.contains(mark) {
+                if !first {
+                    f.write_str("|")?;
+                }
+                first = false;
+                f.write_str(Self::name(mark))?;
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -151,5 +186,20 @@ mod tests {
     fn toggle_is_involution() {
         let m = Marks::NONE.with_strike().with_highlight();
         assert_eq!(m.toggle(Marks::CODE).toggle(Marks::CODE), m);
+    }
+
+    #[test]
+    fn display_renders_canonical_pipe_list() {
+        assert_eq!(Marks::NONE.to_string(), "");
+        assert_eq!(Marks::BOLD.to_string(), "bold");
+        // Construction order must not matter: canonical ALL order.
+        assert_eq!(
+            Marks::CODE.with_italic().with_bold().to_string(),
+            "bold|italic|code"
+        );
+        assert_eq!(
+            Marks::HIGHLIGHT.with_strike().to_string(),
+            "strike|highlight"
+        );
     }
 }

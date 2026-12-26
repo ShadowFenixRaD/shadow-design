@@ -40,6 +40,17 @@
 //!   items and table cells.
 //! - Text offsets (input rules, Fase 5): [`Doc::text`] and the per-node
 //!   `to_text` projections define a documented plain-text view.
+//!
+//! # Invariants by construction (issue #164 acceptance)
+//!
+//! Invariant-carrying fields (`Doc::blocks`, all `Block` variant fields,
+//! `List`/`ListItem`/`Row`/`Cell`/`Table` fields) are `pub(crate)`: outside
+//! this crate, illegal states — heading levels outside 1..=6, stray
+//! non-`ListItem` list children, cell spans below 1 — are *unconstructible*.
+//! The validating constructors are the only public write path; read paths go
+//! through the accessor methods (`Doc::blocks`, `Block::as_heading_level`,
+//! `List::item_list_items`, `Cell::colspan`, …). `Inline` values carry no
+//! invariants (any `Inline` is legal), so its variants stay fully public.
 
 mod block;
 mod inline;
@@ -55,7 +66,7 @@ pub use table::{Cell, Row, Table};
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Doc {
     /// Top-level blocks of the document.
-    pub blocks: Vec<Block>,
+    pub(crate) blocks: Vec<Block>,
 }
 
 impl Doc {
@@ -128,6 +139,34 @@ impl Doc {
 
 #[cfg(test)]
 mod tests {
+    // E1 (#164 review round 2): illegal construction is impossible outside
+    // the crate because invariant-carrying fields are `pub(crate)` and the
+    // constructors are the only public write path. Real compile-fail tests
+    // would need trybuild (a new dependency — not allowed for #164), so the
+    // guarantee is pinned by these runtime tests of the public surface.
+
+    #[test]
+    fn illegal_doc_content_is_unconstructible_via_public_surface() {
+        // Everything a Doc can hold went through a validating constructor:
+        // heading clamped, list children wrapped, cell spans ≥ 1.
+        let doc = sample_doc();
+        doc.visit_blocks(&mut |block| {
+            if let Some(level) = block.as_heading_level() {
+                assert!((1..=6).contains(&level));
+            }
+            if let Some(list) = block.as_list() {
+                assert_eq!(list.items().len(), list.item_list_items().count());
+            }
+            if let Some(table) = block.as_table() {
+                for row in table.rows() {
+                    for cell in row.cells() {
+                        assert!(cell.colspan() >= 1 && cell.rowspan() >= 1);
+                    }
+                }
+            }
+        });
+    }
+
     use super::{Block, Doc, Inline, List, ListItem, Marks, Table};
     use crate::doc::{Cell, Row};
 

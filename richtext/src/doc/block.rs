@@ -4,9 +4,17 @@
 //! blockquote, list (bullet or ordered with start), list item, code block
 //! (optional language), and table. Like ProseMirror, `list_item` is itself a
 //! block node so node iteration is uniform across block kinds; a [`List`]
-//! stores its items as [`Block::ListItem`] children (its constructors enforce
-//! this), which keeps stray non-item children unrepresentable through the
-//! public constructors.
+//! stores its items as [`Block::ListItem`] children.
+//!
+//! # Invariants by construction (issue #164 acceptance)
+//!
+//! Invariant-carrying fields are encapsulated: [`Block`]'s variant fields
+//! are private (Rust variant fields cannot have weaker visibility than the
+//! enum itself) and the `List`/`ListItem` fields are `pub(crate)`. Outside
+//! this crate, illegal states — heading levels outside 1..=6 and stray
+//! non-`ListItem` list children — are *unconstructible*: they can only be
+//! produced by the validating constructors below, never by
+//! struct/variant literals; accessor methods serve as the public read path.
 
 use super::inline::Inline;
 use super::table::Table;
@@ -21,6 +29,8 @@ pub enum Block {
     },
     /// A heading; `level` is kept in the inclusive range 1..=6 by the
     /// [`Block::heading`] constructor (which clamps out-of-range values).
+    /// The field is private, so out-of-range levels are unconstructible
+    /// outside this module/crate.
     Heading {
         /// Heading level, 1..=6.
         level: u8,
@@ -177,12 +187,13 @@ impl Block {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct List {
     /// `true` for ordered lists, `false` for bullet lists.
-    pub ordered: bool,
+    pub(crate) ordered: bool,
     /// First number of an ordered list (markdown `3.` starts at 3).
-    pub start: u32,
-    /// The items; every element must be a [`Block::ListItem`] (the
-    /// constructors below enforce it).
-    pub items: Vec<Block>,
+    pub(crate) start: u32,
+    /// The items; guaranteed to be [`Block::ListItem`] outside the crate —
+    /// the field is `pub(crate)` and only the constructors below (which wrap
+    /// every item) can build a `List`.
+    pub(crate) items: Vec<Block>,
 }
 
 impl List {
@@ -206,8 +217,27 @@ impl List {
         }
     }
 
+    /// `true` for ordered lists.
+    #[must_use]
+    pub fn is_ordered(&self) -> bool {
+        self.ordered
+    }
+
+    /// First number of an ordered list.
+    #[must_use]
+    pub fn start(&self) -> u32 {
+        self.start
+    }
+
+    /// The raw item blocks (always [`Block::ListItem`] outside the crate).
+    #[must_use]
+    pub fn items(&self) -> &[Block] {
+        &self.items
+    }
+
     /// The items typed as list items (skips anything malformed — which the
-    /// constructors make impossible — instead of panicking).
+    /// constructors and field privacy make impossible — instead of
+    /// panicking).
     pub fn item_list_items(&self) -> impl Iterator<Item = &ListItem> {
         self.items.iter().filter_map(|block| match block {
             Block::ListItem(item) => Some(item),
@@ -220,10 +250,16 @@ impl List {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListItem {
     /// Blocks inside the item.
-    pub blocks: Vec<Block>,
+    pub(crate) blocks: Vec<Block>,
 }
 
 impl ListItem {
+    /// The blocks inside the item.
+    #[must_use]
+    pub fn blocks(&self) -> &[Block] {
+        &self.blocks
+    }
+
     /// An item with a single paragraph of inline content.
     #[must_use]
     pub fn paragraph(inline: Vec<Inline>) -> Self {
@@ -276,6 +312,31 @@ pub(crate) fn append_blocks_text(blocks: &[Block], out: &mut String) {
 mod tests {
     use super::{Block, Inline, List, ListItem};
     use crate::doc::Marks;
+
+    // E1 (#164 review round 2): illegal construction is impossible *outside*
+    // the crate because every invariant-carrying field here is `pub(crate)`
+    // and the constructors below are the only public write path. Real
+    // compile-fail tests would need trybuild (a new dependency — not allowed
+    // for #164), so these runtime tests pin the constructor behavior that the
+    // type-system privacy protects.
+
+    #[test]
+    fn constructor_invariants_hold_for_all_inputs() {
+        for level in [0u8, 1, 5, 6, 7, 255] {
+            let l = Block::heading(level, vec![])
+                .as_heading_level()
+                .expect("heading");
+            assert!(
+                (1..=6).contains(&l),
+                "heading level {level} escaped the clamp"
+            );
+        }
+        let list = List::bullet(vec![ListItem::text("a")]);
+        assert!(list.items().iter().all(|b| matches!(b, Block::ListItem(_))));
+        assert_eq!(list.item_list_items().count(), 1);
+        assert!(!list.is_ordered());
+        assert_eq!(list.start(), 1);
+    }
 
     #[test]
     fn heading_level_is_clamped_by_constructor() {

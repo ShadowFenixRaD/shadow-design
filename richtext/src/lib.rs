@@ -15,7 +15,9 @@ pub(crate) mod toolbar;
 pub(crate) mod types;
 pub(crate) mod util;
 
-pub use doc::{Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table};
+pub use doc::{
+    collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
+};
 pub use editor::*;
 pub use html::html_to_markdown;
 pub use logic::sanitize_url;

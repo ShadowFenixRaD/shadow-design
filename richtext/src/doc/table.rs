@@ -11,8 +11,15 @@
 //!   Individual cells additionally carry `header` (th vs td), matching the
 //!   analysis requirement "table cells carry `is_header`".
 //! - **Cell coordinates** for the future `CellMap` (#170): cells carry
-//!   `colspan`/`rowspan` (default 1). The grid is row-major; `Table::row_span`
-//!   and `Table::column_count` give the map its bounds without walking.
+//!   `colspan`/`rowspan` (default 1, clamped ≥ 1 by `Cell::with_colspan` /
+//!   `Cell::with_rowspan`). The grid is row-major; `Table::row_count` and
+//!   `Table::column_count` give a span-unaware first approximation of the map
+//!   bounds; the span-aware grid width arrives with the Fase 5 `CellMap`
+//!   (#170).
+//! - **Invariants by construction** (issue #164 acceptance): all fields are
+//!   `pub(crate)`, so out-of-crate code cannot build a `Cell` with spans
+//!   below 1 or bypass the row/cell constructors; the validating
+//!   constructors are the only public write path.
 
 use super::block::append_inline_text;
 use super::inline::Inline;
@@ -22,7 +29,7 @@ use super::inline::Inline;
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Table {
     /// Rows of the table; rows may have different cell counts (ragged).
-    pub rows: Vec<Row>,
+    pub(crate) rows: Vec<Row>,
 }
 
 impl Table {
@@ -47,6 +54,12 @@ impl Table {
     #[must_use]
     pub fn row_count(&self) -> usize {
         self.rows.len()
+    }
+
+    /// The rows of the table.
+    #[must_use]
+    pub fn rows(&self) -> &[Row] {
+        &self.rows
     }
 
     /// Indices of the header (thead) rows.
@@ -97,12 +110,24 @@ impl Table {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
     /// Whether this row belongs to the table head (`thead`).
-    pub header: bool,
+    pub(crate) header: bool,
     /// The cells; the count may differ from other rows (ragged).
-    pub cells: Vec<Cell>,
+    pub(crate) cells: Vec<Cell>,
 }
 
 impl Row {
+    /// Whether this row is a thead (header) row.
+    #[must_use]
+    pub fn is_header(&self) -> bool {
+        self.header
+    }
+
+    /// The cells of the row (may be ragged).
+    #[must_use]
+    pub fn cells(&self) -> &[Cell] {
+        &self.cells
+    }
+
     /// A thead row.
     #[must_use]
     pub fn header_row(cells: Vec<Cell>) -> Self {
@@ -127,13 +152,13 @@ impl Row {
 pub struct Cell {
     /// Blocks inside the cell (markdown imports produce a single paragraph;
     /// HTML cells may hold richer block content).
-    pub blocks: Vec<super::block::Block>,
-    /// Horizontal span (grid columns covered).
-    pub colspan: u16,
-    /// Vertical span (grid rows covered).
-    pub rowspan: u16,
+    pub(crate) blocks: Vec<super::block::Block>,
+    /// Horizontal span (grid columns covered); ≥ 1 outside the crate.
+    pub(crate) colspan: u16,
+    /// Vertical span (grid rows covered); ≥ 1 outside the crate.
+    pub(crate) rowspan: u16,
     /// Whether this cell renders as `<th>` (header cell).
-    pub header: bool,
+    pub(crate) header: bool,
 }
 
 impl Cell {
@@ -175,6 +200,31 @@ impl Cell {
     pub fn with_rowspan(mut self, rowspan: u16) -> Self {
         self.rowspan = rowspan.max(1);
         self
+    }
+
+    /// The blocks inside the cell.
+    #[must_use]
+    pub fn blocks(&self) -> &[super::block::Block] {
+        &self.blocks
+    }
+
+    /// The horizontal span (grid columns covered; always ≥ 1 outside the
+    /// crate).
+    #[must_use]
+    pub fn colspan(&self) -> u16 {
+        self.colspan
+    }
+
+    /// The vertical span (grid rows covered; always ≥ 1 outside the crate).
+    #[must_use]
+    pub fn rowspan(&self) -> u16 {
+        self.rowspan
+    }
+
+    /// Whether this cell is a header cell (`th`).
+    #[must_use]
+    pub fn is_header(&self) -> bool {
+        self.header
     }
 
     /// Append the plain-text projection of the cell's blocks to `out`.
@@ -239,6 +289,27 @@ mod tests {
         let table = Table::new(vec![Row::body_row(vec![Cell::text("only")])]);
         assert_eq!(table.header_rows().count(), 0);
         assert_eq!(table.body_rows().count(), 1);
+    }
+
+    // E1 (#164 review round 2): the span ≥ 1 guarantee holds for every
+    // input through the only public write path; out-of-crate literal
+    // construction with `colspan: 0` is impossible because the fields are
+    // `pub(crate)`. (Real compile-fail tests would need trybuild — a new
+    // dependency, not allowed — so the type-system guarantee is pinned here
+    // by runtime behavior tests.)
+
+    #[test]
+    fn cell_span_invariant_holds_through_public_surface() {
+        for span in [0u16, 1, 2, u16::MAX] {
+            let cell = Cell::text("x").with_colspan(span).with_rowspan(span);
+            assert!(cell.colspan() >= 1);
+            assert!(cell.rowspan() >= 1);
+        }
+        let plain = Cell::text("x");
+        assert_eq!(plain.colspan(), 1);
+        assert_eq!(plain.rowspan(), 1);
+        assert!(!plain.is_header());
+        assert!(Cell::header_cell("h").is_header());
     }
 
     #[test]
