@@ -373,6 +373,14 @@ fn format_inline(text: &str) -> String {
             }
         }
 
+        // Inline `<br>`: emitted by `html_to_markdown` for line breaks inside
+        // list items (#150); rendered back as a literal line break.
+        if rest.starts_with("<br>") {
+            out.push_str("<br>");
+            i += 4;
+            continue;
+        }
+
         if let Some(after_u) = rest.strip_prefix("<u>") {
             if let Some(end) = after_u.find("</u>") {
                 out.push_str("<u>");

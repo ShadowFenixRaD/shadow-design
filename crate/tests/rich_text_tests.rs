@@ -373,6 +373,16 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_br_inside_list_item_stays_one_entry() {
+    let md = html_to_markdown("<ul><li>a<br>b</li></ul>");
+    assert_eq!(md, "- a<br>b", "<br> must not break the list item into two lines");
+    let html = markdown_to_html(&md);
+    assert!(html.contains("<li>a<br>b</li>"), "br must render inside the item: {html}");
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "round trip must be stable");
+}
+
+#[test]
 fn test_clear_format_only_strips_genuine_wrappers() {
     // Plain text with unpaired markers must survive (#149).
     assert_eq!(

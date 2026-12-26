@@ -429,7 +429,13 @@ fn collect_list_items(
                         _ => inline_parts.push(child.clone()),
                     }
                 }
-                let text = nodes_to_inline(&inline_parts).trim().to_string();
+                // A `<br>` inside the item would serialize to a raw newline,
+                // breaking the item into a continuation line that re-parses
+                // outside the list (#150). Emit `<br>` so the item stays one
+                // entry; `format_inline` decodes `<br>` back to a line break.
+                let text = nodes_to_inline(&inline_parts)
+                    .trim()
+                    .replace('\n', "<br>");
                 let marker = if ordered {
                     let m = format!("{index}. ");
                     index += 1;
