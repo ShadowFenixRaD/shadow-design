@@ -117,15 +117,7 @@ impl RichTextCommand {
             Self::Underline => toggle_wrap(text, "<u>", "</u>"),
             Self::Strikethrough => toggle_wrap(text, "~~", "~~"),
             Self::Highlight => toggle_wrap(text, "<mark>", "</mark>"),
-            Self::ClearFormat => text
-                .replace("**", "")
-                .replace('*', "")
-                .replace("~~", "")
-                .replace('`', "")
-                .replace("<u>", "")
-                .replace("</u>", "")
-                .replace("<mark>", "")
-                .replace("</mark>", ""),
+            Self::ClearFormat => clear_inline_format(text),
             Self::Heading(lvl) => toggle_heading(text, (*lvl as usize).clamp(1, 6)),
             Self::Blockquote => prefix_lines(text, LinePrefix::Fixed("> ")),
             Self::BulletList => prefix_lines(text, LinePrefix::Fixed("- ")),
@@ -180,6 +172,35 @@ fn toggle_wrap(text: &str, prefix: &str, suffix: &str) -> String {
     match unwrap_balanced(text, prefix, suffix) {
         Some(inner) => inner.to_string(),
         None => format!("{prefix}{text}{suffix}"),
+    }
+}
+
+/// Genuine paired inline wrappers, longest marker first so `**` is tested
+/// before `*`. Used by `clear_inline_format` (#149).
+const INLINE_WRAPPERS: [(&str, &str); 6] = [
+    ("**", "**"),
+    ("~~", "~~"),
+    ("<u>", "</u>"),
+    ("<mark>", "</mark>"),
+    ("`", "`"),
+    ("*", "*"),
+];
+
+/// Strips only genuine paired formatting wrappers (reusing the
+/// `unwrap_balanced` rule) instead of blanket-deleting marker characters,
+/// so plain text like `2 * 3 * 4` survives "Clear formatting" (#149).
+/// Iterates to a fixed point so nested wrappers (`**a *b* c**`) unwind too.
+fn clear_inline_format(text: &str) -> String {
+    let mut current = text.to_string();
+    loop {
+        let Some((prefix, suffix)) = INLINE_WRAPPERS
+            .iter()
+            .find(|(prefix, suffix)| unwrap_balanced(&current, prefix, suffix).is_some())
+        else {
+            return current;
+        };
+        let inner = unwrap_balanced(&current, prefix, suffix).expect("checked above");
+        current = inner.to_string();
     }
 }
 

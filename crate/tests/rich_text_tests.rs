@@ -370,6 +370,48 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
     assert!(rowspan_md.contains("| A | C |"), "rowspan must repeat content into next row: {rowspan_md}");
 }
 
+// --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
+
+#[test]
+fn test_clear_format_only_strips_genuine_wrappers() {
+    // Plain text with unpaired markers must survive (#149).
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("2 * 3 * 4"),
+        "2 * 3 * 4"
+    );
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("code ` here"),
+        "code ` here"
+    );
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("**a** and **b**"),
+        "**a** and **b**"
+    );
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("a ~~ b ~~ c"),
+        "a ~~ b ~~ c"
+    );
+    // Genuine paired wrappers are stripped.
+    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("**bold**"), "bold");
+    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("*it*"), "it");
+    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("~~x~~"), "x");
+    assert_eq!(RichTextCommand::ClearFormat.apply_to_text("`c`"), "c");
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("<u>u</u>"),
+        "u"
+    );
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("<mark>m</mark>"),
+        "m"
+    );
+    // The outer genuine wrapper unwinds; markers that are not whole-string
+    // wrappers are left untouched (conservative by design).
+    assert_eq!(
+        RichTextCommand::ClearFormat.apply_to_text("**bold *it* bold**"),
+        "bold *it* bold"
+    );
+}
+
 #[test]
 fn test_div_mixed_content_text_is_not_dropped() {
     let md = html_to_markdown("<div>before<p>para</p>after</div>");
