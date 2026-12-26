@@ -373,6 +373,18 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_editor_locale_label_for_a11y() {
+    // The contenteditable region gets its accessible name from the locale
+    // (#155); every preset must provide a non-empty label.
+    for locale in [shadow_design::locale::Locale::english(), shadow_design::locale::Locale::italian()] {
+        assert!(
+            !locale.rte_editor_label.trim().is_empty(),
+            "locale must provide an editor label"
+        );
+    }
+}
+
+#[test]
 fn test_clear_format_strips_block_prefixes() {
     let cmd = RichTextCommand::ClearFormat;
     assert_eq!(cmd.apply_to_text("> **quoted**"), "quoted");

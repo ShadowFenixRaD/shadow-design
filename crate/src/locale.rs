@@ -32,6 +32,8 @@ pub struct Locale {
     pub rte_table_header_2: String,
     pub rte_table_cell_1: String,
     pub rte_table_cell_2: String,
+    /// Accessible name for the WYSIWYG contenteditable region (#155).
+    pub rte_editor_label: String,
     // Shared UI strings
     pub navbar_landmark: String,
     pub navbar_open_menu: String,
@@ -92,6 +94,7 @@ impl Locale {
             rte_table_header_2: "Header 2".to_string(),
             rte_table_cell_1: "Cell 1".to_string(),
             rte_table_cell_2: "Cell 2".to_string(),
+            rte_editor_label: "Rich text editor".to_string(),
             navbar_landmark: "Main navigation".to_string(),
             navbar_open_menu: "Open navigation menu".to_string(),
             navbar_close_menu: "Close navigation menu".to_string(),
@@ -145,6 +148,7 @@ impl Locale {
             rte_table_header_2: "Intestazione 2".to_string(),
             rte_table_cell_1: "Cella 1".to_string(),
             rte_table_cell_2: "Cella 2".to_string(),
+            rte_editor_label: "Editor di testo".to_string(),
             navbar_landmark: "Navigazione principale".to_string(),
             navbar_open_menu: "Apri menu di navigazione".to_string(),
             navbar_close_menu: "Chiudi menu di navigazione".to_string(),

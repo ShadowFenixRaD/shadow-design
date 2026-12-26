@@ -245,6 +245,9 @@ pub fn RichTextEditor(
                         "data-placeholder": "{effective_placeholder}",
                         contenteditable: if editable { "true" } else { "false" },
                         role: "textbox",
+                        // Accessible name for the contenteditable region so it
+                        // is not announced as an unnamed textbox (#155).
+                        aria_label: "{locale.rte_editor_label}",
                         aria_multiline: "true",
                         aria_readonly: if !editable { "true" } else { "false" },
                         onkeyup: {

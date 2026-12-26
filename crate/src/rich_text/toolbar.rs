@@ -106,21 +106,26 @@ pub(crate) fn DefaultRichTextToolbar(
             }
 
             div { class: "sd-rte__mode-switcher",
+                // aria-pressed exposes the active mode to assistive tech, which
+                // previously relied on the CSS class alone (#155).
                 button {
                     r#type: "button",
                     class: "{btn_preview_cls}",
+                    aria_pressed: if mode == RichTextMode::Wysiwyg { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Wysiwyg),
                     "{locale.rte_mode_visual}"
                 }
                 button {
                     r#type: "button",
                     class: "{btn_md_cls}",
+                    aria_pressed: if mode == RichTextMode::Markdown { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Markdown),
                     "{locale.rte_mode_markdown}"
                 }
                 button {
                     r#type: "button",
                     class: "{btn_split_cls}",
+                    aria_pressed: if mode == RichTextMode::Split { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Split),
                     "{locale.rte_mode_split}"
                 }
