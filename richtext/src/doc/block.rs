@@ -1,0 +1,339 @@
+//! Block-level nodes of the document tree.
+//!
+//! Block kinds per report §B1 / issue #164: paragraph, heading (level 1–6),
+//! blockquote, list (bullet or ordered with start), list item, code block
+//! (optional language), and table. Like ProseMirror, `list_item` is itself a
+//! block node so node iteration is uniform across block kinds; a [`List`]
+//! stores its items as [`Block::ListItem`] children (its constructors enforce
+//! this), which keeps stray non-item children unrepresentable through the
+//! public constructors.
+
+use super::inline::Inline;
+use super::table::Table;
+
+/// A block-level node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Block {
+    /// A paragraph of inline content.
+    Paragraph {
+        /// Inline content of the paragraph.
+        inline: Vec<Inline>,
+    },
+    /// A heading; `level` is kept in the inclusive range 1..=6 by the
+    /// [`Block::heading`] constructor (which clamps out-of-range values).
+    Heading {
+        /// Heading level, 1..=6.
+        level: u8,
+        /// Inline content of the heading.
+        inline: Vec<Inline>,
+    },
+    /// A blockquote; contains nested blocks (supports `> >` nesting).
+    Quote {
+        /// Nested blocks inside the quote.
+        blocks: Vec<Block>,
+    },
+    /// A fenced code block; code is literal text without marks.
+    CodeBlock {
+        /// Optional info-string language (` ```rust `).
+        lang: Option<String>,
+        /// Raw code content.
+        text: String,
+    },
+    /// A list of [`Block::ListItem`] children.
+    List(List),
+    /// One item of a [`Block::List`]; contains blocks so an item can hold
+    /// multiple paragraphs or a nested list.
+    ListItem(ListItem),
+    /// A table.
+    Table(Table),
+}
+
+impl Block {
+    /// A paragraph of inline content.
+    #[must_use]
+    pub fn paragraph(inline: Vec<Inline>) -> Self {
+        Self::Paragraph { inline }
+    }
+
+    /// Convenience: a paragraph with a single unmarked text run.
+    #[must_use]
+    pub fn text(text: impl Into<String>) -> Self {
+        Self::paragraph(vec![Inline::text(text)])
+    }
+
+    /// A heading; `level` is clamped to 1..=6 so illegal levels are not
+    /// representable through the constructor.
+    #[must_use]
+    pub fn heading(level: u8, inline: Vec<Inline>) -> Self {
+        Self::Heading {
+            level: level.clamp(1, 6),
+            inline,
+        }
+    }
+
+    /// A blockquote wrapping nested blocks.
+    #[must_use]
+    pub fn quote(blocks: Vec<Block>) -> Self {
+        Self::Quote { blocks }
+    }
+
+    /// A fenced code block with optional language.
+    #[must_use]
+    pub fn code_block(lang: Option<&str>, text: impl Into<String>) -> Self {
+        Self::CodeBlock {
+            lang: lang.map(str::to_owned),
+            text: text.into(),
+        }
+    }
+
+    /// The heading level, if this is a heading.
+    #[must_use]
+    pub fn as_heading_level(&self) -> Option<u8> {
+        match self {
+            Self::Heading { level, .. } => Some(*level),
+            _ => None,
+        }
+    }
+
+    /// The inline content, for paragraphs and headings.
+    #[must_use]
+    pub fn inline_content(&self) -> Option<&[Inline]> {
+        match self {
+            Self::Paragraph { inline } | Self::Heading { inline, .. } => Some(inline),
+            _ => None,
+        }
+    }
+
+    /// The nested blocks, for quotes and list items.
+    #[must_use]
+    pub fn block_children(&self) -> Option<&[Block]> {
+        match self {
+            Self::Quote { blocks } | Self::ListItem(ListItem { blocks }) => Some(blocks),
+            _ => None,
+        }
+    }
+
+    /// The code block content, if this is a code block.
+    #[must_use]
+    pub fn as_code_block(&self) -> Option<(Option<&str>, &str)> {
+        match self {
+            Self::CodeBlock { lang, text } => Some((lang.as_deref(), text.as_str())),
+            _ => None,
+        }
+    }
+
+    /// The list, if this is a list.
+    #[must_use]
+    pub fn as_list(&self) -> Option<&List> {
+        match self {
+            Self::List(list) => Some(list),
+            _ => None,
+        }
+    }
+
+    /// The table, if this is a table.
+    #[must_use]
+    pub fn as_table(&self) -> Option<&Table> {
+        match self {
+            Self::Table(table) => Some(table),
+            _ => None,
+        }
+    }
+
+    /// Append the plain-text projection of this block to `out`.
+    ///
+    /// Projection rules: inline blocks contribute their inline text; quotes
+    /// and list items join their child blocks with `\n`; code blocks keep the
+    /// literal text; tables join cells with `" | "` and rows with `\n`
+    /// (a plain-content view — the markdown/html serializers of Fase 3 own
+    /// the real output format).
+    pub fn append_text(&self, out: &mut String) {
+        match self {
+            Self::Paragraph { inline } | Self::Heading { inline, .. } => {
+                append_inline_text(inline, out);
+            }
+            Self::Quote { blocks } | Self::ListItem(ListItem { blocks }) => {
+                append_blocks_text(blocks, out);
+            }
+            Self::CodeBlock { text, .. } => out.push_str(text),
+            Self::List(list) => {
+                append_blocks_text(&list.items, out);
+            }
+            Self::Table(table) => table.append_text(out),
+        }
+    }
+
+    /// The plain-text projection of this block (see [`Block::append_text`]).
+    #[must_use]
+    pub fn to_text(&self) -> String {
+        let mut out = String::new();
+        self.append_text(&mut out);
+        out
+    }
+}
+
+/// A list block: bullet or ordered (with a start number), holding
+/// [`Block::ListItem`] children.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct List {
+    /// `true` for ordered lists, `false` for bullet lists.
+    pub ordered: bool,
+    /// First number of an ordered list (markdown `3.` starts at 3).
+    pub start: u32,
+    /// The items; every element must be a [`Block::ListItem`] (the
+    /// constructors below enforce it).
+    pub items: Vec<Block>,
+}
+
+impl List {
+    /// A bullet list starting at 1.
+    #[must_use]
+    pub fn bullet(items: Vec<ListItem>) -> Self {
+        Self {
+            ordered: false,
+            start: 1,
+            items: into_item_blocks(items),
+        }
+    }
+
+    /// An ordered list starting at `start`.
+    #[must_use]
+    pub fn ordered(start: u32, items: Vec<ListItem>) -> Self {
+        Self {
+            ordered: true,
+            start,
+            items: into_item_blocks(items),
+        }
+    }
+
+    /// The items typed as list items (skips anything malformed — which the
+    /// constructors make impossible — instead of panicking).
+    pub fn item_list_items(&self) -> impl Iterator<Item = &ListItem> {
+        self.items.iter().filter_map(|block| match block {
+            Block::ListItem(item) => Some(item),
+            _ => None,
+        })
+    }
+}
+
+/// One list item; holds blocks so items can nest paragraphs and lists.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListItem {
+    /// Blocks inside the item.
+    pub blocks: Vec<Block>,
+}
+
+impl ListItem {
+    /// An item with a single paragraph of inline content.
+    #[must_use]
+    pub fn paragraph(inline: Vec<Inline>) -> Self {
+        Self {
+            blocks: vec![Block::paragraph(inline)],
+        }
+    }
+
+    /// An item with a single unmarked-text paragraph.
+    #[must_use]
+    pub fn text(text: impl Into<String>) -> Self {
+        Self::paragraph(vec![Inline::text(text)])
+    }
+
+    /// Append the plain-text projection of the item's blocks to `out`
+    /// (child blocks joined with `\n`, see [`Block::append_text`]).
+    pub fn append_text(&self, out: &mut String) {
+        append_blocks_text(&self.blocks, out);
+    }
+
+    /// The plain-text projection of the item (see [`ListItem::append_text`]).
+    #[must_use]
+    pub fn to_text(&self) -> String {
+        let mut out = String::new();
+        self.append_text(&mut out);
+        out
+    }
+}
+
+fn into_item_blocks(items: Vec<ListItem>) -> Vec<Block> {
+    items.into_iter().map(Block::ListItem).collect()
+}
+
+pub(crate) fn append_inline_text(inlines: &[Inline], out: &mut String) {
+    for inline in inlines {
+        inline.append_text(out);
+    }
+}
+
+pub(crate) fn append_blocks_text(blocks: &[Block], out: &mut String) {
+    for (i, block) in blocks.iter().enumerate() {
+        if i > 0 {
+            out.push('\n');
+        }
+        block.append_text(out);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Block, Inline, List, ListItem};
+    use crate::doc::Marks;
+
+    #[test]
+    fn heading_level_is_clamped_by_constructor() {
+        assert_eq!(Block::heading(0, vec![]).as_heading_level(), Some(1));
+        assert_eq!(Block::heading(3, vec![]).as_heading_level(), Some(3));
+        assert_eq!(Block::heading(9, vec![]).as_heading_level(), Some(6));
+    }
+
+    #[test]
+    fn list_constructors_produce_list_item_blocks() {
+        let list = List::bullet(vec![ListItem::text("a"), ListItem::text("b")]);
+        assert!(!list.ordered);
+        assert_eq!(list.start, 1);
+        assert!(list.items.iter().all(|b| matches!(b, Block::ListItem(_))));
+        assert_eq!(list.item_list_items().count(), 2);
+
+        let ordered = List::ordered(3, vec![ListItem::text("only")]);
+        assert!(ordered.ordered);
+        assert_eq!(ordered.start, 3);
+        assert_eq!(ordered.item_list_items().count(), 1);
+    }
+
+    #[test]
+    fn nested_quote_text_extraction() {
+        let quote = Block::quote(vec![
+            Block::text("outer"),
+            Block::quote(vec![Block::text("inner")]),
+        ]);
+        assert_eq!(quote.to_text(), "outer\ninner");
+    }
+
+    #[test]
+    fn code_block_keeps_literal_text_and_lang() {
+        let code = Block::code_block(Some("rust"), "fn main() {}");
+        let (lang, text) = code.as_code_block().expect("code block");
+        assert_eq!(lang, Some("rust"));
+        assert_eq!(text, "fn main() {}");
+        assert_eq!(code.to_text(), "fn main() {}");
+    }
+
+    #[test]
+    fn list_item_can_hold_multiple_blocks() {
+        let item = ListItem {
+            blocks: vec![
+                Block::text("first"),
+                Block::List(List::bullet(vec![ListItem::text("nested")])),
+            ],
+        };
+        assert_eq!(item.to_text(), "first\nnested");
+    }
+
+    #[test]
+    fn equality_distinguishes_marks_and_kinds() {
+        let a = Block::paragraph(vec![Inline::marked("x", Marks::BOLD)]);
+        let b = Block::paragraph(vec![Inline::marked("x", Marks::ITALIC)]);
+        let c = Block::paragraph(vec![Inline::text("x")]);
+        assert_ne!(a, b);
+        assert_ne!(a, c);
+        assert_eq!(a.clone(), a);
+    }
+}
