@@ -495,13 +495,18 @@ fn collect_list_items(
 }
 
 fn collect_table_rows(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
-    let mut rows: Vec<Vec<String>> = Vec::new();
-    collect_tr_recursive(nodes, &mut rows);
+    // Each row carries its source section. Only rows from <thead> become the
+    // Markdown header; a header-less table keeps an empty header cell instead
+    // of promoting its first body row (#157). The placeholder round-trips
+    // stably: re-parsing produces an empty <thead>, which serializes back to
+    // the same Markdown.
+    let mut rows: Vec<(bool, Vec<String>)> = Vec::new();
+    collect_tr_recursive(nodes, false, &mut rows);
     if rows.is_empty() {
         return;
     }
 
-    let col_count = rows.iter().map(Vec::len).max().unwrap_or(0);
+    let col_count = rows.iter().map(|(_, r)| r.len()).max().unwrap_or(0);
     if col_count == 0 {
         return;
     }
@@ -513,10 +518,20 @@ fn collect_table_rows(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
         format!("| {} |", padded.join(" | "))
     };
 
-    blocks.push(format_row(&rows[0]));
+    let mut header: Option<Vec<String>> = None;
+    let mut body: Vec<&Vec<String>> = Vec::new();
+    for (in_thead, row) in &rows {
+        if *in_thead && header.is_none() {
+            header = Some(row.clone());
+        } else {
+            body.push(row);
+        }
+    }
+
+    blocks.push(format_row(header.as_deref().unwrap_or(&[])));
     let sep: Vec<&str> = vec!["---"; col_count];
     blocks.push(format!("| {} |", sep.join(" | ")));
-    for row in rows.iter().skip(1) {
+    for row in body {
         blocks.push(format_row(row));
     }
 }
@@ -556,10 +571,17 @@ fn span_attr(cell: &HtmlNode, name: &str) -> usize {
         .map_or(1, |n| n.max(1))
 }
 
-/// Collects table rows, expanding `colspan`/`rowspan` with repeat semantics:
-/// a spanned cell's content is repeated into every column/row it covers, so
-/// no spanning information is silently dropped by the markdown conversion.
-fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
+/// Collects table rows as `(in_thead, cells)` pairs, expanding
+/// `colspan`/`rowspan` with repeat semantics: a spanned cell's content is
+/// repeated into every column/row it covers, so no spanning information is
+/// silently dropped by the markdown conversion. Rows outside any section (and
+/// `tbody`/`tfoot` rows) are body rows; only `thead` rows may become the
+/// Markdown header (#157).
+fn collect_tr_recursive(
+    nodes: &[HtmlNode],
+    in_thead: bool,
+    rows: &mut Vec<(bool, Vec<String>)>,
+) {
     // Fixed cells carried over from previous rows (rowspan), indexed by how
     // many rows ahead they apply (`pending[k]` = cells for the k-th next row).
     let mut pending: Vec<Vec<Option<String>>> = Vec::new();
@@ -618,10 +640,14 @@ fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
                         }
                     }
                     if row.iter().any(Option::is_some) {
-                        rows.push(row.into_iter().map(|c| c.unwrap_or_default()).collect());
+                        rows.push((
+                            in_thead,
+                            row.into_iter().map(|c| c.unwrap_or_default()).collect(),
+                        ));
                     }
                 }
-                "thead" | "tbody" | "tfoot" => collect_tr_recursive(children, rows),
+                "thead" => collect_tr_recursive(children, true, rows),
+                "tbody" | "tfoot" => collect_tr_recursive(children, false, rows),
                 _ => {}
             }
         }

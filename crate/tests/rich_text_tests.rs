@@ -373,6 +373,27 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_headerless_table_not_promoted_to_header() {
+    let md = html_to_markdown("<table><tr><td>a</td></tr><tr><td>b</td></tr></table>");
+    let mut lines = md.lines();
+    assert_eq!(lines.next().unwrap().trim(), "|  |", "header must be an empty placeholder: {md}");
+    assert!(lines.next().unwrap().starts_with("| ---"), "separator second: {md}");
+    assert!(md.contains("| a |") && md.contains("| b |"), "body rows kept: {md}");
+    let md2 = html_to_markdown(&markdown_to_html(&md));
+    assert_eq!(md2, md, "round trip must be stable");
+}
+
+#[test]
+fn test_thead_rows_become_the_header() {
+    let md = html_to_markdown(
+        "<table><thead><tr><th>H</th></tr></thead><tbody><tr><td>a</td></tr></tbody></table>",
+    );
+    assert_eq!(md, "| H |\n| --- |\n| a |");
+    let md2 = html_to_markdown(&markdown_to_html(&md));
+    assert_eq!(md2, md);
+}
+
+#[test]
 fn test_editor_locale_label_for_a11y() {
     // The contenteditable region gets its accessible name from the locale
     // (#155); every preset must provide a non-empty label.
