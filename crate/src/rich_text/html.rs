@@ -459,8 +459,38 @@ fn collect_list_items(
                         collect_list_items(nchildren, ntag == "ol", nstart, indent + 1, blocks);
                     }
                 }
+                continue;
+            }
+            // A nested list placed directly inside a list (without a wrapping
+            // <li>) must not be dropped either (#151).
+            if tag == "ul" || tag == "ol" {
+                let nstart = node
+                    .attr("start")
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .unwrap_or(1);
+                collect_list_items(children, tag == "ol", nstart, indent + 1, blocks);
+                continue;
             }
         }
+        // Stray text or non-`li`/non-list content directly inside a ul/ol
+        // (browsers and pasted HTML do not force-wrap it): emit it as an
+        // implicit list item so the content survives serialization (#151).
+        // Block structure inside the stray node is flattened; its text is
+        // preserved.
+        let text = nodes_to_inline(std::slice::from_ref(node))
+            .trim()
+            .replace('\n', "<br>");
+        if text.is_empty() {
+            continue;
+        }
+        let marker = if ordered {
+            let m = format!("{index}. ");
+            index += 1;
+            m
+        } else {
+            "- ".to_string()
+        };
+        blocks.push(format!("{pad}{marker}{text}"));
     }
 }
 

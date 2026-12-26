@@ -373,6 +373,20 @@ fn test_html_table_colspan_rowspan_repeat_semantics() {
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
 
 #[test]
+fn test_stray_list_content_is_not_dropped() {
+    let md = html_to_markdown("<ul>x<li>a</li></ul>");
+    assert!(md.contains("- x"), "stray text must be emitted: {md}");
+    assert!(md.contains("- a"), "real item must survive: {md}");
+    let md2 = html_to_markdown(&markdown_to_html(&md));
+    assert_eq!(md2, md, "round trip must be stable");
+
+    // Stray non-li element (e.g. a pasted div) is preserved as an item too.
+    let md_div = html_to_markdown("<ol><div>hi</div><li>b</li></ol>");
+    assert!(md_div.contains("- hi"), "stray element text must survive: {md_div}");
+    assert!(md_div.contains("1. b"), "ordered item numbering: {md_div}");
+}
+
+#[test]
 fn test_br_inside_list_item_stays_one_entry() {
     let md = html_to_markdown("<ul><li>a<br>b</li></ul>");
     assert_eq!(md, "- a<br>b", "<br> must not break the list item into two lines");
