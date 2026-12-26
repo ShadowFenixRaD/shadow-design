@@ -487,10 +487,11 @@ fn test_stray_list_content_is_not_dropped() {
     let md2 = html_to_markdown(&markdown_to_html(&md));
     assert_eq!(md2, md, "round trip must be stable");
 
-    // Stray non-li element (e.g. a pasted div) is preserved as an item too.
+    // Stray non-li element (e.g. a pasted div) is preserved as an implicit
+    // item too, sharing the list's ordered numbering.
     let md_div = html_to_markdown("<ol><div>hi</div><li>b</li></ol>");
-    assert!(md_div.contains("- hi"), "stray element text must survive: {md_div}");
-    assert!(md_div.contains("1. b"), "ordered item numbering: {md_div}");
+    assert!(md_div.contains("1. hi"), "stray element text must survive: {md_div}");
+    assert!(md_div.contains("2. b"), "ordered item numbering: {md_div}");
 }
 
 #[test]

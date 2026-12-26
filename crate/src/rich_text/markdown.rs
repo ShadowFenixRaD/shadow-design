@@ -467,9 +467,12 @@ fn format_inline(text: &str) -> String {
                         out.push_str(&format_inline(&format!("{inner}*")));
                     } else {
                         out.push_str(&format_inline(inner));
-                        // Stars beyond the closing `**` stay literal.
-                        for _ in 0..close_run.saturating_sub(2) {
-                            out.push('*');
+                        if star_run == 2 {
+                            // Stars beyond the closing `**` stay literal (for
+                            // a `***` closer the extra star closes the em).
+                            for _ in 0..close_run.saturating_sub(2) {
+                                out.push('*');
+                            }
                         }
                     }
                     if star_run >= 3 {
@@ -568,10 +571,8 @@ fn find_star_run(s: &str, min_len: usize) -> Option<(usize, usize)> {
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'`' {
-            match s[i + 1..].find('`') {
-                Some(end) => i += end + 2,
-                None => return None,
-            }
+            let end = s[i + 1..].find('`')?;
+            i += end + 2;
             continue;
         }
         if bytes[i] == b'*' {
