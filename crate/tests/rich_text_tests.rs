@@ -824,6 +824,32 @@ fn test_headerless_multicolumn_table_survives_html_md_html() {
 }
 
 #[test]
+fn test_nested_blockquote_roundtrip() {
+    // E5: the serializer's `> > nested` form must re-parse as a nested
+    // blockquote, not as escaped literal text.
+    let md = html_to_markdown("<blockquote>top<blockquote>nested</blockquote></blockquote>");
+    assert_eq!(
+        md, "> top\n> > nested",
+        "serializer emits spaced form: {md}"
+    );
+    let html = markdown_to_html(&md);
+    assert!(
+        html.contains("<blockquote>top<blockquote>nested</blockquote></blockquote>"),
+        "nested blockquote must survive the round trip: {html}"
+    );
+    assert!(
+        !html.contains("&gt;"),
+        "no escaped literal '>' may appear: {html}"
+    );
+    // The compact `>>` spelling and the spaced `> >` spelling must agree.
+    let compact = markdown_to_html("> top\n>> nested");
+    assert_eq!(compact, html, "both nested spellings must render alike");
+    // MD->HTML->MD stability.
+    let md2 = html_to_markdown(&html);
+    assert_eq!(md2, md, "MD->HTML->MD must be stable: {md2}");
+}
+
+#[test]
 fn test_div_mixed_content_text_is_not_dropped() {
     let md = html_to_markdown("<div>before<p>para</p>after</div>");
     assert!(

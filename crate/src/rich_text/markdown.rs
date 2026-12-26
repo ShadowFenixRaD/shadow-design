@@ -125,10 +125,17 @@ pub fn markdown_to_html(md: &str) -> String {
                 .iter()
                 .map(|&l| {
                     let t = l.trim_start();
-                    let depth = t.bytes().take_while(|&b| b == b'>').count();
-                    let rest = &t[depth..];
-                    let content = rest.strip_prefix(' ').unwrap_or(rest);
-                    (depth, content)
+                    // Depth counts `>` markers separated by optional single
+                    // spaces: `>>x` and `> > x` are both nesting level 2.
+                    // html_to_markdown emits the spaced form for nested
+                    // blockquotes, so both spellings must parse (review E5).
+                    let mut depth = 0;
+                    let mut rest = t;
+                    while let Some(after) = rest.strip_prefix('>') {
+                        depth += 1;
+                        rest = after.strip_prefix(' ').unwrap_or(after);
+                    }
+                    (depth, rest)
                 })
                 .collect();
             html.push_str(&render_blockquote(&entries));
