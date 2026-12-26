@@ -233,3 +233,147 @@ fn test_rich_text_editor_renders_with_explicit_value_and_custom_toolbar() {
     });
     dom.rebuild_in_place();
 }
+
+// --- Regression tests for issue #106 (RichText parsing bugs) ---
+
+#[test]
+fn test_unclosed_code_fence_is_plain_text_not_code_block() {
+    let html = markdown_to_html("```rust\nlet x = 1;");
+    assert!(!html.contains("<pre>"), "unclosed fence must not emit <pre>: {html}");
+    assert!(!html.contains("<code"), "unclosed fence must not emit <code>: {html}");
+    assert!(html.contains("let x = 1;"), "fence content must remain visible: {html}");
+}
+
+#[test]
+fn test_heading_without_space_after_hashes() {
+    let html = markdown_to_html("##Foo");
+    assert!(html.contains("<h2>Foo</h2>"), "##Foo must render as h2: {html}");
+    let html_no_hash = markdown_to_html("####### seven hashes");
+    assert!(!html_no_hash.contains("<h"), "7 hashes must not be a heading: {html_no_hash}");
+    let lone_hash = markdown_to_html("#");
+    assert!(!lone_hash.contains("<h1>"), "lone # must not be an empty heading: {lone_hash}");
+}
+
+#[test]
+fn test_blockquote_without_space_and_nested_blockquotes() {
+    let simple = markdown_to_html(">quote");
+    assert!(simple.contains("<blockquote>quote</blockquote>"), ">quote needs no space: {simple}");
+
+    let nested = markdown_to_html(">>deep");
+    assert!(
+        nested.contains("<blockquote><blockquote>deep</blockquote></blockquote>"),
+        ">>deep must nest blockquotes: {nested}"
+    );
+
+    let mixed = markdown_to_html("> top\n>> nested\n> back");
+    assert!(
+        mixed.contains("<blockquote>top<blockquote>nested</blockquote>back</blockquote>"),
+        "mixed depths must interleave inline and nested content: {mixed}"
+    );
+}
+
+#[test]
+fn test_nested_lists_and_alternate_markers() {
+    let nested = markdown_to_html("- top\n  - sub\n- top2");
+    assert!(
+        nested.contains("<ul><li>top<ul><li>sub</li></ul></li><li>top2</li></ul>"),
+        "nested list must use real indentation, not trimmed lines: {nested}"
+    );
+
+    let plus = markdown_to_html("+ one\n+ two");
+    assert!(plus.contains("<ul><li>one</li><li>two</li></ul>"), "+ marker must work: {plus}");
+
+    let paren = markdown_to_html("1) one\n2) two");
+    assert!(paren.contains("<ol><li>one</li><li>two</li></ol>"), "1) marker must work: {paren}");
+
+    let mixed_deep = markdown_to_html("1. first\n   1. inner\n2. second");
+    assert!(
+        mixed_deep.contains("<ol><li>first<ol><li>inner</li></ol></li><li>second</li></ol>"),
+        "nested ordered list must work: {mixed_deep}"
+    );
+}
+
+#[test]
+fn test_table_escaped_pipe_does_not_split_cell() {
+    let html = markdown_to_html("| a \\| b | c |\n| --- | --- |\n| 1 | 2 |");
+    assert!(html.contains("<th>a | b</th>"), "escaped pipe must stay in one cell: {html}");
+    assert!(!html.contains("<th>a</th>"), "escaped pipe must not split the header: {html}");
+    assert!(html.contains("<td>1</td><td>2</td>"), "body row must keep two columns: {html}");
+}
+
+#[test]
+fn test_empty_strong_and_italic_with_spaces() {
+    let empty_bold = markdown_to_html("x ** ** y");
+    assert!(!empty_bold.contains("<strong>"), "empty ** must not render strong: {empty_bold}");
+
+    let empty_del = markdown_to_html("x ~~ ~~ y");
+    assert!(!empty_del.contains("<del>"), "empty ~~ must not render del: {empty_del}");
+
+    // Inline `* text *` renders italic. (At line start `* text` is a list
+    // marker per CommonMark, so the emphasis case is tested inline.)
+    let spaced_italic = markdown_to_html("word * text * word");
+    assert!(spaced_italic.contains("<em>text</em>"), "inline * text * must render italic: {spaced_italic}");
+}
+
+#[test]
+fn test_urls_with_spaces_angle_bracket_and_truncation() {
+    // Documented behavior: angle brackets allow spaces; bare URLs truncate
+    // at the first whitespace.
+    let angle = markdown_to_html("[L](<https://example.com/a b>)");
+    assert!(
+        angle.contains("href=\"https://example.com/a b\""),
+        "angle-bracket URL must keep spaces: {angle}"
+    );
+
+    let bare = markdown_to_html("[L](https://example.com/a b)");
+    assert!(
+        bare.contains("href=\"https://example.com/a\""),
+        "bare URL with space must truncate at whitespace: {bare}"
+    );
+}
+
+#[test]
+fn test_sanitize_url_protocol_relative_and_obfuscated_schemes() {
+    assert!(!markdown_to_html("[L](//evil.com)").contains("href"), "protocol-relative must be rejected");
+    assert!(!markdown_to_html("[L](/\\evil.com)").contains("href"), "backslash protocol-relative must be rejected");
+    assert!(!markdown_to_html("[L](\\/\\/evil.com)").contains("href"), "escaped backslash variant must be rejected");
+    assert!(!markdown_to_html("[L](java\tscript:alert(1))").contains("href"), "tab inside scheme must be rejected");
+    assert!(!markdown_to_html("[L](java\x09script:alert(1))").contains("href"), "control char inside scheme must be rejected");
+    assert!(markdown_to_html("[L](HTTPS://Example.com/x)").contains("href"), "legitimate scheme must still pass");
+    let root_rel = markdown_to_html("[L](/local/path)");
+    assert!(root_rel.contains("href=\"/local/path\""), "root-relative path must pass: {root_rel}");
+    let frag = markdown_to_html("[L](#anchor)");
+    assert!(frag.contains("href=\"#anchor\""), "fragment must pass: {frag}");
+}
+
+#[test]
+fn test_unclosed_html_comment_does_not_leak_or_hang() {
+    let out = html_to_markdown("<p>ok</p><!-- never closed");
+    assert!(out.contains("ok"), "content before comment must survive: {out}");
+    assert!(!out.contains("!--"), "unclosed comment must not leak as text: {out}");
+}
+
+#[test]
+fn test_html_table_colspan_rowspan_repeat_semantics() {
+    // Documented choice: spanned cells repeat their content into every
+    // covered slot so no span information is silently dropped.
+    let colspan_md = html_to_markdown(
+        "<table><tr><td colspan=\"2\">A</td><td>B</td></tr><tr><td>C</td><td>D</td></tr></table>",
+    );
+    assert!(colspan_md.contains("| A | A | B |"), "colspan must repeat content: {colspan_md}");
+    assert!(colspan_md.contains("| C | D |"), "unspanned rows stay aligned: {colspan_md}");
+
+    let rowspan_md = html_to_markdown(
+        "<table><tr><td rowspan=\"2\">A</td><td>B</td></tr><tr><td>C</td></tr></table>",
+    );
+    assert!(rowspan_md.contains("| A | B |"), "rowspan first row: {rowspan_md}");
+    assert!(rowspan_md.contains("| A | C |"), "rowspan must repeat content into next row: {rowspan_md}");
+}
+
+#[test]
+fn test_div_mixed_content_text_is_not_dropped() {
+    let md = html_to_markdown("<div>before<p>para</p>after</div>");
+    assert!(md.contains("before"), "text before block child must survive: {md}");
+    assert!(md.contains("para"), "block child text must survive: {md}");
+    assert!(md.contains("after"), "text after block child must survive: {md}");
+}

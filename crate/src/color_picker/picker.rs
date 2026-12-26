@@ -8,7 +8,7 @@ use super::logic::{
     picker_container_class, preview_css_color, saturation_from_coords, saturation_step_from_key,
     swatch_button_class,
 };
-use super::types::{default_color_swatches, ColorFormat};
+use super::types::{default_color_swatches, ColorFormat, Rgba};
 
 /// Properties for configuring the [`ColorPicker`] component.
 #[derive(Props, Clone, PartialEq)]
@@ -103,7 +103,9 @@ fn RgbChannelInput(
 pub fn ColorPicker(props: ColorPickerProps) -> Element {
     let mut value = crate::util::use_controllable_signal(props.value, || "#a855f7".to_string());
     let current_str = value.read().clone();
-    let rgba = parse_color(&current_str);
+    // Invalid values fall back to a transparent placeholder for the picker
+    // state; the default color is no longer silently substituted for bad input.
+    let rgba = parse_color(&current_str).unwrap_or(Rgba { r: 0, g: 0, b: 0, a: 0.0 });
     let hsla = rgba_to_hsl(&rgba);
     let (hsv_h, hsv_s, hsv_v) = rgba_to_hsv(&rgba);
 
@@ -371,11 +373,15 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                                     aria_label: "Preset color {sw}",
                                     disabled: props.disabled,
                                     onclick: move |_| {
-                                        let mut parsed = parse_color(&sw_click);
-                                        if !with_alpha {
-                                            parsed.a = 1.0;
+                                        // Only commit when the swatch parses; invalid
+                                        // swatch values are ignored instead of falling
+                                        // back to the default color.
+                                        if let Some(mut parsed) = parse_color(&sw_click) {
+                                            if !with_alpha {
+                                                parsed.a = 1.0;
+                                            }
+                                            commit_formatted_color(&mut value, on_change, &parsed, fmt_now, with_alpha);
                                         }
-                                        commit_formatted_color(&mut value, on_change, &parsed, fmt_now, with_alpha);
                                     },
                                 }
                             }

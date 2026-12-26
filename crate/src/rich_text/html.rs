@@ -96,10 +96,13 @@ fn parse_html_fragment(html: &str) -> Vec<HtmlNode> {
     while i < normalized.len() {
         let rest = &normalized[i..];
         if rest.starts_with("<!--") {
-            if let Some(end) = rest.find("-->") {
-                i += end + 3;
-                continue;
+            // An unclosed `<!--` swallows the rest of the input as comment
+            // content; `i` must always advance to avoid an infinite loop.
+            match rest.find("-->") {
+                Some(end) => i += end + 3,
+                None => i = normalized.len(),
             }
+            continue;
         }
 
         if rest.starts_with('<') {
@@ -428,12 +431,30 @@ fn collect_table_rows(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
     }
 }
 
+fn span_attr(cell: &HtmlNode, name: &str) -> usize {
+    cell.attr(name)
+        .and_then(|v| v.parse::<usize>().ok())
+        .map_or(1, |n| n.max(1))
+}
+
+/// Collects table rows, expanding `colspan`/`rowspan` with repeat semantics:
+/// a spanned cell's content is repeated into every column/row it covers, so
+/// no spanning information is silently dropped by the markdown conversion.
 fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
+    // Fixed cells carried over from previous rows (rowspan), indexed by how
+    // many rows ahead they apply (`pending[k]` = cells for the k-th next row).
+    let mut pending: Vec<Vec<Option<String>>> = Vec::new();
+
     for node in nodes {
         if let HtmlNode::Element { tag, children, .. } = node {
             match tag.as_str() {
                 "tr" => {
-                    let mut cells = Vec::new();
+                    let mut row: Vec<Option<String>> = if pending.is_empty() {
+                        Vec::new()
+                    } else {
+                        pending.remove(0)
+                    };
+                    let mut col = 0;
                     for cell in children {
                         if let HtmlNode::Element {
                             tag: ctag,
@@ -441,18 +462,40 @@ fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
                             ..
                         } = cell
                         {
-                            if ctag == "th" || ctag == "td" {
-                                cells.push(
-                                    nodes_to_inline(cchildren)
-                                        .trim()
-                                        .replace('\n', " ")
-                                        .replace('|', "\\|"),
-                                );
+                            if ctag != "th" && ctag != "td" {
+                                continue;
                             }
+                            let content = nodes_to_inline(cchildren)
+                                .trim()
+                                .replace('\n', " ")
+                                .replace('|', "\\|");
+                            let colspan = span_attr(cell, "colspan");
+                            let rowspan = span_attr(cell, "rowspan");
+                            while matches!(row.get(col), Some(Some(_))) {
+                                col += 1;
+                            }
+                            for c in col..col + colspan {
+                                while row.len() <= c {
+                                    row.push(None);
+                                }
+                                row[c] = Some(content.clone());
+                            }
+                            for ahead in 0..rowspan - 1 {
+                                while pending.len() <= ahead {
+                                    pending.push(Vec::new());
+                                }
+                                for c in col..col + colspan {
+                                    while pending[ahead].len() <= c {
+                                        pending[ahead].push(None);
+                                    }
+                                    pending[ahead][c] = Some(content.clone());
+                                }
+                            }
+                            col += colspan;
                         }
                     }
-                    if !cells.is_empty() {
-                        rows.push(cells);
+                    if row.iter().any(Option::is_some) {
+                        rows.push(row.into_iter().map(|c| c.unwrap_or_default()).collect());
                     }
                 }
                 "thead" | "tbody" | "tfoot" => collect_tr_recursive(children, rows),

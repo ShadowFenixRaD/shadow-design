@@ -12,6 +12,7 @@ pub fn markdown_to_html(md: &str) -> String {
         let trimmed = line.trim();
 
         if let Some(lang_raw) = trimmed.strip_prefix("```") {
+            let fence_start = i;
             let lang: String = lang_raw
                 .trim()
                 .chars()
@@ -19,22 +20,39 @@ pub fn markdown_to_html(md: &str) -> String {
                 .collect();
             i += 1;
             let mut code_lines = Vec::new();
-            while i < lines.len() && !lines[i].trim().starts_with("```") {
-                code_lines.push(html_escape(lines[i]));
+            let mut closed = false;
+            while i < lines.len() {
+                if lines[i].trim().starts_with("```") {
+                    closed = true;
+                    i += 1;
+                    break;
+                }
+                code_lines.push(lines[i]);
                 i += 1;
             }
-            if i < lines.len() {
-                i += 1;
-            }
-            if lang.is_empty() {
-                html.push_str("<pre><code>");
+            if closed {
+                if lang.is_empty() {
+                    html.push_str("<pre><code>");
+                } else {
+                    html.push_str("<pre><code class=\"language-");
+                    html.push_str(&lang);
+                    html.push_str("\">");
+                }
+                html.push_str(
+                    &code_lines
+                        .iter()
+                        .map(|&l| html_escape(l))
+                        .collect::<Vec<_>>()
+                        .join("\n"),
+                );
+                html.push_str("</code></pre>");
             } else {
-                html.push_str("<pre><code class=\"language-");
-                html.push_str(&lang);
-                html.push_str("\">");
+                // Unclosed fence: render the fence line and all following lines as
+                // plain paragraphs instead of emitting a broken code block.
+                for line in &lines[fence_start..i] {
+                    html.push_str(&format!("<p>{}</p>", html_escape(line)));
+                }
             }
-            html.push_str(&code_lines.join("\n"));
-            html.push_str("</code></pre>");
             continue;
         }
 
@@ -64,7 +82,7 @@ pub fn markdown_to_html(md: &str) -> String {
                     }
                     html.push_str("<tr>");
                     for col_idx in 0..headers.len() {
-                        let cell = cells.get(col_idx).copied().unwrap_or("");
+                        let cell = cells.get(col_idx).map(String::as_str).unwrap_or("");
                         html.push_str("<td>");
                         html.push_str(&format_inline(cell));
                         html.push_str("</td>");
@@ -92,56 +110,38 @@ pub fn markdown_to_html(md: &str) -> String {
             continue;
         }
 
-        if let Some(bq) = parse_blockquote_line(trimmed) {
-            let mut quote_lines = vec![format_inline(bq)];
-            i += 1;
-            while i < lines.len() {
-                if let Some(next_bq) = parse_blockquote_line(lines[i].trim()) {
-                    quote_lines.push(format_inline(next_bq));
-                    i += 1;
-                } else {
-                    break;
-                }
+        if line.trim_start().starts_with('>') {
+            let block_start = i;
+            while i < lines.len() && lines[i].trim_start().starts_with('>') {
+                i += 1;
             }
-            html.push_str("<blockquote>");
-            html.push_str(&quote_lines.join("<br>"));
-            html.push_str("</blockquote>");
+            let entries: Vec<(usize, &str)> = lines[block_start..i]
+                .iter()
+                .map(|&l| {
+                    let t = l.trim_start();
+                    let depth = t.bytes().take_while(|&b| b == b'>').count();
+                    let rest = &t[depth..];
+                    let content = rest.strip_prefix(' ').unwrap_or(rest);
+                    (depth, content)
+                })
+                .collect();
+            html.push_str(&render_blockquote(&entries));
             continue;
         }
 
-        if let Some(first_li) = parse_ul_line(trimmed) {
-            html.push_str("<ul>");
-            html.push_str(&format!("<li>{}</li>", format_inline(first_li)));
-            i += 1;
+        if let Some((_, _, _)) = parse_list_line(line) {
+            let mut flat = Vec::new();
             while i < lines.len() {
-                let next_trimmed = lines[i].trim();
-                if is_horizontal_rule(next_trimmed) {
-                    break;
-                }
-                if let Some(li) = parse_ul_line(next_trimmed) {
-                    html.push_str(&format!("<li>{}</li>", format_inline(li)));
-                    i += 1;
-                } else {
-                    break;
+                match parse_list_line(lines[i]) {
+                    Some(item) => {
+                        flat.push(item);
+                        i += 1;
+                    }
+                    None => break,
                 }
             }
-            html.push_str("</ul>");
-            continue;
-        }
-
-        if let Some(first_li) = parse_ol_line(trimmed) {
-            html.push_str("<ol>");
-            html.push_str(&format!("<li>{}</li>", format_inline(first_li)));
-            i += 1;
-            while i < lines.len() {
-                if let Some(li) = parse_ol_line(lines[i].trim()) {
-                    html.push_str(&format!("<li>{}</li>", format_inline(li)));
-                    i += 1;
-                } else {
-                    break;
-                }
-            }
-            html.push_str("</ol>");
+            let tree = build_list_tree(flat);
+            html.push_str(&render_list_level(&tree, &tree.roots));
             continue;
         }
 
@@ -167,46 +167,170 @@ fn is_horizontal_rule(trimmed: &str) -> bool {
 
 fn parse_heading_line(trimmed: &str) -> Option<(usize, &str)> {
     let hashes = trimmed.bytes().take_while(|&b| b == b'#').count();
-    if (1..=6).contains(&hashes) {
-        if let Some(content) = trimmed[hashes..].strip_prefix(' ') {
-            return Some((hashes, content));
+    if !(1..=6).contains(&hashes) {
+        return None;
+    }
+    let rest = &trimmed[hashes..];
+    if rest.starts_with('#') || rest.trim().is_empty() {
+        return None;
+    }
+    Some((hashes, rest.trim()))
+}
+
+/// Renders a blockquote from `(depth, content)` entries where `depth` is the
+/// remaining nesting level (one `>` marker per level). Depth 1 becomes inline
+/// content joined with `<br>`; deeper runs are reduced by one level and
+/// recursed into nested `<blockquote>` elements.
+fn render_blockquote(entries: &[(usize, &str)]) -> String {
+    let mut out = String::from("<blockquote>");
+    let mut inline_parts: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < entries.len() {
+        let (depth, content) = entries[i];
+        if depth == 1 {
+            inline_parts.push(format_inline(content));
+            i += 1;
+            continue;
         }
+        if !inline_parts.is_empty() {
+            out.push_str(&inline_parts.join("<br>"));
+            inline_parts.clear();
+        }
+        let child_start = i;
+        while i < entries.len() && entries[i].0 > 1 {
+            i += 1;
+        }
+        let children: Vec<(usize, &str)> = entries[child_start..i]
+            .iter()
+            .map(|&(d, c)| (d - 1, c))
+            .collect();
+        out.push_str(&render_blockquote(&children));
     }
-    None
-}
-
-fn parse_blockquote_line(trimmed: &str) -> Option<&str> {
-    if trimmed == ">" {
-        Some("")
-    } else {
-        trimmed.strip_prefix("> ")
+    if !inline_parts.is_empty() {
+        out.push_str(&inline_parts.join("<br>"));
     }
+    out.push_str("</blockquote>");
+    out
 }
 
-fn parse_ul_line(trimmed: &str) -> Option<&str> {
-    trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* "))
+/// A single list item with its nested children (indices into the node arena).
+struct ListItemNode {
+    ordered: bool,
+    content: String,
+    children: Vec<usize>,
 }
 
-fn parse_ol_line(trimmed: &str) -> Option<&str> {
+/// Flat list items grouped into a renderable tree, preserving real indentation.
+struct ListTree {
+    nodes: Vec<ListItemNode>,
+    roots: Vec<usize>,
+}
+
+/// Parses a list line with real indentation. Recognizes `- `, `* `, `+ ` and
+/// ordered markers `N. ` / `N) `. Returns `(indent, ordered, content)`.
+fn parse_list_line(line: &str) -> Option<(usize, bool, &str)> {
+    let indent = line.len() - line.trim_start_matches([' ', '\t']).len();
+    let trimmed = line.trim_start();
+    if let Some(rest) = trimmed
+        .strip_prefix("- ")
+        .or_else(|| trimmed.strip_prefix("* "))
+        .or_else(|| trimmed.strip_prefix("+ "))
+    {
+        return Some((indent, false, rest));
+    }
     let digit_len = trimmed.bytes().take_while(|b| b.is_ascii_digit()).count();
     if digit_len == 0 {
         return None;
     }
-    trimmed[digit_len..].strip_prefix(". ")
+    let after = &trimmed[digit_len..];
+    let rest = after
+        .strip_prefix(". ")
+        .or_else(|| after.strip_prefix(") "))?;
+    Some((indent, true, rest))
 }
 
-fn parse_table_row(line: &str) -> Option<Vec<&str>> {
+/// Builds the list tree from flat `(indent, ordered, content)` items.
+/// Deeper indentation nests under the previous item; shallower indentation
+/// closes levels.
+fn build_list_tree(flat: Vec<(usize, bool, &str)>) -> ListTree {
+    let mut tree = ListTree {
+        nodes: Vec::new(),
+        roots: Vec::new(),
+    };
+    // Stack of (indent, node index) for the currently open path.
+    let mut stack: Vec<(usize, usize)> = Vec::new();
+    for (indent, ordered, content) in flat {
+        while stack.last().is_some_and(|(ind, _)| *ind >= indent) {
+            stack.pop();
+        }
+        let idx = tree.nodes.len();
+        tree.nodes.push(ListItemNode {
+            ordered,
+            content: content.to_string(),
+            children: Vec::new(),
+        });
+        match stack.last() {
+            Some(&(_, parent)) => tree.nodes[parent].children.push(idx),
+            None => tree.roots.push(idx),
+        }
+        stack.push((indent, idx));
+    }
+    tree
+}
+
+/// Renders one nesting level. Consecutive items sharing the same marker kind
+/// are grouped into a single `<ul>`/`<ol>`; a marker-kind change starts a new
+/// list at the same level.
+fn render_list_level(tree: &ListTree, idxs: &[usize]) -> String {
+    let mut out = String::new();
+    let mut run_start = 0;
+    while run_start < idxs.len() {
+        let ordered = tree.nodes[idxs[run_start]].ordered;
+        let mut run_end = run_start + 1;
+        while run_end < idxs.len() && tree.nodes[idxs[run_end]].ordered == ordered {
+            run_end += 1;
+        }
+        let tag = if ordered { "ol" } else { "ul" };
+        out.push_str(&format!("<{tag}>"));
+        for &idx in &idxs[run_start..run_end] {
+            let node = &tree.nodes[idx];
+            out.push_str("<li>");
+            out.push_str(&format_inline(&node.content));
+            if !node.children.is_empty() {
+                out.push_str(&render_list_level(tree, &node.children));
+            }
+            out.push_str("</li>");
+        }
+        out.push_str(&format!("</{tag}>"));
+        run_start = run_end;
+    }
+    out
+}
+
+/// Splits a table row on unescaped `|` separators. `\|` inside a cell stays
+/// part of the cell (decoded to a literal `|`).
+fn parse_table_row(line: &str) -> Option<Vec<String>> {
     if !line.contains('|') {
         return None;
     }
     let inner = line.strip_prefix('|').unwrap_or(line);
     let inner = inner.strip_suffix('|').unwrap_or(inner);
-    let cells: Vec<&str> = inner.split('|').map(str::trim).collect();
-    if cells.is_empty() {
-        None
-    } else {
-        Some(cells)
+    let mut cells: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut chars = inner.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' && chars.peek() == Some(&'|') {
+            chars.next();
+            current.push('|');
+        } else if ch == '|' {
+            cells.push(current.trim().to_string());
+            current.clear();
+        } else {
+            current.push(ch);
+        }
     }
+    cells.push(current.trim().to_string());
+    Some(cells)
 }
 
 fn is_table_separator(line: &str, expected_cols: usize) -> bool {
@@ -293,28 +417,34 @@ fn format_inline(text: &str) -> String {
 
         if let Some(after_bold) = rest.strip_prefix("**") {
             if let Some(end) = find_closing_marker(after_bold, "**") {
-                out.push_str("<strong>");
-                out.push_str(&format_inline(&after_bold[..end]));
-                out.push_str("</strong>");
-                i += 2 + end + 2;
-                continue;
+                let inner = &after_bold[..end];
+                if !inner.trim().is_empty() {
+                    out.push_str("<strong>");
+                    out.push_str(&format_inline(inner));
+                    out.push_str("</strong>");
+                    i += 2 + end + 2;
+                    continue;
+                }
             }
         }
 
         if let Some(after_del) = rest.strip_prefix("~~") {
             if let Some(end) = find_closing_marker(after_del, "~~") {
-                out.push_str("<del>");
-                out.push_str(&format_inline(&after_del[..end]));
-                out.push_str("</del>");
-                i += 2 + end + 2;
-                continue;
+                let inner = &after_del[..end];
+                if !inner.trim().is_empty() {
+                    out.push_str("<del>");
+                    out.push_str(&format_inline(inner));
+                    out.push_str("</del>");
+                    i += 2 + end + 2;
+                    continue;
+                }
             }
         }
 
         if let Some(after_star) = rest.strip_prefix('*') {
             if let Some(end) = find_closing_single_star(after_star) {
-                let inner = &after_star[..end];
-                if !inner.is_empty() && !inner.starts_with(' ') && !inner.ends_with(' ') {
+                let inner = after_star[..end].trim();
+                if !inner.is_empty() {
                     out.push_str("<em>");
                     out.push_str(&format_inline(inner));
                     out.push_str("</em>");
@@ -332,12 +462,24 @@ fn format_inline(text: &str) -> String {
     out
 }
 
+/// Parses `[label](url)` or `[label](<url with spaces>)`.
+/// Documented URL behavior: angle brackets `<...>` allow spaces in the URL;
+/// bare URLs are truncated at the first whitespace character.
 fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
     debug_assert!(s.starts_with('['));
     let close_bracket = s[1..].find("](")?;
     let label = &s[1..1 + close_bracket];
-    let url_start = 1 + close_bracket + 2;
-    let url_slice = &s[url_start..];
+    let url_start_raw = 1 + close_bracket + 2;
+    // Leading whitespace between `](` and the URL is skipped (it is not part
+    // of the URL, e.g. `[label](  https://example.com)`).
+    let raw_slice = &s[url_start_raw..];
+    let skipped = raw_slice.len() - raw_slice.trim_start().len();
+    let url_start = url_start_raw + skipped;
+    let url_slice = &raw_slice[skipped..];
+    if let Some(after_lt) = url_slice.strip_prefix('<') {
+        let end = after_lt.find('>')?;
+        return Some((label, &after_lt[..end], url_start + 1 + end + 1));
+    }
     let mut depth = 1usize;
     for (idx, ch) in url_slice.char_indices() {
         match ch {
@@ -349,6 +491,9 @@ fn parse_bracket_paren(s: &str) -> Option<(&str, &str, usize)> {
                 }
             }
             '\n' | '\r' => return None,
+            c if c.is_whitespace() => {
+                return Some((label, &url_slice[..idx], url_start + idx));
+            }
             _ => {}
         }
     }

@@ -2,7 +2,7 @@ use dioxus::prelude::{EventHandler, Key, Signal, WritableExt};
 
 use crate::a11y::ControlSize;
 
-use super::color_math::{format_color, hsl_to_rgba, parse_hex, parse_rgb, rgba_to_hex};
+use super::color_math::{format_color, hsl_to_rgba, parse_hex, parse_hsl, parse_rgb, rgba_to_hex};
 use super::types::{ColorFormat, Hsla, Rgba};
 
 /// Joins non-empty CSS class tokens with single spaces.
@@ -131,7 +131,7 @@ pub(crate) fn commit_formatted_color(
     commit_color_change(value, on_change, formatted);
 }
 
-/// Parses a hex or RGB text input and commits the formatted color if valid.
+/// Parses a hex, RGB, or HSL text input and commits the formatted color if valid.
 pub(crate) fn parse_and_commit_color(
     text: &str,
     value: &mut Signal<String>,
@@ -139,7 +139,10 @@ pub(crate) fn parse_and_commit_color(
     format: ColorFormat,
     with_alpha: bool,
 ) -> bool {
-    if let Some(parsed) = parse_hex(text).or_else(|| parse_rgb(text)) {
+    if let Some(parsed) = parse_hex(text)
+        .or_else(|| parse_rgb(text))
+        .or_else(|| parse_hsl(text))
+    {
         commit_formatted_color(value, on_change, &parsed, format, with_alpha);
         true
     } else {
