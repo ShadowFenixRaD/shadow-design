@@ -384,9 +384,7 @@ impl Mapping {
         let total_size = self.maps.len() + mapping.maps.len();
         for i in (0..mapping.maps.len()).rev() {
             let mirr = mapping.get_mirror(i);
-            let mirror_arg = mirr
-                .filter(|&m| m > i)
-                .map(|m| total_size - m - 1);
+            let mirror_arg = mirr.filter(|&m| m > i).map(|m| total_size - m - 1);
             self.append_map(mapping.maps[i].invert(), mirror_arg);
         }
     }
@@ -463,7 +461,7 @@ impl Mapping {
     /// returns its partner, in either position — pairs are pushed in
     /// `(appended_index, mirrored_index)` order by `set_mirror`).
     fn get_mirror(&self, n: usize) -> Option<usize> {
-        self.mirror.chunks_exact(2).find_map(|pair| {
+        self.mirror.as_chunks::<2>().0.iter().find_map(|pair| {
             if pair[0] == n {
                 Some(pair[1])
             } else if pair[1] == n {
@@ -633,37 +631,92 @@ mod tests {
 
     #[test]
     fn pm_assigns_the_correct_deleted_flags_when_deletions_happen_before() {
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 2)]), 2, ASSOC_BEFORE, "db");
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 2)]), 2, ASSOC_AFTER, "b");
-        test_del(&Mapping::from_maps(vec![StepMap::new(vec![[0, 2, 2]])]), 2, ASSOC_BEFORE, "db");
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 2)]),
+            2,
+            ASSOC_BEFORE,
+            "db",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 2)]),
+            2,
+            ASSOC_AFTER,
+            "b",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::new(vec![[0, 2, 2]])]),
+            2,
+            ASSOC_BEFORE,
+            "db",
+        );
         test_del(
             &Mapping::from_maps(vec![StepMap::delete(0, 1), StepMap::delete(0, 1)]),
             2,
             ASSOC_BEFORE,
             "db",
         );
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 1)]), 2, ASSOC_BEFORE, "");
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 1)]),
+            2,
+            ASSOC_BEFORE,
+            "",
+        );
     }
 
     #[test]
     fn pm_assigns_the_correct_deleted_flags_when_deletions_happen_after() {
-        test_del(&Mapping::from_maps(vec![StepMap::delete(2, 2)]), 2, ASSOC_BEFORE, "a");
-        test_del(&Mapping::from_maps(vec![StepMap::delete(2, 2)]), 2, ASSOC_AFTER, "da");
-        test_del(&Mapping::from_maps(vec![StepMap::new(vec![[2, 2, 2]])]), 2, ASSOC_AFTER, "da");
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(2, 2)]),
+            2,
+            ASSOC_BEFORE,
+            "a",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(2, 2)]),
+            2,
+            ASSOC_AFTER,
+            "da",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::new(vec![[2, 2, 2]])]),
+            2,
+            ASSOC_AFTER,
+            "da",
+        );
         test_del(
             &Mapping::from_maps(vec![StepMap::delete(2, 1), StepMap::delete(2, 1)]),
             2,
             ASSOC_AFTER,
             "da",
         );
-        test_del(&Mapping::from_maps(vec![StepMap::delete(3, 2)]), 2, ASSOC_BEFORE, "");
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(3, 2)]),
+            2,
+            ASSOC_BEFORE,
+            "",
+        );
     }
 
     #[test]
     fn pm_assigns_the_correct_deleted_flags_when_deletions_happen_across() {
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 4)]), 2, ASSOC_BEFORE, "dbax");
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 4)]), 2, ASSOC_AFTER, "dbax");
-        test_del(&Mapping::from_maps(vec![StepMap::delete(0, 4)]), 2, ASSOC_AFTER, "dbax");
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 4)]),
+            2,
+            ASSOC_BEFORE,
+            "dbax",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 4)]),
+            2,
+            ASSOC_AFTER,
+            "dbax",
+        );
+        test_del(
+            &Mapping::from_maps(vec![StepMap::delete(0, 4)]),
+            2,
+            ASSOC_AFTER,
+            "dbax",
+        );
         test_del(
             &Mapping::from_maps(vec![
                 StepMap::delete(0, 1),
@@ -780,6 +833,96 @@ mod tests {
         assert_eq!(inverted.map(6), 6);
         assert_eq!(inverted.map_assoc(3, ASSOC_BEFORE), 2);
         assert_eq!(inverted.invert(), map);
+    }
+
+    // ---- Integration with the #164 doc model's position basis ----
+
+    use crate::doc::{Block, Cell, Doc, Inline, List, ListItem, Row, Table};
+
+    #[test]
+    fn positions_map_through_a_table_cell_structure() {
+        let doc = Doc::from_blocks(vec![
+            Block::text("alpha"),
+            Block::Table(Table::new(vec![
+                Row::body_row(vec![Cell::text("one"), Cell::text("two")]),
+                Row::body_row(vec![Cell::text("three"), Cell::text("four")]),
+            ])),
+            Block::text("omega"),
+        ]);
+        let text = doc.text();
+        assert_eq!(text, "alpha\none | two\nthree | four\nomega");
+        // Top-level blocks: "alpha" at 0, the table at 6, "omega" at 29
+        // (the table projects to 22 chars: "one | two\nthree | four").
+        let offsets = doc.block_text_offsets();
+        assert_eq!(offsets, vec![0, 6, 29]);
+        let table_start = offsets[1];
+        let row2_start = table_start + "one | two\n".len(); // start of "three"
+
+        // Replace the first cell's text "one" with "1": every later
+        // position shifts by -2.
+        let mapping = Mapping::from_maps(vec![StepMap::replace(table_start, 3, 1)]);
+        let after = "alpha\n1 | two\nthree | four\nomega";
+        let mapped = mapping.map(row2_start);
+        assert_eq!(mapped, 14);
+        assert!(after[mapped..].starts_with("three"));
+        // A position inside the replaced cell is flagged as deleted-across.
+        let result = mapping.map_result(table_start + 1);
+        assert!(result.deleted_across());
+
+        // Chain a second edit: insert "XXX" at the cell start. Positions
+        // map through both maps in order.
+        let mapping = Mapping::from_maps(vec![
+            StepMap::replace(table_start, 3, 1),
+            StepMap::insert(table_start, 3),
+        ]);
+        let after = "alpha\nXXX1 | two\nthree | four\nomega";
+        let mapped = mapping.map(row2_start);
+        assert_eq!(mapped, 17);
+        assert!(after[mapped..].starts_with("three"));
+        assert_eq!(mapping.map(text.len() - "omega".len()), 30);
+        assert!(after[30..].starts_with("omega"));
+    }
+
+    #[test]
+    fn positions_map_through_nested_quotes_and_lists() {
+        let doc = Doc::from_blocks(vec![
+            Block::quote(vec![Block::text("q1"), Block::text("q2")]),
+            Block::List(List::bullet(vec![
+                ListItem::text("a"),
+                ListItem::text("bb"),
+            ])),
+            Block::text("tail"),
+            Block::paragraph(vec![Inline::text("end")]),
+        ]);
+        let text = doc.text();
+        assert_eq!(text, "q1\nq2\na\nbb\ntail\nend");
+        // Quote "q1\nq2" at 0, list "a\nbb" at 6, "tail" at 11, "end" at 16.
+        let offsets = doc.block_text_offsets();
+        assert_eq!(offsets, vec![0, 6, 11, 16]);
+        let a_start = offsets[1];
+        let tail_start = offsets[2];
+
+        // Delete "\nq2\n" (offsets 2..6: the second quote block plus both
+        // separator newlines): later blocks shift by -4.
+        let mapping = Mapping::from_maps(vec![StepMap::replace(2, 4, 0)]);
+        let after = "q1a\nbb\ntail\nend";
+        assert_eq!(mapping.map(a_start), 2);
+        assert!(after[mapping.map(a_start)..].starts_with("a"));
+        assert_eq!(mapping.map(tail_start), 7);
+        assert!(after[7..].starts_with("tail"));
+        assert!(!mapping.map_result(a_start).deleted());
+
+        // Compose with an insertion at the quote boundary: "q1XXXa...".
+        let mapping = Mapping::from_maps(vec![StepMap::replace(2, 4, 0), StepMap::insert(2, 3)]);
+        let after = "q1XXXa\nbb\ntail\nend";
+        assert_eq!(mapping.map(a_start), 5);
+        assert!(after[5..].starts_with("a"));
+        assert_eq!(mapping.map(tail_start), 10);
+        assert!(after[10..].starts_with("tail"));
+        // The caret right after "q1" (position 2, assoc after) moves with
+        // the inserted content.
+        assert_eq!(mapping.map_assoc(2, ASSOC_AFTER), 5);
+        assert_eq!(mapping.map_assoc(2, ASSOC_BEFORE), 2);
     }
 
     #[test]

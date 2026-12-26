@@ -39,7 +39,9 @@
 //!   document-order iteration over every block, recursing into quotes, list
 //!   items and table cells.
 //! - Text offsets (input rules, Fase 5): [`Doc::text`] and the per-node
-//!   `to_text` projections define a documented plain-text view.
+//!   `to_text` projections define a documented plain-text view; positional
+//!   mapping (Fase 2b, #165) uses [`Doc::block_text_offsets`] as its offset
+//!   basis.
 //!
 //! # Invariants by construction (issue #164 acceptance)
 //!
@@ -134,6 +136,22 @@ impl Doc {
         let mut out = String::new();
         block::append_blocks_text(&self.blocks, &mut out);
         out
+    }
+
+    /// Byte offsets of each top-level block within the [`Doc::text`]
+    /// projection (the plain-text position basis used by the position
+    /// mapping layer, #165). Blocks are joined with a single `\n` in
+    /// [`Doc::text`], so the offsets are the cumulative block text lengths
+    /// plus one separator byte per preceding block.
+    #[must_use]
+    pub fn block_text_offsets(&self) -> Vec<usize> {
+        let mut offsets = Vec::with_capacity(self.blocks.len());
+        let mut pos = 0usize;
+        for block in &self.blocks {
+            offsets.push(pos);
+            pos += block.to_text().len() + 1;
+        }
+        offsets
     }
 }
 
@@ -264,6 +282,26 @@ mod tests {
         let mut count = 0;
         doc.visit_blocks(&mut |_| count += 1);
         assert_eq!(count, 4);
+    }
+
+    #[test]
+    fn block_text_offsets_match_the_text_projection() {
+        let doc = sample_doc();
+        let text = doc.text();
+        let offsets = doc.block_text_offsets();
+        assert_eq!(offsets.len(), doc.blocks().len());
+        // Each offset indexes the block's own plain text in the projection
+        // (blocks are joined with a single newline).
+        let mut starts = offsets.iter().copied();
+        for block in doc.blocks() {
+            let start = starts.next().unwrap();
+            let block_text = block.to_text();
+            assert!(
+                text[start..].starts_with(&block_text),
+                "block text not found at its computed offset"
+            );
+        }
+        assert_eq!(starts.next(), None);
     }
 
     #[test]
