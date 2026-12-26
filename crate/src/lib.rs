@@ -400,7 +400,18 @@ pub mod code_highlight;
 #[cfg(feature = "chart_core")]
 pub mod chart;
 #[cfg(feature = "rich_text")]
-pub mod rich_text;
+pub mod rich_text {
+    //! Re-export shim for the extracted `shadow-richtext` crate (issue #163).
+    //!
+    //! Keeps `shadow_design::rich_text::*` source-compatible with the old
+    //! in-crate module. The surface is enumerated explicitly (rather than a
+    //! blanket `pub use shadow_richtext::*`) so the shim stays exactly at the
+    //! historical public API and does not leak extraction-internal items.
+    pub use shadow_richtext::{
+        html_to_markdown, markdown_to_html, sanitize_url, RichTextCommand, RichTextControl,
+        RichTextControlsGroup, RichTextEditor, RichTextMode, RichTextToolbar,
+    };
+}
 #[cfg(feature = "document_card")]
 pub mod document_card;
 #[cfg(feature = "masonry")]

@@ -183,6 +183,28 @@ impl Locale {
     }
 }
 
+/// Bridges the editor-facing subset of [`Locale`] into the extracted
+/// `shadow-richtext` crate (issue #163), which cannot depend on shadow-design
+/// and therefore reads `shadow_richtext::RteLocale` from Dioxus context.
+#[cfg(feature = "rich_text")]
+impl From<&Locale> for shadow_richtext::RteLocale {
+    fn from(locale: &Locale) -> Self {
+        Self {
+            rte_placeholder: locale.rte_placeholder.clone(),
+            rte_mode_visual: locale.rte_mode_visual.clone(),
+            rte_mode_markdown: locale.rte_mode_markdown.clone(),
+            rte_mode_split: locale.rte_mode_split.clone(),
+            rte_link_prompt: locale.rte_link_prompt.clone(),
+            rte_image_prompt: locale.rte_image_prompt.clone(),
+            rte_table_header_1: locale.rte_table_header_1.clone(),
+            rte_table_header_2: locale.rte_table_header_2.clone(),
+            rte_table_cell_1: locale.rte_table_cell_1.clone(),
+            rte_table_cell_2: locale.rte_table_cell_2.clone(),
+            rte_editor_label: locale.rte_editor_label.clone(),
+        }
+    }
+}
+
 /// Provides a global [`Locale`] configuration to the Dioxus component tree.
 #[component]
 pub fn LocaleProvider(
@@ -192,6 +214,22 @@ pub fn LocaleProvider(
     let owned = use_signal(Locale::default);
     let active = locale.unwrap_or(owned);
     use_context_provider(|| active);
+    #[cfg(feature = "rich_text")]
+    {
+        // Bridge the central locale into the extracted `shadow-richtext` crate
+        // (issue #163). The editor reads `Signal<shadow_richtext::RteLocale>`
+        // from context; the effect keeps the bridge in sync so localized RTE
+        // strings update on locale changes exactly as when the editor read the
+        // central `Locale` directly. `peek()` in the initializer avoids
+        // subscribing the provider itself (its previous behavior).
+        let mut rte_locale =
+            use_signal(move || shadow_richtext::RteLocale::from(&*active.peek()));
+        use_effect(move || {
+            let snapshot = active.read();
+            rte_locale.set(shadow_richtext::RteLocale::from(&*snapshot));
+        });
+        use_context_provider(|| rte_locale);
+    }
     rsx! { {children} }
 }
 

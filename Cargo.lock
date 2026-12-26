@@ -4978,6 +4978,7 @@ dependencies = [
  "serde",
  "serde_json",
  "shadow-icons",
+ "shadow-richtext",
  "tokio",
 ]
 
@@ -4990,6 +4991,16 @@ dependencies = [
  "dioxus-icons",
  "dioxus-icons-phosphor",
  "icons",
+]
+
+[[package]]
+name = "shadow-richtext"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "gloo-timers 0.4.1",
+ "shadow-icons",
+ "tokio",
 ]
 
 [[package]]

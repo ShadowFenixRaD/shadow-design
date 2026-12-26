@@ -1,11 +1,18 @@
 //! Rich text editor (`RichTextEditor`) with WYSIWYG, Markdown, and Split modes.
+//!
+//! Extracted from `shadow-design` into the standalone `shadow-richtext`
+//! crate (issue #163, Fase 1). The `shadow_design::rich_text` module is now a
+//! re-export shim over this crate, so `shadow_design::rich_text::*` keeps the
+//! exact same public surface as before the extraction.
 
 pub(crate) mod editor;
 pub(crate) mod html;
 pub(crate) mod logic;
+pub(crate) mod locale;
 pub(crate) mod markdown;
 pub(crate) mod toolbar;
 pub(crate) mod types;
+pub(crate) mod util;
 
 pub use editor::*;
 pub use html::html_to_markdown;
@@ -13,6 +20,12 @@ pub use logic::sanitize_url;
 pub use markdown::markdown_to_html;
 pub use toolbar::*;
 pub use types::{RichTextCommand, RichTextMode};
+
+// Editor locale bridge consumed by shadow-design's `LocaleProvider` (see
+// `locale` module docs). Deliberately NOT part of the historical
+// `shadow_design::rich_text` public surface, which the shim re-exports
+// explicitly item by item.
+pub use locale::RteLocale;
 
 #[cfg(test)]
 mod tests {

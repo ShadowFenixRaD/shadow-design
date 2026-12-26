@@ -1,0 +1,32 @@
+[package]
+name = "shadow-richtext"
+version = "0.1.0"
+edition = "2021"
+authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
+description = "Rich text editor (WYSIWYG, Markdown and Split modes) extracted from shadow-design"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+repository = "https://source.shadowfenix.net/development/shadow-design"
+keywords = ["dioxus", "richtext", "editor", "wysiwyg", "markdown"]
+categories = ["gui", "wasm", "web-programming"]
+include = [
+    "src/**/*",
+    "tests/**/*",
+    "README.md",
+    "Cargo.toml",
+    "LICENSE*",
+]
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib"] }
+shadow-icons = { path = "../icons", version = "0.1.0" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-timers = { version = "0.4", features = ["futures"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1", features = ["time", "rt"] }
+
+[lints.clippy]
+must_use_candidate = "warn"
+return_self_not_must_use = "warn"

@@ -1,6 +1,6 @@
 use shadow_icons::IconKind;
 
-use crate::locale::Locale;
+use crate::locale::RteLocale;
 
 /// Viewing and editing mode for [`RichTextEditor`](super::RichTextEditor).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -93,7 +93,7 @@ impl RichTextCommand {
         self.apply_to_text_with_table(text, "Header 1", "Header 2", "Cell 1", "Cell 2")
     }
 
-    pub(crate) fn apply_to_text_with_locale(&self, text: &str, locale: &Locale) -> String {
+    pub(crate) fn apply_to_text_with_locale(&self, text: &str, locale: &RteLocale) -> String {
         self.apply_to_text_with_table(
             text,
             &locale.rte_table_header_1,

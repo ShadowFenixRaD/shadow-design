@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use crate::locale::use_locale;
+use crate::locale::use_rte_locale;
 
 use super::html::html_to_markdown;
 use super::logic::{
@@ -47,19 +47,13 @@ pub fn RichTextEditor(
     // ordering insurance.
     let dom_generation = use_signal(|| Arc::new(AtomicU64::new(0)));
 
-    let locale = use_locale();
+    let locale = use_rte_locale();
     let effective_placeholder = placeholder.unwrap_or_else(|| locale.rte_placeholder.clone());
     let h_style = min_height.unwrap_or_else(|| "240px".to_string());
-    let editor_id = crate::a11y::use_unique_id("rte", None);
+    let editor_id = crate::util::use_unique_id("rte", None);
     let md_id = format!("{editor_id}-md");
 
-    let resolved = crate::util::resolve_component_theme(
-        "rich_text",
-        crate::a11y::ControlSize::Md,
-        None,
-        &class,
-        "",
-    );
+    let resolved = crate::util::resolve_component_theme("rich_text", None, &class, "");
     let root_cls = rte_root_class(
         &resolved.base_override,
         &resolved.radius_class,

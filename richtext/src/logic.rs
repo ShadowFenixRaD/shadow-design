@@ -1,4 +1,4 @@
-use crate::locale::Locale;
+use crate::locale::RteLocale;
 
 use super::types::{RichTextCommand, RichTextMode};
 
@@ -112,7 +112,7 @@ pub(crate) fn compute_markdown_command_edit(
     before: &str,
     selected: &str,
     after: &str,
-    locale: &Locale,
+    locale: &RteLocale,
 ) -> (String, usize, usize) {
     let replacement = cmd.apply_to_text_with_locale(selected, locale);
     let new_md = format!("{before}{replacement}{after}");
@@ -132,7 +132,7 @@ pub(crate) fn compute_markdown_command_edit(
 pub(crate) fn build_wysiwyg_command_args(
     cmd: &RichTextCommand,
     el_id: String,
-    locale: &Locale,
+    locale: &RteLocale,
 ) -> [String; 6] {
     let cmd_kind = cmd.js_command_kind().to_string();
     match cmd {

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use shadow_icons::Icon;
 
-use crate::locale::Locale;
+use crate::locale::RteLocale;
 
 use super::logic::{rte_control_class, rte_mode_btn_class, rte_toolbar_class};
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
@@ -67,7 +67,7 @@ pub(crate) fn DefaultRichTextToolbar(
     editable: bool,
     formats: ActiveFormats,
     mode: RichTextMode,
-    locale: Locale,
+    locale: RteLocale,
     on_command: EventHandler<RichTextCommand>,
     on_mode_change: EventHandler<RichTextMode>,
 ) -> Element {
