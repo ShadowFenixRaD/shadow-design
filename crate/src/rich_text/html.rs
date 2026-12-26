@@ -194,6 +194,59 @@ pub fn html_to_markdown(html: &str) -> String {
     blocks.join("\n").trim_matches('\n').to_string()
 }
 
+/// Escapes Markdown-significant characters in a plain text node so that
+/// re-parsing the serialized markdown reproduces the original text
+/// (WYSIWYG -> Markdown -> WYSIWYG round trips stay faithful).
+///
+/// Unconditionally escaped: `\`, backtick, `*`, `_`, `|`, `~`, `[`, `]`.
+/// Line-start only: `#`, `>`, leading `-`/`+`, and ordered-list markers
+/// `N. ` / `N) ` (the separator character is escaped there).
+fn escape_md_text(text: &str) -> String {
+    text.split('\n')
+        .map(escape_md_line)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn escape_md_line(line: &str) -> String {
+    let bytes = line.as_bytes();
+    let mut out = String::with_capacity(line.len());
+    let mut i = 0;
+
+    // Escape a leading ordered-list marker `N. ` / `N) ` by escaping its
+    // separator, so `1. x` does not re-parse as a list item.
+    if bytes.first().is_some_and(u8::is_ascii_digit) {
+        let digits = bytes.iter().take_while(|b| b.is_ascii_digit()).count();
+        if let Some(&sep) = bytes.get(digits) {
+            let after_sep = bytes.get(digits + 1);
+            if (sep == b'.' || sep == b')')
+                && after_sep.is_none_or(|&b| b == b' ' || b == b'\t')
+            {
+                out.push_str(&line[..digits]);
+                out.push('\\');
+                out.push(sep as char);
+                i = digits + 1;
+            }
+        }
+    }
+
+    for ch in line[i..].chars() {
+        match ch {
+            '\\' | '`' | '*' | '_' | '|' | '~' | '[' | ']' => {
+                out.push('\\');
+                out.push(ch);
+            }
+            // Characters that are only special at the start of a line.
+            '-' | '+' | '#' | '>' if out.is_empty() => {
+                out.push('\\');
+                out.push(ch);
+            }
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
 fn is_block_tag(tag: &str) -> bool {
     matches!(
         tag,
@@ -238,7 +291,8 @@ fn nodes_to_blocks(nodes: &[HtmlNode], blocks: &mut Vec<String>) {
                 if t.trim().is_empty() && inline_buf.is_empty() {
                     continue;
                 }
-                inline_buf.push_str(&t.replace(['\u{00A0}', '\n'], " "));
+                let cleaned = t.replace(['\u{00A0}', '\n'], " ");
+                inline_buf.push_str(&escape_md_text(&cleaned));
             }
             HtmlNode::Element {
                 tag,
@@ -465,10 +519,11 @@ fn collect_tr_recursive(nodes: &[HtmlNode], rows: &mut Vec<Vec<String>>) {
                             if ctag != "th" && ctag != "td" {
                                 continue;
                             }
+                            // `|` is already escaped inside `nodes_to_inline`
+                            // (text-node escaping), so no extra pass here.
                             let content = nodes_to_inline(cchildren)
                                 .trim()
-                                .replace('\n', " ")
-                                .replace('|', "\\|");
+                                .replace('\n', " ");
                             let colspan = span_attr(cell, "colspan");
                             let rowspan = span_attr(cell, "rowspan");
                             while matches!(row.get(col), Some(Some(_))) {
@@ -509,7 +564,9 @@ fn nodes_to_inline(nodes: &[HtmlNode]) -> String {
     let mut out = String::new();
     for node in nodes {
         match node {
-            HtmlNode::Text(t) => out.push_str(&t.replace(['\u{00A0}', '\n'], " ")),
+            HtmlNode::Text(t) => {
+                out.push_str(&escape_md_text(&t.replace(['\u{00A0}', '\n'], " ")))
+            }
             HtmlNode::Element {
                 tag,
                 attrs,

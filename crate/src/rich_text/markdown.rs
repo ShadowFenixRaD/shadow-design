@@ -352,6 +352,17 @@ fn format_inline(text: &str) -> String {
     while i < text.len() {
         let rest = &text[i..];
 
+        // Backslash escapes: `\X` for Markdown-punctuation `X` renders the
+        // character literally (these escapes are produced by `html_to_markdown`
+        // so WYSIWYG text survives a round trip).
+        if let Some(after_bs) = rest.strip_prefix('\\') {
+            if let Some(escaped) = after_bs.chars().next().filter(|c| is_md_escapable(*c)) {
+                push_html_escaped_char(&mut out, escaped);
+                i += 1 + escaped.len_utf8();
+                continue;
+            }
+        }
+
         if let Some(after_tick) = rest.strip_prefix('`') {
             if let Some(end) = after_tick.find('`') {
                 out.push_str("<code>");
@@ -540,6 +551,15 @@ fn find_closing_single_star(s: &str) -> Option<usize> {
         i += ch.len_utf8();
     }
     None
+}
+
+/// The Markdown-punctuation characters that `html_to_markdown` escapes with
+/// a backslash; `format_inline` decodes them back to literal characters.
+fn is_md_escapable(ch: char) -> bool {
+    matches!(
+        ch,
+        '\\' | '`' | '*' | '_' | '|' | '~' | '[' | ']' | '#' | '>' | '-' | '+' | '.' | ')'
+    )
 }
 
 fn push_html_escaped_char(out: &mut String, ch: char) {
