@@ -5,13 +5,12 @@ use dioxus::prelude::*;
 
 use crate::locale::use_rte_locale;
 
-use super::html::html_to_markdown;
 use super::logic::{
     build_wysiwyg_command_args, compute_markdown_command_edit, rte_body_class, rte_root_class,
     wysiwyg_exec_script, wysiwyg_query_formats_script, wysiwyg_read_state_script,
     JS_READ_SELECTION_SCRIPT, JS_SYNC_HTML_SCRIPT, JS_WRITE_SELECTION_SCRIPT,
 };
-use super::markdown::markdown_to_html;
+use crate::{html_to_markdown, markdown_to_html};
 use super::toolbar::DefaultRichTextToolbar;
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
 
