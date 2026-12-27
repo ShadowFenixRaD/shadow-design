@@ -39,11 +39,41 @@
 /// or dropped with its content (see [`DROPPED_ELEMENTS`]).
 pub const ALLOWED_ELEMENTS: &[&str] = &[
     // Inline / phrasing content.
-    "a", "b", "br", "code", "del", "em", "i", "img", "ins", "mark", "s", "strike", "strong", "u",
+    "a",
+    "b",
+    "br",
+    "code",
+    "del",
+    "em",
+    "i",
+    "img",
+    "ins",
+    "mark",
+    "s",
+    "strike",
+    "strong",
+    "u",
     // Block content.
-    "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ol", "p", "pre", "ul",
+    "blockquote",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "ul",
     // Tables.
-    "table", "tbody", "td", "tfoot", "th", "thead", "tr",
+    "table",
+    "tbody",
+    "td",
+    "tfoot",
+    "th",
+    "thead",
+    "tr",
 ];
 
 /// Elements removed **together with their subtree** (their text content is
@@ -54,33 +84,9 @@ pub const ALLOWED_ELEMENTS: &[&str] = &[
 /// and are interactive attack surface (`iframe`, `object`, `embed`, `form`,
 /// `input`, …); `svg`/`math` carry their own scripting semantics.
 pub const DROPPED_ELEMENTS: &[&str] = &[
-    "applet",
-    "audio",
-    "base",
-    "canvas",
-    "embed",
-    "form",
-    "frame",
-    "frameset",
-    "head",
-    "iframe",
-    "input",
-    "link",
-    "math",
-    "meta",
-    "noscript",
-    "object",
-    "param",
-    "script",
-    "select",
-    "source",
-    "style",
-    "svg",
-    "template",
-    "textarea",
-    "title",
-    "track",
-    "video",
+    "applet", "audio", "base", "canvas", "embed", "form", "frame", "frameset", "head", "iframe",
+    "input", "link", "math", "meta", "noscript", "object", "param", "script", "select", "source",
+    "style", "svg", "template", "textarea", "title", "track", "video",
 ];
 
 /// The attributes an allowed element may carry into the document model.
@@ -92,6 +98,7 @@ pub const DROPPED_ELEMENTS: &[&str] = &[
 /// never carry them into a [`Doc`](crate::doc::Doc).
 ///
 /// [`Doc`]: crate::doc::Doc
+#[must_use]
 pub fn allowed_attrs(tag: &str) -> &'static [&'static str] {
     match tag {
         "a" => &["href"],
@@ -218,14 +225,29 @@ mod tests {
             assert_eq!(normalize_url(url), url, "must pass: {url:?}");
         }
         // Trimming applies, the interior is untouched.
-        assert_eq!(normalize_url("  https://example.com  "), "https://example.com");
+        assert_eq!(
+            normalize_url("  https://example.com  "),
+            "https://example.com"
+        );
     }
 
     // --- Allowlist policy ---
 
     #[test]
     fn allowed_elements_cover_the_document_model() {
-        for tag in ["p", "h1", "h6", "blockquote", "pre", "ul", "ol", "li", "a", "img", "br"] {
+        for tag in [
+            "p",
+            "h1",
+            "h6",
+            "blockquote",
+            "pre",
+            "ul",
+            "ol",
+            "li",
+            "a",
+            "img",
+            "br",
+        ] {
             assert!(ALLOWED_ELEMENTS.contains(&tag), "missing: {tag}");
         }
         for tag in ["table", "thead", "tbody", "tfoot", "tr", "td", "th"] {
@@ -235,7 +257,9 @@ mod tests {
 
     #[test]
     fn dangerous_elements_are_dropped_with_content() {
-        for tag in ["script", "style", "iframe", "object", "embed", "form", "input", "svg"] {
+        for tag in [
+            "script", "style", "iframe", "object", "embed", "form", "input", "svg",
+        ] {
             assert!(DROPPED_ELEMENTS.contains(&tag), "must drop: {tag}");
             assert!(
                 !ALLOWED_ELEMENTS.contains(&tag),

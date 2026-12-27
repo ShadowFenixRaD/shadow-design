@@ -341,10 +341,7 @@ fn test_heading_without_space_after_hashes() {
     // `##Foo` is literal text, not a heading. The old hand-rolled parser
     // accepted it; issue #167 follows the spec.
     let html = markdown_to_html("##Foo");
-    assert!(
-        !html.contains("<h2"),
-        "##Foo must not be a heading: {html}"
-    );
+    assert!(!html.contains("<h2"), "##Foo must not be a heading: {html}");
     assert!(
         html.contains("##Foo"),
         "##Foo content must remain visible: {html}"
@@ -394,7 +391,9 @@ fn test_blockquote_without_space_and_nested_blockquotes() {
 fn test_nested_lists_and_alternate_markers() {
     let nested = markdown_to_html("- top\n  - sub\n- top2");
     assert!(
-        nested.contains("<ul><li><p>top</p><ul><li><p>sub</p></li></ul></li><li><p>top2</p></li></ul>"),
+        nested.contains(
+            "<ul><li><p>top</p><ul><li><p>sub</p></li></ul></li><li><p>top2</p></li></ul>"
+        ),
         "nested list must use real indentation, not trimmed lines: {nested}"
     );
 
@@ -412,7 +411,9 @@ fn test_nested_lists_and_alternate_markers() {
 
     let mixed_deep = markdown_to_html("1. first\n   1. inner\n2. second");
     assert!(
-        mixed_deep.contains("<ol><li><p>first</p><ol><li><p>inner</p></li></ol></li><li><p>second</p></li></ol>"),
+        mixed_deep.contains(
+            "<ol><li><p>first</p><ol><li><p>inner</p></li></ol></li><li><p>second</p></li></ol>"
+        ),
         "nested ordered list must work: {mixed_deep}"
     );
 }
@@ -587,7 +588,10 @@ fn test_html_table_colspan_rowspan_semantics() {
         rowspan_md.contains("| C |"),
         "rowspan continuation row keeps its content: {rowspan_md}"
     );
-    assert!(!rowspan_md.contains("| A | C |"), "no repetition: {rowspan_md}");
+    assert!(
+        !rowspan_md.contains("| A | C |"),
+        "no repetition: {rowspan_md}"
+    );
 }
 
 // --- Regression tests for issues #147-#157 (2026-12-26 audit batch) ---
@@ -605,7 +609,10 @@ fn test_wide_body_rows_keep_every_cell() {
         3,
         "every body cell must be emitted: {html}"
     );
-    assert!(html.contains("<td><p>3</p></td>"), "third cell content: {html}");
+    assert!(
+        html.contains("<td><p>3</p></td>"),
+        "third cell content: {html}"
+    );
 }
 
 #[test]
@@ -687,7 +694,10 @@ fn test_triple_star_bold_italic_emphasis() {
         nested.contains("<strong>") && nested.contains("<em>italic</em>"),
         "nested emphasis inside bold must parse: {nested}"
     );
-    assert!(nested.contains(" rest"), "trailing text must survive: {nested}");
+    assert!(
+        nested.contains(" rest"),
+        "trailing text must survive: {nested}"
+    );
     // pulldown's delimiter matching consumes the inner single-star runs
     // of `***a *b* c***` without re-emitting them as nested emphasis (a
     // known divergence from other CommonMark implementations); the mark
@@ -728,7 +738,10 @@ fn test_nested_table_serializes_as_escaped_text_in_cell() {
         "<table><tr><td><table><tr><td>a</td><td>b</td></tr>\n<tr><td>c</td><td>d</td></tr></table></td></tr></table>",
     );
     for content in ["a", "b", "c", "d"] {
-        assert!(md.contains(content), "nested content {content:?} must survive: {md}");
+        assert!(
+            md.contains(content),
+            "nested content {content:?} must survive: {md}"
+        );
     }
     // The form is a fixed point through HTML.
     let html1 = markdown_to_html(&md);
@@ -765,7 +778,10 @@ fn test_br_inside_list_item_stays_one_entry() {
         "<br> must not break the list item into two lines"
     );
     let html = markdown_to_html(&md);
-    assert!(html.contains("<br>"), "br must render inside the item: {html}");
+    assert!(
+        html.contains("<br>"),
+        "br must render inside the item: {html}"
+    );
     assert_eq!(
         html.matches("<li>").count(),
         1,
@@ -860,9 +876,15 @@ fn test_surplus_closer_star_stays_outside_strong() {
     );
     // HTML -> MD -> HTML keeps the content and is a stable fixed point.
     let md = html_to_markdown("<strong>bold</strong>*");
-    assert!(md.contains("bold") && md.contains("*"), "content survives: {md}");
+    assert!(
+        md.contains("bold") && md.contains("*"),
+        "content survives: {md}"
+    );
     let html1 = markdown_to_html(&md);
-    assert!(html1.contains("bold") && html1.contains("*"), "content survives: {html1}");
+    assert!(
+        html1.contains("bold") && html1.contains("*"),
+        "content survives: {html1}"
+    );
     let md2 = html_to_markdown(&html1);
     assert_eq!(md2, md, "round trip must be stable: {md2}");
     assert_eq!(markdown_to_html(&md2), html1);

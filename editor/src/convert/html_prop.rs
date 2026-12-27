@@ -57,7 +57,10 @@ fn marks_strategy() -> impl Strategy<Value = Marks> {
 }
 
 fn text_run() -> BoxedStrategy<Inline> {
-    (prop::sample::select(text_pool()), prop::option::of(marks_strategy()))
+    (
+        prop::sample::select(text_pool()),
+        prop::option::of(marks_strategy()),
+    )
         .prop_map(|(text, marks)| match marks {
             Some(marks) => Inline::marked(text, marks),
             None => Inline::text(text),
@@ -132,7 +135,7 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
         prop::option::of(prop::sample::select(vec!["rust", "js", "c++"])),
         prop::sample::select(code_pool().to_vec()),
     )
-        .prop_map(|(lang, text)| Block::code_block(lang.as_deref(), text))
+        .prop_map(|(lang, text)| Block::code_block(lang, text))
         .boxed();
     if depth == 0 {
         return prop_oneof![leaf, para, code].boxed();
@@ -182,7 +185,9 @@ fn cell_blocks(depth: u8) -> BoxedStrategy<Vec<Block>> {
         // Empty cell.
         Just(vec![]).boxed(),
         // Single paragraph (the common shape).
-        inline_run().prop_map(|inlines| vec![Block::paragraph(inlines)]).boxed(),
+        inline_run()
+            .prop_map(|inlines| vec![Block::paragraph(inlines)])
+            .boxed(),
         // Multiple paragraphs (list-like cell content).
         prop::collection::vec(inline_run(), 1..2)
             .prop_map(|runs| runs.into_iter().map(Block::paragraph).collect())
@@ -197,18 +202,14 @@ fn cell_blocks(depth: u8) -> BoxedStrategy<Vec<Block>> {
 }
 
 fn cell_strategy(depth: u8) -> impl Strategy<Value = Cell> {
-    (
-        cell_blocks(depth),
-        1u16..4,
-        1u16..3,
-        0u8..2,
-    )
-        .prop_map(|(blocks, colspan, rowspan, header)| Cell {
+    (cell_blocks(depth), 1u16..4, 1u16..3, 0u8..2).prop_map(|(blocks, colspan, rowspan, header)| {
+        Cell {
             blocks,
             colspan,
             rowspan,
             header: header == 0,
-        })
+        }
+    })
 }
 
 fn table_strategy(depth: u8) -> BoxedStrategy<Table> {

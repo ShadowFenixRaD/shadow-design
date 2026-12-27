@@ -146,9 +146,7 @@ fn escape_line_start(line: &str) -> String {
     // both would destroy content, so disable them by escaping the first
     // character. (pulldown-cmark accepts even one or two dashes as a
     // setext underline, so every all-dash/all-equals line is dangerous.)
-    let uniform = |target: char| {
-        !line.is_empty() && line.chars().all(|c| c == target)
-    };
+    let uniform = |target: char| !line.is_empty() && line.chars().all(|c| c == target);
     if is_thematic_break(line) || uniform('-') || uniform('=') {
         return format!("\\{line}");
     }
@@ -705,9 +703,13 @@ fn coalesce_runs(inlines: &[Inline]) -> Vec<Inline> {
     result
 }
 
-/// Word character for the CommonMark flanking rules: alphanumeric or `_`.
+/// Word character for the CommonMark flanking rules: alphanumeric only.
+/// `_` is ASCII *punctuation* per the spec, so a delimiter run next to a
+/// (possibly escaped) `_` must fall back to HTML tags — treating it as a
+/// word char let runs like `**\_\_d\_\_**a` emit, which re-parses as
+/// literal text when followed by alphanumerics (found by the proptest).
 fn is_word_char(c: char) -> bool {
-    c.is_alphanumeric() || c == '_'
+    c.is_alphanumeric()
 }
 
 /// The first character the *next* inline will emit in the output line.

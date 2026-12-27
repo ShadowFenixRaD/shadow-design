@@ -43,7 +43,9 @@ fn inline_constructs_round_trip() {
 
 #[test]
 fn block_constructs_round_trip() {
-    assert_html_roundtrip_stable("<blockquote><p>q1</p><blockquote><p>q2</p></blockquote></blockquote>");
+    assert_html_roundtrip_stable(
+        "<blockquote><p>q1</p><blockquote><p>q2</p></blockquote></blockquote>",
+    );
     assert_html_roundtrip_stable("<pre><code class=\"language-rust\">fn main() {}</code></pre>");
     assert_html_roundtrip_stable("<ul><li>a</li><li>b<ul><li>inner</li></ul></li></ul>");
     assert_html_roundtrip_stable("<ol start=\"3\"><li>x</li><li>y</li></ol>");
@@ -75,7 +77,10 @@ fn bypass_table_javascript_scheme_neutralized() {
     ] {
         let doc = html_to_doc(&format!("<p><a href=\"{href}\">click</a></p>"));
         let html = doc_to_html(&doc);
-        assert!(!html.to_lowercase().contains("javascript"), "{href:?} leaked: {html}");
+        assert!(
+            !html.to_lowercase().contains("javascript"),
+            "{href:?} leaked: {html}"
+        );
         assert!(html.contains("click"), "content must survive: {html}");
     }
 }
@@ -147,14 +152,20 @@ fn audit_l2_pasted_list_with_br_keeps_item_structure() {
     let doc = html_to_doc("<ul><li>a<br>b</li><li>c</li></ul>");
     let list = doc.blocks()[0].as_list().expect("list");
     assert_eq!(list.item_list_items().count(), 2);
-    assert!(list.item_list_items().next().expect("item")
+    assert!(list
+        .item_list_items()
+        .next()
+        .expect("item")
         .to_text()
         .contains('\n'));
     // The markdown export keeps the hard break inside the item as an
     // escaped line break (L2's fix shape): `b` stays part of the item.
     let md = doc_to_markdown(&doc);
     assert!(md.contains("- a\\\n  b"), "{md}");
-    assert!(!md.lines().nth(1).expect("second line").starts_with('b'), "{md}");
+    assert!(
+        !md.lines().nth(1).expect("second line").starts_with('b'),
+        "{md}"
+    );
 }
 
 #[test]
@@ -198,7 +209,7 @@ fn audit_l10_headerless_table_gains_no_phantom_header() {
 fn markdown_to_html_chain_is_stable() {
     // markdown → doc → html → doc → markdown must be a fixed point after
     // the first pass (the two Fase-3 pipelines composed).
-    let mut inputs = [
+    let inputs = [
         "# Title\n\nText with **bold** and `code`.\n",
         "- a\n- b\n\n> quote\n",
         "```rust\nfn main() {}\n```\n",
@@ -211,7 +222,10 @@ fn markdown_to_html_chain_is_stable() {
         let doc2 = html_to_doc(&html1);
         let md2 = doc_to_markdown(&doc2);
         let md1 = doc_to_markdown(&doc1);
-        assert_eq!(md1, md2, "markdown not stable through the HTML chain:\n{md}\nhtml:\n{html1}");
+        assert_eq!(
+            md1, md2,
+            "markdown not stable through the HTML chain:\n{md}\nhtml:\n{html1}"
+        );
     }
 }
 

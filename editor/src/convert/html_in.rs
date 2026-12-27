@@ -360,7 +360,8 @@ impl TreeSink for DocSink {
     fn add_attrs_if_missing(&self, target: &Self::Handle, attrs: Vec<Attribute>) {
         let mut nodes = self.nodes.borrow_mut();
         let MiniKind::Element {
-            attrs: target_attrs, ..
+            attrs: target_attrs,
+            ..
         } = &mut nodes[*target].kind
         else {
             return;
@@ -431,17 +432,33 @@ fn mark_of_tag(tag: &str) -> Option<Marks> {
 fn is_block_tag(tag: &str) -> bool {
     matches!(
         tag,
-        "blockquote" | "pre" | "ul" | "ol" | "li" | "table" | "p" | "h1" | "h2" | "h3" | "h4"
-            | "h5" | "h6"
+        "blockquote"
+            | "pre"
+            | "ul"
+            | "ol"
+            | "li"
+            | "table"
+            | "p"
+            | "h1"
+            | "h2"
+            | "h3"
+            | "h4"
+            | "h5"
+            | "h6"
     )
 }
 
+/// Borrowed view of one parsed element: tag name, attributes, children.
+type Elem<'a> = Option<(&'a str, &'a [(String, String)], &'a [Handle])>;
+
 impl<'a> Ctx<'a> {
-    fn element(&self, handle: Handle) -> Option<(&str, &[(String, String)], &[Handle])> {
+    fn element(&self, handle: Handle) -> Elem<'a> {
         match &self.nodes[handle].kind {
-            MiniKind::Element { name, html_ns: true, attrs } => {
-                Some((name, attrs, &self.nodes[handle].children))
-            }
+            MiniKind::Element {
+                name,
+                html_ns: true,
+                attrs,
+            } => Some((name, attrs, &self.nodes[handle].children)),
             _ => None,
         }
     }
@@ -492,9 +509,8 @@ impl<'a> Ctx<'a> {
                     }
                     if !html_ns {
                         // Foreign namespace: unknown tag, degrade to content.
-                        pending.extend(
-                            self.convert_inline(&self.nodes[handle].children, Marks::NONE),
-                        );
+                        pending
+                            .extend(self.convert_inline(&self.nodes[handle].children, Marks::NONE));
                         continue;
                     }
                     match tag {
@@ -510,13 +526,13 @@ impl<'a> Ctx<'a> {
                             match tag {
                                 "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
                                     let level = tag[1..].parse().unwrap_or(1);
-                                    let inline =
-                                        self.convert_inline(&self.nodes[handle].children, Marks::NONE);
+                                    let inline = self
+                                        .convert_inline(&self.nodes[handle].children, Marks::NONE);
                                     out.push(Block::heading(level, inline));
                                 }
                                 "p" => {
-                                    let inline =
-                                        self.convert_inline(&self.nodes[handle].children, Marks::NONE);
+                                    let inline = self
+                                        .convert_inline(&self.nodes[handle].children, Marks::NONE);
                                     out.push(Block::paragraph(inline));
                                 }
                                 "pre" => out.push(self.code_block(handle)),
@@ -529,8 +545,7 @@ impl<'a> Ctx<'a> {
                                 _ => {
                                     // li and other block-ish tags outside their
                                     // proper parent: unwrap to their blocks.
-                                    let blocks =
-                                        self.convert_blocks(&self.nodes[handle].children);
+                                    let blocks = self.convert_blocks(&self.nodes[handle].children);
                                     out.extend(blocks);
                                 }
                             }
@@ -633,10 +648,12 @@ impl<'a> Ctx<'a> {
                         }
                         _ => {
                             let extra = mark_of_tag(tag).unwrap_or(Marks::NONE);
-                            out.extend(self.convert_inline(
-                                &self.nodes[handle].children,
-                                marks.insert(extra),
-                            ));
+                            out.extend(
+                                self.convert_inline(
+                                    &self.nodes[handle].children,
+                                    marks.insert(extra),
+                                ),
+                            );
                         }
                     }
                 }
@@ -680,7 +697,11 @@ impl<'a> Ctx<'a> {
                 .chars()
                 .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
                 .collect();
-            lang = if cleaned.is_empty() { None } else { Some(cleaned) };
+            lang = if cleaned.is_empty() {
+                None
+            } else {
+                Some(cleaned)
+            };
         }
         let mut text = String::new();
         for &child in children {
@@ -746,8 +767,8 @@ impl<'a> Ctx<'a> {
         let children = children.to_vec();
         let mut rows: Vec<Row> = Vec::new();
         for child in children {
-            match self.element(child) {
-                Some((tag, _, section_children)) => match tag {
+            if let Some((tag, _, section_children)) = self.element(child) {
+                match tag {
                     "thead" | "tbody" | "tfoot" => {
                         let header = tag == "thead";
                         for &row_handle in section_children {
@@ -761,8 +782,7 @@ impl<'a> Ctx<'a> {
                     // caption/colgroup/col and stray content: presentational,
                     // not modeled (documented degradation).
                     _ => {}
-                },
-                None => {}
+                }
             }
         }
         Table::new(rows)

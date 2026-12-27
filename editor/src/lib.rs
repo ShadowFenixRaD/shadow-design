@@ -34,6 +34,7 @@ pub use locale::RteLocale;
 /// Markdown → HTML via the document pipeline (issue #167): parse with
 /// pulldown-cmark into the doc model, re-emit with the doc HTML emitter.
 /// Replaces the deleted hand-rolled `markdown.rs` converter.
+#[must_use]
 pub fn markdown_to_html(markdown: &str) -> String {
     doc_to_html(&markdown_to_doc(markdown))
 }
@@ -42,6 +43,7 @@ pub fn markdown_to_html(markdown: &str) -> String {
 /// html5ever (sanitized inside the pipeline), re-emit with the doc
 /// Markdown exporter. Replaces the deleted hand-rolled `html.rs`
 /// converter.
+#[must_use]
 pub fn html_to_markdown(html: &str) -> String {
     doc_to_markdown(&html_to_doc(html))
 }
@@ -79,8 +81,14 @@ mod tests {
         let md1 = html_to_markdown(&html1);
         let html2 = markdown_to_html(&md1);
         let md2 = html_to_markdown(&html2);
-        assert_eq!(md1, md2, "markdown not stable after first pass\n{md1:?}\n{md2:?}");
-        assert_eq!(html1, html2, "html not stable after first pass\n{html1}\n{html2}");
+        assert_eq!(
+            md1, md2,
+            "markdown not stable after first pass\n{md1:?}\n{md2:?}"
+        );
+        assert_eq!(
+            html1, html2,
+            "html not stable after first pass\n{html1}\n{html2}"
+        );
         // Content survives: all three paragraphs are present.
         assert!(md1.contains("Paragraph 1") && md1.contains("Paragraph 3"));
     }

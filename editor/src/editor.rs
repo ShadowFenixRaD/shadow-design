@@ -10,9 +10,9 @@ use super::logic::{
     wysiwyg_exec_script, wysiwyg_query_formats_script, wysiwyg_read_state_script,
     JS_READ_SELECTION_SCRIPT, JS_SYNC_HTML_SCRIPT, JS_WRITE_SELECTION_SCRIPT,
 };
-use crate::{html_to_markdown, markdown_to_html};
 use super::toolbar::DefaultRichTextToolbar;
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
+use crate::{html_to_markdown, markdown_to_html};
 
 /// Rich text editor supporting WYSIWYG editing, raw Markdown mode, and Split view.
 #[component]

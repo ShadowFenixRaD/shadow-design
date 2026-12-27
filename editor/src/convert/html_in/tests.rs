@@ -107,10 +107,7 @@ fn links_keep_href_and_nested_content() {
 fn images_carry_src_and_alt() {
     let doc = html_to_doc("<p><img src=\"https://x.dev/a.png\" alt=\"A pic\"></p>");
     let inlines = first_inline(&doc);
-    assert_eq!(
-        inlines,
-        vec![Inline::image("https://x.dev/a.png", "A pic")]
-    );
+    assert_eq!(inlines, vec![Inline::image("https://x.dev/a.png", "A pic")]);
 }
 
 #[test]
@@ -118,11 +115,7 @@ fn hard_breaks_are_break_nodes() {
     let doc = html_to_doc("<p>one<br>two</p>");
     assert_eq!(
         first_inline(&doc),
-        &[
-            Inline::text("one"),
-            Inline::HardBreak,
-            Inline::text("two"),
-        ]
+        &[Inline::text("one"), Inline::HardBreak, Inline::text("two"),]
     );
 }
 
@@ -139,7 +132,9 @@ fn code_blocks_take_language_from_pre_or_code_class() {
     assert_eq!(text, "let x = 1;");
 
     // A hostile class value is cleaned to a bare identifier.
-    let doc = html_to_doc("<pre><code class=\"language-rust\"><script>alert(1)</script>\">x</code></pre>");
+    let doc = html_to_doc(
+        "<pre><code class=\"language-rust\"><script>alert(1)</script>\">x</code></pre>",
+    );
     let (lang, _) = doc.blocks()[0].as_code_block().expect("code block");
     assert_eq!(lang, Some("rust"));
 }
@@ -168,10 +163,7 @@ fn lists_bullet_ordered_start_and_nesting() {
     let doc = html_to_doc("<ul><li>outer<ul><li>inner</li></ul></li></ul>");
     let list = doc.blocks()[0].as_list().expect("list");
     let item = list.item_list_items().next().expect("item");
-    let nested = item
-        .blocks()
-        .iter()
-        .any(|b| matches!(b, Block::List(_)));
+    let nested = item.blocks().iter().any(|b| matches!(b, Block::List(_)));
     assert!(nested, "nested list must survive");
 }
 
@@ -196,18 +188,12 @@ fn audit_l3_stray_list_content_becomes_an_implicit_item() {
     // Audit L3: non-`li` children of ul/ol must not be dropped.
     let doc = html_to_doc("<ul>x<li>a</li></ul>");
     let list = doc.blocks()[0].as_list().expect("list");
-    let texts: Vec<String> = list
-        .item_list_items()
-        .map(|item| item.to_text())
-        .collect();
+    let texts: Vec<String> = list.item_list_items().map(|item| item.to_text()).collect();
     assert_eq!(texts, vec!["x", "a"]);
 
     let doc = html_to_doc("<ol><div>hi</div><li>b</li></ol>");
     let list = doc.blocks()[0].as_list().expect("list");
-    let texts: Vec<String> = list
-        .item_list_items()
-        .map(|item| item.to_text())
-        .collect();
+    let texts: Vec<String> = list.item_list_items().map(|item| item.to_text()).collect();
     assert_eq!(texts, vec!["hi", "b"]);
 }
 
@@ -230,9 +216,8 @@ fn audit_l10_header_flag_comes_from_the_source_section() {
 
 #[test]
 fn table_spans_are_preserved() {
-    let doc = html_to_doc(
-        "<table><tr><td colspan=\"2\" rowspan=\"3\">A</td><td>B</td></tr></table>",
-    );
+    let doc =
+        html_to_doc("<table><tr><td colspan=\"2\" rowspan=\"3\">A</td><td>B</td></tr></table>");
     let table = doc.blocks()[0].as_table().expect("table");
     let cell = &table.rows()[0].cells()[0];
     assert_eq!(cell.colspan(), 2);
@@ -246,9 +231,8 @@ fn table_spans_are_preserved() {
 #[test]
 fn audit_l4_nested_tables_survive_as_real_tables() {
     // Audit L4: nested tables keep their structure inside the cell.
-    let doc = html_to_doc(
-        "<table><tr><td><table><tr><td>inner</td></tr></table></td></tr></table>",
-    );
+    let doc =
+        html_to_doc("<table><tr><td><table><tr><td>inner</td></tr></table></td></tr></table>");
     let outer = doc.blocks()[0].as_table().expect("outer table");
     let cell_blocks = outer.rows()[0].cells()[0].blocks();
     assert!(
@@ -264,9 +248,8 @@ fn audit_l4_nested_tables_survive_as_real_tables() {
 
 #[test]
 fn ragged_rows_are_preserved() {
-    let doc = html_to_doc(
-        "<table><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td></tr></table>",
-    );
+    let doc =
+        html_to_doc("<table><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td></tr></table>");
     let table = doc.blocks()[0].as_table().expect("table");
     assert_eq!(table.rows()[0].cells().len(), 3);
     assert_eq!(table.rows()[1].cells().len(), 1);
@@ -354,11 +337,9 @@ fn javascript_and_data_urls_are_neutralized_in_the_model() {
     // Case/whitespace/control-char obfuscation is neutralized too.
     let doc = html_to_doc("<p><a href=\"  JaVa\tScRiPt:alert(1)\">x</a></p>");
     assert!(!doc.text().is_empty());
-    assert!(doc
-        .text()
-        .to_lowercase()
-        .chars()
-        .all(|c| c != ':') || !doc.text().contains("javascript"));
+    assert!(
+        doc.text().to_lowercase().chars().all(|c| c != ':') || !doc.text().contains("javascript")
+    );
 
     // Image with unsafe src is dropped entirely.
     let doc = html_to_doc("<p><img src=\"data:text/html,<script>alert(1)</script>\"></p>");
@@ -370,7 +351,9 @@ fn protocol_relative_and_backslash_urls_are_neutralized() {
     for href in ["//evil.dev", "/\\evil.dev", "\\\\evil.dev"] {
         let doc = html_to_doc(&format!("<p><a href=\"{href}\">x</a></p>"));
         assert!(
-            first_inline(&doc).iter().all(|i| !matches!(i, Inline::Link { .. })),
+            first_inline(&doc)
+                .iter()
+                .all(|i| !matches!(i, Inline::Link { .. })),
             "must unwrap: {href:?}"
         );
     }
@@ -419,7 +402,9 @@ fn malformed_markup_never_panics_and_keeps_content() {
 
 #[test]
 fn svg_and_math_namespace_content_degrades_gracefully() {
-    let doc = html_to_doc("<p>a</p><svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg><p>b</p>");
+    let doc = html_to_doc(
+        "<p>a</p><svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg><p>b</p>",
+    );
     // svg is in the drop list: removed with content.
     assert!(!doc.text().contains("alert"));
 }

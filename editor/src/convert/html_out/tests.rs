@@ -14,7 +14,10 @@ fn block_constructs_emit_semantic_tags() {
     let html = doc_to_html(&doc);
     assert!(html.contains("<h2>H</h2>"), "{html}");
     assert!(html.contains("<p>para</p>"), "{html}");
-    assert!(html.contains("<blockquote><p>quoted</p></blockquote>"), "{html}");
+    assert!(
+        html.contains("<blockquote><p>quoted</p></blockquote>"),
+        "{html}"
+    );
     assert!(
         html.contains("<pre><code class=\"language-rust\">fn main() {}</code></pre>"),
         "{html}"
@@ -63,7 +66,10 @@ fn links_and_images_emit_sanitized_attributes() {
         Inline::image("https://x.dev/a.png", "pic"),
     ])]);
     let html = doc_to_html(&doc);
-    assert!(html.contains("<a href=\"https://x.dev/a\">go</a>"), "{html}");
+    assert!(
+        html.contains("<a href=\"https://x.dev/a\">go</a>"),
+        "{html}"
+    );
     assert!(
         html.contains("<img src=\"https://x.dev/a.png\" alt=\"pic\">"),
         "{html}"
@@ -114,7 +120,10 @@ fn text_that_could_reparse_as_markup_is_escaped() {
 fn attribute_values_cannot_break_out_of_their_quotes() {
     let doc = Doc::from_blocks(vec![Block::paragraph(vec![
         Inline::image("https://x.dev/a.png", "\" onload=\"alert(1)"),
-        Inline::link("https://x.dev/?q=\" onclick=\"alert(1)", vec![Inline::text("x")]),
+        Inline::link(
+            "https://x.dev/?q=\" onclick=\"alert(1)",
+            vec![Inline::text("x")],
+        ),
     ])]);
     let html = doc_to_html(&doc);
     assert!(!html.contains("\" onload="), "{html}");
@@ -136,7 +145,9 @@ fn code_block_content_is_literal_and_escaped() {
     )]);
     let html = doc_to_html(&doc);
     assert!(
-        html.contains("<pre><code>if (a &lt; b &amp;&amp; c &gt; d) { x(); } // &lt;/code&gt;</code></pre>"),
+        html.contains(
+            "<pre><code>if (a &lt; b &amp;&amp; c &gt; d) { x(); } // &lt;/code&gt;</code></pre>"
+        ),
         "{html}"
     );
     // No mark tags may appear inside code.
@@ -159,20 +170,29 @@ fn lists_emit_start_only_when_needed() {
 #[test]
 fn tables_group_sections_without_phantom_headers() {
     // Audit L10 shape: a headerless table emits no thead.
-    let doc = Doc::from_blocks(vec![Block::Table(Table::new(vec![
-        Row::body_row(vec![Cell::text("a")]),
-    ]))]);
+    let doc = Doc::from_blocks(vec![Block::Table(Table::new(vec![Row::body_row(vec![
+        Cell::text("a"),
+    ])]))]);
     let html = doc_to_html(&doc);
     assert!(!html.contains("<thead>"), "{html}");
-    assert!(html.contains("<tbody><tr><td><p>a</p></td></tr></tbody>"), "{html}");
+    assert!(
+        html.contains("<tbody><tr><td><p>a</p></td></tr></tbody>"),
+        "{html}"
+    );
 
     let doc = Doc::from_blocks(vec![Block::Table(Table::new(vec![
         Row::header_row(vec![Cell::header_cell("H")]),
         Row::body_row(vec![Cell::text("a")]),
     ]))]);
     let html = doc_to_html(&doc);
-    assert!(html.contains("<thead><tr><th><p>H</p></th></tr></thead>"), "{html}");
-    assert!(html.contains("<tbody><tr><td><p>a</p></td></tr></tbody>"), "{html}");
+    assert!(
+        html.contains("<thead><tr><th><p>H</p></th></tr></thead>"),
+        "{html}"
+    );
+    assert!(
+        html.contains("<tbody><tr><td><p>a</p></td></tr></tbody>"),
+        "{html}"
+    );
 }
 
 #[test]
