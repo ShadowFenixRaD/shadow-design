@@ -184,10 +184,10 @@ impl Locale {
 }
 
 /// Bridges the editor-facing subset of [`Locale`] into the extracted
-/// `shadow-richtext` crate (issue #163), which cannot depend on shadow-design
-/// and therefore reads `shadow_richtext::RteLocale` from Dioxus context.
+/// `shadow-editor` crate (issue #163), which cannot depend on shadow-design
+/// and therefore reads `shadow_editor::RteLocale` from Dioxus context.
 #[cfg(feature = "rich_text")]
-impl From<&Locale> for shadow_richtext::RteLocale {
+impl From<&Locale> for shadow_editor::RteLocale {
     fn from(locale: &Locale) -> Self {
         Self {
             rte_placeholder: locale.rte_placeholder.clone(),
@@ -216,16 +216,16 @@ pub fn LocaleProvider(
     use_context_provider(|| active);
     #[cfg(feature = "rich_text")]
     {
-        // Bridge the central locale into the extracted `shadow-richtext` crate
-        // (issue #163). The editor reads `Signal<shadow_richtext::RteLocale>`
+        // Bridge the central locale into the extracted `shadow-editor` crate
+        // (issue #163). The editor reads `Signal<shadow_editor::RteLocale>`
         // from context; the effect keeps the bridge in sync so localized RTE
         // strings update on locale changes exactly as when the editor read the
         // central `Locale` directly. `peek()` in the initializer avoids
         // subscribing the provider itself (its previous behavior).
-        let mut rte_locale = use_signal(move || shadow_richtext::RteLocale::from(&*active.peek()));
+        let mut rte_locale = use_signal(move || shadow_editor::RteLocale::from(&*active.peek()));
         use_effect(move || {
             let snapshot = active.read();
-            rte_locale.set(shadow_richtext::RteLocale::from(&*snapshot));
+            rte_locale.set(shadow_editor::RteLocale::from(&*snapshot));
         });
         use_context_provider(|| rte_locale);
     }

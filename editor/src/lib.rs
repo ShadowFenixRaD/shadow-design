@@ -1,6 +1,6 @@
 //! Rich text editor (`RichTextEditor`) with WYSIWYG, Markdown, and Split modes.
 //!
-//! Extracted from `shadow-design` into the standalone `shadow-richtext`
+//! Extracted from `shadow-design` into the standalone `shadow-editor`
 //! crate (issue #163, Fase 1). The `shadow_design::rich_text` module is now a
 //! re-export shim over this crate, so `shadow_design::rich_text::*` keeps the
 //! exact same public surface as before the extraction.

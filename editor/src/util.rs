@@ -1,4 +1,4 @@
-//! Minimal internal helpers for `shadow-richtext`, duplicated from
+//! Minimal internal helpers for `shadow-editor`, duplicated from
 //! shadow-design's `util`/`a11y` modules during the crate extraction
 //! (issue #163). None of these items is part of any public API; the shared
 //! originals stay in shadow-design. A later phase may revisit a shared

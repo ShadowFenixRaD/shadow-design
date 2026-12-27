@@ -29,7 +29,7 @@ dioxus = { workspace = true, features = ["lib"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 shadow-icons = { path = "../icons", version = "0.1.0", optional = true }
-shadow-richtext = { path = "../richtext", version = "0.1.0", optional = true }
+shadow-editor = { path = "../editor", version = "0.1.0", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 gloo-timers = { version = "0.4", features = ["futures"] }
@@ -279,8 +279,8 @@ chart_heatmap = ["chart_primitives"]
 chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards
-# `rich_text` is a pass-through to the extracted `shadow-richtext` crate (#163).
-rich_text = ["dep:shadow-richtext"]
+# `rich_text` is a pass-through to the extracted `shadow-editor` crate (#163).
+rich_text = ["dep:shadow-editor"]
 rich-text = ["rich_text"]
 document_card = ["avatar", "icon"]
 document-card = ["document_card"]

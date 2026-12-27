@@ -1,5 +1,5 @@
 [package]
-name = "shadow-richtext"
+name = "shadow-editor"
 version = "0.1.0"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]

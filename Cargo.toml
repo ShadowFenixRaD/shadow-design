@@ -3,7 +3,7 @@ resolver = "2"
 members = [
     "crate",
     "icons",
-    "richtext",
+    "editor",
     "showcase"
 ]
 

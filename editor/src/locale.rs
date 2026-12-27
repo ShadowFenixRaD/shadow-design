@@ -1,8 +1,8 @@
-//! Editor-specific locale strings for `shadow-richtext`.
+//! Editor-specific locale strings for `shadow-editor`.
 //!
 //! Issue #163 (crate extraction): the editor used to read shadow-design's
 //! central `Locale` through Dioxus context (`crate::locale::use_locale`).
-//! `shadow-richtext` cannot depend on `shadow-design` — that would be a
+//! `shadow-editor` cannot depend on `shadow-design` — that would be a
 //! cyclic package dependency, because shadow-design's `rich_text` feature
 //! depends on this crate — so the editor reads its own [`RteLocale`] from
 //! context instead. When shadow-design's `rich_text` feature is enabled, its

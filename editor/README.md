@@ -1,4 +1,4 @@
-# shadow-richtext
+# shadow-editor
 
 Rich text editor component (`RichTextEditor`) with WYSIWYG, Markdown and
 Split editing modes, extracted from [`shadow-design`] (issue #163).
