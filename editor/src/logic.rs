@@ -4,33 +4,14 @@ use super::types::{RichTextCommand, RichTextMode};
 
 /// Validates and sanitizes a URL against safe schemes (`http://`, `https://`, `mailto:`, `/`, `#`).
 /// Returns an empty string when the URL uses an unsafe or unrecognized scheme (e.g. `javascript:`).
+///
+/// Delegates to [`convert::sanitize::normalize_url`] (issue #167): the URL
+/// policy of the crate is a single implementation, shared by the HTML
+/// import/export pipeline and this historical entry point (#106 regression
+/// rule lives there permanently).
 #[must_use]
 pub fn sanitize_url(url: &str) -> String {
-    let trimmed = url.trim();
-    if trimmed.is_empty() {
-        return String::new();
-    }
-    // Normalize for the safety check: drop ASCII whitespace/control characters
-    // (which browsers ignore inside schemes) and map backslashes to forward
-    // slashes (browsers treat `\` like `/` in URLs, so `/\evil.com` and
-    // `\/\evil.com` are protocol-relative), then lowercase.
-    let normalized: String = trimmed
-        .chars()
-        .filter(|c| !c.is_ascii_control() && !c.is_whitespace())
-        .map(|c| if c == '\\' { '/' } else { c })
-        .flat_map(char::to_lowercase)
-        .collect();
-
-    if normalized.starts_with("http://")
-        || normalized.starts_with("https://")
-        || normalized.starts_with("mailto:")
-        || (normalized.starts_with('/') && !normalized.starts_with("//"))
-        || normalized.starts_with('#')
-    {
-        trimmed.to_string()
-    } else {
-        String::new()
-    }
+    crate::convert::sanitize::normalize_url(url)
 }
 
 /// Joins non-empty CSS class tokens with single spaces.

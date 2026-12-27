@@ -17,7 +17,7 @@ pub(crate) mod toolbar;
 pub(crate) mod types;
 pub(crate) mod util;
 
-pub use convert::{doc_to_markdown, markdown_to_doc};
+pub use convert::{doc_to_html, doc_to_markdown, html_to_doc, markdown_to_doc};
 pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
 };
