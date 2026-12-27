@@ -5031,7 +5031,9 @@ dependencies = [
  "dioxus",
  "serde",
  "serde_json",
+ "shadow-canvas",
  "shadow-design",
+ "shadow-graph",
  "shadow-icons",
  "web-sys",
 ]

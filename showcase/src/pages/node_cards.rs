@@ -1,0 +1,236 @@
+//! Showcase page for the shadow-canvas Unfold node cards: function,
+//! struct, enum, impl, and call cards with lifetime chips.
+
+use dioxus::prelude::*;
+use shadow_canvas::call::{call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle};
+use shadow_canvas::enum_card::{EnumCard, EnumCardView, EnumVariant};
+use shadow_canvas::impl_card::{ImplCard, ImplCardView};
+use shadow_canvas::node::{FunctionCard, FunctionCardView, LifetimeState, Param};
+use shadow_canvas::struct_card::{Field, StructCard, StructCardView};
+use shadow_design::prelude::*;
+
+use crate::components::demo::{CodePreview, DemoSection};
+use crate::components::{PropRow, PropsTable};
+
+fn parse_function_card() -> FunctionCard {
+    FunctionCard {
+        name: "parse".into(),
+        params: vec![
+            Param {
+                name: "src".into(),
+                ty: "&str".into(),
+            },
+            Param {
+                name: "pos".into(),
+                ty: "usize".into(),
+            },
+        ],
+        ret: "Result<Tok, Err>".into(),
+        lifetimes: vec![LifetimeState::Explicit("a".into()), LifetimeState::Elided],
+    }
+}
+
+const USAGE_SNIPPET: &str = "let style = use_signal(|| ErrorStyle::QuestionMark);\nCallCardView {\n    card: CallCard { name: \"run\".into(), style: style() },\n    question_mark_label: \"?\".to_string(),\n    explicit_match_label: \"match\".to_string(),\n    unwrap_family_label: \"unwrap\".to_string(),\n    fallback_family_label: \"unwrap_or\".to_string(),\n    on_style_change: move |s: ErrorStyle| style.set(s),\n}";
+
+#[component]
+pub fn NodeCardsPage() -> Element {
+    let struct_card = StructCard {
+        name: "Parser".into(),
+        lifetimes: vec![LifetimeState::Explicit("a".into())],
+        fields: vec![
+            Field {
+                name: "src".into(),
+                ty: "str".into(),
+                lifetime: Some("a".into()),
+            },
+            Field {
+                name: "pos".into(),
+                ty: "usize".into(),
+                lifetime: None,
+            },
+        ],
+    };
+
+    let enum_card = EnumCard {
+        name: "Payload".into(),
+        lifetimes: vec![LifetimeState::Elided],
+        variants: vec![
+            EnumVariant {
+                name: "Number".into(),
+                payload: Some("i32".into()),
+            },
+            EnumVariant {
+                name: "Nested".into(),
+                payload: Some("Box<Payload>".into()),
+            },
+            EnumVariant {
+                name: "Empty".into(),
+                payload: None,
+            },
+        ],
+    };
+
+    let impl_card = ImplCard {
+        name: "impl Parser<'a>".into(),
+        lifetimes: vec![LifetimeState::Explicit("a".into())],
+        methods: vec![
+            parse_function_card(),
+            FunctionCard {
+                name: "peek".into(),
+                params: vec![Param {
+                    name: "n".into(),
+                    ty: "usize".into(),
+                }],
+                ret: "Option<Tok>".into(),
+                lifetimes: vec![LifetimeState::Elided],
+            },
+            FunctionCard {
+                name: "position".into(),
+                params: vec![],
+                ret: "usize".into(),
+                lifetimes: vec![],
+            },
+        ],
+        collapsed: false,
+    };
+
+    let collapsed_card = ImplCard {
+        collapsed: true,
+        ..impl_card.clone()
+    };
+
+    // Call card with a caller-owned error style: the selector only emits
+    // the new style; this page owns the state.
+    let mut call_style = use_signal(|| ErrorStyle::QuestionMark);
+
+    // Precomputed topology table rows (values, not views) for the rsx loop.
+    let selected_style = call_style();
+    let topology_rows: Vec<(ErrorStyle, CallTopology, bool)> = ErrorStyle::ALL
+        .iter()
+        .map(|&style| (style, call_arc_topology(style), style == selected_style))
+        .collect();
+
+    let props: &'static [PropRow] = &[
+        PropRow {
+            name: "FunctionCardView { card }",
+            r#type: "FunctionCard",
+            default: "-",
+            description: "Signature display, lifetime chips, input port per parameter, exit marker slot, return port",
+        },
+        PropRow {
+            name: "StructCardView { card }",
+            r#type: "StructCard",
+            default: "-",
+            description: "Title, lifetime chips, fields as named ports with &'a ty labels",
+        },
+        PropRow {
+            name: "EnumCardView { card }",
+            r#type: "EnumCard",
+            default: "-",
+            description: "Variants as typed ports (payload type when present)",
+        },
+        PropRow {
+            name: "ImplCardView { card, toggle_label }",
+            r#type: "ImplCard",
+            default: "-",
+            description: "Impl header with lifetime chips and an internal collapse toggle; collapsed renders only the header",
+        },
+        PropRow {
+            name: "CallCardView { card, on_style_change }",
+            r#type: "CallCard",
+            default: "-",
+            description: "Callee title, error-style segmented control, topology markers (error-exit / panic / fallback-merge)",
+        },
+        PropRow {
+            name: "call_arc_topology()",
+            r#type: "fn(ErrorStyle) -> CallTopology",
+            default: "-",
+            description: "Pure topology per style: ?/match route an error arc; unwrap family panics; unwrap_or family merges",
+        },
+    ];
+
+    rsx! {
+        div { class: "max-w-4xl space-y-8",
+            div {
+                Heading { order: HeadingOrder::H2, "Node cards: function / struct / enum / impl / call" }
+                Text { dimmed: true, size: TextSize::Sm, "Unfold node cards with the written-as fidelity contract: explicit lifetime chips render 'a, elided ones render _. Ports reuse the shadow-canvas Port component." }
+            }
+
+            DemoSection { title: "FunctionCardView", subtitle: "fn parse(src: &str, pos: usize) -> Result<Tok, Err> with explicit and elided lifetime chips",
+                div { class: "flex flex-wrap gap-4",
+                    FunctionCardView { card: parse_function_card() }
+                }
+            }
+
+            DemoSection { title: "StructCardView", subtitle: "Parser {{ src: &'a str, pos: usize }} - field ports carry lifetime labels via Field::port_label()",
+                StructCardView { card: struct_card }
+            }
+
+            DemoSection { title: "EnumCardView", subtitle: "Payload with Number(i32) / Nested(Box<Payload>) / Empty variants as typed ports",
+                EnumCardView { card: enum_card }
+            }
+
+            DemoSection { title: "ImplCardView", subtitle: "impl Parser<'a> grouping method FunctionCards; the toggle only changes what is rendered",
+                div { class: "flex flex-col gap-6",
+                    ImplCardView { card: impl_card, toggle_label: "Collapse".to_string() }
+                    div { class: "text-xs text-zinc-500", "Second card starts collapsed (ImplCard::collapsed = true):" }
+                    ImplCardView { card: collapsed_card, toggle_label: "Expand".to_string() }
+                }
+            }
+
+            DemoSection { title: "CallCardView + on_style_change", subtitle: "The segmented control emits the new ErrorStyle; this page updates the signal, so the topology marker visibly changes",
+                div { class: "flex flex-col gap-4",
+                    CallCardView {
+                        card: CallCard { name: "run".into(), style: call_style() },
+                        question_mark_label: "?".to_string(),
+                        explicit_match_label: "match".to_string(),
+                        unwrap_family_label: "unwrap / expect".to_string(),
+                        fallback_family_label: "unwrap_or family".to_string(),
+                        on_style_change: move |style: ErrorStyle| call_style.set(style),
+                    }
+                    div { class: "font-mono text-xs sd-text-accent",
+                        "selected style: {call_style().name()} ({call_style():?})"
+                    }
+                    div { class: "text-xs text-zinc-500",
+                        "Topology markers per call_arc_topology: error-exit slot for ?/match, panic marker for unwrap/expect, fallback-merge indicator for unwrap_or family - exactly one flag is set per style."
+                    }
+                }
+            }
+
+            DemoSection { title: "call_arc_topology flags", subtitle: "Pure table over ErrorStyle::ALL; the selected style is highlighted",
+                div { class: "overflow-x-auto",
+                    table { class: "w-full text-left text-sm",
+                        thead {
+                            tr { class: "border-b border-white/[0.08] text-zinc-500",
+                                th { class: "py-2 pr-6 font-mono text-xs", "style" }
+                                th { class: "py-2 pr-6 font-mono text-xs", "error_arc" }
+                                th { class: "py-2 pr-6 font-mono text-xs", "panic_marker" }
+                                th { class: "py-2 font-mono text-xs", "fallback_merge" }
+                            }
+                        }
+                        tbody {
+                            for (style, topology, selected) in topology_rows {
+                                tr {
+                                    key: "{style.name()}",
+                                    class: if selected { "border-b border-white/[0.04] sd-text-accent" } else { "border-b border-white/[0.04] text-zinc-300" },
+                                    td { class: "py-1.5 pr-6 font-mono", "{style.name()}" }
+                                    td { class: "py-1.5 pr-6 font-mono", "{topology.error_arc}" }
+                                    td { class: "py-1.5 pr-6 font-mono", "{topology.panic_marker}" }
+                                    td { class: "py-1.5 font-mono", "{topology.fallback_merge}" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            DemoSection { title: "Card component props",
+                PropsTable { rows: props }
+            }
+
+            DemoSection { title: "Minimal usage",
+                CodePreview { code: USAGE_SNIPPET.to_string() }
+            }
+        }
+    }
+}
