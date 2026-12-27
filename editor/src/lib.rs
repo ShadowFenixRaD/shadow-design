@@ -5,6 +5,7 @@
 //! re-export shim over this crate, so `shadow_design::rich_text::*` keeps the
 //! exact same public surface as before the extraction.
 
+pub mod commands;
 pub mod convert;
 pub mod doc;
 pub(crate) mod editor;
@@ -16,6 +17,7 @@ pub mod transform;
 pub(crate) mod types;
 pub(crate) mod util;
 
+pub use commands::CommandArgs;
 pub use convert::{doc_to_html, doc_to_markdown, html_to_doc, markdown_to_doc};
 pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,

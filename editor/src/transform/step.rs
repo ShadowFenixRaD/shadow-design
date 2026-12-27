@@ -43,6 +43,18 @@
 //! inversion: a split/join or replace round-trip restores the doc exactly
 //! unless the *original* doc contained adjacent same-mark runs that the
 //! operation merges — a documented normalization, not a loss.
+//!
+//! # Inversion of zero-projection nodes
+//!
+//! Inverting a [`Step::Replace`] locates the inserted slice by its
+//! projection length. An inserted atomic node that projects to zero bytes
+//! (an image whose alt text is empty — the projection basis is
+//! `Inline::append_text`) therefore has no locatable extent, and the
+//! inverted step re-inserts the removed content without removing the
+//! zero-projection node. This is a documented limitation: callers that
+//! need exact inversion should carry non-empty alt text (which is also the
+//! accessibility-correct form), and image nodes in this doc model always
+//! carry an alt string.
 
 use crate::doc::{Block, Doc, Inline, List, ListItem, Marks};
 use crate::stepmap::StepMap;
@@ -595,7 +607,7 @@ fn extract_inline_content(block: &Block) -> Option<Vec<Inline>> {
 
 /// Projection length of a block's inline content (must match
 /// `Inline::append_text`).
-fn inline_len(inline: &Inline) -> usize {
+pub(crate) fn inline_len(inline: &Inline) -> usize {
     match inline {
         Inline::Text { text, .. } => text.len(),
         Inline::HardBreak => 1,
