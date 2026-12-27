@@ -17,8 +17,12 @@
 //!   capture-based: the inverted step is a [`Step::Replace`] re-inserting
 //!   the pre-apply slice, so apply-then-invert restores the exact original
 //!   runs for *any* mark pattern — including adds over ranges that already
-//!   carry the mark. A pointwise `add`-flip would strip marks the forward
-//!   step never touched (issue #168 review E1).
+//!   carry the mark — and re-inserts every fully-contained link/image node
+//!   with its wrapper (issue #168 review E1; the containment capture also
+//!   fixes F-R2-1, where strictly-contained links/zero-length nodes were
+//!   dropped). The only deviation is the documented run-coalescing
+//!   normalization below. A pointwise `add`-flip would strip marks the
+//!   forward step never touched.
 //! - [`Step::SetBlockKind`]: convert one top-level block between paragraph,
 //!   heading, quote, code block and list kinds, preserving inline content.
 //! - [`Step::SplitBlock`]: split an inline block at a text offset into two
@@ -455,9 +459,11 @@ impl Step {
                 // Capture-style inversion: re-insert the pre-apply slice
                 // over the covered region. The capture range is extended to
                 // whole node extents so every link/atomic node it touches is
-                // covered entirely (the inverted replace re-inserts whole
+                // fully contained (the inverted replace re-inserts whole
                 // nodes; partial cuts are not representable — see
-                // `replace_inlines`).
+                // `replace_inlines`), and `slice_inlines` captures every
+                // fully-contained non-Text node with its wrapper (issue
+                // #168 review F-R2-1).
                 let (cap_start, cap_end) = extend_over_whole_nodes(current, *start, *end);
                 let old_slice = slice_inlines(current, cap_start, cap_end);
                 // The capture preserves every byte of the extended range
@@ -900,9 +906,13 @@ pub(crate) fn split_inlines(
 }
 
 /// Collect the inline nodes covering the text range `[start, end)` as they
-/// would be re-inserted: text runs contribute marked slices, whole atomic
-/// nodes are cloned, partially-overlapped atomic nodes are dropped. Used
-/// for link content and step inversion.
+/// would be re-inserted: text runs contribute marked slices, non-Text nodes
+/// (links, hard breaks, images) that are *contained* in the range are
+/// cloned whole (wrapper and all — including zero-length nodes strictly
+/// inside), partially-overlapped non-Text nodes contribute their inner
+/// slices without the wrapper (callers that invert must extend the range
+/// over whole nodes first, e.g. `extend_over_whole_nodes`, so partial
+/// overlap does not arise). Used for link content and step inversion.
 pub(crate) fn slice_inlines(inlines: &[Inline], start: usize, end: usize) -> Vec<Inline> {
     let mut out: Vec<Inline> = Vec::new();
     let mut pos = 0usize;
@@ -922,7 +932,9 @@ pub(crate) fn slice_inlines(inlines: &[Inline], start: usize, end: usize) -> Vec
                 }
             }
             Inline::Link { href: _, content } => {
-                if node_start == start && node_end == end {
+                if node_start >= start && node_end <= end {
+                    // Whole contained link (incl. boundary-equal and
+                    // zero-length links strictly inside): keep the wrapper.
                     out.push(inline.clone());
                 } else {
                     // Partial link: keep the inner slices, drop the wrapper.
@@ -933,9 +945,14 @@ pub(crate) fn slice_inlines(inlines: &[Inline], start: usize, end: usize) -> Vec
                     ));
                 }
             }
-            // Whole atomic nodes only.
+            // Non-Text nodes: whole contained nodes only (containment, not
+            // boundary equality — issue #168 review F-R2-1: a strictly
+            // contained node, including a zero-length one, must be captured
+            // or the inverted replace would silently drop it). Nodes merely
+            // touching a range edge fall outside the overlap filter above
+            // and remain neighbours of the re-inserted slice.
             _ => {
-                if node_start == start && node_end == end {
+                if node_start >= start && node_end <= end {
                     out.push(inline.clone());
                 }
             }
@@ -1198,6 +1215,104 @@ mod tests {
         let inverted = step.invert(&doc).expect("invert");
         let (restored, _) = inverted.apply(&applied).expect("invert apply");
         assert_eq!(restored, doc, "image-cutting range invert");
+    }
+
+    #[test]
+    fn setmark_invert_captures_a_strictly_contained_link() {
+        // Issue #168 review F-R2-1 regression: the SetMark range starts
+        // mid-link and ends past it, so the capture extends to [2, 8) and
+        // the link [2, 6) is *strictly contained* (boundary-equal only on
+        // the left). Pre-fix, `slice_inlines` captured only boundary-equal
+        // nodes, took the partial-link branch, dropped the wrapper (href
+        // lost) and the inverted replace flattened the runs to "abcdefg h".
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("ab"),
+            Inline::link("https://x", vec![Inline::text("cd"), Inline::text("ef")]),
+            Inline::text("gh"),
+        ])]);
+        let step = Step::SetMark {
+            index: 0,
+            start: 5,
+            end: 8,
+            marks: Marks::BOLD,
+            add: true,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        // Forward keeps the link wrapper (the mark lands inside its content).
+        assert!(
+            matches!(
+                applied.blocks()[0].inline_content().unwrap()[1],
+                Inline::Link { .. }
+            ),
+            "forward apply keeps the link"
+        );
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "strictly-contained link survives invert");
+        // apply -> invert -> invert-again: re-inverting the inverted replace
+        // against the post-apply doc must restore the forward-applied doc.
+        let inv2 = inverted.invert(&applied).expect("invert of invert");
+        let (after_inv2, _) = inv2.apply(&restored).expect("inv2 apply");
+        assert_eq!(after_inv2, applied, "invert-of-invert is consistent");
+    }
+
+    #[test]
+    fn setmark_invert_captures_a_zero_length_image_strictly_inside() {
+        // Issue #168 review F-R2-1 regression: a zero-length node (empty-alt
+        // image) strictly inside the capture range projects to zero bytes.
+        // Pre-fix it failed the boundary-equality capture and the inverted
+        // replace fully covered and dropped it.
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("ab"),
+            Inline::image("i.png", ""),
+            Inline::text("cd"),
+        ])]);
+        // Range [1, 3) strictly contains the zero-length image (offset 2).
+        let step = Step::SetMark {
+            index: 0,
+            start: 1,
+            end: 3,
+            marks: Marks::BOLD,
+            add: true,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        // Forward keeps the image.
+        assert!(
+            applied.blocks()[0]
+                .inline_content()
+                .unwrap()
+                .iter()
+                .any(|i| matches!(i, Inline::Image { .. })),
+            "forward apply keeps the image"
+        );
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "empty-alt image survives SetMark invert");
+    }
+
+    #[test]
+    fn replace_invert_captures_a_strictly_contained_link() {
+        // Issue #168 review F-R2-1 (pre-existing half): `Replace::invert`
+        // shares `slice_inlines`, and a replaced range strictly containing a
+        // link (extending past it on both sides) used to invert into a flat
+        // slice without the wrapper. Same capture fix covers it.
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("ab"),
+            Inline::link("https://x", vec![Inline::text("cd")]),
+            Inline::text("ef"),
+        ])]);
+        // Replace range [1, 5): "b" + whole link + "e" (link strictly inside).
+        let step = Step::Replace {
+            index: 0,
+            start: 1,
+            end: 5,
+            inlines: vec![Inline::text("XYZ")],
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        assert_eq!(applied.text(), "aXYZf");
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "Replace invert with strictly-contained link");
     }
 
     #[test]

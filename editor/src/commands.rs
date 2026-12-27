@@ -392,7 +392,10 @@ fn insert_table(doc: &Doc, range: &Range, args: &CommandArgs) -> Option<Transact
 // ---------------------------------------------------------------------------
 
 /// Wrap the covered inline content of the start block in a link (or insert
-/// a link carrying `text`/`href` at a collapsed caret).
+/// a link carrying `text`/`href` at a collapsed caret). A pre-existing link
+/// fully contained in the covered range keeps its own wrapper (the capture
+/// is lossless — issue #168 review F-R2-1), so it ends up nested inside the
+/// new link; flattening it would silently lose the old `href`.
 fn insert_link(doc: &Doc, range: &Range, args: &CommandArgs) -> Option<Transaction> {
     let href = args.href.as_deref().filter(|h| !h.is_empty())?;
     let index = block_at(doc, range.start())?;
@@ -597,6 +600,36 @@ mod tests {
             restored_add = next;
         }
         assert_eq!(restored_add, *tx.doc(), "add-path invert round trip");
+    }
+
+    #[test]
+    fn toggle_over_a_strictly_contained_link_inverts_exactly() {
+        // Issue #168 review F-R2-1 regression, toolbar-reachable: the
+        // selection starts before the link and ends after it, so the link
+        // is strictly contained in the capture range. Pre-fix the inverted
+        // capture dropped the link wrapper and undo yielded a flat
+        // "abcdef" (silent undo corruption).
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("ab"),
+            Inline::link("https://x", vec![Inline::text("cd")]),
+            Inline::text("ef"),
+        ])]);
+        let tx = RichTextCommand::Bold
+            .transaction(&doc, &Range::new(1, 7), &CommandArgs::default())
+            .expect("toggle over link");
+        // Forward keeps the link wrapper (the mark lands inside its content).
+        let inlines = tx.doc().blocks()[0].inline_content().unwrap();
+        assert!(
+            inlines.iter().any(|i| matches!(i, Inline::Link { .. })),
+            "forward toggle keeps the link wrapper"
+        );
+        let inverted = tx.invert().expect("invert");
+        let mut restored = tx.doc().clone();
+        for step in &inverted {
+            let (next, _) = step.apply(&restored).expect("invert apply");
+            restored = next;
+        }
+        assert_eq!(restored, doc, "toolbar undo over a contained link");
     }
 
     #[test]
