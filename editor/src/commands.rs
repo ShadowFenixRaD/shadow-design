@@ -39,6 +39,7 @@
 //!   [`toggle_mark`](fn.toggle_mark)).
 
 use crate::doc::{Block, Cell, Doc, Inline, Marks, Row, Table};
+use crate::tables::{self, CellMap, CellRef, InsertSide};
 use crate::transform::step::{
     block_at, block_flat_start, blocks_in_range, inline_len, slice_inlines,
 };
@@ -527,6 +528,218 @@ pub fn join_block(doc: &Doc, range: &Range) -> Option<Transaction> {
     Some(tx)
 }
 
+// ---------------------------------------------------------------------------
+// Table commands (issue #170, Fase 5)
+//
+// These are standalone pure functions in the `insert_text`/`split_block`
+// family rather than new `RichTextCommand` variants: that enum is coupled to
+// the markdown text mode (`apply_to_text`), toolbar icon/label/JS-command
+// metadata and legacy `execCommand` wiring, while row/column commands need
+// table context resolved from the document. The #177 UI slice maps key
+// bindings and menu items onto these functions.
+// ---------------------------------------------------------------------------
+
+/// Resolve the range to the caret cell inside the table block: returns the
+/// block index, the [`CellRef`], and a clone of the table.
+fn table_cell_target(doc: &Doc, range: &Range) -> Option<(usize, CellRef, Table)> {
+    let index = block_at(doc, range.start())?;
+    let table = doc.blocks()[index].as_table()?.clone();
+    let local = range.start().saturating_sub(block_flat_start(doc, index));
+    let cell = tables::cell_at_offset(&table, local)?;
+    Some((index, cell, table))
+}
+
+/// Insert a row above/below the caret cell's row (PM `addRowBefore`/
+/// `addRowAfter`). Rowspans crossing the insertion line grow; the caret keeps
+/// its intra-cell offset in the same cell (by grid column) of the new table.
+/// `None` when the caret is not inside a table or the table is empty.
+#[must_use]
+pub fn insert_row(doc: &Doc, range: &Range, side: InsertSide) -> Option<Transaction> {
+    let (index, cell, table) = table_cell_target(doc, range)?;
+    let at = match side {
+        InsertSide::Before => cell.row,
+        InsertSide::After => cell.row + 1,
+    };
+    let new_table = tables::insert_row(&table, at)?;
+    let old_map = CellMap::compute(&table);
+    // Verify the caret cell is placed on the grid before mapping through it.
+    old_map.placement(cell.row, cell.cell)?;
+    let old_start = tables::cell_text_range(&table, cell.row, cell.cell)?.0;
+    let local = range.start().saturating_sub(block_flat_start(doc, index));
+    let offset_in_cell = local.saturating_sub(old_start);
+    // The owning cell survives the insert; its row index shifts down when the
+    // new row lands at or above it.
+    let new_row = if at <= cell.row {
+        cell.row + 1
+    } else {
+        cell.row
+    };
+    let new_start = tables::cell_text_range(&new_table, new_row, cell.cell)?.0;
+    let new_len = tables::cell_text_len(&new_table.rows()[new_row].cells()[cell.cell]);
+    let block_start = block_flat_start(doc, index);
+    let mut tx = Transaction::new(doc, *range);
+    tx.step(&Step::ReplaceBlock {
+        index,
+        block: Block::Table(new_table),
+    })
+    .ok()?;
+    tx.set_selection(Range::collapsed(
+        block_start + new_start + offset_in_cell.min(new_len),
+    ));
+    Some(tx)
+}
+
+/// Remove the caret cell's row (PM `removeRow`). Cells spanning past the
+/// removed row are preserved into the row below; the caret moves to the cell
+/// of a surviving row that covers the old grid column (else the row's first
+/// cell), collapsed at content start. `None` outside tables, or when the
+/// table has a single row (that removal would empty it).
+#[must_use]
+pub fn remove_row(doc: &Doc, range: &Range) -> Option<Transaction> {
+    let (index, cell, table) = table_cell_target(doc, range)?;
+    let new_table = tables::remove_row(&table, cell.row)?;
+    let old_map = CellMap::compute(&table);
+    let caret_col = old_map
+        .placement(cell.row, cell.cell)
+        .map_or(cell.cell, |(_, c)| c);
+    let survivor = cell.row.min(new_table.row_count() - 1);
+    let new_map = CellMap::compute(&new_table);
+    let survivor_cells = new_table.rows()[survivor].cells();
+    let target = survivor_cells
+        .iter()
+        .enumerate()
+        .find(|(ci, c)| {
+            new_map.placement(survivor, *ci).is_some_and(|(_, col)| {
+                col <= caret_col && col + usize::from(c.colspan()) > caret_col
+            })
+        })
+        .map_or(0, |(ci, _)| ci);
+    let new_start = tables::cell_text_range(&new_table, survivor, target)?.0;
+    let block_start = block_flat_start(doc, index);
+    let mut tx = Transaction::new(doc, *range);
+    tx.step(&Step::ReplaceBlock {
+        index,
+        block: Block::Table(new_table),
+    })
+    .ok()?;
+    tx.set_selection(Range::collapsed(block_start + new_start));
+    Some(tx)
+}
+
+/// Insert a column before/after the caret cell's origin column (PM
+/// `addColumnBefore`/`addColumnAfter`). Cells whose colspan crosses the
+/// insertion line grow; the caret keeps its intra-cell offset in the same
+/// cell of the new table.
+#[must_use]
+pub fn insert_column(doc: &Doc, range: &Range, side: InsertSide) -> Option<Transaction> {
+    let (index, cell, table) = table_cell_target(doc, range)?;
+    let old_map = CellMap::compute(&table);
+    let origin = old_map
+        .placement(cell.row, cell.cell)
+        .map_or(cell.cell, |(_, c)| c);
+    let at = match side {
+        InsertSide::Before => origin,
+        InsertSide::After => origin + 1,
+    };
+    let new_table = tables::insert_column(&table, at)?;
+    // The new empty cell lands before ours iff it lands at or before our
+    // origin column; a colspan growth keeps our index (origin < at).
+    let new_cell = if origin >= at {
+        cell.cell + 1
+    } else {
+        cell.cell
+    };
+    let old_start = tables::cell_text_range(&table, cell.row, cell.cell)?.0;
+    let local = range.start().saturating_sub(block_flat_start(doc, index));
+    let offset_in_cell = local.saturating_sub(old_start);
+    let new_start = tables::cell_text_range(&new_table, cell.row, new_cell)?.0;
+    let new_len = tables::cell_text_len(&new_table.rows()[cell.row].cells()[new_cell]);
+    let block_start = block_flat_start(doc, index);
+    let mut tx = Transaction::new(doc, *range);
+    tx.step(&Step::ReplaceBlock {
+        index,
+        block: Block::Table(new_table),
+    })
+    .ok()?;
+    tx.set_selection(Range::collapsed(
+        block_start + new_start + offset_in_cell.min(new_len),
+    ));
+    Some(tx)
+}
+
+/// Remove the caret cell's origin column (PM `removeColumn`). Cells spanning
+/// the column with a neighbour shrink instead of being deleted; the caret
+/// stays in the same cell when it survives, else moves to the nearest
+/// surviving cell of the same row (or the first cell of any non-empty row),
+/// collapsed at content start. `None` outside tables, or when the table has
+/// a single column (that removal would empty it).
+#[must_use]
+pub fn remove_column(doc: &Doc, range: &Range) -> Option<Transaction> {
+    let (index, cell, table) = table_cell_target(doc, range)?;
+    let old_map = CellMap::compute(&table);
+    let origin = old_map
+        .placement(cell.row, cell.cell)
+        .map_or(cell.cell, |(_, c)| c);
+    let new_table = tables::remove_column(&table, origin)?;
+    let caret_colspan = table.rows()[cell.row].cells()[cell.cell].colspan();
+    let (target_row, target_cell) = if caret_colspan == 1 {
+        // The caret cell was deleted: nearest surviving cell of the same row.
+        let len = new_table.rows()[cell.row].cells().len();
+        if len > 0 {
+            (cell.row, cell.cell.min(len - 1))
+        } else {
+            let row = new_table
+                .rows()
+                .iter()
+                .position(|r| !r.cells().is_empty())?;
+            (row, 0)
+        }
+    } else {
+        // Colspan shrank; the cell survives at the same address.
+        (cell.row, cell.cell)
+    };
+    let new_start = tables::cell_text_range(&new_table, target_row, target_cell)?.0;
+    let block_start = block_flat_start(doc, index);
+    let mut tx = Transaction::new(doc, *range);
+    tx.step(&Step::ReplaceBlock {
+        index,
+        block: Block::Table(new_table),
+    })
+    .ok()?;
+    tx.set_selection(Range::collapsed(block_start + new_start));
+    Some(tx)
+}
+
+/// Move the caret to the next/previous cell in document order (PM
+/// `goToNextCell`/`goToPreviousCell` with horizontal direction). Selection
+/// only: no steps are applied, so the move is not a history event (PM
+/// behaves the same). Collapsed at the target cell's content start. `None`
+/// outside tables or at the table ends — leaving the table is the #177 UI
+/// slice's job.
+#[must_use]
+pub fn move_to_next_cell(doc: &Doc, range: &Range) -> Option<Transaction> {
+    move_cell(doc, range, true)
+}
+
+/// See [`move_to_next_cell`], backwards.
+#[must_use]
+pub fn move_to_previous_cell(doc: &Doc, range: &Range) -> Option<Transaction> {
+    move_cell(doc, range, false)
+}
+
+fn move_cell(doc: &Doc, range: &Range, forward: bool) -> Option<Transaction> {
+    let (index, cell, table) = table_cell_target(doc, range)?;
+    let target = if forward {
+        tables::next_cell(&table, cell)?
+    } else {
+        tables::previous_cell(&table, cell)?
+    };
+    let start = tables::cell_text_range(&table, target.row, target.cell)?.0;
+    let mut tx = Transaction::new(doc, *range);
+    tx.set_selection(Range::collapsed(block_flat_start(doc, index) + start));
+    Some(tx)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -958,5 +1171,255 @@ mod tests {
     }
     fn split_block_fn() -> fn(&Doc, &Range) -> Option<Transaction> {
         |doc, range| split_block(doc, range)
+    }
+}
+
+#[cfg(test)]
+mod table_tests {
+    //! Issue #170 table command tests: structure changes, selection
+    //! placement, refusals, and History undo round trips.
+
+    use super::*;
+    use crate::doc::{Block, Doc};
+    use crate::history::History;
+
+    /// 3×3 table doc:
+    ///
+    /// ```text
+    /// a | b | c
+    /// 1 | 2 | 3
+    /// 4 | 5 | 6
+    /// ```
+    ///
+    /// Projection offsets: `a`@0 `b`@4 `c`@8 / `1`@10 `2`@14 `3`@18 /
+    /// `4`@20 `5`@24 `6`@28.
+    fn table_doc() -> Doc {
+        let table = Table::new(vec![
+            Row::header_row(vec![Cell::text("a"), Cell::text("b"), Cell::text("c")]),
+            Row::body_row(vec![Cell::text("1"), Cell::text("2"), Cell::text("3")]),
+            Row::body_row(vec![Cell::text("4"), Cell::text("5"), Cell::text("6")]),
+        ]);
+        Doc::from_blocks(vec![Block::Table(table)])
+    }
+
+    fn table_of(doc: &Doc) -> Table {
+        doc.blocks()[0].as_table().expect("table block").clone()
+    }
+
+    fn row_texts(table: &Table) -> Vec<String> {
+        table
+            .rows()
+            .iter()
+            .map(|r| {
+                r.cells()
+                    .iter()
+                    .map(|c| c.to_text())
+                    .collect::<Vec<_>>()
+                    .join("|")
+            })
+            .collect()
+    }
+
+    /// Where the selection of `tx` resolves to (cell + intra-cell offset).
+    fn selection_cell(tx: &Transaction) -> (CellRef, usize) {
+        let table = tx.doc().blocks()[0].as_table().expect("table");
+        let at = tx.selection().start();
+        let cell = crate::tables::cell_at_offset(table, at).expect("cell at selection");
+        let (start, _) = crate::tables::cell_text_range(table, cell.row, cell.cell).expect("range");
+        (cell, at - start)
+    }
+
+    #[test]
+    fn insert_row_after_middle_grows_and_places_selection() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1, col 1)
+        let tx = insert_row(&doc, &range, InsertSide::After).expect("insert row");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b|c", "1|2|3", "||", "4|5|6"]);
+        // Caret keeps its intra-cell offset (0) in the same cell "2".
+        let (cell, off) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 1 });
+        assert_eq!(off, 0);
+    }
+
+    #[test]
+    fn insert_row_before_first_shifts_selection_down() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1)
+        let tx = insert_row(&doc, &range, InsertSide::Before).expect("insert row");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b|c", "||", "1|2|3", "4|5|6"]);
+        // The caret cell shifted from row 1 to row 2; offset preserved.
+        let (cell, off) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 2, cell: 1 });
+        assert_eq!(off, 0);
+    }
+
+    #[test]
+    fn insert_row_at_last_appends_body_row() {
+        let doc = table_doc();
+        let range = Range::collapsed(28); // cell "6" (row 2)
+        let tx = insert_row(&doc, &range, InsertSide::After).expect("insert row");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b|c", "1|2|3", "4|5|6", "||"]);
+        assert!(!table.rows()[3].is_header());
+        // Header row above stays header; inserting under a header row keeps
+        // the thead contiguous (PM rowIsHeader inheritance).
+        assert!(table.rows()[0].is_header());
+    }
+
+    #[test]
+    fn remove_row_moves_selection_to_surviving_cell() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1, col 1)
+        let tx = remove_row(&doc, &range).expect("remove row");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b|c", "4|5|6"]);
+        // Caret column 1 survives in the row below: cell "5".
+        let (cell, _) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 1 });
+        assert_eq!(tx.doc().text(), "a | b | c\n4 | 5 | 6");
+    }
+
+    #[test]
+    fn remove_last_row_moves_selection_up() {
+        let doc = table_doc();
+        let range = Range::collapsed(28); // cell "6" (row 2, col 2)
+        let tx = remove_row(&doc, &range).expect("remove row");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b|c", "1|2|3"]);
+        let (cell, _) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 2 });
+    }
+
+    #[test]
+    fn remove_only_row_is_refused() {
+        let doc = Doc::from_blocks(vec![Block::Table(Table::new(vec![Row::body_row(vec![
+            Cell::text("only"),
+        ])]))]);
+        assert!(remove_row(&doc, &Range::collapsed(0)).is_none());
+    }
+
+    #[test]
+    fn insert_column_after_middle_grows_row() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1, col 1)
+        let tx = insert_column(&doc, &range, InsertSide::After).expect("insert column");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|b||c", "1|2||3", "4|5||6"]);
+        // Same cell, offset preserved.
+        let (cell, off) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 1 });
+        assert_eq!(off, 0);
+    }
+
+    #[test]
+    fn insert_column_before_shifts_cell_right() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1, col 1)
+        let tx = insert_column(&doc, &range, InsertSide::Before).expect("insert column");
+        let table = table_of(tx.doc());
+        // The new column lands *at* the caret cell's origin column: "b"/"2"/
+        // "6" shift right, the empty cell takes column 1.
+        assert_eq!(row_texts(&table), vec!["a||b|c", "1||2|3", "4||5|6"]);
+        // The caret cell moved to index 2 (an empty cell was inserted at 1).
+        let (cell, _) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 2 });
+    }
+
+    #[test]
+    fn remove_column_deletes_cell_and_moves_selection() {
+        let doc = table_doc();
+        let range = Range::collapsed(14); // cell "2" (row 1, col 1)
+        let tx = remove_column(&doc, &range).expect("remove column");
+        let table = table_of(tx.doc());
+        assert_eq!(row_texts(&table), vec!["a|c", "1|3", "4|6"]);
+        // Cell "2" deleted: the caret keeps the cell index within the row
+        // (clamped), landing on "3".
+        let (cell, _) = selection_cell(&tx);
+        assert_eq!(cell, CellRef { row: 1, cell: 1 });
+    }
+
+    #[test]
+    fn remove_only_column_is_refused() {
+        let doc = Doc::from_blocks(vec![Block::Table(Table::new(vec![Row::body_row(vec![
+            Cell::text("only"),
+        ])]))]);
+        assert!(remove_column(&doc, &Range::collapsed(0)).is_none());
+    }
+
+    #[test]
+    fn caret_outside_table_is_refused() {
+        let doc = Doc::from_blocks(vec![Block::text("hello"), table_doc().blocks()[0].clone()]);
+        let range = Range::collapsed(2); // in the paragraph
+        assert!(insert_row(&doc, &range, InsertSide::After).is_none());
+        assert!(remove_row(&doc, &range).is_none());
+        assert!(insert_column(&doc, &range, InsertSide::After).is_none());
+        assert!(remove_column(&doc, &range).is_none());
+        assert!(move_to_next_cell(&doc, &range).is_none());
+    }
+
+    #[test]
+    fn cell_navigation_moves_and_stops_at_ends() {
+        let doc = table_doc();
+        let tx = move_to_next_cell(&doc, &Range::collapsed(0)).expect("next");
+        assert_eq!(tx.selection(), Range::collapsed(4)); // cell "b"
+        assert!(tx.is_empty(), "cell movement applies no steps");
+        let tx = move_to_previous_cell(&doc, &Range::collapsed(4)).expect("prev");
+        assert_eq!(tx.selection(), Range::collapsed(0));
+        // Table ends: no further movement (leaving the table is #177's job).
+        assert!(move_to_next_cell(&doc, &Range::collapsed(28)).is_none());
+        assert!(move_to_previous_cell(&doc, &Range::collapsed(0)).is_none());
+    }
+
+    #[test]
+    fn table_commands_round_trip_through_history_undo() {
+        let doc = table_doc();
+        let range = Range::collapsed(14);
+        for tx in [
+            insert_row(&doc, &range, InsertSide::After).expect("row"),
+            remove_row(&doc, &range).expect("remove row"),
+            insert_column(&doc, &range, InsertSide::After).expect("column"),
+            remove_column(&doc, &range).expect("remove column"),
+        ] {
+            let history = History::with_default_config()
+                .record(tx.clone(), 1_000)
+                .expect("record");
+            let op = history.undo(tx.doc()).expect("undo");
+            assert_eq!(&op.doc, &doc, "undo restores the exact doc");
+            // Documented limitation: `ReplaceBlock`'s StepMap is coarse (the
+            // whole block is one replaced range), so the intra-table caret
+            // offset does not map back exactly through undo — PM solves this
+            // with dedicated cell-selection mapping, which arrives with the
+            // #177 selection machinery. The restored selection is valid and
+            // stable across repeated undo/redo cycles.
+            assert!(op.selection.start() <= op.doc.text().len());
+        }
+    }
+
+    #[test]
+    fn cell_movement_is_not_a_history_event() {
+        let doc = table_doc();
+        let tx = move_to_next_cell(&doc, &Range::collapsed(0)).expect("next");
+        let history = History::with_default_config()
+            .record(tx, 1_000)
+            .expect("record");
+        assert!(history.is_empty());
+    }
+
+    #[test]
+    fn insert_row_with_rowspan_grows_span_and_skips_covered_column() {
+        // 2×2 with A spanning both rows: inserting a row in the middle grows
+        // A's rowspan and the new row only gets the uncovered column.
+        let table = Table::new(vec![
+            Row::body_row(vec![Cell::text("A").with_rowspan(2), Cell::text("B")]),
+            Row::body_row(vec![Cell::text("C")]),
+        ]);
+        let doc = Doc::from_blocks(vec![Block::Table(table)]);
+        let tx = insert_row(&doc, &Range::collapsed(3), InsertSide::After).expect("insert");
+        let new = table_of(tx.doc());
+        assert_eq!(new.row_count(), 3);
+        assert_eq!(new.rows()[0].cells()[0].rowspan(), 3);
+        assert_eq!(row_texts(&new), vec!["A|B", "", "C"]);
     }
 }

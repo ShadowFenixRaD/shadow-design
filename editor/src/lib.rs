@@ -13,6 +13,7 @@ pub mod history;
 pub(crate) mod locale;
 pub(crate) mod logic;
 pub mod stepmap;
+pub mod tables;
 pub(crate) mod toolbar;
 pub mod transform;
 pub(crate) mod types;
@@ -27,6 +28,10 @@ pub use editor::*;
 pub use history::{History, HistoryCategory, HistoryConfig, HistoryError, HistoryItem, HistoryOp};
 pub use logic::sanitize_url;
 pub use stepmap::{MapResult, Mapping, StepMap};
+pub use tables::{
+    cell_at_offset, cell_text_range, insert_column, insert_row, next_cell, previous_cell,
+    remove_column, remove_row, repair, CellMap, CellRef, InsertSide, Problem,
+};
 pub use toolbar::*;
 pub use transform::{BlockKind, Range, Step, StepError, Transaction};
 pub use types::{RichTextCommand, RichTextMode};

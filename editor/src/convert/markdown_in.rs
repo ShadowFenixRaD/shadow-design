@@ -623,28 +623,16 @@ fn coalesce(inlines: Vec<Inline>) -> Vec<Inline> {
     out
 }
 
-/// Table repair (issue #166 / audit M1): pad every row to the table's
-/// maximum cell count so the grid is rectangular. Ragged rows stay
-/// representable in the model (HTML imports keep them faithful, #167), but
-/// the markdown export needs a rectangular grid and pulldown-cmark already
-/// pads short rows itself — this keeps the guarantee explicit.
+/// Table repair (issue #166 / audit M1, superseded by issue #170 Fase 5):
+/// delegates to [`tables::repair`](crate::tables::repair), the span-aware
+/// cell-map repair — pad every free grid slot so the grid is rectangular,
+/// clamp overlong rowspans, never drop cells. For span-free GFM tables the
+/// result is the same rectangular padding as the old max-cell-count version
+/// (pulldown-cmark already pads short rows itself); the cell-map version is
+/// the single implementation the table commands and later import/UI slices
+/// share.
 fn repair_table(rows: Vec<Row>) -> Table {
-    let cols = rows.iter().map(|row| row.cells.len()).max().unwrap_or(0);
-    let rows = rows
-        .into_iter()
-        .map(|mut row| {
-            while row.cells.len() < cols {
-                row.cells.push(Cell {
-                    blocks: vec![Block::paragraph(Vec::new())],
-                    colspan: 1,
-                    rowspan: 1,
-                    header: row.header,
-                });
-            }
-            row
-        })
-        .collect();
-    Table::new(rows)
+    crate::tables::repair(&Table::new(rows)).0
 }
 
 /// Recognize the inline mark tags emitted by [`doc_to_markdown`] (plus the
