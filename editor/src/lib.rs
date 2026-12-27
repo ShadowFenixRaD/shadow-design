@@ -12,6 +12,7 @@ pub(crate) mod locale;
 pub(crate) mod logic;
 pub mod stepmap;
 pub(crate) mod toolbar;
+pub mod transform;
 pub(crate) mod types;
 pub(crate) mod util;
 
@@ -23,6 +24,7 @@ pub use editor::*;
 pub use logic::sanitize_url;
 pub use stepmap::{MapResult, Mapping, StepMap};
 pub use toolbar::*;
+pub use transform::{BlockKind, Range, Step, StepError, Transaction};
 pub use types::{RichTextCommand, RichTextMode};
 
 // Editor locale bridge consumed by shadow-design's `LocaleProvider` (see
