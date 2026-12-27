@@ -28,8 +28,18 @@
 //! GFM pipe tables all round-trip. Degradations:
 //!
 //! - `Marks::UNDERLINE` / `Marks::HIGHLIGHT` have no CommonMark syntax and
-//!   are emitted as inline HTML (`<u>` / `<mark>`); import degrades them to
-//!   literal text (the HTML converters of #167 own the real handling).
+//!   are emitted as inline HTML (`<u>` / `<mark>`), which the importer maps
+//!   back onto the mark set. Marked runs whose delimiter form would violate
+//!   CommonMark's flanking rules (e.g. `a**~~b~~**`) or merge with an
+//!   adjacent delimiter run fall back to inline HTML tags
+//!   (`<strong>`/`<em>`/`<del>`) so the round trip stays faithful.
+//! - Adjacent lists of the same kind merge into one list on re-parse (the
+//!   markdown grammar has no way to keep them apart); the emitter cannot
+//!   prevent that merge. List items are therefore separated by a blank
+//!   line (the model does not record tight/loose), so a multi-item list
+//!   emits the same string as the merged form of adjacent one-item lists.
+//!   Numbered lists whose emitted numbers would not line up after a merge
+//!   stay unrepresentable.
 //! - A table without header rows gains an empty header row (GFM requires
 //!   one); cell-level `th` flags inside body rows and column alignments are
 //!   not representable in pipe tables.
@@ -117,8 +127,12 @@ fn escape_line_starts(content: &str) -> String {
 /// Escape a single line's leading marker (see [`escape_line_starts`]).
 fn escape_line_start(line: &str) -> String {
     let after = line.chars().nth(1);
-    let marker_breaks = |c: char| {
-        matches!(c, '#' | '>' | '-' | '+' | '*') && matches!(after, None | Some(' '))
+    // `>` opens a blockquote even without a trailing space; the other
+    // line-start markers need a space (or end of line) to be markers.
+    let marker_breaks = |c: char| match c {
+        '>' => true,
+        '#' | '-' | '+' | '*' => matches!(after, None | Some(' ')),
+        _ => false,
     };
     if let Some(first) = line.chars().next().filter(|&c| marker_breaks(c)) {
         return format!("\\{first}{}", &line[1..]);
@@ -304,7 +318,12 @@ fn write_list(list: &List, indent: &str, out: &mut String) {
                 continue;
             }
             if !first {
-                out.push('\n');
+                // Blank line between items: the model does not record
+                // tight/loose lists (both parse to the same blocks), and
+                // the loose form makes a multi-item list's emission equal
+                // to the merged emission of adjacent one-item lists, which
+                // keeps the round trip stable.
+                out.push_str("\n\n");
             }
             first = false;
             out.push_str(&piece);
@@ -328,7 +347,11 @@ fn write_item(item: &crate::doc::ListItem, marker: &str, indent: &str, out: &mut
             // First block rides on the marker line when possible.
             let mut piece_lines = piece.split('\n');
             let first_line = piece_lines.next().unwrap_or("");
-            lines.push(format!("{indent}{marker} {first_line}").trim_end().to_owned());
+            lines.push(
+                format!("{indent}{marker} {first_line}")
+                    .trim_end()
+                    .to_owned(),
+            );
             for cont in piece_lines {
                 if cont.is_empty() {
                     lines.push(child_indent.clone());
@@ -369,16 +392,8 @@ fn write_table(table: &crate::doc::Table, out: &mut String) {
         .max(1);
     let has_header = rows.iter().any(|row| row.is_header());
 
-    let mut lines: Vec<String> = Vec::with_capacity(rows.len() + 2);
-    if !has_header {
-        // GFM requires a header row: emit an empty one (module docs).
-        lines.push(format!("|{}|", "  |".repeat(cols)));
-    }
-    let separator = format!("{}|", " --- |".repeat(cols));
-    if has_header {
-        lines.push(separator.clone());
-    }
-    for row in rows {
+    let separator = format!("| {} |", vec!["---"; cols].join(" | "));
+    let row_line = |row: &crate::doc::Row, cols: usize| -> String {
         let mut cells_md: Vec<String> = Vec::with_capacity(cols);
         for cell in row.cells() {
             cells_md.push(cell_markdown(cell));
@@ -387,9 +402,21 @@ fn write_table(table: &crate::doc::Table, out: &mut String) {
         while cells_md.len() < cols {
             cells_md.push(String::new());
         }
-        lines.push(format!("| {} |", cells_md.join(" | ")));
+        format!("| {} |", cells_md.join(" | "))
+    };
+
+    let mut lines: Vec<String> = Vec::with_capacity(rows.len() + 2);
+    for row in rows {
+        lines.push(row_line(row, cols));
+        if row.is_header() {
+            // GFM order: header row, then the separator, then body rows.
+            lines.push(separator.clone());
+        }
     }
     if !has_header {
+        // GFM requires a header row: emit an empty one (module docs), same
+        // cell shape as body rows so pulldown-cmark re-parses it.
+        lines.insert(0, format!("| {} |", vec![String::new(); cols].join(" | ")));
         lines.insert(1, separator);
     }
     out.push_str(&lines.join("\n"));
@@ -422,9 +449,17 @@ fn cell_markdown(cell: &Cell) -> String {
 
 /// Render inline content to a single normalized fragment: escaped, with
 /// line-start markers neutralized and edges trimmed.
+///
+/// Trailing hard breaks are dropped: their backslash form only parses as a
+/// break when a newline follows, so a trailing one would re-parse as a
+/// dangling literal backslash (stability would break on the second pass).
 fn inline_markdown(inlines: &[Inline], nl: NewlineStyle) -> String {
+    let end = inlines
+        .iter()
+        .rposition(|inline| !inline.is_hard_break())
+        .map_or(0, |last| last + 1);
     let mut raw = String::new();
-    write_inlines(inlines, &mut raw, nl);
+    write_inlines(&inlines[..end], &mut raw, nl);
     let escaped = escape_line_starts(&raw);
     escaped.trim().to_owned()
 }
@@ -432,9 +467,19 @@ fn inline_markdown(inlines: &[Inline], nl: NewlineStyle) -> String {
 /// Write inline nodes in document order (no trimming — that is the caller's
 /// job so block writers can decide per line).
 fn write_inlines(inlines: &[Inline], out: &mut String, nl: NewlineStyle) {
-    for inline in inlines {
+    // Canonicalize before writing: adjacent text runs with identical marks
+    // emit as one run, mirroring the importer's `coalesce`, so both sides
+    // normalize the same way and the emitted form is a fixed point.
+    let inlines = coalesce_runs(inlines);
+    for (idx, inline) in inlines.iter().enumerate() {
         match inline {
-            Inline::Text { text, marks } => write_text(text, *marks, out, nl),
+            Inline::Text { text, marks } => {
+                // Flanking context: the characters directly around this run
+                // in the emitted output (see `write_text`).
+                let prev = out.chars().last();
+                let next = next_boundary_char(&inlines[idx + 1..], nl);
+                write_text(text, *marks, out, nl, prev, next);
+            }
             Inline::HardBreak => match nl {
                 NewlineStyle::Backslash => out.push_str("\\\n"),
                 NewlineStyle::Br => out.push_str("<br>"),
@@ -466,44 +511,118 @@ fn write_inlines(inlines: &[Inline], out: &mut String, nl: NewlineStyle) {
 ///
 /// Composition order: the text itself is either a code span (literal) or
 /// escaped; markdown emphasis wrappers (strike/bold/italic) are applied
-/// around it when the boundaries are delimiter-safe; HTML wrappers
-/// (underline/highlight) always, since CommonMark has no syntax for them.
-fn write_text(text: &str, marks: Marks, out: &mut String, nl: NewlineStyle) {
+/// around it when the delimiters would re-parse (see below), otherwise the
+/// run falls back to inline HTML wrappers (`<strong>`/`<em>`/`<del>`),
+/// which have no flanking rules and are mapped back onto the same marks by
+/// the importer. HTML wrappers (underline/highlight) are always used, since
+/// CommonMark has no syntax for them.
+///
+/// `prev`/`next` are the characters surrounding the run in the emitted line
+/// (block start / block end = `None`). CommonMark emphasis delimiters only
+/// parse when their flanking is right: an opener fails when it is followed
+/// by punctuation and preceded by a word character, a closer fails when it
+/// is preceded by punctuation and followed by a word character. Two adjacent
+/// delimiter runs of the same character would also merge into one longer run
+/// and change the parse. Both cases would silently corrupt the round trip,
+/// so they trigger the HTML fallback instead.
+#[allow(clippy::too_many_arguments)]
+fn write_text(
+    text: &str,
+    marks: Marks,
+    out: &mut String,
+    nl: NewlineStyle,
+    prev: Option<char>,
+    next: Option<char>,
+) {
     if text.is_empty() {
         return;
     }
     let has_code = marks.contains(Marks::CODE);
     let core: String = if has_code {
         // Code spans are literal; a newline inside one would be normalized
-        // to a space by the parser, so flatten it deterministically.
-        code_span(&text.replace('\n', " "))
+        // to a space by the parser, so flatten it deterministically. A
+        // padding space keeps adjacent code spans from merging their
+        // backtick runs (CommonMark strips exactly one space per side).
+        let raw = text.replace('\n', " ");
+        if prev == Some('`') || next == Some('`') {
+            code_span(&format!(" {raw} "))
+        } else {
+            code_span(&raw)
+        }
     } else {
         escape_text(text, nl)
     };
 
-    // Markdown emphasis delimiters need delimiter-safe boundaries: content
-    // with edge whitespace or that is whitespace-only does not parse as
-    // emphasis, so marks are dropped there (documented degradation).
-    let delimiter_safe = !core.trim().is_empty()
+    // Delimiter wrappers, innermost first (strike < bold < italic). Marks
+    // never combine with code spans here (code content is literal).
+    let opens: [(&str, Marks); 3] = [
+        ("~~", Marks::STRIKE),
+        ("**", Marks::BOLD),
+        ("*", Marks::ITALIC),
+    ];
+    let active: Vec<(&str, Marks)> = opens
+        .into_iter()
+        .filter(|(_, m)| !has_code && marks.contains(*m))
+        .collect();
+    let outer = active.len().saturating_sub(1);
+
+    // Characters adjacent to the outermost delimiter pair. Inner delimiter
+    // runs always sit next to the outer run's punctuation, so only the
+    // outermost pair can violate the flanking rules.
+    let after_open = {
+        let mut s: String = active[..outer].iter().map(|(m, _)| *m).collect();
+        s.push_str(&core);
+        s.chars().next().unwrap_or(' ')
+    };
+    let before_close = {
+        let mut s = core.clone();
+        for (md, _) in active[..outer].iter().rev() {
+            s.push_str(md);
+        }
+        s.chars().next_back().unwrap_or(' ')
+    };
+
+    // Emphasis whose content starts or ends with whitespace does not parse,
+    // so such runs never use delimiters.
+    let edge_safe = !core.trim().is_empty()
         && !core.starts_with(char::is_whitespace)
         && !core.ends_with(char::is_whitespace);
+    let flank_safe = edge_safe
+        && (is_word_char(after_open) || !prev.is_some_and(is_word_char))
+        && (is_word_char(before_close) || !next.is_some_and(is_word_char));
+    let first_delim = active
+        .get(outer)
+        .and_then(|(m, _)| m.chars().next())
+        .or(has_code.then_some('`'));
+    let merge_safe = !matches!(
+        (prev, first_delim),
+        (Some('*'), Some('*')) | (Some('~'), Some('~')) | (Some('`'), Some('`'))
+    );
 
     let mut s = core;
-    if delimiter_safe {
-        if marks.contains(Marks::STRIKE) {
-            s = format!("~~{s}~~");
+    if flank_safe && merge_safe {
+        for (md, _) in &active {
+            s = format!("{md}{s}{md}");
         }
-        if marks.contains(Marks::BOLD) {
-            s = format!("**{s}**");
-        }
-        if marks.contains(Marks::ITALIC) {
-            s = format!("*{s}*");
+    } else if !active.is_empty() && !has_code {
+        // Delimiters would not re-parse: wrap in inline HTML tags instead;
+        // the importer maps them back onto the same marks. (Code runs drop
+        // their marks instead — a documented degradation for a combination
+        // the editor UI does not produce.)
+        for (tag, mark) in [
+            ("strong", Marks::BOLD),
+            ("em", Marks::ITALIC),
+            ("del", Marks::STRIKE),
+        ] {
+            if marks.contains(mark) {
+                s = format!("<{tag}>{s}</{tag}>");
+            }
         }
     }
     if !has_code {
         // No CommonMark syntax: inline HTML keeps the marks visible in the
-        // source and in WYSIWYG rendering; markdown import degrades them to
-        // literal text (the html converters of #167 own the real handling).
+        // source and in WYSIWYG rendering; the importer maps `<u>`/`<mark>`
+        // back onto the mark set.
         if marks.contains(Marks::UNDERLINE) {
             s = format!("<u>{s}</u>");
         }
@@ -512,6 +631,62 @@ fn write_text(text: &str, marks: Marks, out: &mut String, nl: NewlineStyle) {
         }
     }
     out.push_str(&s);
+}
+
+/// Merge adjacent [`Inline::Text`] runs carrying identical marks (the
+/// emitter-side mirror of the importer's canonical form).
+fn coalesce_runs(inlines: &[Inline]) -> Vec<Inline> {
+    let mut result: Vec<Inline> = Vec::with_capacity(inlines.len());
+    for inline in inlines {
+        if let Inline::Text { text, marks } = inline {
+            if let Some(Inline::Text {
+                text: prev,
+                marks: prev_marks,
+            }) = result.last_mut()
+            {
+                if prev_marks == marks {
+                    prev.push_str(text);
+                    continue;
+                }
+            }
+        }
+        result.push(inline.clone());
+    }
+    result
+}
+
+/// Word character for the CommonMark flanking rules: alphanumeric or `_`.
+fn is_word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+/// The first character the *next* inline will emit in the output line.
+///
+/// Right-side flanking context for the current run; `None` means end of
+/// block, which behaves like whitespace. Marked runs always open with a
+/// punctuation character (delimiter run or HTML tag), code runs with a
+/// backtick.
+fn next_boundary_char(next: &[Inline], nl: NewlineStyle) -> Option<char> {
+    match next.first()? {
+        Inline::Text { text, marks } => {
+            if text.is_empty() {
+                return next_boundary_char(&next[1..], nl);
+            }
+            if marks.contains(Marks::CODE) {
+                Some('`')
+            } else if !marks.is_empty() {
+                Some('*')
+            } else {
+                escape_text(text, nl).chars().next()
+            }
+        }
+        Inline::HardBreak => Some(match nl {
+            NewlineStyle::Backslash => '\\',
+            NewlineStyle::Br => '<',
+        }),
+        Inline::Link { .. } => Some('['),
+        Inline::Image { .. } => Some('!'),
+    }
 }
 
 #[cfg(test)]
@@ -571,7 +746,11 @@ mod tests {
     #[test]
     fn no_trailing_whitespace_churn() {
         let doc = Doc::from_blocks(vec![
-            Block::paragraph(vec![Inline::text("x  "), Inline::HardBreak, Inline::text("y")]),
+            Block::paragraph(vec![
+                Inline::text("x  "),
+                Inline::HardBreak,
+                Inline::text("y"),
+            ]),
             Block::quote(Vec::new()),
             Block::List(List::bullet(vec![ListItem { blocks: Vec::new() }])),
         ]);

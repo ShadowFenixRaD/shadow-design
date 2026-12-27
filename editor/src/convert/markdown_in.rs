@@ -28,7 +28,10 @@
 //! - **Raw HTML** (block or inline) is preserved as literal text, so pasted
 //!   HTML fragments survive as visible content instead of vanishing; it is
 //!   not converted into document structure (that is the html_in converter,
-//!   issue #167).
+//!   issue #167). Exception: the inline mark tags the exporter emits
+//!   (`<strong>`/`<em>`/`<del>`, plus the `b`/`i`/`s`/`u`/`ins`/`mark`
+//!   aliases) map back onto the matching `Marks`, so the flanking-safe HTML
+//!   fallback of the emitter round-trips.
 //! - **Table alignment and cell-level `th`/`td` flags in body rows** are not
 //!   representable in the pipe-table markdown the emitter produces. A table
 //!   without any header row gains an empty header row on export because GFM
@@ -170,14 +173,15 @@ impl InParser {
                 // soft-break node (module docs, "Soft breaks").
                 self.push_inline(Inline::HardBreak);
             }
-            Event::Html(raw) | Event::InlineHtml(raw) => {
-                // Preserve raw HTML as literal text (module docs).
+            Event::Html(raw) => {
+                // Block-level HTML: preserve as literal text (module docs).
                 if let Some(Frame::HtmlBlock { text }) = self.frames.last_mut() {
                     text.push_str(raw.as_ref());
                 } else {
                     self.push_inline(Inline::text(raw.as_ref()));
                 }
             }
+            Event::InlineHtml(raw) => self.inline_html(raw.as_ref()),
             // Uncovered or never-emitted-with-our-options events: drop
             // without panicking. Rules carry no text; task markers,
             // footnotes and math are disabled in `parser_options`.
@@ -190,8 +194,33 @@ impl InParser {
     }
 
     fn start(&mut self, tag: &Tag<'_>) {
+        // A block-level start inside a list item/blockquote closes the
+        // implicit paragraph opened by bare inline content (tight items):
+        // `- a` then a nested list must nest the list into the item, not
+        // into the item's trailing paragraph.
+        let is_block_start = matches!(
+            tag,
+            Tag::Paragraph
+                | Tag::Heading { .. }
+                | Tag::BlockQuote(_)
+                | Tag::CodeBlock(_)
+                | Tag::HtmlBlock
+                | Tag::List(_)
+                | Tag::Item
+                | Tag::Table(_)
+                | Tag::TableHead
+                | Tag::TableRow
+                | Tag::TableCell
+                | Tag::FootnoteDefinition(_)
+                | Tag::MetadataBlock(_)
+        );
+        if is_block_start {
+            self.close_dangling_paragraph();
+        }
         match tag {
-            Tag::Paragraph => self.frames.push(Frame::Paragraph { inlines: Vec::new() }),
+            Tag::Paragraph => self.frames.push(Frame::Paragraph {
+                inlines: Vec::new(),
+            }),
             Tag::Heading { level, .. } => self.frames.push(Frame::Heading {
                 level: *level as u8,
                 inlines: Vec::new(),
@@ -209,8 +238,10 @@ impl InParser {
                         }
                     }
                 };
-                self.frames
-                    .push(Frame::CodeBlock { lang, text: String::new() });
+                self.frames.push(Frame::CodeBlock {
+                    lang,
+                    text: String::new(),
+                });
             }
             Tag::HtmlBlock => self.frames.push(Frame::HtmlBlock {
                 text: String::new(),
@@ -250,8 +281,10 @@ impl InParser {
                         _ => None,
                     })
                     .unwrap_or(false);
-                self.frames
-                    .push(Frame::Cell { inlines: Vec::new(), header });
+                self.frames.push(Frame::Cell {
+                    inlines: Vec::new(),
+                    header,
+                });
             }
             Tag::Emphasis => self.marks.push(Marks::ITALIC),
             Tag::Strong => self.marks.push(Marks::BOLD),
@@ -292,6 +325,7 @@ impl InParser {
                 }
             }
             TagEnd::BlockQuote(_) => {
+                self.close_dangling_paragraph();
                 if let Some(Frame::Quote { blocks }) = self.frames.pop() {
                     let block = Block::quote(blocks);
                     self.push_block(block);
@@ -306,18 +340,29 @@ impl InParser {
             TagEnd::HtmlBlock => {
                 if let Some(Frame::HtmlBlock { text }) = self.frames.pop() {
                     // Degrade to a paragraph of literal text (module docs).
-                    let block =
-                        Block::paragraph(vec![Inline::text(text.trim_end_matches('\n'))]);
+                    let block = Block::paragraph(vec![Inline::text(text.trim_end_matches('\n'))]);
                     self.push_block(block);
                 }
             }
             TagEnd::List(_) => {
-                if let Some(Frame::List { ordered, start, items }) = self.frames.pop() {
-                    let list = List { ordered, start, items };
+                if let Some(Frame::List {
+                    ordered,
+                    start,
+                    items,
+                }) = self.frames.pop()
+                {
+                    let list = List {
+                        ordered,
+                        start,
+                        items,
+                    };
                     self.push_block(Block::List(list));
                 }
             }
             TagEnd::Item => {
+                // Tight list items carry bare text without a Paragraph
+                // wrapper (pulldown-cmark 0.13); close the implicit one.
+                self.close_dangling_paragraph();
                 if let Some(Frame::Item { blocks }) = self.frames.pop() {
                     let item = Block::ListItem(ListItem { blocks });
                     self.push_block(item);
@@ -390,8 +435,47 @@ impl InParser {
         }
     }
 
+    /// Inline HTML: the mark tags emitted by [`doc_to_markdown`] map back
+    /// onto the mark set; anything else degrades to literal text.
+    fn inline_html(&mut self, raw: &str) {
+        if let Some((closing, mark)) = mark_tag(raw) {
+            if closing {
+                if self.marks.last() == Some(&mark) {
+                    self.marks.pop();
+                    return;
+                }
+                // Mismatched closing tag: fall through to literal text.
+            } else {
+                self.marks.push(mark);
+                return;
+            }
+        }
+        self.push_inline(Inline::text(raw));
+    }
+
+    /// Close an implicit paragraph opened by [`InParser::push_inline`]
+    /// (tight list items and bare blockquote text carry inline content
+    /// without a `Paragraph` wrapper).
+    fn close_dangling_paragraph(&mut self) {
+        // Guard first: `pop()` in an `if let` pattern would *discard* a
+        // non-paragraph top frame instead of leaving it untouched.
+        if !matches!(self.frames.last(), Some(Frame::Paragraph { .. })) {
+            return;
+        }
+        if let Some(Frame::Paragraph { inlines }) = self.frames.pop() {
+            if !inlines.is_empty() {
+                let block = Block::paragraph(coalesce(inlines));
+                self.push_block(block);
+            }
+        }
+    }
+
     /// Push the open (synthesized) header [`Frame::Row`] into the table.
     fn close_pending_header_row(&mut self) {
+        // Guard first (see `close_dangling_paragraph`).
+        if !matches!(self.frames.last(), Some(Frame::Row { .. })) {
+            return;
+        }
         if let Some(Frame::Row { cells, header }) = self.frames.pop() {
             let table_ix = self
                 .frames
@@ -435,7 +519,21 @@ impl InParser {
                 _ => {}
             }
         }
-        // No inline sink open (e.g. a stray break at block level): drop it.
+        // No inline sink open. Inside a list item or blockquote, inline
+        // content without a `Paragraph` wrapper (tight list items) gets an
+        // implicit paragraph, closed when the container ends.
+        if matches!(
+            self.frames.last(),
+            Some(Frame::Item { .. }) | Some(Frame::Quote { .. })
+        ) {
+            self.frames.push(Frame::Paragraph {
+                inlines: Vec::new(),
+            });
+            if let Some(Frame::Paragraph { inlines }) = self.frames.last_mut() {
+                inlines.push(inline);
+            }
+        }
+        // Anything else (e.g. a stray break at block level): drop it.
     }
 
     /// Close a block frame and deliver its [`Block`] to the parent container
@@ -490,11 +588,7 @@ fn coalesce(inlines: Vec<Inline>) -> Vec<Inline> {
 /// the markdown export needs a rectangular grid and pulldown-cmark already
 /// pads short rows itself — this keeps the guarantee explicit.
 fn repair_table(rows: Vec<Row>) -> Table {
-    let cols = rows
-        .iter()
-        .map(|row| row.cells.len())
-        .max()
-        .unwrap_or(0);
+    let cols = rows.iter().map(|row| row.cells.len()).max().unwrap_or(0);
     let rows = rows
         .into_iter()
         .map(|mut row| {
@@ -510,6 +604,27 @@ fn repair_table(rows: Vec<Row>) -> Table {
         })
         .collect();
     Table::new(rows)
+}
+
+/// Recognize the inline mark tags emitted by [`doc_to_markdown`] (plus the
+/// common HTML aliases) as `(closing, mark)`. Anything unexpected —
+/// attributes, unknown tags, stray text — degrades to `None` (literal text).
+fn mark_tag(raw: &str) -> Option<(bool, Marks)> {
+    let inner = raw.strip_prefix('<')?.strip_suffix('>')?;
+    let (closing, name) = match inner.strip_prefix('/') {
+        Some(rest) => (true, rest),
+        None => (false, inner),
+    };
+    let name: String = name.chars().take_while(char::is_ascii_alphabetic).collect();
+    let mark = match name.to_ascii_lowercase().as_str() {
+        "strong" | "b" => Marks::BOLD,
+        "em" | "i" => Marks::ITALIC,
+        "del" | "s" | "strike" => Marks::STRIKE,
+        "u" | "ins" => Marks::UNDERLINE,
+        "mark" => Marks::HIGHLIGHT,
+        _ => return None,
+    };
+    Some((closing, mark))
 }
 
 #[cfg(test)]
@@ -547,16 +662,12 @@ mod tests {
         assert_eq!(inlines[0].to_text(), "bold italic");
 
         let doc = markdown_to_doc("~~struck~~");
-        assert!(doc.blocks()[0]
-            .inline_content()
-            .unwrap()[0]
+        assert!(doc.blocks()[0].inline_content().unwrap()[0]
             .marks()
             .contains(Marks::STRIKE));
 
         let doc = markdown_to_doc("`code`");
-        assert!(doc.blocks()[0]
-            .inline_content()
-            .unwrap()[0]
+        assert!(doc.blocks()[0].inline_content().unwrap()[0]
             .marks()
             .contains(Marks::CODE));
     }
@@ -638,10 +749,39 @@ mod tests {
 
     #[test]
     fn raw_html_degrades_to_literal_text() {
-        let doc = markdown_to_doc("<div>hi</div>\n\ntext <b>bold</b> end\n");
+        // Unknown tags stay literal; the mark tags emitted by the exporter
+        // (`<b>`, `<u>`, …) map back onto the mark set instead.
+        let doc = markdown_to_doc("<div>hi</div>\n\ntext <span>x</span> end\n");
         assert_eq!(doc.blocks().len(), 2);
         assert_eq!(doc.blocks()[0].to_text(), "<div>hi</div>");
-        assert_eq!(doc.blocks()[1].to_text(), "text <b>bold</b> end");
+        assert_eq!(doc.blocks()[1].to_text(), "text <span>x</span> end");
+    }
+
+    #[test]
+    fn inline_mark_tags_map_back_onto_marks() {
+        let doc = markdown_to_doc(
+            "a <b>bold</b> <em>it</em> <del>no</del> <u>un</u> <mark>hi</mark> z\n",
+        );
+        let inlines = doc.blocks()[0].inline_content().expect("paragraph");
+        let marked: Vec<_> = inlines
+            .iter()
+            .filter_map(|i| match i {
+                Inline::Text { text, marks } if !marks.is_empty() => {
+                    Some((text.as_str(), marks.bits()))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            marked,
+            vec![
+                ("bold", Marks::BOLD.bits()),
+                ("it", Marks::ITALIC.bits()),
+                ("no", Marks::STRIKE.bits()),
+                ("un", Marks::UNDERLINE.bits()),
+                ("hi", Marks::HIGHLIGHT.bits()),
+            ]
+        );
     }
 
     #[test]

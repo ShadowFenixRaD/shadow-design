@@ -11,5 +11,8 @@
 mod markdown_in;
 mod markdown_out;
 
+#[cfg(test)]
+mod roundtrip_prop;
+
 pub use markdown_in::markdown_to_doc;
 pub use markdown_out::doc_to_markdown;
