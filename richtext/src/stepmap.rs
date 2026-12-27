@@ -259,7 +259,13 @@ impl StepMap {
                 } else {
                     assoc
                 };
-                let result = start + if side < 0 { 0 } else { new_size };
+                // PM `map.ts` `_map`: `start + diff + (side < 0 ? 0 : newSize)`,
+                // where PM's `start` is `ranges[i] - (inverted ? diff : 0)` —
+                // exactly `start_i` here. The `+ diff` converts the queried-
+                // space range start to the result-space range start; dropping
+                // it corrupts every range after a size-changing one (#165
+                // review E1).
+                let result = (start_i + diff) as usize + if side < 0 { 0 } else { new_size };
                 if simple {
                     return MapResult {
                         pos: result,
@@ -934,5 +940,179 @@ mod tests {
         // second range starts at old 8, which after the first range shrank
         // the document by 3 lands at new 5.
         assert_eq!(seen, vec![(2, 6, 2, 3), (8, 8, 5, 8)]);
+    }
+
+    // ---- #165 review E1 regression: multi-range StepMap ----
+    //
+    // Pre-fix, `map_inner`'s matched-range branch omitted PM's `+ diff` term
+    // (map.ts: `result = start + diff + (side < 0 ? 0 : newSize)`), so every
+    // position falling in a range after a size-changing range was shifted by
+    // the accumulated size delta of the earlier ranges. Expected values below
+    // are the literal ProseMirror `_map` results (cross-checked against the
+    // reviewer's executed replica: pos 4 maps to 7, inverted pos 7 to 4).
+
+    /// `[[0,0,3],[4,2,2]]`: insert 3 at 0, then replace old `[4,6)` with 2.
+    fn multi_range_map() -> StepMap {
+        StepMap::new(vec![[0, 0, 3], [4, 2, 2]])
+    }
+
+    #[test]
+    fn stepmap_multi_range_maps_positions_correctly() {
+        let map = multi_range_map();
+        // (pos, assoc_after, assoc_before) per PM `_map`.
+        let cases = [
+            (0usize, 3usize, 0usize),
+            (1, 4, 4),
+            (2, 5, 5),
+            (3, 6, 6),
+            (4, 7, 7),
+            (5, 9, 7),
+            (6, 9, 9),
+            (7, 10, 10),
+            (8, 11, 11),
+        ];
+        for (pos, after, before) in cases {
+            assert_eq!(map.map_assoc(pos, ASSOC_AFTER), after, "map({pos}, after)");
+            assert_eq!(
+                map.map_assoc(pos, ASSOC_BEFORE),
+                before,
+                "map({pos}, before)"
+            );
+            // The full MapResult path must agree with the simple path.
+            assert_eq!(
+                map.map_result_assoc(pos, ASSOC_AFTER).pos(),
+                after,
+                "map_result({pos}, after)"
+            );
+            assert_eq!(
+                map.map_result_assoc(pos, ASSOC_BEFORE).pos(),
+                before,
+                "map_result({pos}, before)"
+            );
+        }
+        // A position strictly inside the replaced range is deleted across
+        // (and on the queried side).
+        let r = map.map_result_assoc(5, ASSOC_AFTER);
+        assert!(r.deleted() && r.deleted_across());
+        // Equivalence: one multi-range map == the same edits applied as a
+        // sequence of single-range maps, with each later range start shifted
+        // into the accumulated new coordinates (old start 4 -> 4 + 3).
+        let chain = Mapping::from_maps(vec![StepMap::insert(0, 3), StepMap::replace(7, 2, 2)]);
+        for pos in 0..=16usize {
+            for assoc in [ASSOC_AFTER, ASSOC_BEFORE] {
+                assert_eq!(
+                    chain.map_assoc(pos, assoc),
+                    map.map_assoc(pos, assoc),
+                    "chain vs multi-range at {pos}/{assoc}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn stepmap_multi_range_inverted_maps_positions_correctly() {
+        // Undo path: mapping post-edit positions back through the inverted
+        // multi-range map. Pre-fix the inverted branch subtracted `diff` at
+        // the range start but never re-added it, so inverted maps were wrong
+        // from the second range on (e.g. pos 7 mapped to 7 instead of 4).
+        let map = multi_range_map().invert();
+        // Post-edit space: inserted content at [0,3), kept old content at
+        // [3,7), replacement content at [7,9). Positions 4..7 fall through
+        // (the loop breaks before accumulating the second range's diff),
+        // positions >= 7 match the inverted second range.
+        let cases = [
+            (0usize, 0usize, 0usize),
+            (1, 0, 0),
+            (2, 0, 0),
+            (3, 0, 0),
+            (4, 1, 1),
+            (5, 2, 2),
+            (6, 3, 3),
+            (7, 4, 4),
+            (8, 6, 4),
+        ];
+        for (pos, after, before) in cases {
+            assert_eq!(
+                map.map_assoc(pos, ASSOC_AFTER),
+                after,
+                "inverted.map({pos}, after)"
+            );
+            assert_eq!(
+                map.map_assoc(pos, ASSOC_BEFORE),
+                before,
+                "inverted.map({pos}, before)"
+            );
+            assert_eq!(
+                map.map_result_assoc(pos, ASSOC_AFTER).pos(),
+                after,
+                "inverted.map_result({pos}, after)"
+            );
+            assert_eq!(
+                map.map_result_assoc(pos, ASSOC_BEFORE).pos(),
+                before,
+                "inverted.map_result({pos}, before)"
+            );
+        }
+        // Round trip: forward-then-inverted is the identity for every
+        // position the forward map does not delete on the queried side
+        // (deletions are lossy — PM's suite marks those `lossy` too).
+        let forward = multi_range_map();
+        for pos in 0..=16usize {
+            for assoc in [ASSOC_AFTER, ASSOC_BEFORE] {
+                let f = forward.map_result_assoc(pos, assoc);
+                if !f.deleted() {
+                    assert_eq!(
+                        map.map_result_assoc(f.pos(), assoc).pos(),
+                        pos,
+                        "round trip at {pos}/{assoc}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn multi_range_stepmap_maps_end_to_end_through_mapping() {
+        // A multi-range StepMap inside a Mapping (as #168 steps will append
+        // it), followed by a second multi-range map, must map every position
+        // identically to the equivalent sequence of single-range maps:
+        // [[0,0,3],[4,2,2]] == insert(0,3) + replace(7,2,2), and
+        // [[2,0,2],[6,2,0]] (in post-first-edit coordinates) ==
+        // insert(2,2) + delete(8,2).
+        let composed = Mapping::from_maps(vec![
+            StepMap::new(vec![[0, 0, 3], [4, 2, 2]]),
+            StepMap::new(vec![[2, 0, 2], [6, 2, 0]]),
+        ]);
+        let chain = Mapping::from_maps(vec![
+            StepMap::insert(0, 3),
+            StepMap::replace(7, 2, 2),
+            StepMap::insert(2, 2),
+            StepMap::delete(8, 2),
+        ]);
+        for pos in 0..=20usize {
+            for assoc in [ASSOC_AFTER, ASSOC_BEFORE] {
+                assert_eq!(
+                    composed.map_assoc(pos, assoc),
+                    chain.map_assoc(pos, assoc),
+                    "composed vs chain at {pos}/{assoc}"
+                );
+            }
+        }
+        // Spot checks on the composed result (assoc after): pos 2 clears the
+        // second map's insert (+2 -> 7); pos 3 lands exactly on the second
+        // map's deleted-range start (6 + 2 diff -> 8); pos 5 passes beyond
+        // both ranges of the second map and nets to itself (9).
+        assert_eq!(composed.map(2), 7);
+        assert_eq!(composed.map(3), 8);
+        assert_eq!(composed.map(5), 9);
+        // Round trip through the inverted composed mapping is lossless for
+        // positions the composed map does not delete on the queried side.
+        let inverted = composed.invert();
+        for pos in 0..=20usize {
+            let f = composed.map_result(pos);
+            if !f.deleted() {
+                assert_eq!(inverted.map(f.pos()), pos, "composed round trip at {pos}");
+            }
+        }
     }
 }
