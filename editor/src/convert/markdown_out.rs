@@ -8,6 +8,15 @@
 //! structurally impossible: the emitter always escapes what the matching
 //! [`markdown_to_doc`](crate::markdown_to_doc) parser decodes.
 //!
+//! # Recursion bound
+//!
+//! The writer recurses over the doc tree. Every untrusted-input path
+//! (`html_to_doc`, `markdown_to_doc`) caps nesting at `MAX_NESTING_DEPTH`
+//! (issue #167 review E1), so docs produced from pasted/loaded content are
+//! always shallow enough for the recursion; a hand-built `Doc` nested deeper
+//! than that is trusted local construction, outside the hostile-input
+//! contract.
+//!
 //! # Stability guarantees
 //!
 //! - The output is a normalized form: `emit(parse(emit(doc))) == emit(doc)`

@@ -40,12 +40,18 @@
 //!   requires one; the import side never invents one.
 //! - **Unresolved reference links** (`[text][ref]` without a definition)
 //!   arrive from pulldown-cmark as literal text and stay literal text.
+//! - **Nesting deeper than `MAX_NESTING_DEPTH` block levels** (hostile
+//!   input): further blockquote/list nesting is unwrapped — the content
+//!   flows into the nearest open container instead of nesting further, so
+//!   the produced doc is always shallow enough for the recursive emitters
+//!   and the doc's recursive drop (issue #167 review E1 class).
 //! - Smart punctuation, footnotes, definition lists, metadata blocks, math,
 //!   superscript/subscript and task-list markers are **not enabled** in the
 //!   parser options, so they can never silently mutate text content.
 
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 
+use crate::convert::MAX_NESTING_DEPTH;
 use crate::doc::{Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Table};
 
 /// Convert a markdown string into the document tree.
@@ -61,6 +67,7 @@ pub fn markdown_to_doc(markdown: &str) -> Doc {
         frames: Vec::new(),
         inline_acc: Vec::new(),
         marks: Vec::new(),
+        skipped_nesting: 0,
     };
     for event in Parser::new_ext(markdown, parser_options()) {
         parser.consume(event);
@@ -132,6 +139,10 @@ struct InParser {
     frames: Vec<Frame>,
     inline_acc: Vec<InlineAcc>,
     marks: Vec<Marks>,
+    /// Number of blockquote/list/item starts skipped by the nesting cap
+    /// (see [`InParser::start`]); their matching end events only decrement
+    /// this counter instead of popping frames.
+    skipped_nesting: usize,
 }
 
 impl InParser {
@@ -218,6 +229,17 @@ impl InParser {
         );
         if is_block_start {
             self.close_dangling_paragraph();
+        }
+        // Depth cap (issue #167 review E1 class): container starts at
+        // MAX_NESTING_DEPTH open frames are not nested further — their
+        // content flows into the current frame, so the produced doc can
+        // never be deep enough to overflow the recursive emitters or the
+        // doc's recursive drop. Ends re-sync via `skipped_nesting`.
+        if matches!(tag, Tag::BlockQuote(_) | Tag::List(_) | Tag::Item)
+            && self.frames.len() >= MAX_NESTING_DEPTH
+        {
+            self.skipped_nesting += 1;
+            return;
         }
         match tag {
             Tag::Paragraph => self.frames.push(Frame::Paragraph {
@@ -311,6 +333,15 @@ impl InParser {
     }
 
     fn end(&mut self, end: TagEnd) {
+        // Counterpart of the nesting cap in `start`: the matching end of a
+        // skipped container start only decrements the counter (ends arrive
+        // strictly nested, so the innermost skip pairs first).
+        if self.skipped_nesting > 0
+            && matches!(end, TagEnd::BlockQuote(_) | TagEnd::List(_) | TagEnd::Item)
+        {
+            self.skipped_nesting -= 1;
+            return;
+        }
         match end {
             TagEnd::Paragraph => {
                 if let Some(Frame::Paragraph { inlines }) = self.frames.pop() {
@@ -641,6 +672,27 @@ fn mark_tag(raw: &str) -> Option<(bool, Marks)> {
 mod tests {
     use super::markdown_to_doc;
     use crate::doc::{Block, Doc, Inline, Marks};
+
+    #[test]
+    fn deep_container_nesting_stays_bounded() {
+        // E1-class hardening (issue #167 review round 2): 5000 levels of
+        // nested blockquote/list input must not produce a doc deep enough
+        // to overflow the recursive emitters (html_out/markdown_out) or
+        // the doc's recursive drop.
+        use crate::{doc_to_html, doc_to_markdown};
+        let md = format!("{}x", ">".repeat(5000));
+        let doc = markdown_to_doc(&md);
+        assert!(doc.text().contains('x'));
+        let html = doc_to_html(&doc);
+        assert!(html.contains('x'));
+        let markdown = doc_to_markdown(&doc);
+        assert!(markdown.contains('x'));
+        let nested_list = format!("{}x", "- ".repeat(3000));
+        let doc = markdown_to_doc(&nested_list);
+        assert!(doc.text().contains('x'));
+        assert!(doc_to_html(&doc).contains('x'));
+        assert!(doc_to_markdown(&doc).contains('x'));
+    }
 
     #[test]
     fn headings_levels_one_to_six_map_to_heading_blocks() {

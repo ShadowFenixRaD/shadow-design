@@ -1,6 +1,7 @@
 //! Unit tests for the html5ever-based HTML importer (issue #167).
 
 use super::html_to_doc;
+use crate::convert::doc_to_html;
 use crate::doc::{Block, Doc, Inline, Marks};
 
 fn first_inline(doc: &Doc) -> &[Inline] {
@@ -388,9 +389,14 @@ fn malformed_markup_never_panics_and_keeps_content() {
         let doc = html_to_doc(input);
         let _ = doc.text(); // projection must not panic either
     }
-    // Deeply nested structures must not blow up either.
-    let _ = html_to_doc(&"<p>".repeat(200));
-    let _ = html_to_doc(&format!("{}x", "<b>".repeat(500)));
+    // Deeply nested structures must not blow up either — at hostile depth
+    // (issue #167 review E1/N1): pre-fix, the unbounded conversion recursion
+    // overflowed the default 2 MiB stack somewhere around 2000–4000 levels
+    // (uncatchable SIGABRT). 5000 pins the regression well past that point.
+    let _ = html_to_doc(&"<p>".repeat(5000));
+    let _ = html_to_doc(&format!("{}x", "<b>".repeat(5000)));
+    let _ = html_to_doc(&format!("{}x", "<div>".repeat(5000)));
+    let _ = html_to_doc(&format!("<pre>{}x</pre>", "<div>".repeat(5000)));
     // Entities are decoded by the parser.
     let doc = html_to_doc("<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>");
     assert_eq!(doc.text(), "<script>alert(1)</script>");
@@ -398,6 +404,22 @@ fn malformed_markup_never_panics_and_keeps_content() {
     let doc = html_to_doc("<p>&#60;script&#62;alert(1)&#60;/script&#62;</p>");
     assert_eq!(doc.text(), "<script>alert(1)</script>");
     assert_eq!(doc.blocks().len(), 1);
+}
+
+#[test]
+fn hostile_deep_nesting_degrades_to_text_without_overflow() {
+    // E1 (issue #167 review round 2): 5000 levels of nested hostile markup
+    // used to overflow the stack — an uncatchable SIGABRT reachable via a
+    // crafted clipboard paste. The conversion depth cap must complete, keep
+    // the text content (graceful degradation past the cap), and the emitted
+    // HTML must stay bounded enough to re-import safely.
+    let input = format!("{}deep{}", "<div>".repeat(5000), "<b>".repeat(5000));
+    let doc = html_to_doc(&input);
+    assert!(doc.text().contains("deep"));
+    let html = doc_to_html(&doc);
+    assert!(html.contains("deep"));
+    let doc2 = html_to_doc(&html);
+    assert!(doc2.text().contains("deep"));
 }
 
 #[test]

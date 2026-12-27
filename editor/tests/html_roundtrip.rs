@@ -234,6 +234,11 @@ fn markdown_to_html_chain_is_stable() {
 #[test]
 fn hostile_and_malformed_inputs_never_panic() {
     let long_open = "<p>".repeat(100);
+    // E1/N1 (issue #167 review round 2): hostile depths that pre-fix
+    // overflowed the converter stack (~2000–4000 levels on the default
+    // 2 MiB stack) must now degrade gracefully instead of aborting.
+    let deep_div = "<div>".repeat(5000);
+    let deep_mark = format!("{}x", "<b>".repeat(5000));
     let inputs = [
         "",
         "<",
@@ -252,6 +257,8 @@ fn hostile_and_malformed_inputs_never_panic() {
         "<p title=\"<script>alert(1)</script>\">t</p>",
         "<b><i><u><s><mark><code>mixed</code></mark></u></i></b>",
         long_open.as_str(),
+        deep_div.as_str(),
+        deep_mark.as_str(),
     ];
     for input in inputs {
         let doc = html_to_doc(input);

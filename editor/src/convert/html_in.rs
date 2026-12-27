@@ -57,6 +57,10 @@
 //!   found there degrade to text runs.
 //! - Whitespace-only text between blocks is dropped; other whitespace is
 //!   preserved verbatim.
+//! - Nesting deeper than `MAX_NESTING_DEPTH` levels (hostile input) degrades
+//!   to plain text: the conversion recursion is depth-capped, so a crafted
+//!   clipboard paste can never overflow the stack, and the text content past
+//!   the cap is preserved (issue #167 review E1).
 
 use html5ever::interface::{ElemName, NodeOrText, TreeSink};
 use html5ever::tendril::{StrTendril, TendrilSink};
@@ -67,6 +71,7 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 
 use crate::convert::sanitize::{self, ALLOWED_ELEMENTS, DROPPED_ELEMENTS};
+use crate::convert::MAX_NESTING_DEPTH;
 use crate::doc::{Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Table};
 
 /// Convert an HTML fragment into the document tree, sanitized.
@@ -97,7 +102,7 @@ pub fn html_to_doc(html: &str) -> Doc {
         .unwrap_or(0);
     let children = nodes[root].children.clone();
     let ctx = Ctx { nodes: &nodes };
-    Doc::from_blocks(ctx.convert_blocks(&children))
+    Doc::from_blocks(ctx.convert_blocks(&children, 0))
 }
 
 /// The sink's document node is always arena index 0.
@@ -475,21 +480,49 @@ impl<'a> Ctx<'a> {
     }
 
     /// Literal text content of a node subtree (`br` becomes `\n`).
+    ///
+    /// Iterative on purpose: this runs on subtrees that may be arbitrarily
+    /// deep (hostile nesting at or past the conversion cap), so it must not
+    /// recurse (issue #167 review E1).
     fn text_content(&self, handle: Handle, out: &mut String) {
-        match &self.nodes[handle].kind {
-            MiniKind::Text(text) => out.push_str(text),
-            MiniKind::Element { name, .. } if name == "br" => out.push('\n'),
-            MiniKind::Element { .. } => {
-                for &child in &self.nodes[handle].children {
-                    self.text_content(child, out);
+        let mut stack = vec![handle];
+        while let Some(handle) = stack.pop() {
+            match &self.nodes[handle].kind {
+                MiniKind::Text(text) => out.push_str(text),
+                MiniKind::Element { name, .. } if name == "br" => out.push('\n'),
+                MiniKind::Element { .. } => {
+                    // The stack is LIFO: pushing the children back-to-front
+                    // keeps document order.
+                    stack.extend(self.nodes[handle].children.iter().rev().copied());
                 }
+                _ => {}
             }
-            _ => {}
         }
     }
 
-    /// Convert a node sequence in block context into blocks.
-    fn convert_blocks(&self, handles: &[Handle]) -> Vec<Block> {
+    /// Degradation past the nesting cap: unwrap the remaining structure to a
+    /// single plain-text paragraph (via the iterative [`Self::text_content`],
+    /// so no recursion happens past the cap). Whitespace-only content yields
+    /// no block (inter-block indentation is not content).
+    fn flattened_blocks(&self, handles: &[Handle]) -> Vec<Block> {
+        let mut text = String::new();
+        for &handle in handles {
+            self.text_content(handle, &mut text);
+        }
+        if text.chars().any(|c| !c.is_whitespace()) {
+            vec![Block::paragraph(vec![Inline::text(text)])]
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Convert a node sequence in block context into blocks. `depth` is the
+    /// current nesting level; at `MAX_NESTING_DEPTH` the remaining structure
+    /// degrades to plain text (issue #167 review E1).
+    fn convert_blocks(&self, handles: &[Handle], depth: usize) -> Vec<Block> {
+        if depth >= MAX_NESTING_DEPTH {
+            return self.flattened_blocks(handles);
+        }
         let mut out: Vec<Block> = Vec::new();
         let mut pending: Vec<Inline> = Vec::new();
         for &handle in handles {
@@ -509,8 +542,11 @@ impl<'a> Ctx<'a> {
                     }
                     if !html_ns {
                         // Foreign namespace: unknown tag, degrade to content.
-                        pending
-                            .extend(self.convert_inline(&self.nodes[handle].children, Marks::NONE));
+                        pending.extend(self.convert_inline(
+                            &self.nodes[handle].children,
+                            Marks::NONE,
+                            depth + 1,
+                        ));
                         continue;
                     }
                     match tag {
@@ -526,26 +562,36 @@ impl<'a> Ctx<'a> {
                             match tag {
                                 "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
                                     let level = tag[1..].parse().unwrap_or(1);
-                                    let inline = self
-                                        .convert_inline(&self.nodes[handle].children, Marks::NONE);
+                                    let inline = self.convert_inline(
+                                        &self.nodes[handle].children,
+                                        Marks::NONE,
+                                        depth + 1,
+                                    );
                                     out.push(Block::heading(level, inline));
                                 }
                                 "p" => {
-                                    let inline = self
-                                        .convert_inline(&self.nodes[handle].children, Marks::NONE);
+                                    let inline = self.convert_inline(
+                                        &self.nodes[handle].children,
+                                        Marks::NONE,
+                                        depth + 1,
+                                    );
                                     out.push(Block::paragraph(inline));
                                 }
                                 "pre" => out.push(self.code_block(handle)),
                                 "blockquote" => {
-                                    let blocks = self.convert_blocks(&self.nodes[handle].children);
+                                    let blocks = self
+                                        .convert_blocks(&self.nodes[handle].children, depth + 1);
                                     out.push(Block::quote(blocks));
                                 }
-                                "ul" | "ol" => out.push(self.list_block(handle)),
-                                "table" => out.push(Block::Table(self.table_block(handle))),
+                                "ul" | "ol" => out.push(self.list_block(handle, depth + 1)),
+                                "table" => {
+                                    out.push(Block::Table(self.table_block(handle, depth + 1)))
+                                }
                                 _ => {
                                     // li and other block-ish tags outside their
                                     // proper parent: unwrap to their blocks.
-                                    let blocks = self.convert_blocks(&self.nodes[handle].children);
+                                    let blocks = self
+                                        .convert_blocks(&self.nodes[handle].children, depth + 1);
                                     out.extend(blocks);
                                 }
                             }
@@ -560,8 +606,11 @@ impl<'a> Ctx<'a> {
                             // has no implicit paragraph wrapper, so this is
                             // where the mark / link wrapper gets applied
                             // (convert_inline carries mark_of_tag internally).
-                            let inline =
-                                self.convert_inline(std::slice::from_ref(&handle), Marks::NONE);
+                            let inline = self.convert_inline(
+                                std::slice::from_ref(&handle),
+                                Marks::NONE,
+                                depth + 1,
+                            );
                             pending.extend(inline);
                         }
                         _ => {
@@ -574,11 +623,15 @@ impl<'a> Ctx<'a> {
                             });
                             if has_block_children {
                                 let children = self.children(handle);
-                                let blocks = self.convert_blocks(children);
+                                let blocks = self.convert_blocks(children, depth + 1);
                                 out.extend(blocks);
                             } else {
                                 let children = self.children(handle);
-                                pending.extend(self.convert_inline(children, Marks::NONE));
+                                pending.extend(self.convert_inline(
+                                    children,
+                                    Marks::NONE,
+                                    depth + 1,
+                                ));
                             }
                         }
                     }
@@ -607,9 +660,21 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// Convert a node sequence in inline context, carrying `marks`.
-    fn convert_inline(&self, handles: &[Handle], marks: Marks) -> Vec<Inline> {
+    /// Convert a node sequence in inline context, carrying `marks`. At
+    /// `MAX_NESTING_DEPTH` the remaining nesting flattens to (marked) text
+    /// (issue #167 review E1).
+    fn convert_inline(&self, handles: &[Handle], marks: Marks, depth: usize) -> Vec<Inline> {
         let mut out: Vec<Inline> = Vec::new();
+        if depth >= MAX_NESTING_DEPTH {
+            let mut text = String::new();
+            for &handle in handles {
+                self.text_content(handle, &mut text);
+            }
+            if !text.is_empty() {
+                out.push(Inline::marked(text, marks));
+            }
+            return out;
+        }
         for &handle in handles {
             match &self.nodes[handle].kind {
                 MiniKind::Text(text) => {
@@ -630,7 +695,7 @@ impl<'a> Ctx<'a> {
                                     Self::attr(attrs, "href").unwrap_or(""),
                                 );
                                 let children = children.to_vec();
-                                let content = self.convert_inline(&children, marks);
+                                let content = self.convert_inline(&children, marks, depth + 1);
                                 if href.is_empty() {
                                     // Unsafe/absent href: unwrap the link,
                                     // keep the content (neutralized, never
@@ -648,12 +713,11 @@ impl<'a> Ctx<'a> {
                         }
                         _ => {
                             let extra = mark_of_tag(tag).unwrap_or(Marks::NONE);
-                            out.extend(
-                                self.convert_inline(
-                                    &self.nodes[handle].children,
-                                    marks.insert(extra),
-                                ),
-                            );
+                            out.extend(self.convert_inline(
+                                &self.nodes[handle].children,
+                                marks.insert(extra),
+                                depth + 1,
+                            ));
                         }
                     }
                 }
@@ -712,7 +776,7 @@ impl<'a> Ctx<'a> {
 
     /// `ul`/`ol` → list. Stray non-`li` content becomes an implicit item
     /// instead of being dropped (audit L3).
-    fn list_block(&self, handle: Handle) -> Block {
+    fn list_block(&self, handle: Handle, depth: usize) -> Block {
         let Some((tag, attrs, children)) = self.element(handle) else {
             return Block::List(List::bullet(Vec::new()));
         };
@@ -729,15 +793,15 @@ impl<'a> Ctx<'a> {
                 MiniKind::Element { name, .. } if name == "li"
             );
             if is_li {
-                self.flush_stray(&mut stray, &mut items);
+                self.flush_stray(&mut stray, &mut items, depth);
                 let item_children = self.children(child).to_vec();
-                let blocks = self.convert_blocks(&item_children);
+                let blocks = self.convert_blocks(&item_children, depth + 1);
                 items.push(ListItem { blocks });
             } else {
                 stray.push(child);
             }
         }
-        self.flush_stray(&mut stray, &mut items);
+        self.flush_stray(&mut stray, &mut items, depth);
         if ordered {
             Block::List(List::ordered(start, items))
         } else {
@@ -747,12 +811,12 @@ impl<'a> Ctx<'a> {
 
     /// Stray non-`li` list content becomes an implicit item (audit L3);
     /// all-whitespace strays produce no item.
-    fn flush_stray(&self, stray: &mut Vec<Handle>, items: &mut Vec<ListItem>) {
+    fn flush_stray(&self, stray: &mut Vec<Handle>, items: &mut Vec<ListItem>, depth: usize) {
         if stray.is_empty() {
             return;
         }
         let taken = std::mem::take(stray);
-        let blocks = self.convert_blocks(&taken);
+        let blocks = self.convert_blocks(&taken, depth);
         if !blocks.is_empty() {
             items.push(ListItem { blocks });
         }
@@ -760,7 +824,7 @@ impl<'a> Ctx<'a> {
 
     /// `table` → table with per-row header flags from the source section
     /// (audit L10) and colspan/rowspan preserved (Fase 5 cell map basis).
-    fn table_block(&self, handle: Handle) -> Table {
+    fn table_block(&self, handle: Handle, depth: usize) -> Table {
         let Some((_, _, children)) = self.element(handle) else {
             return Table::default();
         };
@@ -774,11 +838,11 @@ impl<'a> Ctx<'a> {
                         for &row_handle in section_children {
                             if let Some(("tr", _, row_children)) = self.element(row_handle) {
                                 let row_children = row_children.to_vec();
-                                rows.push(self.row_block(&row_children, header));
+                                rows.push(self.row_block(&row_children, header, depth + 1));
                             }
                         }
                     }
-                    "tr" => rows.push(self.row_block(section_children, false)),
+                    "tr" => rows.push(self.row_block(section_children, false, depth + 1)),
                     // caption/colgroup/col and stray content: presentational,
                     // not modeled (documented degradation).
                     _ => {}
@@ -788,7 +852,7 @@ impl<'a> Ctx<'a> {
         Table::new(rows)
     }
 
-    fn row_block(&self, children: &[Handle], header: bool) -> Row {
+    fn row_block(&self, children: &[Handle], header: bool, depth: usize) -> Row {
         let mut cells: Vec<Cell> = Vec::new();
         for &child in children {
             if let Some((tag, attrs, block_children)) = self.element(child) {
@@ -803,7 +867,7 @@ impl<'a> Ctx<'a> {
                     .and_then(|value| value.trim().parse::<u32>().ok())
                     .map(|value| value.min(u16::MAX as u32) as u16)
                     .unwrap_or(1);
-                let blocks = self.convert_blocks(block_children);
+                let blocks = self.convert_blocks(block_children, depth + 1);
                 cells.push(Cell {
                     blocks,
                     colspan,

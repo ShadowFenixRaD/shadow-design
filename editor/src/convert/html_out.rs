@@ -24,6 +24,15 @@
 //!
 //! # Round-trip guarantees
 //!
+//! # Recursion bound
+//!
+//! The emitter recurses over the doc tree. Every untrusted-input path
+//! (`html_to_doc`, `markdown_to_doc`) caps nesting at `MAX_NESTING_DEPTH`
+//! (issue #167 review E1), so docs produced from pasted/loaded content are
+//! always shallow enough for the recursion; a hand-built `Doc` nested deeper
+//! than that is trusted local construction, outside the hostile-input
+//! contract.
+//!
 //! The output is a normalized form: `parse(emit(doc))` re-imports to an
 //! equivalent document and `emit(parse(emit(doc))) == emit(doc)`
 //! (property-tested). Paragraph blocks inside containers (list items,
