@@ -124,8 +124,34 @@ fn escape_line_starts(content: &str) -> String {
     out
 }
 
+/// A thematic break: a line of 3+ identical `-`/`*`/`_` characters
+/// separated by spaces and nothing else. `- --` (a bullet item whose
+/// content is `--`) is such a line, so the emitter must never let one
+/// escape from a marker or a paragraph.
+fn is_thematic_break(line: &str) -> bool {
+    let Some(m) = line.chars().find(|c| !c.is_whitespace()) else {
+        return false;
+    };
+    if !matches!(m, '-' | '*' | '_') {
+        return false;
+    }
+    line.chars().filter(|c| *c == m).count() >= 3
+        && line.chars().all(|c| c == m || c.is_whitespace())
+}
+
 /// Escape a single line's leading marker (see [`escape_line_starts`]).
 fn escape_line_start(line: &str) -> String {
+    // A bare thematic-break line would re-parse as a rule (no text), and a
+    // lone `-`/`=` line underlines the previous line as a setext heading —
+    // both would destroy content, so disable them by escaping the first
+    // character. (pulldown-cmark accepts even one or two dashes as a
+    // setext underline, so every all-dash/all-equals line is dangerous.)
+    let uniform = |target: char| {
+        !line.is_empty() && line.chars().all(|c| c == target)
+    };
+    if is_thematic_break(line) || uniform('-') || uniform('=') {
+        return format!("\\{line}");
+    }
     let after = line.chars().nth(1);
     // `>` opens a blockquote even without a trailing space; the other
     // line-start markers need a space (or end of line) to be markers.
@@ -346,7 +372,18 @@ fn write_item(item: &crate::doc::ListItem, marker: &str, indent: &str, out: &mut
         if lines.is_empty() {
             // First block rides on the marker line when possible.
             let mut piece_lines = piece.split('\n');
-            let first_line = piece_lines.next().unwrap_or("");
+            let mut first_line = piece_lines.next().unwrap_or("").to_owned();
+            // Marker + content can form a thematic break (`-` + `--`);
+            // escape the first content character so it re-parses as an
+            // item, not a rule.
+            if marker
+                .chars()
+                .next()
+                .is_some_and(|c| matches!(c, '-' | '*' | '_'))
+                && is_thematic_break(&format!("{marker} {first_line}"))
+            {
+                first_line = format!("\\{first_line}");
+            }
             lines.push(
                 format!("{indent}{marker} {first_line}")
                     .trim_end()

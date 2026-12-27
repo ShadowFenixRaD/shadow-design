@@ -178,7 +178,7 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
         prop::option::of(prop::sample::select(&["rust", "js", "c++", ""])),
         prop::sample::select(code_pool()),
     )
-        .prop_map(|(lang, text)| Block::code_block(lang.as_deref(), text))
+        .prop_map(|(lang, text)| Block::code_block(lang, text))
         .boxed();
     let table = table_strategy().prop_map(Block::Table).boxed();
     if depth >= 2 {

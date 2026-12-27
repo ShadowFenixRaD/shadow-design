@@ -102,7 +102,7 @@ fn commonmark_subset_corpus_passes_idempotence() {
 /// Doc-level assertions for the covered constructs (not just idempotence).
 #[test]
 fn doc_level_assertions_for_covered_constructs() {
-    use shadow_editor::{Block, Inline, Marks};
+    use shadow_editor::Marks;
 
     // Headings 1-6 keep their level.
     for level in 1..=6u8 {
