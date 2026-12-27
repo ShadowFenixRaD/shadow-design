@@ -63,6 +63,34 @@ fn nested_marks_stack() {
 }
 
 #[test]
+fn bare_inline_fragment_keeps_its_marks() {
+    // Regression (issue #167): a fragment without a paragraph wrapper —
+    // `<strong>bold</strong>` parses with the mark element directly under
+    // the fragment root; the block-level path must still apply the mark
+    // (it used to strip the wrapper and drop BOLD).
+    let doc = html_to_doc("<strong>bold</strong>");
+    assert_eq!(
+        first_inline(&doc),
+        vec![Inline::marked("bold", Marks::BOLD)]
+    );
+    let doc = html_to_doc("<strong>bold <em>mixed</em></strong> tail");
+    assert_eq!(
+        first_inline(&doc),
+        vec![
+            Inline::marked("bold ", Marks::BOLD),
+            Inline::marked("mixed", Marks::BOLD.with_italic()),
+            Inline::text(" tail"),
+        ]
+    );
+    // Same via the wrapper-free link path.
+    let doc = html_to_doc("<a href=\"https://x.dev\">go</a>");
+    assert_eq!(
+        first_inline(&doc),
+        vec![Inline::link("https://x.dev", vec![Inline::text("go")])]
+    );
+}
+
+#[test]
 fn links_keep_href_and_nested_content() {
     let doc = html_to_doc("<p><a href=\"https://x.dev/a?b=1\">go <strong>now</strong></a></p>");
     let inlines = first_inline(&doc);

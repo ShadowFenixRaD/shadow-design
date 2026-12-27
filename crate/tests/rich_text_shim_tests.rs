@@ -16,7 +16,9 @@ use shadow_design::rich_text::{
 #[test]
 fn function_surface_still_reachable() {
     assert!(markdown_to_html("# x").contains("<h1>x</h1>"));
-    assert_eq!(html_to_markdown("<p>x</p>"), "x");
+    // The doc-pipeline markdown exporter terminates blocks with a newline;
+    // the content itself is unchanged (issue #167).
+    assert_eq!(html_to_markdown("<p>x</p>"), "x\n");
     assert_eq!(sanitize_url("javascript:alert(1)"), "");
 }
 

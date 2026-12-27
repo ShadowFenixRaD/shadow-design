@@ -28,10 +28,12 @@
 //! - **Raw HTML** (block or inline) is preserved as literal text, so pasted
 //!   HTML fragments survive as visible content instead of vanishing; it is
 //!   not converted into document structure (that is the html_in converter,
-//!   issue #167). Exception: the inline mark tags the exporter emits
+//!   issue #167). Exceptions: the inline mark tags the exporter emits
 //!   (`<strong>`/`<em>`/`<del>`, plus the `b`/`i`/`s`/`u`/`ins`/`mark`
 //!   aliases) map back onto the matching `Marks`, so the flanking-safe HTML
-//!   fallback of the emitter round-trips.
+//!   fallback of the emitter round-trips; and `<br>` becomes an explicit
+//!   [`Inline::HardBreak`], matching the html_in importer and the emitter's
+//!   `<br>` output (keeping the form a fixed point inside table cells).
 //! - **Table alignment and cell-level `th`/`td` flags in body rows** are not
 //!   representable in the pipe-table markdown the emitter produces. A table
 //!   without any header row gains an empty header row on export because GFM
@@ -438,6 +440,14 @@ impl InParser {
     /// Inline HTML: the mark tags emitted by [`doc_to_markdown`] map back
     /// onto the mark set; anything else degrades to literal text.
     fn inline_html(&mut self, raw: &str) {
+        // `<br>` is the one structural inline tag: mapping it onto the
+        // hard-break node keeps the emitter's `<br>` output a fixed point
+        // (notably inside table cells, where the exporter emits `<br>`).
+        let trimmed = raw.trim().to_ascii_lowercase();
+        if trimmed == "<br>" || trimmed == "<br/>" || trimmed == "<br />" {
+            self.push_inline(Inline::HardBreak);
+            return;
+        }
         if let Some((closing, mark)) = mark_tag(raw) {
             if closing {
                 if self.marks.last() == Some(&mark) {

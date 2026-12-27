@@ -539,8 +539,14 @@ impl<'a> Ctx<'a> {
                             || tag == "a"
                             || ALLOWED_ELEMENTS.contains(&tag) =>
                         {
+                            // Route through the inline converter on the
+                            // element itself: a fragment like
+                            // `<strong>bold</strong>` or `<a href=...>go</a>`
+                            // has no implicit paragraph wrapper, so this is
+                            // where the mark / link wrapper gets applied
+                            // (convert_inline carries mark_of_tag internally).
                             let inline =
-                                self.convert_inline(&self.nodes[handle].children, Marks::NONE);
+                                self.convert_inline(std::slice::from_ref(&handle), Marks::NONE);
                             pending.extend(inline);
                         }
                         _ => {

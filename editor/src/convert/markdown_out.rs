@@ -468,7 +468,20 @@ fn cell_markdown(cell: &Cell) -> String {
             None => {
                 let mut s = String::new();
                 write_block(block, &mut s);
-                parts.push(s.replace('\n', "<br>"));
+                // Block-level nested content (e.g. a nested table, issue
+                // #167 audit L4) serializes to multi-line markdown whose
+                // `|` characters would split the host cell on re-parse.
+                // Escape the cell-breaking and re-parse-sensitive
+                // characters (the inline path escapes them the same way),
+                // so the cell stays intact, the content survives as
+                // literal text and the form is a fixed point. The `<br>`
+                // row separators are inserted *after* the `<` escaping so
+                // they stay real breaks for the inline-cell path.
+                let flat = s
+                    .replace('|', "\\|")
+                    .replace('<', "\\<")
+                    .replace('\n', "<br>");
+                parts.push(flat);
             }
         }
     }
