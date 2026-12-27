@@ -31,6 +31,12 @@
 //! - `JoinBlock` always joins the caret block with its neighbour (next, or
 //!   previous at the document end); PM distinguishes forward/backward joins
 //!   with finer rules.
+//! - PM `toggleMark` also trims leading/trailing whitespace from add ranges
+//!   (`dropSpace`, commands.ts:662-665) and checks node-mark
+//!   `allowsMarkType` per node; neither is ported (this doc model has no
+//!   node marks or per-mark applicability rules). The PM default
+//!   `removeWhenPresent = true` rule itself *is* ported (see
+//!   [`toggle_mark`](fn.toggle_mark)).
 
 use crate::doc::{Block, Cell, Doc, Inline, Marks, Row, Table};
 use crate::transform::step::{
@@ -114,10 +120,13 @@ impl RichTextCommand {
 // Mark commands
 // ---------------------------------------------------------------------------
 
-/// PM `toggleMark` semantics: add the mark over the range unless *every*
-/// covered text run already carries it (then remove). One
-/// [`Step::SetMark`] per covered top-level block; mark changes are
-/// pointwise (empty [`crate::stepmap::StepMap`]), so positions survive.
+/// PM `toggleMark` default semantics (`removeWhenPresent = true`): if *any*
+/// covered block-range already carries the mark, remove it over the whole
+/// range; add it otherwise. The add path therefore never runs over content
+/// that already has the mark — the property that keeps mark toggling exact
+/// under inversion (issue #168 review E1). One [`Step::SetMark`] per covered
+/// top-level block; mark changes are pointwise (empty
+/// [`crate::stepmap::StepMap`]), so positions survive.
 fn toggle_mark(doc: &Doc, range: &Range, mark: Marks) -> Option<Transaction> {
     if range.is_collapsed() {
         // storedMarks (marks for the next typed character) arrive with
@@ -127,7 +136,7 @@ fn toggle_mark(doc: &Doc, range: &Range, mark: Marks) -> Option<Transaction> {
     let covered = covered_blocks(doc, range)?;
     let add = !covered
         .iter()
-        .all(|(index, start, end)| block_has_mark(doc, *index, *start, *end, mark));
+        .any(|(index, start, end)| covered_range_has_mark(doc, *index, *start, *end, mark));
     let mut tx = Transaction::new(doc, *range);
     for (index, start, end) in &covered {
         tx.step(&Step::SetMark {
@@ -145,10 +154,9 @@ fn toggle_mark(doc: &Doc, range: &Range, mark: Marks) -> Option<Transaction> {
 /// [`RichTextCommand::ClearFormat`]: remove every mark over the range.
 ///
 /// Implemented as a capture-style [`Step::Replace`] (the covered slice is
-/// re-inserted with all marks stripped) instead of a multi-bit
-/// [`Step::SetMark`]: `SetMark` inverts by flipping `add`, and re-adding a
-/// mark *set* would add bits the range never had — the captured replace
-/// inverts exactly (the sliced runs carry their original marks).
+/// re-inserted with all marks stripped) because the cleared mark *set*
+/// spans several bits while [`Step::SetMark`] carries a single bit; the
+/// captured runs keep their original marks, so the inversion is exact.
 fn clear_format(doc: &Doc, range: &Range) -> Option<Transaction> {
     if range.is_collapsed() {
         return None;
@@ -194,10 +202,14 @@ fn covered_blocks(doc: &Doc, range: &Range) -> Option<Vec<(usize, usize, usize)>
     }
 }
 
-/// Whether *every* text run overlapping the block-local range `[start, end)`
-/// carries `mark` (at least one run must overlap; atomic nodes inside the
-/// range count as "not carrying", matching PM's node-mark check).
-fn block_has_mark(doc: &Doc, index: usize, start: usize, end: usize, mark: Marks) -> bool {
+/// Whether *any* text run overlapping the block-local range `[start, end)`
+/// carries `mark` (PM `rangeHasMark`: the mark exists somewhere in the
+/// covered span — the decision input of the PM-default `toggleMark`). Link
+/// content shares the coordinate space and counts via a shallow check on
+/// its inner runs (deeper nesting is not inspected — a misjudged toggle
+/// direction stays invert-exact, it only picks add vs remove differently);
+/// atomic nodes carry no marks.
+fn covered_range_has_mark(doc: &Doc, index: usize, start: usize, end: usize, mark: Marks) -> bool {
     let Some(block) = doc.blocks().get(index) else {
         return false;
     };
@@ -205,7 +217,6 @@ fn block_has_mark(doc: &Doc, index: usize, start: usize, end: usize, mark: Marks
         return false;
     };
     let mut pos = 0usize;
-    let mut found = false;
     for inline in inlines {
         let len = inline_len(inline);
         let (node_start, node_end) = (pos, pos + len);
@@ -214,25 +225,17 @@ fn block_has_mark(doc: &Doc, index: usize, start: usize, end: usize, mark: Marks
             continue;
         }
         match inline {
-            Inline::Text { marks, .. } => {
-                found = true;
-                if !marks.contains(mark) {
-                    return false;
-                }
+            Inline::Text { marks, .. } if marks.contains(mark) => return true,
+            Inline::Link { content, .. }
+                if content.iter().any(|inner| inner.marks().contains(mark)) =>
+            {
+                return true;
             }
-            Inline::Link { content, .. } => {
-                // Link content shares the coordinate space: recurse with a
-                // conservative "contains" check on its full span.
-                found = true;
-                if !content.iter().all(|inner| inner.marks().contains(mark)) {
-                    return false;
-                }
-            }
-            // HardBreak / Image: no marks to carry.
-            _ => return false,
+            // HardBreak / Image carry no marks.
+            _ => {}
         }
     }
-    found
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -542,7 +545,7 @@ mod tests {
             vec![Inline::marked("hello", Marks::BOLD), Inline::text(" world")]
         );
         // Toggling again on the bolded range removes the mark (PM
-        // toggleMark: all covered runs carry it -> remove).
+        // toggleMark default: any covered run carries the mark -> remove).
         let tx2 = RichTextCommand::Bold
             .transaction(tx.doc(), &range, &CommandArgs::default())
             .expect("bold toggle off");
@@ -550,19 +553,50 @@ mod tests {
     }
 
     #[test]
-    fn toggle_mark_is_partial_when_only_part_of_the_range_has_it() {
+    fn toggle_mark_removes_when_any_covered_run_has_it() {
+        // PM toggleMark default (removeWhenPresent = true): if *any* covered
+        // run carries the mark, remove it over the whole range. The add
+        // path therefore never runs over already-marked content — the
+        // property that keeps mark toggling exact under inversion
+        // (issue #168 review E1/P1).
         let doc = Doc::from_blocks(vec![Block::paragraph(vec![
             Inline::marked("bold", Marks::BOLD),
             Inline::text(" plain"),
         ])]);
-        // Range covers both runs: not all bold -> add.
+        // Old behavior would add over the unmarked " plain" only; PM
+        // semantics remove over the full range instead.
         let tx = RichTextCommand::Bold
-            .transaction(&doc, &Range::new(0, 11), &CommandArgs::default())
-            .expect("bold");
-        let inlines = tx.doc().blocks()[0].inline_content().unwrap();
-        assert!(inlines
-            .iter()
-            .all(|inline| inline.marks().contains(Marks::BOLD)));
+            .transaction(&doc, &Range::new(0, 10), &CommandArgs::default())
+            .expect("bold toggle removes");
+        assert_eq!(
+            tx.doc().blocks()[0].inline_content().unwrap(),
+            vec![Inline::text("bold plain")],
+            "any covered run carries the mark -> remove over the whole range"
+        );
+        // The command transaction inverts back to the exact original doc.
+        let inverted = tx.invert().expect("invert");
+        let mut restored = tx.doc().clone();
+        for step in &inverted {
+            let (next, _) = step.apply(&restored).expect("invert apply");
+            restored = next;
+        }
+        assert_eq!(restored, doc, "toggle-mark invert round trip");
+        // The reverse toggle (add over the now-unmarked doc) also
+        // round-trips.
+        let tx_add = RichTextCommand::Bold
+            .transaction(tx.doc(), &Range::new(0, 10), &CommandArgs::default())
+            .expect("bold toggle adds");
+        assert_eq!(
+            tx_add.doc().blocks()[0].inline_content().unwrap(),
+            vec![Inline::marked("bold plain", Marks::BOLD)]
+        );
+        let inverted_add = tx_add.invert().expect("invert add");
+        let mut restored_add = tx_add.doc().clone();
+        for step in &inverted_add {
+            let (next, _) = step.apply(&restored_add).expect("invert add apply");
+            restored_add = next;
+        }
+        assert_eq!(restored_add, *tx.doc(), "add-path invert round trip");
     }
 
     #[test]

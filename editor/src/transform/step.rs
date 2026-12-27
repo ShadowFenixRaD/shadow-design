@@ -13,7 +13,12 @@
 //!   `Inline` values, so inserted text can carry marks and links.
 //! - [`Step::SetMark`]: add/remove a [`Marks`] bit over a range of one
 //!   inline block (splits text runs at the range boundaries; recurses into
-//!   link content). Pointwise, so inverting is flipping `add`.
+//!   link content; atomic nodes are left untouched). Inversion is
+//!   capture-based: the inverted step is a [`Step::Replace`] re-inserting
+//!   the pre-apply slice, so apply-then-invert restores the exact original
+//!   runs for *any* mark pattern — including adds over ranges that already
+//!   carry the mark. A pointwise `add`-flip would strip marks the forward
+//!   step never touched (issue #168 review E1).
 //! - [`Step::SetBlockKind`]: convert one top-level block between paragraph,
 //!   heading, quote, code block and list kinds, preserving inline content.
 //! - [`Step::SplitBlock`]: split an inline block at a text offset into two
@@ -31,10 +36,13 @@
 //! `Doc::text()` basis, restricted to one block). Any offset inside an
 //! `Inline::Text` run is a cut point (the run splits); offsets at node
 //! junctions are cut points. Offsets *inside* atomic nodes (hard breaks,
-//! image alt text, or partially over links) are not: those edits fail with
-//! [`StepError::AtomicNodeOverlap`] rather than corrupting the node.
-//! ProseMirror makes this unrepresentable with token-boundary positions;
-//! the flat byte-offset basis of #165 keeps it a checked error instead.
+//! image alt text) or partially over links are not cut points: replacement
+//! and split edits there fail with [`StepError::AtomicNodeOverlap`] rather
+//! than corrupting the node, while [`Step::SetMark`] leaves such nodes
+//! untouched (its inversion captures whole-node extents, so the round trip
+//! stays exact). ProseMirror makes this unrepresentable with token-boundary
+//! positions; the flat byte-offset basis of #165 keeps it a checked error
+//! instead.
 //!
 //! # Normalization
 //!
@@ -43,6 +51,10 @@
 //! inversion: a split/join or replace round-trip restores the doc exactly
 //! unless the *original* doc contained adjacent same-mark runs that the
 //! operation merges — a documented normalization, not a loss.
+//! [`Step::SetMark`] inverts capture-style (a [`Step::Replace`] over the
+//! pre-apply slice), which restores the original run structure exactly —
+//! the same normalization caveat applies only if the *original* doc held
+//! adjacent same-mark runs.
 //!
 //! # Inversion of zero-projection nodes
 //!
@@ -180,7 +192,9 @@ pub enum Step {
     /// Add (`add == true`) or remove (`add == false`) `marks` over the text
     /// range `[start, end)` of top-level block `index`. Text runs split at
     /// the range boundaries; link content is marked too; atomic nodes are
-    /// left untouched.
+    /// left untouched. Inversion is capture-based (a [`Step::Replace`]
+    /// re-inserting the pre-apply slice), not a pointwise `add`-flip — see
+    /// the module docs (issue #168 review E1).
     SetMark {
         /// Top-level block index.
         index: usize,
@@ -279,6 +293,17 @@ impl Step {
                 let current = block
                     .inline_content()
                     .ok_or(StepError::NotAnInlineBlock { index: *index })?;
+                // Validate the range against the block text (same policy as
+                // `Step::Replace`): an inverted range would silently
+                // duplicate content in `set_marks_inlines`, and an end past
+                // the text is a caller error.
+                let total = inline_text_len(current);
+                if *start > *end || *end > total {
+                    return Err(StepError::RangeOutOfRange {
+                        pos: *end,
+                        len: total,
+                    });
+                }
                 let updated = coalesce(set_marks_inlines(current, *start, *end, *marks, *add));
                 let mut blocks = doc.blocks().to_vec();
                 blocks[*index] = rebuild_inline_block(block, updated);
@@ -414,18 +439,38 @@ impl Step {
                 })
             }
             Self::SetMark {
-                index,
-                start,
-                end,
-                marks,
-                add,
-            } => Ok(Step::SetMark {
-                index: *index,
-                start: *start,
-                end: *end,
-                marks: *marks,
-                add: !*add,
-            }),
+                index, start, end, ..
+            } => {
+                let block = self_block(doc, *index)?;
+                let current = block
+                    .inline_content()
+                    .ok_or(StepError::NotAnInlineBlock { index: *index })?;
+                let total = inline_text_len(current);
+                if *start > *end || *end > total {
+                    return Err(StepError::RangeOutOfRange {
+                        pos: *end,
+                        len: total,
+                    });
+                }
+                // Capture-style inversion: re-insert the pre-apply slice
+                // over the covered region. The capture range is extended to
+                // whole node extents so every link/atomic node it touches is
+                // covered entirely (the inverted replace re-inserts whole
+                // nodes; partial cuts are not representable — see
+                // `replace_inlines`).
+                let (cap_start, cap_end) = extend_over_whole_nodes(current, *start, *end);
+                let old_slice = slice_inlines(current, cap_start, cap_end);
+                // The capture preserves every byte of the extended range
+                // (text slices + whole nodes), so the inverted replace is
+                // size-exact and positions do not move.
+                let new_len = inline_text_len(&old_slice);
+                Ok(Step::Replace {
+                    index: *index,
+                    start: cap_start,
+                    end: cap_start + new_len,
+                    inlines: old_slice,
+                })
+            }
             Self::SetBlockKind { index, .. } => {
                 let block = self_block(doc, *index)?;
                 Ok(Step::ReplaceBlock {
@@ -648,9 +693,10 @@ fn coalesce(inlines: Vec<Inline>) -> Vec<Inline> {
 }
 
 /// Marks-aware replacement of the text range `[start, end)` with `new`.
-/// Text runs split at the boundaries; whole atomic nodes inside the range
-/// are removed; partial atomic overlap is [`StepError::AtomicNodeOverlap`].
-/// An empty range is a pure insertion (splits the text run at `start`).
+/// Text runs split at the boundaries; atomic nodes fully covered by the
+/// range are removed along with it (PM `ReplaceStep` policy); a partial cut
+/// through an atomic node is [`StepError::AtomicNodeOverlap`]. An empty
+/// range is a pure insertion (splits the text run at `start`).
 pub(crate) fn replace_inlines(
     inlines: &[Inline],
     start: usize,
@@ -697,12 +743,17 @@ pub(crate) fn replace_inlines(
                 }
             }
             _ => {
-                // Atomic nodes: only whole-node coverage is allowed.
-                if node_start == start && node_end == end {
+                // Atomic nodes: whole-node coverage inside the replaced
+                // range is allowed (the node goes with the rest of the
+                // range, like PM `ReplaceStep` removing fully covered
+                // nodes); a partial cut through the node is refused.
+                if node_start >= start && node_end <= end {
                     if !inserted {
                         out.extend_from_slice(new);
                         inserted = true;
                     }
+                    // The node itself is dropped: its bytes lie inside the
+                    // replaced range and `new` carries the replacement.
                 } else {
                     return Err(StepError::AtomicNodeOverlap);
                 }
@@ -710,6 +761,42 @@ pub(crate) fn replace_inlines(
         }
     }
     Ok(coalesce(out))
+}
+
+/// Extend `[start, end)` to whole inline-node extents for every link or
+/// atomic node it overlaps without fully containing. [`Step::SetMark`]
+/// inversion captures the covered slice and re-inserts it with a
+/// [`Step::Replace`], which may only replace whole nodes (a partial cut is
+/// [`StepError::AtomicNodeOverlap`]); extending the capture range keeps
+/// every touched node whole. Text runs split cleanly and never force
+/// extension. Extending can pull nested nodes into partial overlap, so
+/// this iterates to a fixpoint (the range only grows, bounded by the text
+/// length).
+fn extend_over_whole_nodes(inlines: &[Inline], start: usize, end: usize) -> (usize, usize) {
+    let mut range = (start, end);
+    loop {
+        let mut next = range;
+        let mut pos = 0usize;
+        for inline in inlines {
+            let len = inline_len(inline);
+            let (node_start, node_end) = (pos, pos + len);
+            pos = node_end;
+            let splittable = matches!(inline, Inline::Text { .. });
+            if splittable || node_end <= range.0 || node_start >= range.1 {
+                continue; // text runs split cleanly; no overlap
+            }
+            if node_start < range.0 {
+                next.0 = node_start.min(next.0);
+            }
+            if node_end > range.1 {
+                next.1 = node_end.max(next.1);
+            }
+        }
+        if next == range {
+            return range;
+        }
+        range = next;
+    }
 }
 
 /// Add/remove `marks` over the text range `[start, end)`: text runs split
@@ -915,15 +1002,14 @@ mod tests {
     #[test]
     fn set_mark_splits_and_inverts() {
         let doc = doc_with("abcdef");
-        let (mid, _) = Step::SetMark {
+        let step = Step::SetMark {
             index: 0,
             start: 2,
             end: 4,
             marks: Marks::BOLD,
             add: true,
-        }
-        .apply(&doc)
-        .expect("apply");
+        };
+        let (mid, _) = step.apply(&doc).expect("apply");
         assert_eq!(
             mid.blocks()[0].inline_content().unwrap(),
             vec![
@@ -932,29 +1018,216 @@ mod tests {
                 Inline::text("ef"),
             ]
         );
-        // Inverting the forward step against the pre-apply doc gives the
-        // remove-mark counter-step; applying it restores the original.
-        let inverted = Step::SetMark {
+        // Inversion is capture-style: the inverted step re-inserts the
+        // pre-apply slice, restoring the original single run exactly.
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&mid).expect("invert apply");
+        assert_eq!(restored, doc);
+    }
+
+    // ---- Issue #168 review E1 regressions: SetMark inversion over mixed
+    // marks. A pointwise `add`-flip counter-step strips the mark from
+    // content the forward step never touched (the pre-existing bold run),
+    // silently corrupting the doc on the undo path; the capture-based
+    // inversion restores the exact original runs.
+
+    #[test]
+    fn set_mark_partial_overlap_add_inverts_exactly() {
+        // The reviewer's exact repro shape: add BOLD over a doc whose
+        // first run already carries it.
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::marked("bold", Marks::BOLD),
+            Inline::text(" plain"),
+        ])]);
+        let step = Step::SetMark {
             index: 0,
-            start: 2,
-            end: 4,
+            start: 0,
+            end: 10,
             marks: Marks::BOLD,
             add: true,
-        }
-        .invert(&doc)
-        .expect("invert");
+        };
+        let (applied, map) = step.apply(&doc).expect("apply");
+        // Forward: the already-bold run is kept whole, " plain" gains the
+        // mark, and coalesce merges the two same-mark runs.
         assert_eq!(
-            inverted,
+            applied.blocks()[0].inline_content().unwrap(),
+            vec![Inline::marked("bold plain", Marks::BOLD)]
+        );
+        // Mark changes do not move positions.
+        assert_eq!(map.map(0), 0);
+        assert_eq!(map.map(10), 10);
+        // Apply-then-invert restores the *exact* original doc (the old
+        // pointwise flip lost the pre-existing bold on "bold").
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, inv_map) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "E1 regression: partial-overlap add invert");
+        // The inverted replace is size-exact: boundaries map to themselves.
+        assert_eq!(inv_map.map(0), 0);
+        assert_eq!(inv_map.map(10), 10);
+    }
+
+    #[test]
+    fn set_mark_full_overlap_add_is_a_no_op_and_round_trips() {
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![Inline::marked(
+            "all bold",
+            Marks::BOLD,
+        )])]);
+        let step = Step::SetMark {
+            index: 0,
+            start: 0,
+            end: 8,
+            marks: Marks::BOLD,
+            add: true,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        assert_eq!(applied, doc, "every covered run already carries the mark");
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc);
+    }
+
+    #[test]
+    fn set_mark_remove_over_mixed_marks_inverts_exactly() {
+        // The remove direction has the same hazard under a pointwise
+        // counter-step: the add-back would re-mark runs the range never
+        // held (" plain" was never bold).
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::marked("bold", Marks::BOLD),
+            Inline::text(" plain"),
+        ])]);
+        let step = Step::SetMark {
+            index: 0,
+            start: 0,
+            end: 10,
+            marks: Marks::BOLD,
+            add: false,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        assert_eq!(
+            applied.blocks()[0].inline_content().unwrap(),
+            vec![Inline::text("bold plain")]
+        );
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "mixed-mark remove invert");
+    }
+
+    #[test]
+    fn set_mark_validates_its_range() {
+        let doc = doc_with("abcdef");
+        // An inverted range used to silently duplicate content in
+        // `set_marks_inlines`; it is now refused like `Step::Replace`.
+        assert_eq!(
+            Step::SetMark {
+                index: 0,
+                start: 4,
+                end: 2,
+                marks: Marks::BOLD,
+                add: true,
+            }
+            .apply(&doc),
+            Err(StepError::RangeOutOfRange { pos: 2, len: 6 })
+        );
+        assert!(matches!(
             Step::SetMark {
                 index: 0,
                 start: 2,
-                end: 4,
+                end: 99,
                 marks: Marks::BOLD,
-                add: false,
+                add: true,
             }
+            .apply(&doc),
+            Err(StepError::RangeOutOfRange { .. })
+        ));
+    }
+
+    #[test]
+    fn set_mark_over_link_content_inverts_exactly() {
+        // Mixed marks *inside* a link, with the range cutting the link's
+        // covered text: the capture extends over the whole link node (the
+        // inverted replace re-inserts whole nodes), so the wrapper and the
+        // original inner marks survive the round trip.
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("see "),
+            Inline::link(
+                "https://x",
+                vec![Inline::marked("bold", Marks::BOLD), Inline::text(" inside")],
+            ),
+        ])]);
+        let step = Step::SetMark {
+            index: 0,
+            start: 4,
+            end: 8,
+            marks: Marks::ITALIC,
+            add: true,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "partial link coverage invert");
+    }
+
+    #[test]
+    fn set_mark_over_a_range_cutting_an_image_inverts_exactly() {
+        // The forward step leaves the image untouched; the capture range
+        // extends to the whole image node so the inverted replace keeps it
+        // (a partial cut through it would be refused).
+        let doc = Doc::from_blocks(vec![Block::paragraph(vec![
+            Inline::text("ab"),
+            Inline::image("i.png", "xy"),
+            Inline::text("cd"),
+        ])]);
+        let step = Step::SetMark {
+            index: 0,
+            start: 1,
+            end: 3,
+            marks: Marks::BOLD,
+            add: true,
+        };
+        let (applied, _) = step.apply(&doc).expect("apply");
+        // "a" plain, "b" bold, image untouched, "cd" untouched.
+        assert_eq!(
+            applied.blocks()[0].inline_content().unwrap(),
+            vec![
+                Inline::text("a"),
+                Inline::marked("b", Marks::BOLD),
+                Inline::image("i.png", "xy"),
+                Inline::text("cd"),
+            ]
         );
-        let (restored, _) = inverted.apply(&mid).expect("invert apply");
-        assert_eq!(restored, doc);
+        let inverted = step.invert(&doc).expect("invert");
+        let (restored, _) = inverted.apply(&applied).expect("invert apply");
+        assert_eq!(restored, doc, "image-cutting range invert");
+    }
+
+    #[test]
+    fn replace_in_a_later_block_anchors_the_map_to_flat_positions() {
+        // Issue #168 review P2 regression: every other Replace test uses
+        // block index 0, where the flat-anchor offset is zero and an
+        // anchoring regression is invisible. The map must cover the
+        // replaced slice at `block_flat_start(doc, index) + start` (flat),
+        // not the block-local offset.
+        let doc = Doc::from_blocks(vec![Block::text("aaa"), Block::text("bbb")]);
+        // Replace the middle "b" of block 1 (block-local [1, 2)) with
+        // "B-xx": the flat range is [5, 6) (block_flat_start 4 + local 1),
+        // replaced by 4 bytes.
+        let (new, map) = Step::Replace {
+            index: 1,
+            start: 1,
+            end: 2,
+            inlines: vec![Inline::text("B-xx")],
+        }
+        .apply(&doc)
+        .expect("apply");
+        assert_eq!(new.text(), "aaa\nbB-xxb");
+        // Flat positions before the replaced slice are untouched.
+        assert_eq!(map.map(0), 0);
+        assert_eq!(map.map(3), 3);
+        // The slice start is flat 5; a position inside it is flagged
+        // deleted; the position after it shifts by the +3 size delta.
+        assert_eq!(map.map(5), 5);
+        assert!(map.map_result(5).deleted());
+        assert_eq!(map.map(6), 9);
     }
 
     #[test]
