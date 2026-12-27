@@ -48,6 +48,10 @@ pub struct Transaction {
     mapping: Mapping,
     /// The selection after every step (mapped + clamped as steps land).
     selection: Range,
+    /// The selection as handed to [`Transaction::new`] (pre-step
+    /// coordinates; kept for the history stack, #169: undo items store the
+    /// selection before/after the edit).
+    initial_selection: Range,
 }
 
 impl Transaction {
@@ -60,7 +64,18 @@ impl Transaction {
             steps: Vec::new(),
             mapping: Mapping::new(),
             selection,
+            initial_selection: selection,
         }
+    }
+
+    /// The selection the transaction started with (pre-step coordinates —
+    /// what the caller handed to [`Transaction::new`]). The live
+    /// [`selection`](Self::selection) is the mapped/clamped result after
+    /// every step; this one is the input side the history stack (#169)
+    /// stores as the item's before-selection.
+    #[must_use]
+    pub fn selection_before(&self) -> Range {
+        self.initial_selection
     }
 
     /// The document *before* the transaction (the undo snapshot base,

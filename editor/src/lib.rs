@@ -9,6 +9,7 @@ pub mod commands;
 pub mod convert;
 pub mod doc;
 pub(crate) mod editor;
+pub mod history;
 pub(crate) mod locale;
 pub(crate) mod logic;
 pub mod stepmap;
@@ -23,6 +24,7 @@ pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
 };
 pub use editor::*;
+pub use history::{History, HistoryCategory, HistoryConfig, HistoryError, HistoryItem, HistoryOp};
 pub use logic::sanitize_url;
 pub use stepmap::{MapResult, Mapping, StepMap};
 pub use toolbar::*;
