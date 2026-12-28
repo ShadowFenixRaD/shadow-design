@@ -141,6 +141,11 @@
     color: var(--sd-text-secondary, #a1a1aa);
   }
 
+  // Match block widget (issue #135).
+  .sd-node--match {
+    border-left: 3px solid var(--sd-node-match, #f472b6);
+  }
+
   // Written lifetime declarations: accent border, normal text.
   .sd-node--lifetime-explicit {
     border-color: var(--sd-accent-default, #8b5cf6);

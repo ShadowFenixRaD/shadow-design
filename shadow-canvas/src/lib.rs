@@ -6,7 +6,7 @@
 //! styled `ArcView` connectors, `CableView` time-region cables with
 //! conflict detection, reusable `EdgeLabelView` labels that ride arc or
 //! cable paths (issue #206), Unfold node cards (function, struct, enum,
-//! impl, call) with lifetime chips, and the Unfold closure block
+//! impl, call, match) with lifetime chips, and the Unfold closure block
 //! (param/return ports, capture arcs, move indicator, kind chip —
 //! issue #138).
 //!
@@ -39,6 +39,7 @@ pub mod edge_label;
 pub mod enum_card;
 pub mod hit;
 pub mod impl_card;
+pub mod match_card;
 pub mod minimap;
 pub mod node;
 pub mod port;
@@ -69,6 +70,10 @@ pub mod prelude {
     pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
     pub use crate::impl_card::{ImplCard, ImplCardView};
+    pub use crate::match_card::{
+        generate_arm_id, guard_slot_dom_id, suggestion_to_arm, GuardSlot, MatchArm,
+        MatchArmPattern, MatchCard, MatchCardView, SuggestedArm,
+    };
     pub use crate::minimap::{
         centered_view, fit_projection, project_rect, union_rects, viewport_world_rect,
         MinimapConfig, MinimapPosition, MinimapProjection,

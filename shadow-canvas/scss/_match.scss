@@ -1,0 +1,142 @@
+// Match block widget styles (issue #135). BEM sd-match*.
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  // Scrutinee row: label, left port, optional literal input.
+  .sd-match__scrutinee {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: var(--sd-spacing-xs, 4px);
+    border-bottom: 1px solid var(--sd-border-default, #27272a);
+  }
+
+  .sd-match__label {
+    font-size: var(--sd-font-size-sm, 12px);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-match__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  // One arm row: pattern cell, guard slot, result port, remove button.
+  .sd-match__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--sd-spacing-xs, 4px) var(--sd-spacing-sm, 8px);
+    border: 1px solid var(--sd-border-default, #27272a);
+    border-radius: var(--sd-radius-sm, 4px);
+  }
+
+  // Compiler-required suggestion rows: dashed border marks them as
+  // suggestions; they are never inserted silently (fidelity trap).
+  .sd-match__row--suggested {
+    border-style: dashed;
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-match__tag {
+    display: inline-flex;
+    align-items: center;
+    border: 1px dashed var(--sd-accent-default, #8b5cf6);
+    border-radius: var(--sd-radius-sm, 4px);
+    padding: 0 6px;
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+    color: var(--sd-accent-default, #8b5cf6);
+    white-space: nowrap;
+  }
+
+  .sd-match__pattern-text {
+    flex: 1;
+    font-family: var(--sd-font-mono, ui-monospace, monospace);
+    font-size: var(--sd-font-size-sm, 12px);
+  }
+
+  .sd-match__pattern-input {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    background-color: var(--sd-surface-primary, #101012);
+    color: var(--sd-text-primary, #fafafa);
+    font-family: var(--sd-font-mono, ui-monospace, monospace);
+    font-size: var(--sd-font-size-sm, 12px);
+    padding: 2px 6px;
+  }
+
+  .sd-match__literal-input {
+    min-width: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    background-color: var(--sd-surface-primary, #101012);
+    color: var(--sd-text-primary, #fafafa);
+    font-family: var(--sd-font-mono, ui-monospace, monospace);
+    font-size: var(--sd-font-size-sm, 12px);
+    padding: 2px 6px;
+  }
+
+  // Complex-pattern connector: the pattern lives in a destructuring block
+  // (issue #137); the row only shows the reference.
+  .sd-match__destructuring {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    padding: 0 6px;
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+    color: var(--sd-text-secondary, #a1a1aa);
+    white-space: nowrap;
+  }
+
+  // Guard attachment slot (issue #136): dashed placeholder until a guard
+  // node occupies it.
+  .sd-match__guard-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    min-height: 18px;
+    box-sizing: border-box;
+    border: 1px dashed var(--sd-border-default, #3f3f46);
+    border-radius: 50%;
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-match__guard-slot--occupied {
+    border-style: solid;
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-accent-default, #8b5cf6);
+  }
+
+  .sd-match__guard-node {
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1;
+  }
+
+  // Widget buttons (add row / remove row / accept suggestion).
+  .sd-match__button {
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    background-color: transparent;
+    color: var(--sd-text-secondary, #a1a1aa);
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+    padding: 0 6px;
+    cursor: pointer;
+  }
+
+  .sd-match__button:hover {
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-text-primary, #fafafa);
+  }
+}
