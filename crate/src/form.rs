@@ -11,7 +11,8 @@ pub struct UseForm<T: Clone + 'static> {
     pub errors: Signal<HashMap<String, String>>,
     /// Reactive map of touched fields (field_name -> is_touched).
     pub touched: Signal<HashMap<String, bool>>,
-    /// Whether any field in the form has been modified from its initial value.
+    /// Whether the form values currently differ from the initial values.
+    /// Recomputed on every update instead of latching to `true` permanently.
     pub is_dirty: Signal<bool>,
     initial_values: Signal<T>,
     validator: CopyValue<Option<FormValidator<T>>>,
@@ -25,7 +26,7 @@ impl<T: Clone + 'static> Clone for UseForm<T> {
 
 impl<T: Clone + 'static> Copy for UseForm<T> {}
 
-impl<T: Clone + 'static> UseForm<T> {
+impl<T: Clone + PartialEq + 'static> UseForm<T> {
     /// Creates a new `UseForm` instance.
     pub fn new(
         initial: T,
@@ -54,20 +55,24 @@ impl<T: Clone + 'static> UseForm<T> {
         self.values.read().clone()
     }
 
-    /// Update form values and mark form as dirty.
+    /// Update form values; `is_dirty` is recomputed against the initial values,
+    /// so setting back to the initial state clears the dirty flag.
     pub fn set_values(&self, new_values: T) {
         let mut v = self.values;
         let mut d = self.is_dirty;
+        let dirty = new_values != *self.initial_values.read();
         v.set(new_values);
-        d.set(true);
+        d.set(dirty);
     }
 
-    /// Mutate form values with a closure and mark form as dirty.
+    /// Mutate form values with a closure; `is_dirty` is recomputed against the
+    /// initial values after the mutation.
     pub fn with_mut<F: FnOnce(&mut T)>(&self, f: F) {
         let mut v = self.values;
         let mut d = self.is_dirty;
         v.with_mut(f);
-        d.set(true);
+        let dirty = *v.read() != *self.initial_values.read();
+        d.set(dirty);
     }
 
     /// Get validation error for a specific field name, if any exists.
