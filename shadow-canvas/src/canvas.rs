@@ -18,18 +18,49 @@ pub struct CanvasNode {
     pub z: i32,
 }
 
-/// Wheel zoom anchor for the hybrid strategy (issue #182 review round 2).
+/// Resolve the wheel-zoom anchor in canvas-surface-local coordinates
+/// (issue #182).
 ///
-/// Prefers the wheel event's own coordinates when it carries any (the web
-/// sledgehammer path delivers real `web_sys` events with clientX/clientY);
-/// falls back to the last pointer-event-tracked position when the event
-/// coordinates are zero (the delta-only case). A zero reading is treated as
-/// "event carries no coordinates", so the tracked position is used instead.
-pub(crate) fn wheel_anchor(event_coords: (f64, f64), tracked: (f64, f64)) -> (f64, f64) {
-    if event_coords.0 == 0.0 && event_coords.1 == 0.0 {
-        tracked
+/// The world layer is transformed relative to the canvas surface's top-left
+/// corner, so the zoom anchor must be expressed in that same space. Wheel
+/// `clientX/clientY` are viewport-relative and `offsetX/offsetY` are
+/// target-relative; neither is surface-relative in general. The anchor is
+/// therefore derived from the page coordinates (document-relative and
+/// scroll-invariant) minus the captured surface origin:
+///
+/// * `surface_origin` known (captured at the last pointerdown over the empty
+///   surface): `page - origin` is exact, regardless of which child element
+///   the wheel event targeted.
+/// * `surface_origin` unknown: fall back to the event's element coordinates,
+///   which are surface-relative whenever the wheel targeted the surface
+///   itself (cursor over empty space — the common zoom case).
+/// * Event paths that deliver no coordinates at all (delta-only serialized
+///   events) fall back to the last pointer-tracked page position.
+pub(crate) fn wheel_anchor(
+    event_page: (f64, f64),
+    event_element: (f64, f64),
+    tracked_page: (f64, f64),
+    surface_origin: Option<(f64, f64)>,
+) -> (f64, f64) {
+    let has_event_coords = event_page != (0.0, 0.0) || event_element != (0.0, 0.0);
+    let has_element_coords = event_element != (0.0, 0.0);
+    if !has_event_coords {
+        // No coordinates at all: fall back to the tracked position.
+        return match surface_origin {
+            Some(origin) => (tracked_page.0 - origin.0, tracked_page.1 - origin.1),
+            None => tracked_page,
+        };
+    }
+    if let Some(origin) = surface_origin {
+        return (event_page.0 - origin.0, event_page.1 - origin.1);
+    }
+    // No captured origin: element coordinates are surface-relative whenever
+    // the wheel targeted the surface itself; if they are unavailable too,
+    // the tracked page position is the least-wrong anchor.
+    if has_element_coords {
+        event_element
     } else {
-        event_coords
+        tracked_page
     }
 }
 
@@ -66,26 +97,35 @@ pub fn Canvas(
     // Cursor-to-node-top-left offset captured at node pointerdown so the
     // grabbed point stays fixed under the cursor while dragging (issue #180).
     let mut grab_offset = use_signal(|| (0.0f64, 0.0f64));
-    // Last cursor position in client (viewport) coordinates, tracked from
-    // pointer events. Wheel coordinate availability differs across Dioxus 0.7
-    // interpreter paths: the deployed web build (sledgehammer) delivers real
-    // `web_sys` events with clientX/clientY, while the native interpreter's
-    // serializer transmits wheel events delta-only. The hybrid anchor in
-    // `on_wheel` is robust to either; the tracked position is the fallback
-    // when an event carries no coordinates. Issue #182; full analysis:
-    // reports/review-182-canvas-wheel-zoom-anchor-2026-12-28.md.
-    let mut cursor_pos = use_signal(|| (0.0f64, 0.0f64));
+    // Surface origin in page (document) coordinates: the canvas surface's
+    // top-left corner relative to the document. Captured on pointerdown over
+    // the empty surface, where the event target is guaranteed to be the
+    // surface itself (node pointerdowns stop propagation). Page coordinates
+    // are scroll-invariant, so the captured origin stays valid while the page
+    // scrolls, and it is re-captured on every surface pointerdown, which also
+    // recovers from layout shifts. Issue #182.
+    let mut surface_origin = use_signal(|| Option::<(f64, f64)>::None);
+    // Last cursor position in page coordinates, tracked from pointer events.
+    // Fallback anchor for event paths that deliver no coordinates at all (the
+    // delta-only serialized case); page coordinates are target-independent.
+    let mut cursor_page = use_signal(|| (0.0f64, 0.0f64));
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
-        *cursor_pos.write() = (c.x, c.y);
+        let p = ev.page_coordinates();
+        let e = ev.element_coordinates();
+        *cursor_page.write() = (p.x, p.y);
+        // Capture the surface origin while the event target is guaranteed to
+        // be the surface itself (issue #182).
+        *surface_origin.write() = Some((p.x - e.x, p.y - e.y));
         *pan_origin.write() = (c.x, c.y);
         *panning.write() = true;
     };
 
     let on_surface_move = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
-        *cursor_pos.write() = (c.x, c.y);
+        let p = ev.page_coordinates();
+        *cursor_page.write() = (p.x, p.y);
         let drag = dragging_node.read().clone();
         if let Some(id) = drag {
             if let Some(cb) = &on_node_move {
@@ -135,12 +175,20 @@ pub fn Canvas(
         } else {
             return;
         };
-        // Hybrid anchor (issue #182): prefer the event's own coordinates when
-        // present, fall back to the last tracked pointer position when they
-        // are zero. Before any pointer interaction the tracked position is
-        // (0, 0), which anchors at the viewport origin as before.
-        let ec = ev.client_coordinates();
-        let center = wheel_anchor((ec.x, ec.y), *cursor_pos.read());
+        // Surface-local anchor (issue #182): the world transform is applied
+        // relative to the canvas surface's top-left, so the anchor must be
+        // surface-relative too. Anchoring with viewport (client) coordinates
+        // instead made the point under the cursor slide on every zoom tick by
+        // an amount proportional to the surface's offset from the viewport
+        // origin.
+        let p = ev.page_coordinates();
+        let e = ev.element_coordinates();
+        let center = wheel_anchor(
+            (p.x, p.y),
+            (e.x, e.y),
+            *cursor_page.read(),
+            *surface_origin.read(),
+        );
         let cur = *view.read();
         let target = (cur.scale * factor).clamp(min_scale, max_scale);
         if (target - cur.scale).abs() < f64::EPSILON {
@@ -225,17 +273,40 @@ mod tests {
     use super::wheel_anchor;
 
     #[test]
-    fn wheel_anchor_prefers_event_coordinates_when_present() {
-        assert_eq!(wheel_anchor((120.0, 240.0), (30.0, 40.0)), (120.0, 240.0));
+    fn wheel_anchor_subtracts_surface_origin_from_page() {
+        // Surface origin at page (100, 40); cursor at page (350, 240) gives
+        // the surface-local anchor (250, 200), regardless of the element
+        // coordinates the event happened to carry.
+        let anchor = wheel_anchor((350.0, 240.0), (7.0, 9.0), (0.0, 0.0), Some((100.0, 40.0)));
+        assert_eq!(anchor, (250.0, 200.0));
     }
 
     #[test]
-    fn wheel_anchor_falls_back_to_tracked_when_event_has_none() {
-        assert_eq!(wheel_anchor((0.0, 0.0), (30.0, 40.0)), (30.0, 40.0));
+    fn wheel_anchor_uses_element_coords_without_origin() {
+        // No captured origin yet: element coordinates are surface-relative
+        // whenever the wheel targeted the surface itself.
+        let anchor = wheel_anchor((350.0, 240.0), (250.0, 200.0), (0.0, 0.0), None);
+        assert_eq!(anchor, (250.0, 200.0));
     }
 
     #[test]
-    fn wheel_anchor_uses_event_when_only_one_axis_nonzero() {
-        assert_eq!(wheel_anchor((0.0, 55.0), (30.0, 40.0)), (0.0, 55.0));
+    fn wheel_anchor_falls_back_to_tracked_when_event_has_no_coords() {
+        // Delta-only serialized events carry no coordinates at all.
+        let with_origin = wheel_anchor((0.0, 0.0), (0.0, 0.0), (30.0, 40.0), Some((10.0, 5.0)));
+        assert_eq!(with_origin, (20.0, 35.0));
+        let without_origin = wheel_anchor((0.0, 0.0), (0.0, 0.0), (30.0, 40.0), None);
+        assert_eq!(without_origin, (30.0, 40.0));
+    }
+
+    #[test]
+    fn wheel_anchor_falls_back_to_tracked_when_element_coords_missing_without_origin() {
+        // No captured origin and zero element coordinates: page coordinates
+        // are viewport-relative in the wrong space, so the tracked page
+        // position is the least-wrong anchor.
+        let anchor = wheel_anchor((0.0, 55.0), (0.0, 0.0), (30.0, 40.0), None);
+        assert_eq!(anchor, (30.0, 40.0));
+        // With a known origin, page coordinates are converted exactly.
+        let with_origin = wheel_anchor((0.0, 55.0), (0.0, 0.0), (30.0, 40.0), Some((5.0, 5.0)));
+        assert_eq!(with_origin, (-5.0, 50.0));
     }
 }
