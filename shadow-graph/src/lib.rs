@@ -32,6 +32,7 @@ pub mod canvas_bridge;
 pub mod edge;
 pub mod layout;
 pub mod model;
+pub mod widgets;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
@@ -47,6 +48,7 @@ pub mod prelude {
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
+    pub use crate::widgets::merge_point::{MergePoint, MergePointOptions};
     pub use crate::{ArcStyle, PortKind, PortSide, Rect};
 }
 
