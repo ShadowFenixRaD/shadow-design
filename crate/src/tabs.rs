@@ -29,6 +29,31 @@ fn roving_tabindex_target(tabs: &[RegisteredTab], active_value: &str) -> Option<
     }
 }
 
+/// Whether this tab carries the single roving-tabindex stop (`tabindex=0`).
+///
+/// Once the tab is present in the registry the answer is registry-driven
+/// (issue #93 rules, via [`roving_tabindex_target`]). Before the registration
+/// effect has run (the first render after mount, issue #212) the registry
+/// does not know about this tab yet, so fall back to this tab's own state
+/// only: an enabled active tab is the stop. That keeps the default
+/// configuration correct on the very first render pass; states that need
+/// sibling information on the first pass (e.g. a disabled active tab) keep
+/// the old value until the effects converge, which is one pass later than
+/// the removed render-time registration provided.
+fn roving_tabindex_stop(
+    tabs: &[RegisteredTab],
+    active_value: &str,
+    value: &str,
+    disabled: bool,
+    is_active: bool,
+) -> bool {
+    if !tabs.iter().any(|t| t.value == value) {
+        return is_active && !disabled;
+    }
+    let target = roving_tabindex_target(tabs, active_value);
+    !disabled && target.as_deref() == Some(value)
+}
+
 /// Computes the next tab value for keyboard navigation: skips disabled
 /// tabs and wraps around at the ends. Returns `None` when the current tab
 /// is unknown or every tab is disabled.
@@ -65,6 +90,9 @@ pub struct TabListCtx {
     /// Rust-side keyboard navigation and the roving-tabindex fallback
     /// (issue #93). The previous `document::eval` + synthetic `.click()`
     /// approach was a no-op on renderers without a document evaluator.
+    /// Entries are inserted/refreshed by post-render effects (issue #212),
+    /// never from a render body, and effects run in mount order so the
+    /// registry order matches the render order.
     pub(crate) tabs: Signal<Vec<RegisteredTab>>,
     /// Value of the tab that should receive DOM focus next. The keyboard
     /// handler sets this; the matching `Tab` consumes it (resets to `None`)
@@ -179,6 +207,10 @@ pub fn TabList(
 
 /// Individual tab trigger inside a [`TabList`] supporting roving tabindex and keyboard navigation.
 ///
+/// The component's render body is pure: registry bookkeeping happens in
+/// post-render effects (issue #212), so mounting a tab list performs a
+/// single render pass instead of a write-triggered re-render cascade.
+///
 /// Keyboard navigation (Arrow/Home/End) is computed in Rust against the
 /// parent list's tab registry (issue #93): selection moves via the shared
 /// `active` signal and the roving tabindex follows the newly selected tab.
@@ -238,19 +270,33 @@ pub fn Tab(
     let panel_id = format!("{base_id}-panel-{val_sanitized}");
 
     // Register this tab (or refresh its disabled state) in the parent list's
-    // registry, synchronously so the first render already computes the roving
-    // tabindex correctly. Guarded writes keep re-render propagation bounded.
-    if let Some(mut ctx) = ctx.clone() {
-        let mut registry = ctx.tabs.write();
-        match registry.iter_mut().find(|t| t.value == value) {
-            Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
-            Some(_) => {}
-            None => registry.push(RegisteredTab {
-                value: value.clone(),
-                disabled,
-            }),
-        }
-    }
+    // registry from an effect instead of the render body (issue #212).
+    // Dioxus `Signal::write` marks the signal dirty even when the stored
+    // value is unchanged, so the previous render-time `ctx.tabs.write()`
+    // dirtied every watcher on every render and a large tab list kept
+    // re-rendering every pass (measured: a 50-tab list never converged).
+    // Effects run after commit, keeping the render pure: mounting converges
+    // in one render pass plus the registration effects. `use_reactive`
+    // mirrors the `value`/`disabled` props into the effect dependencies, so
+    // a `disabled` prop change updates the entry exactly like the old
+    // guarded write did (the only signal touched while this writes is
+    // use_reactive's own private dependency mirror, which never re-renders
+    // this scope). Effects run in mount order, preserving registry order.
+    let reg_ctx = ctx.clone();
+    use_effect(use_reactive(
+        (&value, &disabled),
+        move |(value, disabled)| {
+            let Some(mut ctx) = reg_ctx.clone() else {
+                return;
+            };
+            let mut registry = ctx.tabs.write();
+            match registry.iter_mut().find(|t| t.value == value) {
+                Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
+                Some(_) => {}
+                None => registry.push(RegisteredTab { value, disabled }),
+            }
+        },
+    ));
 
     // Deregister on unmount so removed tabs stop participating in
     // keyboard navigation and the roving tabindex.
@@ -288,13 +334,14 @@ pub fn Tab(
     // Roving tabindex: tabindex=0 goes to the active tab when it is enabled;
     // if the active tab is disabled (or unset), fall back to the first
     // non-disabled tab so the tablist always has exactly one tab stop
-    // (issue #93).
+    // (issue #93). Before this tab's registration effect has run (first
+    // render after mount, issue #212) the answer falls back to this tab's
+    // own state only.
     let tabindex = match &ctx {
         Some(ctx) => {
             let registry = ctx.tabs.read();
             let active_value = ctx.active.read();
-            let target = roving_tabindex_target(&registry, &active_value);
-            if !disabled && target.as_deref() == Some(value.as_str()) {
+            if roving_tabindex_stop(&registry, &active_value, &value, disabled, is_active) {
                 "0"
             } else {
                 "-1"
@@ -523,6 +570,33 @@ mod tests {
             Some("c"),
             "Home/End skip disabled tabs"
         );
+    }
+
+    #[test]
+    fn test_roving_stop_registry_driven_when_registered() {
+        let tabs = vec![tab("a", false), tab("b", false), tab("c", false)];
+        // Enabled active tab keeps the stop (issue #93 rule).
+        assert!(roving_tabindex_stop(&tabs, "b", "b", false, true));
+        assert!(!roving_tabindex_stop(&tabs, "b", "a", false, false));
+        // Disabled active tab: the first non-disabled tab takes the stop.
+        // The registry entry for the disabled active tab mirrors its prop.
+        let disabled_first = vec![tab("a", true), tab("b", false), tab("c", false)];
+        assert!(!roving_tabindex_stop(&disabled_first, "a", "a", true, true));
+        assert!(roving_tabindex_stop(&disabled_first, "a", "b", false, false));
+        assert!(!roving_tabindex_stop(&disabled_first, "a", "c", false, false));
+    }
+
+    #[test]
+    fn test_roving_stop_unregistered_first_render_uses_local_state() {
+        // Issue #212: before the registration effect runs the registry is
+        // empty. An enabled active tab is already the single stop on the
+        // first pass, so the default configuration is correct immediately.
+        assert!(roving_tabindex_stop(&[], "a", "a", false, true));
+        // A disabled active tab or a foreign active value cannot be resolved
+        // from local state alone; nobody claims the stop until the effects
+        // have registered the list and one more pass converges.
+        assert!(!roving_tabindex_stop(&[], "a", "a", true, true));
+        assert!(!roving_tabindex_stop(&[], "b", "a", false, false));
     }
 
     #[test]
