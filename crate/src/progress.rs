@@ -53,7 +53,8 @@ pub fn ProgressBar(
     #[props(default)] label: Option<String>,
     #[props(default)] class: String,
 ) -> Element {
-    let clamped_val = value.clamp(0.0, 100.0);
+    // Panic-free clamp: NaN maps to 0.0 instead of panicking (issue #101).
+    let clamped_val = crate::util::clamp_f32(value, 0.0, 100.0);
     let size_class = size.scss_class();
     let variant_class = variant.scss_class();
     let indeterminate_class = if indeterminate { "sd-progress--indeterminate" } else { "" };
@@ -101,3 +102,31 @@ pub fn ProgressBar(
 
 /// Alias per `ProgressBar` per convenienza.
 pub use ProgressBar as Progress;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Mirrors the component's internal clamping expression.
+    fn clamped(value: f32) -> f32 {
+        crate::util::clamp_f32(value, 0.0, 100.0)
+    }
+
+    #[test]
+    fn clamps_within_range() {
+        assert_eq!(clamped(42.5), 42.5);
+        assert_eq!(clamped(-10.0), 0.0);
+        assert_eq!(clamped(150.0), 100.0);
+    }
+
+    #[test]
+    fn nan_does_not_panic_and_defaults_to_zero() {
+        assert_eq!(clamped(f32::NAN), 0.0);
+    }
+
+    #[test]
+    fn infinities_are_clamped() {
+        assert_eq!(clamped(f32::INFINITY), 100.0);
+        assert_eq!(clamped(f32::NEG_INFINITY), 0.0);
+    }
+}
