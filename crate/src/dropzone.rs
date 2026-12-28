@@ -92,12 +92,10 @@ fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> 
 
 fn dropzone_init_script(dropzone_id: &str) -> String {
     let id_js = crate::a11y::js_string(dropzone_id);
-    let input_js = crate::a11y::js_string(&format!("{dropzone_id}-input"));
     format!(
         r#"
         const el = document.getElementById({id_js});
-        const inp = document.getElementById({input_js});
-        if (!el || !inp) return;
+        if (!el) return;
 
         function sendFiles(fileList) {{
             const arr = [];
@@ -114,12 +112,8 @@ fn dropzone_init_script(dropzone_id: &str) -> String {
             }}
         }}
 
-        inp.onchange = function(e) {{
-            if (inp.files && inp.files.length > 0) {{
-                sendFiles(inp.files);
-            }}
-        }};
-
+        // File-dialog selections are delivered by the Dioxus onchange
+        // handler; this script only handles drag-and-drop drops.
         el.ondrop = function(e) {{
             e.preventDefault();
             if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {{
