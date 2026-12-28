@@ -29,10 +29,16 @@
 //! same input graph always produces byte-identical coordinates.
 
 pub mod canvas_bridge;
+pub mod constraint;
 pub mod edge;
 pub mod ifelse;
+pub mod fnexit;
 pub mod layout;
+pub mod let_node;
+pub mod loop_widget;
 pub mod model;
+pub mod widgets;
+pub mod panic_marker;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
@@ -42,13 +48,24 @@ pub use shadow_canvas::port::{PortKind, PortSide, PortState};
 pub use shadow_canvas::routing::Dir;
 
 pub mod prelude {
-    pub use crate::canvas_bridge::{port_dir, port_point, project_card, project_edge, CardModel, RoutedEdge};
+    pub use crate::canvas_bridge::{
+        port_dir, port_point, project_card, project_edge, CardModel, RoutedEdge,
+    };
+    pub use crate::constraint::{
+        default_type_compatible, primitive_family, ConnectionError, ConnectionPolicy,
+        PrimitiveFamily, TypeCompatFn,
+    };
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::ifelse::{add_ifelse, set_guard, BranchLabels, BranchPort, IfElseBlock, IfElseOptions};
+    pub use crate::fnexit::{can_target_marker, exit_marker_anchor, marker_edges, project_edge_to_marker, project_exit_marker, ExitMarker, EXIT_MARKER_CLASS};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
+    pub use crate::let_node::{add_let_node, can_toggle_written_as, connect_binding, is_let_shape, toggle_written_as, written_as, LetNode, LetNodeOptions, DEFAULT_TITLE, DEFAULT_VALUE_LABEL};
+    pub use crate::loop_widget::{add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort, LoopState, StateChannel};
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
+    pub use crate::widgets::merge_point::{MergePoint, MergePointOptions};
+    pub use crate::panic_marker::{project_card_widget, PanicMarker, PanicState, ProjectedCard};
     pub use crate::{ArcStyle, PortKind, PortSide, Rect};
 }
 
@@ -69,7 +86,11 @@ mod serde_tests {
             .iter()
             .enumerate()
             .map(|(i, &n)| {
-                let side = if i % 2 == 0 { PortSide::Right } else { PortSide::Left };
+                let side = if i % 2 == 0 {
+                    PortSide::Right
+                } else {
+                    PortSide::Left
+                };
                 g.add_port(n, side, "p", PortKind::Literal).unwrap()
             })
             .collect();
@@ -79,6 +100,87 @@ mod serde_tests {
         let json = serde_json::to_string(&g).expect("serialize");
         let back: Graph = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(g, back);
+    }
+
+    #[test]
+    fn typed_ports_round_trip_through_json() {
+        let mut g = Graph::new();
+        let a = g.add_node(NodeKind::Function, "a");
+        let b = g.add_node(NodeKind::Function, "b");
+        let pa = g
+            .add_typed_port(a, PortSide::Right, "out", PortKind::Connection, Some("i32"))
+            .unwrap();
+        let pb = g
+            .add_typed_port(b, PortSide::Left, "in", PortKind::Connection, Some("i64"))
+            .unwrap();
+        g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
+        let json = serde_json::to_string(&g).expect("serialize");
+        assert!(json.contains("\"port_type\":\"i32\""));
+        let back: Graph = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(g, back);
+        assert_eq!(back.port(pa).unwrap().port_type.as_deref(), Some("i32"));
+        assert_eq!(back.port(pb).unwrap().port_type.as_deref(), Some("i64"));
+    }
+
+    #[test]
+    fn untyped_ports_omit_port_type_on_serialize() {
+        let mut g = Graph::new();
+        let a = g.add_node(NodeKind::Function, "a");
+        g.add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let json = serde_json::to_string(&g).expect("serialize");
+        assert!(!json.contains("port_type"));
+        let back: Graph = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(g, back);
+        assert!(back
+            .port(crate::model::PortId(0))
+            .unwrap()
+            .port_type
+            .is_none());
+    }
+
+    #[test]
+    fn legacy_graph_json_without_port_type_deserializes() {
+        // Backwards compatibility (issue #187): legacy payloads carry
+        // neither the field nor any placeholder; explicit `null` must be
+        // accepted as well and both deserialize to `None` (untyped).
+        let legacy = r#"{
+            "nodes": [{
+                "id": 0,
+                "kind": "Function",
+                "title": "old",
+                "position": [0.0, 0.0],
+                "size": [200.0, 120.0],
+                "ports": [
+                    {
+                        "id": 0,
+                        "node": 0,
+                        "side": "Right",
+                        "label": "out",
+                        "kind": "Connection"
+                    },
+                    {
+                        "id": 1,
+                        "node": 0,
+                        "side": "Left",
+                        "label": "in",
+                        "kind": "Connection",
+                        "port_type": null
+                    }
+                ]
+            }],
+            "edges": [],
+            "next_node": 1,
+            "next_port": 2,
+            "next_edge": 0
+        }"#;
+        let g: Graph = serde_json::from_str(legacy).expect("deserialize legacy payload");
+        let missing = g.port(crate::model::PortId(0)).expect("port present");
+        assert!(missing.port_type.is_none());
+        assert_eq!(missing.label, "out");
+        let explicit_null = g.port(crate::model::PortId(1)).expect("port present");
+        assert!(explicit_null.port_type.is_none());
+        assert_eq!(explicit_null.label, "in");
     }
 
     #[test]
