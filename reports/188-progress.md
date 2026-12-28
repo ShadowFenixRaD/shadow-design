@@ -59,4 +59,5 @@ Acceptance criteria: incompatible typed ports refused with feedback (test `incom
 
 ## Commit / push
 
-(pending below)
+- Commit `c8cf630` — feat(showcase): flow editor adopts typed ports and connection constraints (#188), on branch `graph/188-flow-constraints` (based on 7866086).
+- Pushed to `origin/graph/188-flow-constraints` via gemgit (exit 0). Coordinator handles PR + comments + review.
