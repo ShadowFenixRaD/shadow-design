@@ -197,18 +197,26 @@ pub fn Dropzone(
             class: "{root_class}",
             ondragover: move |e| {
                 e.prevent_default();
-                if !disabled && !loading {
+                // Guard: dragover fires repeatedly; only flip the signal
+                // when it actually changes to avoid re-render flicker.
+                if !disabled && !loading && !*is_dragging.read() {
                     is_dragging.set(true);
                 }
             },
             ondragleave: move |e| {
                 e.prevent_default();
-                is_dragging.set(false);
-                is_rejected.set(false);
+                if *is_dragging.read() {
+                    is_dragging.set(false);
+                }
+                if *is_rejected.read() {
+                    is_rejected.set(false);
+                }
             },
             ondrop: move |e| {
                 e.prevent_default();
-                is_dragging.set(false);
+                if *is_dragging.read() {
+                    is_dragging.set(false);
+                }
             },
 
             // Native hidden input for click-to-browse
