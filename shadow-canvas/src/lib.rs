@@ -50,7 +50,7 @@ pub mod prelude {
         arc_path, merge_marker_position, merge_point, Arc, ArcStyle, ArcView,
     };
     pub use crate::cable::{
-        find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
+        cable_label_fits, find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
     };
     pub use crate::call::{
         call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,

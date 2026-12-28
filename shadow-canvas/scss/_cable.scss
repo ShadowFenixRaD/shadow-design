@@ -32,5 +32,56 @@
   .sd-cable__glyph {
     font-size: var(--sd-font-size-xs, 10px);
     color: var(--sd-text-primary, #fafafa);
+    flex-shrink: 0;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  // Per-palette label contrast (issue #238): near-white text on the bright
+  // cable fills had poor contrast; dark tones tuned per fill keep glyph and
+  // label legible. The cable hues are theme-invariant (see _tokens.scss),
+  // so these defaults hold in both color schemes.
+  .sd-cable--shared .sd-cable__glyph,
+  .sd-cable--shared .sd-cable__label {
+    color: var(--sd-cable-shared-label, #082f49);
+  }
+
+  .sd-cable--mutable .sd-cable__glyph,
+  .sd-cable--mutable .sd-cable__label {
+    color: var(--sd-cable-mutable-label, #431407);
+  }
+
+  // Bar carrying an in-bar label: taller so the text never overflows onto
+  // the page background; rounded to match the new height.
+  .sd-cable--labeled {
+    height: 16px;
+    gap: 6px;
+    padding: 0 4px;
+    border-radius: 8px;
+  }
+
+  // In-bar label: shrinks with an ellipsis instead of wrapping or pushing
+  // into the leading glyph (issue #238).
+  .sd-cable__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--sd-font-size-xs, 10px);
+    line-height: 1;
+  }
+
+  // Narrow-cable fallback (issue #238): label beside the bar in the default
+  // text color — never a collision or broken wrap inside the fill.
+  .sd-cable__label--outside {
+    margin-left: 6px;
+    color: var(--sd-text-primary, #fafafa);
+    max-width: 100%;
+  }
+
+  // Wrapper for outside placement: bar and label on one line.
+  .sd-cable-host {
+    display: inline-flex;
+    align-items: center;
   }
 }
