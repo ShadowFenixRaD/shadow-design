@@ -18,6 +18,21 @@ pub struct CanvasNode {
     pub z: i32,
 }
 
+/// Wheel zoom anchor for the hybrid strategy (issue #182 review round 2).
+///
+/// Prefers the wheel event's own coordinates when it carries any (the web
+/// sledgehammer path delivers real `web_sys` events with clientX/clientY);
+/// falls back to the last pointer-event-tracked position when the event
+/// coordinates are zero (the delta-only case). A zero reading is treated as
+/// "event carries no coordinates", so the tracked position is used instead.
+pub(crate) fn wheel_anchor(event_coords: (f64, f64), tracked: (f64, f64)) -> (f64, f64) {
+    if event_coords.0 == 0.0 && event_coords.1 == 0.0 {
+        tracked
+    } else {
+        event_coords
+    }
+}
+
 /// Infinite pan/zoom canvas surface.
 ///
 /// Pan by pointer-dragging the empty surface; zoom with the wheel around the
@@ -52,10 +67,13 @@ pub fn Canvas(
     // grabbed point stays fixed under the cursor while dragging (issue #180).
     let mut grab_offset = use_signal(|| (0.0f64, 0.0f64));
     // Last cursor position in client (viewport) coordinates, tracked from
-    // pointer events. The Dioxus web event serializer does not transmit
-    // coordinates for wheel events, so `on_wheel` cannot read the pointer
-    // position from the event itself and would always anchor the zoom at
-    // (0, 0) (issue #182). Pointer events do carry coordinates.
+    // pointer events. Wheel coordinate availability differs across Dioxus 0.7
+    // interpreter paths: the deployed web build (sledgehammer) delivers real
+    // `web_sys` events with clientX/clientY, while the native interpreter's
+    // serializer transmits wheel events delta-only. The hybrid anchor in
+    // `on_wheel` is robust to either; the tracked position is the fallback
+    // when an event carries no coordinates. Issue #182; full analysis:
+    // reports/review-182-canvas-wheel-zoom-anchor-2026-12-28.md.
     let mut cursor_pos = use_signal(|| (0.0f64, 0.0f64));
 
     let on_surface_down = move |ev: PointerEvent| {
@@ -117,11 +135,12 @@ pub fn Canvas(
         } else {
             return;
         };
-        // Anchor at the last tracked pointer position, not at the event's
-        // own coordinates: wheel events carry none in web builds (#182).
-        // Before any pointer interaction the tracked position is (0, 0),
-        // which anchors at the viewport origin as before.
-        let center = *cursor_pos.read();
+        // Hybrid anchor (issue #182): prefer the event's own coordinates when
+        // present, fall back to the last tracked pointer position when they
+        // are zero. Before any pointer interaction the tracked position is
+        // (0, 0), which anchors at the viewport origin as before.
+        let ec = ev.client_coordinates();
+        let center = wheel_anchor((ec.x, ec.y), *cursor_pos.read());
         let cur = *view.read();
         let target = (cur.scale * factor).clamp(min_scale, max_scale);
         if (target - cur.scale).abs() < f64::EPSILON {
@@ -198,5 +217,25 @@ pub fn Canvas(
                 {children}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wheel_anchor;
+
+    #[test]
+    fn wheel_anchor_prefers_event_coordinates_when_present() {
+        assert_eq!(wheel_anchor((120.0, 240.0), (30.0, 40.0)), (120.0, 240.0));
+    }
+
+    #[test]
+    fn wheel_anchor_falls_back_to_tracked_when_event_has_none() {
+        assert_eq!(wheel_anchor((0.0, 0.0), (30.0, 40.0)), (30.0, 40.0));
+    }
+
+    #[test]
+    fn wheel_anchor_uses_event_when_only_one_axis_nonzero() {
+        assert_eq!(wheel_anchor((0.0, 55.0), (30.0, 40.0)), (0.0, 55.0));
     }
 }
