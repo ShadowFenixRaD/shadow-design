@@ -79,16 +79,32 @@ rsx! {
                                 span { "Anteprima BackToTop" }
                             }
                         }
+
+                        p { class: "text-[11px] text-zinc-500 font-mono max-w-md",
+                            "Il selettore qui sopra pilota il componente Affix reale (overlay ancorato all'angolo del viewport) e la posizione del BackToTop attivo in fondo alla pagina."
+                        }
                     }
                 },
                 snippet: "affix_1.rs",
                 props: props,
             }
 
+            // Live Affix demo driven by the configurator above: a real component
+            // pinned to the selected viewport corner.
+            Affix {
+                position: selected_pos(),
+                z_index: 70,
+                Button {
+                    variant: ButtonVariant::Secondary,
+                    "Affix ancorato: {selected_pos:?}"
+                }
+            }
+
             // Active BackToTop component on real page scroll
             BackToTop {
                 scroll_threshold: 150,
                 label: Some("Inizio pagina".to_string()),
+                position: selected_pos(),
             }
         }
     }
