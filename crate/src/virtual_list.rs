@@ -20,8 +20,15 @@ fn compute_virtual_window(
     let start_idx = (scroll_top / safe_item_height) as usize;
     let visible_count = viewport_height.div_ceil(safe_item_height) as usize;
 
-    let render_start = start_idx.saturating_sub(overscan);
-    let render_end = (start_idx + visible_count + overscan).min(item_count);
+    // Clamp the window to the list bounds: after filtering (item_count shrinks)
+    // while scrolled to the bottom, start_idx can exceed item_count, which would
+    // otherwise produce render_start > render_end and panic the `a..b` range.
+    let render_start = start_idx.saturating_sub(overscan).min(item_count);
+    let render_end = start_idx
+        .saturating_add(visible_count)
+        .saturating_add(overscan)
+        .min(item_count)
+        .max(render_start);
     let offset_y = (render_start as u32) * item_height;
 
     VirtualWindow {
@@ -106,6 +113,7 @@ pub fn VirtualList(
             div {
                 class: "sd-virtual-list-content",
                 style: "{content_style}",
+                // render_start <= render_end is guaranteed by compute_virtual_window.
                 for idx in window.render_start..window.render_end {
                     div {
                         key: "{idx}",
@@ -116,5 +124,50 @@ pub fn VirtualList(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn window_renders_expected_slice_in_normal_scroll() {
+        let w = compute_virtual_window(100, 48, 360, 0, 4);
+        assert_eq!(w.render_start, 0);
+        assert_eq!(w.render_end, 12); // visible 8 + overscan 4
+        assert!(w.render_start <= w.render_end);
+    }
+
+    #[test]
+    fn window_clamped_after_filter_shrinks_item_count() {
+        // Scrolled near the bottom of a long list, then filtered down to 3 items:
+        // start_idx exceeds item_count and must not produce start > end.
+        let w = compute_virtual_window(3, 48, 360, 48 * 99, 4);
+        assert!(w.render_start <= w.render_end, "range must never panic");
+        assert!(w.render_end <= 3);
+        let _rendered: Vec<usize> = (w.render_start..w.render_end).collect();
+    }
+
+    #[test]
+    fn window_empty_list_renders_nothing() {
+        let w = compute_virtual_window(0, 48, 360, 48 * 500, 10);
+        assert_eq!(w.render_start, 0);
+        assert_eq!(w.render_end, 0);
+        assert_eq!(w.total_height, 0);
+        let _rendered: Vec<usize> = (w.render_start..w.render_end).collect();
+    }
+
+    #[test]
+    fn window_overscan_beyond_item_count_is_safe() {
+        let w = compute_virtual_window(2, 48, 360, 0, usize::MAX / 4);
+        assert!(w.render_start <= w.render_end);
+        assert!(w.render_end <= 2);
+    }
+
+    #[test]
+    fn window_total_height_scales_with_item_count() {
+        let w = compute_virtual_window(50, 40, 200, 0, 0);
+        assert_eq!(w.total_height, 2000);
     }
 }
