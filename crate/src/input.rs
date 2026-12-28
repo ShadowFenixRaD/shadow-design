@@ -35,6 +35,19 @@ fn icon_pointer_style(is_custom: bool) -> &'static str {
     }
 }
 
+/// Clears the value and notifies `on_change` with the new (empty) value.
+///
+/// Clearing is a value-change event (library convention, see issue #158):
+/// sibling components (`Textarea`, single/multi `Select`) all fire their
+/// change callback on clear, so parents tracking state through `on_change`
+/// (dirty-tracking, validation, server sync) stay in sync with the field.
+fn clear_input_value(value: &Signal<String>, on_change: &Option<EventHandler<String>>) {
+    *value.write() = String::new();
+    if let Some(h) = on_change {
+        h.call(String::new());
+    }
+}
+
 /// Builds the CSS class string for the `TextInput` wrapper element.
 #[must_use]
 fn build_input_wrapper_classes(class: &str) -> String {
@@ -188,7 +201,7 @@ pub fn TextInput(
                         class: "sd-input-icon sd-input-icon--right sd-input-icon--interactive",
                         onclick: move |e: MouseEvent| {
                             e.stop_propagation();
-                            *value.write() = String::new();
+                            clear_input_value(&value, &on_change);
                         },
                     }
                 } else if let Some(ricon) = right_icon {
@@ -230,5 +243,53 @@ pub fn TextInput(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression test for issue #158: clearing the value must fire
+    /// `on_change` with an empty string, matching the `Textarea` and
+    /// `Select` convention, instead of silently skipping the callback.
+    #[test]
+    fn test_clear_fires_on_change_with_empty_string() {
+        let mut dom = VirtualDom::new(|| {
+            let mut value = use_signal(|| "hello".to_string());
+            let mut seen = use_signal(Vec::<String>::new);
+            let on_change: Option<EventHandler<String>> =
+                Some(EventHandler::new(move |v: String| {
+                    seen.write().push(v);
+                }));
+
+            clear_input_value(&value, &on_change);
+
+            assert_eq!(value(), String::new(), "clear must empty the value");
+            assert_eq!(
+                seen(),
+                vec![String::new()],
+                "clear must notify on_change exactly once, with an empty string"
+            );
+
+            rsx! { div {} }
+        });
+        dom.rebuild_in_place();
+    }
+
+    /// Clearing without an `on_change` handler must still empty the value
+    /// (zero-config behavior unchanged).
+    #[test]
+    fn test_clear_without_on_change_still_empties_value() {
+        let mut dom = VirtualDom::new(|| {
+            let mut value = use_signal(|| "hello".to_string());
+
+            clear_input_value(&value, &None);
+
+            assert_eq!(value(), String::new());
+
+            rsx! { div {} }
+        });
+        dom.rebuild_in_place();
     }
 }
