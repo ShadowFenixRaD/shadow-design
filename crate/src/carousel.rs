@@ -159,6 +159,7 @@ pub fn Carousel(
     let prev_class = carousel_control_class("sd-carousel-control--prev", can_go_prev);
     let next_class = carousel_control_class("sd-carousel-control--next", can_go_next);
     let track_transform = carousel_track_transform(idx);
+    let locale = crate::locale::use_locale();
 
     let carousel_id = crate::a11y::use_unique_id("carousel", None);
 
@@ -176,7 +177,7 @@ pub fn Carousel(
             tabindex: "0",
             role: "region",
             "aria-roledescription": "carousel",
-            "aria-label": "Content carousel",
+            "aria-label": "{locale.carousel_label}",
             onkeydown: move |e: KeyboardEvent| {
                 match e.key() {
                     Key::ArrowLeft => {
@@ -208,7 +209,7 @@ pub fn Carousel(
                     disabled: !can_go_prev,
                     class: "{prev_class}",
                     onclick: on_prev_click,
-                    "aria-label": "Previous slide",
+                    "aria-label": "{locale.previous_slide}",
                     Icon { kind: IconKind::ChevronLeft, size: 18 }
                 }
                 button {
@@ -216,7 +217,7 @@ pub fn Carousel(
                     disabled: !can_go_next,
                     class: "{next_class}",
                     onclick: on_next_click,
-                    "aria-label": "Next slide",
+                    "aria-label": "{locale.next_slide}",
                     Icon { kind: IconKind::ChevronRight, size: 18 }
                 }
             }
@@ -235,7 +236,7 @@ pub fn Carousel(
                                     role: "tab",
                                     "aria-selected": if is_active { "true" } else { "false" },
                                     class: "{dot_class}",
-                                    "aria-label": "Go to slide {i + 1}",
+                                    "aria-label": "{locale.format_go_to_slide(i + 1)}",
                                     onclick: move |_| current_idx.set(i),
                                 }
                             }

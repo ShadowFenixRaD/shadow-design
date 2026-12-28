@@ -247,7 +247,7 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
                                         button {
                                             r#type: "button",
                                             class: "sd-breadcrumbs__ellipsis-button",
-                                            title: "Collapse path",
+                                            title: "{crate::locale::use_locale().collapse_path}",
                                             onclick: move |_| set_expanded(false),
                                             "«"
                                         }

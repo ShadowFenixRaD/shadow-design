@@ -73,13 +73,15 @@ impl PresenceStatus {
         }
     }
 
+    /// Localized status label (#92), resolved from the active
+    /// [`crate::locale::Locale`] instead of hardcoded strings.
     #[must_use]
-    pub fn label(&self) -> &'static str {
+    pub fn label(&self, locale: &crate::locale::Locale) -> String {
         match self {
-            PresenceStatus::Online => "Online",
-            PresenceStatus::Offline => "Offline",
-            PresenceStatus::Busy => "Occupato",
-            PresenceStatus::DirectP2P => "Direct P2P / Mesh",
+            PresenceStatus::Online => locale.presence_online.clone(),
+            PresenceStatus::Offline => locale.presence_offline.clone(),
+            PresenceStatus::Busy => locale.presence_busy.clone(),
+            PresenceStatus::DirectP2P => locale.presence_direct_p2p.clone(),
         }
     }
 }
@@ -123,6 +125,7 @@ pub fn Avatar(
     #[props(default)] icon: Option<SvgIcon>,
 ) -> Element {
     let size_class = size.scss_class();
+    let locale = crate::locale::use_locale();
 
     let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("avatar", &class);
 
@@ -176,7 +179,7 @@ pub fn Avatar(
             if let Some(pres) = status {
                 span {
                     class: "sd-avatar__status {pres.scss_class()}",
-                    title: "{pres.label()}",
+                    title: "{pres.label(&locale)}",
                 }
             }
         }

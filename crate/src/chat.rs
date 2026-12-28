@@ -53,13 +53,15 @@ impl DeliveryStatus {
         }
     }
 
+    /// Localized status label (#92), resolved from the active
+    /// [`crate::locale::Locale`] instead of hardcoded strings.
     #[must_use]
-    pub fn label(&self) -> &'static str {
+    pub fn label(&self, locale: &crate::locale::Locale) -> String {
         match self {
-            DeliveryStatus::Sending => "In invio...",
-            DeliveryStatus::Sent => "Inviato",
-            DeliveryStatus::Delivered => "Consegnato",
-            DeliveryStatus::Failed => "Invio non riuscito",
+            DeliveryStatus::Sending => locale.delivery_sending.clone(),
+            DeliveryStatus::Sent => locale.delivery_sent.clone(),
+            DeliveryStatus::Delivered => locale.delivery_delivered.clone(),
+            DeliveryStatus::Failed => locale.delivery_failed.clone(),
         }
     }
 
@@ -104,6 +106,7 @@ pub fn MessageBubble(
         crate::util::resolve_component_base_and_modifiers("chat_bubble", &class);
     let bubble_class = build_bubble_class(direction, &base_override, &class_modifiers, &class);
     let container_dir_class = direction.container_class();
+    let locale = crate::locale::use_locale();
 
     rsx! {
         div {
@@ -144,7 +147,7 @@ pub fn MessageBubble(
                         if let Some(delivery) = status {
                             span {
                                 class: "sd-chat-bubble__status {delivery.scss_class()}",
-                                title: "{delivery.label()}",
+                                title: "{delivery.label(&locale)}",
                                 {
                                     #[cfg(feature = "icon")]
                                     {

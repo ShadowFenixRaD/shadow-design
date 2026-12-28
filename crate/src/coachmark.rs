@@ -70,7 +70,7 @@ pub fn Coachmark(
             class: "sd-coachmark {glow_class} {base_override} {class}",
             div { class: "sd-coachmark-header",
                 span { class: "sd-coachmark-step-badge",
-                    "Step {step} of {total_steps}"
+                    "{locale.format_step_of(step, total_steps)}"
                 }
                 if let Some(h) = on_dismiss {
                     button {
@@ -109,7 +109,7 @@ pub fn Coachmark(
                                 variant: ButtonVariant::Ghost,
                                 size: ButtonSize::Sm,
                                 onclick: move |_| prev_handler.call(()),
-                                "Back"
+                                "{locale.back}"
                             }
                         }
                     }
@@ -118,7 +118,7 @@ pub fn Coachmark(
                             variant: ButtonVariant::Primary,
                             size: ButtonSize::Sm,
                             onclick: move |_| next_handler.call(()),
-                            if is_last { "Finish" } else { "Next" }
+                            if is_last { locale.finish.as_str() } else { locale.next.as_str() }
                         }
                     }
                 }
