@@ -267,9 +267,12 @@ fn TreeNodeRow(
                 }
             }
 
-            // Recursive children if expanded
+            // Recursive children if expanded. The wrapper carries
+            // role="group" so assistive tech keeps the APG TreeView
+            // hierarchy treeitem > group (issue #91).
             if has_children && is_expanded() {
                 div {
+                    role: "group",
                     class: "sd-tree-node__children",
                     for child in node.children {
                         TreeNodeRow {
