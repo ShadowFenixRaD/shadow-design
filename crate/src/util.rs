@@ -81,6 +81,37 @@ pub(crate) fn resolve_component_theme_with_variant(
     }
 }
 
+/// Panic-free clamp for `f64`: orders the bounds when inverted (`min > max` is
+/// treated as the swapped interval), collapses non-finite bounds to `0.0`, and
+/// maps a non-finite value (`NaN`/`±inf`) to the ordered lower bound. Valid
+/// inputs behave exactly like `f64::clamp`.
+#[must_use]
+pub(crate) fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
+    if min.is_finite() && max.is_finite() {
+        let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
+        if !value.is_finite() {
+            return lo;
+        }
+        value.clamp(lo, hi)
+    } else {
+        0.0
+    }
+}
+
+/// Panic-free clamp for `f32`; see [`clamp_f64`] for the exact semantics.
+#[must_use]
+pub(crate) fn clamp_f32(value: f32, min: f32, max: f32) -> f32 {
+    if min.is_finite() && max.is_finite() {
+        let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
+        if !value.is_finite() {
+            return lo;
+        }
+        value.clamp(lo, hi)
+    } else {
+        0.0
+    }
+}
+
 /// Joins non-empty CSS class tokens with single spaces without intermediate `Vec` allocation.
 #[must_use]
 pub(crate) fn join_classes(parts: &[&str]) -> String {
@@ -100,6 +131,42 @@ pub(crate) fn join_classes(parts: &[&str]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clamp_f64_matches_clamp_for_valid_inputs() {
+        assert_eq!(clamp_f64(50.0, 0.0, 100.0), 50.0);
+        assert_eq!(clamp_f64(-10.0, 0.0, 100.0), 0.0);
+        assert_eq!(clamp_f64(150.0, 0.0, 100.0), 100.0);
+    }
+
+    #[test]
+    fn clamp_f64_orders_inverted_bounds() {
+        assert_eq!(clamp_f64(50.0, 100.0, 0.0), 50.0);
+        assert_eq!(clamp_f64(-10.0, 100.0, 0.0), 0.0);
+        assert_eq!(clamp_f64(150.0, 100.0, 0.0), 100.0);
+    }
+
+    #[test]
+    fn clamp_f64_handles_non_finite_inputs() {
+        let nan = f64::NAN;
+        assert_eq!(clamp_f64(nan, 0.0, 100.0), 0.0);
+        assert_eq!(clamp_f64(f64::INFINITY, 0.0, 100.0), 100.0);
+        assert_eq!(clamp_f64(f64::NEG_INFINITY, 0.0, 100.0), 0.0);
+        // Non-finite bounds collapse to the neutral 0.0 interval.
+        assert_eq!(clamp_f64(50.0, nan, 100.0), 0.0);
+        assert_eq!(clamp_f64(50.0, 0.0, nan), 0.0);
+        assert_eq!(clamp_f64(nan, nan, nan), 0.0);
+    }
+
+    #[test]
+    fn clamp_f32_matches_f64_semantics() {
+        let nan = f32::NAN;
+        assert_eq!(clamp_f32(50.0, 0.0, 100.0), 50.0);
+        assert_eq!(clamp_f32(150.0, 100.0, 0.0), 100.0);
+        assert_eq!(clamp_f32(nan, 0.0, 100.0), 0.0);
+        assert_eq!(clamp_f32(f32::INFINITY, 0.0, 100.0), 100.0);
+        assert_eq!(clamp_f32(50.0, nan, 100.0), 0.0);
+    }
 
     #[test]
     fn join_classes_skips_empty_and_blank_slots() {
