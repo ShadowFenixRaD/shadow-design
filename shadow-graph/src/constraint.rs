@@ -2,8 +2,12 @@
 //!
 //! Validation rules live at the graph model level (decision D14) so every
 //! frontend (canvas, IR import, headless tests) shares the same semantics.
-//! All policy fields are optional or carry neutral defaults so zero-config
-//! usage stays permissive and library-neutral.
+//! Only three structural rules are always on, independent of any policy:
+//! port existence, no self-connection, and no duplicate edge between the
+//! same port pair. Everything else is opt-in through [`ConnectionPolicy`],
+//! and the policy itself is optional ([`Graph::can_connect`] takes
+//! `Option<&ConnectionPolicy>`), so zero-config usage is structural-only
+//! and library-neutral.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
@@ -13,20 +17,6 @@ use shadow_canvas::port::PortSide;
 
 use crate::edge::EdgeStyle;
 use crate::model::{EdgeId, Graph, NodeId, PortId};
-
-/// Default edge styles permitted for user-created connections.
-///
-/// [`EdgeStyle::Cable`] is excluded by default because cables represent
-/// compiler-sourced time-region bundles rather than user-wired edges.
-/// Callers importing compiler-sourced edges can include `EdgeStyle::Cable`
-/// in [`ConnectionPolicy::allowed_styles`] or insert via
-/// [`Graph::add_edge`].
-pub const DEFAULT_ALLOWED_STYLES: [EdgeStyle; 4] = [
-    EdgeStyle::Value,
-    EdgeStyle::Error,
-    EdgeStyle::Fallback,
-    EdgeStyle::Relief,
-];
 
 /// Caller-supplied port type compatibility predicate:
 /// `(from_type, to_type) -> compatible`.
@@ -69,8 +59,10 @@ pub fn primitive_family(t: &str) -> Option<PrimitiveFamily> {
 /// Default port type compatibility check.
 ///
 /// Rules (in order, symmetric after trimming whitespace):
-/// 1. If either side is empty (untyped), returns `true` so zero-config graphs
-///    without explicit port types remain freely connectable.
+/// 1. If either side is empty, returns `true` so untyped-looking inputs
+///    remain freely connectable. (Note: [`Graph::can_connect`] never calls
+///    this for untyped ports at all; the check only activates when both
+///    ports carry a type.)
 /// 2. If both sides have the exact same trimmed name, returns `true`.
 /// 3. If both sides belong to the same [`PrimitiveFamily`] (for example `i32`
 ///    and `u64`, `f32` and `f64`, `&str` and `String`), returns `true`.
@@ -90,34 +82,50 @@ pub fn default_type_compatible(from_type: &str, to_type: &str) -> bool {
 
 /// Policy configuring [`Graph::can_connect`] and [`Graph::connect`].
 ///
-/// Default values are library-neutral:
+/// The policy is optional: passing `None` to `can_connect`/`connect`
+/// applies only the always-on structural rules (port existence, no
+/// self-connection, no duplicate port pair). Every rule beyond those is
+/// opt-in, and the default policy is fully permissive:
+/// - `enforce_direction`: `false` (direction rule off)
 /// - `max_out`: `None` (unlimited outgoing fan-out)
 /// - `max_in`: `None` (unlimited incoming fan-in / merge points)
 /// - `allow_cycles`: `true` (cycles are valid, e.g. loop state)
-/// - `allowed_styles`: [`DEFAULT_ALLOWED_STYLES`] (excludes `Cable`)
-/// - `type_compat`: `None` (uses [`default_type_compatible`])
+/// - `allowed_styles`: `None` (no style gating; every style allowed)
+/// - `type_compat`: `None` (uses [`default_type_compatible`], and only
+///   runs when both ports carry a type)
+///
+/// Consumers express their own semantics (e.g. reserving a style for
+/// system-generated edges) by configuring the policy explicitly; nothing
+/// consumer-specific is baked into the defaults.
 #[derive(Clone)]
 pub struct ConnectionPolicy {
+    /// Whether connections must run output-side (`Right`) to input-side
+    /// (`Left`). `false` disables the direction rule.
+    pub enforce_direction: bool,
     /// Maximum outgoing edges allowed from a source port (`None` = unlimited).
     pub max_out: Option<usize>,
     /// Maximum incoming edges allowed into a target port (`None` = unlimited).
     pub max_in: Option<usize>,
     /// Whether edges that introduce a directed cycle are permitted.
     pub allow_cycles: bool,
-    /// Edge styles allowed for validated connections.
-    pub allowed_styles: Vec<EdgeStyle>,
+    /// Optional allow-list of edge styles for validated connections.
+    /// `None` means no style gating (every style is allowed); gating is
+    /// active only when a consumer explicitly provides an allow-list.
+    pub allowed_styles: Option<Vec<EdgeStyle>>,
     /// Optional caller-supplied type compatibility predicate.
-    /// When `None`, [`default_type_compatible`] is used.
+    /// When `None`, [`default_type_compatible`] is used. The compatibility
+    /// check only runs when both ports carry a type.
     pub type_compat: Option<TypeCompatFn>,
 }
 
 impl Default for ConnectionPolicy {
     fn default() -> Self {
         Self {
+            enforce_direction: false,
             max_out: None,
             max_in: None,
             allow_cycles: true,
-            allowed_styles: DEFAULT_ALLOWED_STYLES.to_vec(),
+            allowed_styles: None,
             type_compat: None,
         }
     }
@@ -126,6 +134,7 @@ impl Default for ConnectionPolicy {
 impl fmt::Debug for ConnectionPolicy {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ConnectionPolicy")
+            .field("enforce_direction", &self.enforce_direction)
             .field("max_out", &self.max_out)
             .field("max_in", &self.max_in)
             .field("allow_cycles", &self.allow_cycles)
@@ -149,6 +158,14 @@ impl ConnectionPolicy {
         Self::default()
     }
 
+    /// Sets whether the direction rule (output `Right` to input `Left`) is
+    /// enforced. Default: `false` (not enforced).
+    #[must_use]
+    pub fn with_enforce_direction(mut self, enforce: bool) -> Self {
+        self.enforce_direction = enforce;
+        self
+    }
+
     /// Sets the maximum outgoing edges per source port (`None` = unlimited).
     #[must_use]
     pub fn with_max_out(mut self, max_out: Option<usize>) -> Self {
@@ -170,10 +187,12 @@ impl ConnectionPolicy {
         self
     }
 
-    /// Replaces the list of permitted edge styles.
+    /// Activates style gating with the given allow-list: any style outside
+    /// `styles` is rejected for validated connections. Consumers wanting
+    /// no gating leave [`Self::allowed_styles`] at `None` (the default).
     #[must_use]
     pub fn with_allowed_styles(mut self, styles: impl IntoIterator<Item = EdgeStyle>) -> Self {
-        self.allowed_styles = styles.into_iter().collect();
+        self.allowed_styles = Some(styles.into_iter().collect());
         self
     }
 
@@ -197,10 +216,15 @@ impl ConnectionPolicy {
         }
     }
 
-    /// Returns `true` if `style` is permitted by [`Self::allowed_styles`].
+    /// Returns `true` if `style` passes this policy's style gating. With
+    /// no allow-list ([`Self::allowed_styles`] is `None`) every style is
+    /// allowed.
     #[must_use]
     pub fn is_style_allowed(&self, style: EdgeStyle) -> bool {
-        self.allowed_styles.contains(&style)
+        match &self.allowed_styles {
+            None => true,
+            Some(allowed) => allowed.contains(&style),
+        }
     }
 }
 
@@ -377,33 +401,34 @@ impl fmt::Display for ConnectionError {
 
 impl std::error::Error for ConnectionError {}
 
-/// Validates whether connecting `from` to `to` with `style` satisfies `policy`.
+/// Validates whether connecting `from` to `to` with `style` is allowed.
 ///
 /// Pure check: never mutates `graph`. On success returns the [`EdgeId`] that
 /// [`Graph::connect`] would allocate next.
+///
+/// Rule layers (issue #187, comment 3922):
+/// 1. Always-on structural rules, mandatory regardless of any policy:
+///    port existence, no self-connection, no duplicate edge between the
+///    same port pair.
+/// 2. Opt-in policy rules, applied only when `policy` is `Some`:
+///    direction (only when `enforce_direction`), style gating (only when
+///    `allowed_styles` holds an allow-list), type compatibility (only when
+///    both ports carry a type), per-port fan limits, and the cycle policy.
 pub(crate) fn validate_connection(
     graph: &Graph,
     from: PortId,
     to: PortId,
     style: EdgeStyle,
-    policy: &ConnectionPolicy,
+    policy: Option<&ConnectionPolicy>,
     next_edge: EdgeId,
 ) -> Result<EdgeId, ConnectionError> {
+    // Structural always-on rules: unconditional, policy-independent.
     let from_port = graph
         .port(from)
         .ok_or(ConnectionError::UnknownPort { port: from })?;
     let to_port = graph
         .port(to)
         .ok_or(ConnectionError::UnknownPort { port: to })?;
-
-    if from_port.side != PortSide::Right || to_port.side != PortSide::Left {
-        return Err(ConnectionError::InvalidDirection {
-            from,
-            from_side: from_port.side,
-            to,
-            to_side: to_port.side,
-        });
-    }
 
     if from_port.node == to_port.node {
         return Err(ConnectionError::SelfConnection {
@@ -421,22 +446,41 @@ pub(crate) fn validate_connection(
         });
     }
 
-    if !policy.is_style_allowed(style) {
-        return Err(ConnectionError::DisallowedStyle {
+    // Everything below is opt-in: skipped entirely without a policy.
+    let Some(policy) = policy else {
+        return Ok(next_edge);
+    };
+
+    if policy.enforce_direction
+        && (from_port.side != PortSide::Right || to_port.side != PortSide::Left)
+    {
+        return Err(ConnectionError::InvalidDirection {
             from,
+            from_side: from_port.side,
             to,
-            style,
-            allowed_styles: policy.allowed_styles.clone(),
+            to_side: to_port.side,
         });
     }
 
-    if !policy.is_type_compatible(&from_port.port_type, &to_port.port_type) {
-        return Err(ConnectionError::IncompatibleTypes {
-            from,
-            from_type: from_port.port_type.clone(),
-            to,
-            to_type: to_port.port_type.clone(),
-        });
+    if let Some(allowed) = &policy.allowed_styles {
+        if !allowed.contains(&style) {
+            return Err(ConnectionError::DisallowedStyle {
+                from,
+                to,
+                style,
+                allowed_styles: allowed.clone(),
+            });
+        }
+    }
+
+    if let Some(err) = check_type_compat(
+        policy,
+        from,
+        to,
+        from_port.port_type.as_deref(),
+        to_port.port_type.as_deref(),
+    ) {
+        return Err(err);
     }
 
     if let Some(max_out) = policy.max_out {
@@ -471,6 +515,30 @@ pub(crate) fn validate_connection(
     }
 
     Ok(next_edge)
+}
+
+/// Returns the [`ConnectionError::IncompatibleTypes`] error when both ports
+/// carry a type and the policy rejects the pair. Type checks only activate
+/// when both ports are typed (issue #187): untyped ports are skipped
+/// entirely, so a custom predicate never sees them.
+fn check_type_compat(
+    policy: &ConnectionPolicy,
+    from: PortId,
+    to: PortId,
+    from_type: Option<&str>,
+    to_type: Option<&str>,
+) -> Option<ConnectionError> {
+    match (from_type, to_type) {
+        (Some(a), Some(b)) if !policy.is_type_compatible(a, b) => {
+            Some(ConnectionError::IncompatibleTypes {
+                from,
+                from_type: a.to_string(),
+                to,
+                to_type: b.to_string(),
+            })
+        }
+        _ => None,
+    }
 }
 
 /// Returns `true` when adding directed edge `from_node -> to_node` creates a
@@ -514,7 +582,10 @@ mod tests {
     use crate::model::{Graph, NodeKind};
     use shadow_canvas::port::{PortKind, PortSide};
 
-    fn setup_pair(from_ty: &str, to_ty: &str) -> (Graph, NodeId, PortId, NodeId, PortId) {
+    fn setup_pair(
+        from_ty: Option<&str>,
+        to_ty: Option<&str>,
+    ) -> (Graph, NodeId, PortId, NodeId, PortId) {
         let mut g = Graph::new();
         let a = g.add_node(NodeKind::Function, "a");
         let b = g.add_node(NodeKind::Function, "b");
@@ -529,41 +600,48 @@ mod tests {
 
     #[test]
     fn default_policy_allows_valid_untyped_and_matching_typed_connections() {
-        let (g, _, pa, _, pb) = setup_pair("", "");
+        let (g, _, pa, _, pb) = setup_pair(None, None);
         let policy = ConnectionPolicy::default();
         assert_eq!(
-            g.can_connect(pa, pb, EdgeStyle::Value, &policy),
+            g.can_connect(pa, pb, EdgeStyle::Value, Some(&policy)),
             Ok(EdgeId(0))
         );
 
-        let (g2, _, pa2, _, pb2) = setup_pair("MyType", "MyType");
+        let (g2, _, pa2, _, pb2) = setup_pair(Some("MyType"), Some("MyType"));
         assert_eq!(
-            g2.can_connect(pa2, pb2, EdgeStyle::Error, &policy),
+            g2.can_connect(pa2, pb2, EdgeStyle::Error, Some(&policy)),
             Ok(EdgeId(0))
         );
     }
 
     #[test]
     fn connect_inserts_edge_with_predicted_id() {
-        let (mut g, _, pa, _, pb) = setup_pair("i32", "i64");
+        let (mut g, _, pa, _, pb) = setup_pair(Some("i32"), Some("i64"));
         let policy = ConnectionPolicy::default();
-        let predicted = g.can_connect(pa, pb, EdgeStyle::Value, &policy).unwrap();
-        let inserted = g.connect(pa, pb, EdgeStyle::Value, &policy).unwrap();
+        let predicted = g
+            .can_connect(pa, pb, EdgeStyle::Value, Some(&policy))
+            .unwrap();
+        let inserted = g.connect(pa, pb, EdgeStyle::Value, Some(&policy)).unwrap();
         assert_eq!(predicted, inserted);
         assert_eq!(g.edges().len(), 1);
     }
 
     #[test]
     fn unknown_port_is_rejected() {
-        let (g, _, pa, _, pb) = setup_pair("", "");
+        let (g, _, pa, _, pb) = setup_pair(None, None);
         let policy = ConnectionPolicy::default();
         let ghost = PortId(99);
         assert_eq!(
-            g.can_connect(ghost, pb, EdgeStyle::Value, &policy),
+            g.can_connect(ghost, pb, EdgeStyle::Value, Some(&policy)),
             Err(ConnectionError::UnknownPort { port: ghost })
         );
         assert_eq!(
-            g.can_connect(pa, ghost, EdgeStyle::Value, &policy),
+            g.can_connect(pa, ghost, EdgeStyle::Value, Some(&policy)),
+            Err(ConnectionError::UnknownPort { port: ghost })
+        );
+        // Structural rules are unconditional: also enforced with no policy.
+        assert_eq!(
+            g.can_connect(ghost, pb, EdgeStyle::Value, None),
             Err(ConnectionError::UnknownPort { port: ghost })
         );
     }
@@ -585,11 +663,11 @@ mod tests {
         let b_out = g
             .add_port(b, PortSide::Right, "out", PortKind::Connection)
             .unwrap();
-        let policy = ConnectionPolicy::default();
+        let policy = ConnectionPolicy::default().with_enforce_direction(true);
 
         // Left -> Right
         assert_eq!(
-            g.can_connect(a_in, b_out, EdgeStyle::Value, &policy),
+            g.can_connect(a_in, b_out, EdgeStyle::Value, Some(&policy)),
             Err(ConnectionError::InvalidDirection {
                 from: a_in,
                 from_side: PortSide::Left,
@@ -599,7 +677,7 @@ mod tests {
         );
         // Right -> Right
         assert_eq!(
-            g.can_connect(a_out, b_out, EdgeStyle::Value, &policy),
+            g.can_connect(a_out, b_out, EdgeStyle::Value, Some(&policy)),
             Err(ConnectionError::InvalidDirection {
                 from: a_out,
                 from_side: PortSide::Right,
@@ -609,7 +687,7 @@ mod tests {
         );
         // Left -> Left
         assert_eq!(
-            g.can_connect(a_in, b_in, EdgeStyle::Value, &policy),
+            g.can_connect(a_in, b_in, EdgeStyle::Value, Some(&policy)),
             Err(ConnectionError::InvalidDirection {
                 from: a_in,
                 from_side: PortSide::Left,
@@ -619,8 +697,46 @@ mod tests {
         );
         // Right -> Left succeeds
         assert!(g
-            .can_connect(a_out, b_in, EdgeStyle::Value, &policy)
+            .can_connect(a_out, b_in, EdgeStyle::Value, Some(&policy))
             .is_ok());
+    }
+
+    #[test]
+    fn direction_is_opt_in_and_defaults_to_off() {
+        let mut g = Graph::new();
+        let a = g.add_node(NodeKind::Function, "a");
+        let b = g.add_node(NodeKind::Function, "b");
+        let a_in = g
+            .add_port(a, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        let b_out = g
+            .add_port(b, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+
+        // Default policy: Left -> Right passes the structural-only path.
+        let policy = ConnectionPolicy::default();
+        assert!(!policy.enforce_direction);
+        assert_eq!(
+            g.can_connect(a_in, b_out, EdgeStyle::Value, Some(&policy)),
+            Ok(EdgeId(0))
+        );
+        // No policy at all behaves the same way.
+        assert_eq!(
+            g.can_connect(a_in, b_out, EdgeStyle::Value, None),
+            Ok(EdgeId(0))
+        );
+
+        // Opt-in enforcement rejects the very same pair.
+        let strict = policy.with_enforce_direction(true);
+        assert_eq!(
+            g.can_connect(a_in, b_out, EdgeStyle::Value, Some(&strict)),
+            Err(ConnectionError::InvalidDirection {
+                from: a_in,
+                from_side: PortSide::Left,
+                to: b_out,
+                to_side: PortSide::Right,
+            })
+        );
     }
 
     #[test]
@@ -635,7 +751,16 @@ mod tests {
             .unwrap();
         let policy = ConnectionPolicy::default();
         assert_eq!(
-            g.can_connect(out, inp, EdgeStyle::Value, &policy),
+            g.can_connect(out, inp, EdgeStyle::Value, Some(&policy)),
+            Err(ConnectionError::SelfConnection {
+                node: a,
+                from: out,
+                to: inp,
+            })
+        );
+        // Structural rules are unconditional: also enforced with no policy.
+        assert_eq!(
+            g.can_connect(out, inp, EdgeStyle::Value, None),
             Err(ConnectionError::SelfConnection {
                 node: a,
                 from: out,
@@ -646,11 +771,20 @@ mod tests {
 
     #[test]
     fn duplicate_port_pair_is_rejected_regardless_of_style() {
-        let (mut g, _, pa, _, pb) = setup_pair("", "");
+        let (mut g, _, pa, _, pb) = setup_pair(None, None);
         let policy = ConnectionPolicy::default();
-        let existing = g.connect(pa, pb, EdgeStyle::Value, &policy).unwrap();
+        let existing = g.connect(pa, pb, EdgeStyle::Value, Some(&policy)).unwrap();
         assert_eq!(
-            g.can_connect(pa, pb, EdgeStyle::Error, &policy),
+            g.can_connect(pa, pb, EdgeStyle::Error, Some(&policy)),
+            Err(ConnectionError::DuplicateEdge {
+                from: pa,
+                to: pb,
+                existing,
+            })
+        );
+        // Structural rules are unconditional: also enforced with no policy.
+        assert_eq!(
+            g.can_connect(pa, pb, EdgeStyle::Error, None),
             Err(ConnectionError::DuplicateEdge {
                 from: pa,
                 to: pb,
@@ -682,10 +816,10 @@ mod tests {
 
     #[test]
     fn incompatible_types_and_custom_predicate() {
-        let (g, _, pa, _, pb) = setup_pair("i32", "bool");
+        let (g, _, pa, _, pb) = setup_pair(Some("i32"), Some("bool"));
         let default_policy = ConnectionPolicy::default();
         assert_eq!(
-            g.can_connect(pa, pb, EdgeStyle::Value, &default_policy),
+            g.can_connect(pa, pb, EdgeStyle::Value, Some(&default_policy)),
             Err(ConnectionError::IncompatibleTypes {
                 from: pa,
                 from_type: "i32".to_string(),
@@ -695,13 +829,13 @@ mod tests {
         );
 
         // Custom strict predicate rejects integer widening.
-        let (g2, _, pa2, _, pb2) = setup_pair("i32", "i64");
+        let (g2, _, pa2, _, pb2) = setup_pair(Some("i32"), Some("i64"));
         assert!(g2
-            .can_connect(pa2, pb2, EdgeStyle::Value, &default_policy)
+            .can_connect(pa2, pb2, EdgeStyle::Value, Some(&default_policy))
             .is_ok());
         let strict = ConnectionPolicy::default().with_type_compat(|a, b| !a.is_empty() && a == b);
         assert_eq!(
-            g2.can_connect(pa2, pb2, EdgeStyle::Value, &strict),
+            g2.can_connect(pa2, pb2, EdgeStyle::Value, Some(&strict)),
             Err(ConnectionError::IncompatibleTypes {
                 from: pa2,
                 from_type: "i32".to_string(),
@@ -712,7 +846,18 @@ mod tests {
 
         // Custom permissive predicate accepts any pair.
         let any = ConnectionPolicy::default().with_type_compat(|_, _| true);
-        assert!(g.can_connect(pa, pb, EdgeStyle::Value, &any).is_ok());
+        assert!(g.can_connect(pa, pb, EdgeStyle::Value, Some(&any)).is_ok());
+
+        // Type checks only activate when BOTH ports are typed: a strict
+        // predicate never sees an untyped port.
+        let (g3, _, pa3, _, pb3) = setup_pair(None, Some("i32"));
+        assert!(g3
+            .can_connect(pa3, pb3, EdgeStyle::Value, Some(&strict))
+            .is_ok());
+        let (g4, _, pa4, _, pb4) = setup_pair(Some("i32"), None);
+        assert!(g4
+            .can_connect(pa4, pb4, EdgeStyle::Value, Some(&strict))
+            .is_ok());
     }
 
     #[test]
@@ -737,10 +882,11 @@ mod tests {
         let single = ConnectionPolicy::default()
             .with_max_out(Some(1))
             .with_max_in(Some(1));
-        g.connect(a_out, b_in, EdgeStyle::Value, &single).unwrap();
+        g.connect(a_out, b_in, EdgeStyle::Value, Some(&single))
+            .unwrap();
 
         assert_eq!(
-            g.can_connect(a_out, c_in, EdgeStyle::Value, &single),
+            g.can_connect(a_out, c_in, EdgeStyle::Value, Some(&single)),
             Err(ConnectionError::MaxOutgoingExceeded {
                 from: a_out,
                 current: 1,
@@ -748,7 +894,7 @@ mod tests {
             })
         );
         assert_eq!(
-            g.can_connect(b_out, b_in, EdgeStyle::Value, &single),
+            g.can_connect(b_out, b_in, EdgeStyle::Value, Some(&single)),
             Err(ConnectionError::SelfConnection {
                 node: b,
                 from: b_out,
@@ -760,7 +906,7 @@ mod tests {
             .add_port(d, PortSide::Right, "out", PortKind::Connection)
             .unwrap();
         assert_eq!(
-            g.can_connect(d_out, b_in, EdgeStyle::Value, &single),
+            g.can_connect(d_out, b_in, EdgeStyle::Value, Some(&single)),
             Err(ConnectionError::MaxIncomingExceeded {
                 to: b_in,
                 current: 1,
@@ -771,10 +917,10 @@ mod tests {
         // Unlimited (None) allows fan-out and merge.
         let unlimited = ConnectionPolicy::default();
         assert!(g
-            .can_connect(a_out, c_in, EdgeStyle::Value, &unlimited)
+            .can_connect(a_out, c_in, EdgeStyle::Value, Some(&unlimited))
             .is_ok());
         assert!(g
-            .can_connect(d_out, b_in, EdgeStyle::Value, &unlimited)
+            .can_connect(d_out, b_in, EdgeStyle::Value, Some(&unlimited))
             .is_ok());
     }
 
@@ -804,12 +950,14 @@ mod tests {
             .unwrap();
 
         let acyclic = ConnectionPolicy::default().with_allow_cycles(false);
-        g.connect(a_out, b_in, EdgeStyle::Value, &acyclic).unwrap();
-        g.connect(b_out, c_in, EdgeStyle::Value, &acyclic).unwrap();
+        g.connect(a_out, b_in, EdgeStyle::Value, Some(&acyclic))
+            .unwrap();
+        g.connect(b_out, c_in, EdgeStyle::Value, Some(&acyclic))
+            .unwrap();
 
         // Closing c -> a would introduce a cycle.
         assert_eq!(
-            g.can_connect(c_out, a_in, EdgeStyle::Value, &acyclic),
+            g.can_connect(c_out, a_in, EdgeStyle::Value, Some(&acyclic)),
             Err(ConnectionError::CycleNotAllowed {
                 from: c_out,
                 to: a_in,
@@ -821,34 +969,80 @@ mod tests {
         // Default policy allows cycles (e.g. loop state).
         let default_policy = ConnectionPolicy::default();
         assert!(g
-            .can_connect(c_out, a_in, EdgeStyle::Value, &default_policy)
+            .can_connect(c_out, a_in, EdgeStyle::Value, Some(&default_policy))
             .is_ok());
         assert!(g
-            .connect(c_out, a_in, EdgeStyle::Value, &default_policy)
+            .connect(c_out, a_in, EdgeStyle::Value, Some(&default_policy))
             .is_ok());
     }
 
     #[test]
-    fn edge_style_gating_excludes_cable_by_default() {
-        let (g, _, pa, _, pb) = setup_pair("", "");
+    fn style_gating_is_opt_in_and_defaults_to_no_gating() {
+        let (g, _, pa, _, pb) = setup_pair(None, None);
         let policy = ConnectionPolicy::default();
 
-        for style in DEFAULT_ALLOWED_STYLES {
-            assert!(g.can_connect(pa, pb, style, &policy).is_ok());
+        // Default policy gates nothing: every style, Cable included.
+        assert!(policy.allowed_styles.is_none());
+        for style in EdgeStyle::ALL {
+            assert!(g.can_connect(pa, pb, style, Some(&policy)).is_ok());
+        }
+
+        // A consumer opts into gating by supplying an explicit allow-list.
+        let gated =
+            ConnectionPolicy::new().with_allowed_styles([EdgeStyle::Value, EdgeStyle::Error]);
+        for style in [EdgeStyle::Value, EdgeStyle::Error] {
+            assert!(g.can_connect(pa, pb, style, Some(&gated)).is_ok());
         }
         assert_eq!(
-            g.can_connect(pa, pb, EdgeStyle::Cable, &policy),
+            g.can_connect(pa, pb, EdgeStyle::Cable, Some(&gated)),
             Err(ConnectionError::DisallowedStyle {
                 from: pa,
                 to: pb,
                 style: EdgeStyle::Cable,
-                allowed_styles: DEFAULT_ALLOWED_STYLES.to_vec(),
+                allowed_styles: vec![EdgeStyle::Value, EdgeStyle::Error],
             })
         );
 
-        // Opt-in policy can allow Cable (e.g. compiler-sourced import).
-        let with_cable = ConnectionPolicy::default().with_allowed_styles(EdgeStyle::ALL);
-        assert!(g.can_connect(pa, pb, EdgeStyle::Cable, &with_cable).is_ok());
+        // No policy at all means no gating either.
+        assert!(g.can_connect(pa, pb, EdgeStyle::Cable, None).is_ok());
+    }
+
+    #[test]
+    fn neutrality_untyped_left_to_right_cable_is_allowed_by_default() {
+        // Regression proof for issue #187 round 2: the default policy is
+        // fully permissive beyond the structural rules. An untyped
+        // Left -> Right connection with the Cable style must succeed with
+        // both the default policy and no policy at all.
+        let mut g = Graph::new();
+        let a = g.add_node(NodeKind::Function, "a");
+        let b = g.add_node(NodeKind::Function, "b");
+        let left = g
+            .add_port(a, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        let right = g
+            .add_port(b, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+
+        let policy = ConnectionPolicy::default();
+        assert!(!policy.enforce_direction);
+        assert!(policy.is_style_allowed(EdgeStyle::Cable));
+        assert_eq!(
+            g.can_connect(left, right, EdgeStyle::Cable, Some(&policy)),
+            Ok(EdgeId(0))
+        );
+        assert!(g
+            .connect(left, right, EdgeStyle::Cable, Some(&policy))
+            .is_ok());
+
+        // Same verdict with no policy at all (structural-only path).
+        let c = g.add_node(NodeKind::Function, "c");
+        let left2 = g
+            .add_port(c, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        let right2 = g
+            .add_port(b, PortSide::Right, "out2", PortKind::Connection)
+            .unwrap();
+        assert!(g.can_connect(left2, right2, EdgeStyle::Cable, None).is_ok());
     }
 
     #[test]
