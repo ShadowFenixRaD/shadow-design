@@ -26,7 +26,7 @@ fn nudge_cable(mut signal: Signal<Vec<Cable>>, index: usize, start_delta: f64, e
 /// Timeline length in time units.
 const TIMELINE_UNITS: f64 = 50.0;
 
-const USAGE_SNIPPET: &str = "let conflicts = find_cable_conflicts(&cables);\nlet flagged: HashSet<&str> = conflicts.iter().flat_map(|(a, b)| [a.as_str(), b.as_str()]).collect();\nCableView {\n    id: Some(cable.id.clone()),\n    kind: cable.kind,\n    width: (cable.region.end - cable.region.start) * PX_PER_UNIT,\n    auto: cable.auto,\n    conflict: flagged.contains(cable.id.as_str()),\n}";
+const USAGE_SNIPPET: &str = "let conflicts = find_cable_conflicts(&cables);\nlet flagged: HashSet<&str> = conflicts.iter().flat_map(|(a, b)| [a.as_str(), b.as_str()]).collect();\nCableView {\n    id: Some(cable.id.clone()),\n    kind: cable.kind,\n    width: (cable.region.end - cable.region.start) * PX_PER_UNIT,\n    auto: cable.auto,\n    conflict: flagged.contains(cable.id.as_str()),\n    label: Some(cable.id.clone()),\n}";
 
 #[component]
 pub fn CablesPage() -> Element {
@@ -60,6 +60,18 @@ pub fn CablesPage() -> Element {
             r#type: "bool",
             default: "false",
             description: "True when conflict-flagged by the caller (sd-cable--conflict)",
+        },
+        PropRow {
+            name: "label",
+            r#type: "Option<String>",
+            default: "None",
+            description: "Optional text label: inside the bar when it fits (ellipsized, tooltip fallback), otherwise beside the bar — never overlapping the glyph (#238)",
+        },
+        PropRow {
+            name: "cable_label_fits()",
+            r#type: "fn(f64, &str, &str) -> bool",
+            default: "-",
+            description: "Pure estimate of whether a label fits inside a bar of the given pixel width next to the glyph",
         },
         PropRow {
             name: "find_cable_conflicts()",
@@ -167,7 +179,7 @@ pub fn CablesPage() -> Element {
                 Text { dimmed: true, size: TextSize::Sm, "A cable marks a region of time over which a value's borrow shape holds. Regions are passed in from compiler analysis; this page renders and compares them. Borrow rule: a conflict is &mut overlapping &mut or &mut overlapping &; two simultaneous & borrows are legal and never conflict." }
             }
 
-            DemoSection { title: "Reference timeline", subtitle: "Shared (&) vs Mutable (&mut); auto cables render dashed, user-drawn cables solid. Width scales with the region span (8px per time unit)",
+            DemoSection { title: "Reference timeline", subtitle: "Shared (&) vs Mutable (&mut); auto cables render dashed, user-drawn cables solid. Width scales with the region span (8px per time unit). Labels sit inside the bar with per-palette contrast when they fit, and beside narrow cables instead of colliding (#238)",
                 div { class: "flex flex-col gap-3",
                     for cable in static_cables {
                         div { key: "{cable.id}", class: "flex items-center gap-3",
@@ -179,8 +191,9 @@ pub fn CablesPage() -> Element {
                                     kind: cable.kind,
                                     width: (cable.region.end - cable.region.start) * PX_PER_UNIT,
                                     auto: cable.auto,
+                                    label: Some(cable.id.clone()),
                                 }
-                                div { class: "ml-3 font-mono text-[10px] text-zinc-500",
+                                div { class: "ml-3 shrink-0 whitespace-nowrap font-mono text-[10px] text-zinc-500",
                                     "[{cable.region.start:.0}, {cable.region.end:.0})"
                                 }
                             }
@@ -209,8 +222,9 @@ pub fn CablesPage() -> Element {
                                     width: (cable.region.end - cable.region.start) * PX_PER_UNIT,
                                     auto: cable.auto,
                                     conflict: conflict_ids.contains(cable.id.as_str()),
+                                    label: Some(cable.id.clone()),
                                 }
-                                div { class: "ml-3 font-mono text-[10px] text-zinc-500",
+                                div { class: "ml-3 shrink-0 whitespace-nowrap font-mono text-[10px] text-zinc-500",
                                     "[{cable.region.start:.0}, {cable.region.end:.0}) {cable.kind.glyph()}"
                                 }
                             }
