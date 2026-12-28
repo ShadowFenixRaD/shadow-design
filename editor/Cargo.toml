@@ -19,7 +19,7 @@ include = [
 
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
-html5ever = "0.39"
+html5ever = "0.40"
 pulldown-cmark = "0.13.6"
 shadow-icons = { path = "../icons", version = "0.1.0" }
 
