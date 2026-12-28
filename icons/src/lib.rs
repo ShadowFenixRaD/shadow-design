@@ -151,6 +151,23 @@ pub enum IconKind {
     Heart,
     Award,
     Compass,
+    // Icon-gap additions (issue #89)
+    ClipboardText,
+    Keyboard,
+    ChartBar,
+    MousePointerClick,
+    AppWindow,
+    Dot,
+    Pin,
+    Tabs,
+    Scrollbar,
+    Memory,
+    ChevronsLeft,
+    ChevronsRight,
+    Heading4,
+    Heading5,
+    Heading6,
+    FileSearch,
 }
 
 impl IconKind {
@@ -253,6 +270,22 @@ impl IconKind {
         IconKind::Heart,
         IconKind::Award,
         IconKind::Compass,
+        IconKind::ClipboardText,
+        IconKind::Keyboard,
+        IconKind::ChartBar,
+        IconKind::MousePointerClick,
+        IconKind::AppWindow,
+        IconKind::Dot,
+        IconKind::Pin,
+        IconKind::Tabs,
+        IconKind::Scrollbar,
+        IconKind::Memory,
+        IconKind::ChevronsLeft,
+        IconKind::ChevronsRight,
+        IconKind::Heading4,
+        IconKind::Heading5,
+        IconKind::Heading6,
+        IconKind::FileSearch,
     ];
 
     #[must_use]
@@ -356,6 +389,22 @@ impl IconKind {
             IconKind::Heart => "Heart",
             IconKind::Award => "Award",
             IconKind::Compass => "Compass",
+            IconKind::ClipboardText => "ClipboardText",
+            IconKind::Keyboard => "Keyboard",
+            IconKind::ChartBar => "ChartBar",
+            IconKind::MousePointerClick => "MousePointerClick",
+            IconKind::AppWindow => "AppWindow",
+            IconKind::Dot => "Dot",
+            IconKind::Pin => "Pin",
+            IconKind::Tabs => "Tabs",
+            IconKind::Scrollbar => "Scrollbar",
+            IconKind::Memory => "Memory",
+            IconKind::ChevronsLeft => "ChevronsLeft",
+            IconKind::ChevronsRight => "ChevronsRight",
+            IconKind::Heading4 => "Heading4",
+            IconKind::Heading5 => "Heading5",
+            IconKind::Heading6 => "Heading6",
+            IconKind::FileSearch => "FileSearch",
 
         }
     }
@@ -575,7 +624,7 @@ mod tests {
 
     #[test]
     fn test_icon_kind_all_completeness() {
-        assert_eq!(IconKind::ALL.len(), 98);
+        assert_eq!(IconKind::ALL.len(), 114);
         for icon in IconKind::ALL {
             assert!(!icon.name().is_empty());
         }
