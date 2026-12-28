@@ -29,6 +29,7 @@
 //! same input graph always produces byte-identical coordinates.
 
 pub mod canvas_bridge;
+pub mod context_menu;
 pub mod edge;
 pub mod layout;
 pub mod model;
@@ -42,6 +43,7 @@ pub use shadow_canvas::routing::Dir;
 
 pub mod prelude {
     pub use crate::canvas_bridge::{port_dir, port_point, project_card, project_edge, CardModel, RoutedEdge};
+    pub use crate::context_menu::{place_menu, resolve_menu, MenuEntry, MenuNav};
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
     pub use crate::model::{

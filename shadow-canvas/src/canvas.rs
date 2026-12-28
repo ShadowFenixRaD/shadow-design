@@ -129,6 +129,11 @@ pub fn Canvas(
     #[props(default = 4.0)] max_scale: f64,
     /// Fires while dragging a node with its id and new world position.
     #[props(default)] on_node_move: Option<Callback<(String, (f64, f64))>>,
+    /// Fires with the node id and the event's client coordinates when a
+    /// node is right-clicked: the node-targeting hook for context menus
+    /// (issue #204). Without this callback, nodes keep the browser default
+    /// context menu and zero-config behavior is unchanged.
+    #[props(default)] on_node_context_menu: Option<Callback<(String, (f64, f64))>>,
     /// Extra content rendered inside the transformed world layer.
     children: Element,
 ) -> Element {
@@ -314,7 +319,9 @@ pub fn Canvas(
     sorted.sort_by_key(|n| n.z);
     // Each item carries the node position so the pointerdown closure can
     // compute its own grab offset without sharing state across closures.
-    let node_items: Vec<(String, String, f64, f64)> = sorted
+    // The id is cloned once more so the pointerdown and the contextmenu
+    // closure (issue #204) each own their own copy.
+    let node_items: Vec<(String, String, f64, f64, String)> = sorted
         .into_iter()
         .map(|node| {
             // No CSS z-index: stacking comes from the z-sorted DOM order.
@@ -322,7 +329,7 @@ pub fn Canvas(
                 "left: {}px; top: {}px; width: {}px; height: {}px;",
                 node.rect.x, node.rect.y, node.rect.w, node.rect.h
             );
-            (node.id, style, node.rect.x, node.rect.y)
+            (node.id.clone(), style, node.rect.x, node.rect.y, node.id)
         })
         .collect();
 
@@ -355,7 +362,7 @@ pub fn Canvas(
             div {
                 class: "sd-canvas__world",
                 style: "{world_style}",
-                for (node_id, style, node_x, node_y) in node_items {
+                for (node_id, style, node_x, node_y, node_context_id) in node_items {
                     div {
                         key: "{node_id}",
                         class: "sd-canvas__node",
@@ -368,6 +375,17 @@ pub fn Canvas(
                             // Keep the grabbed point fixed under the cursor (#180).
                             *grab_offset.write() = (node_x - w.0, node_y - w.1);
                             *dragging_node.write() = Some(node_id.clone());
+                        },
+                        oncontextmenu: move |ev: MouseEvent| {
+                            // Issue #204: only intercept when the consumer
+                            // asked for node context menus; otherwise the
+                            // browser default context menu stays (unchanged
+                            // zero-config behavior).
+                            if let Some(cb) = &on_node_context_menu {
+                                ev.prevent_default();
+                                let c = ev.client_coordinates();
+                                cb.call((node_context_id.clone(), (c.x, c.y)));
+                            }
                         },
                     }
                 }
