@@ -32,6 +32,7 @@
 pub mod canvas_bridge;
 pub mod constraint;
 pub mod container;
+pub mod context_menu;
 pub mod edge;
 pub mod ifelse;
 pub mod fnexit;
@@ -59,6 +60,7 @@ pub mod prelude {
         PrimitiveFamily, TypeCompatFn,
     };
     pub use crate::container::{add_child_node, children_of, collapse, container_of, descendants_of, expand, is_collapsed, set_collapsed, set_container, visible_nodes};
+    pub use crate::context_menu::{place_menu, resolve_menu, MenuEntry, MenuNav};
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::ifelse::{add_ifelse, set_guard, BranchLabels, BranchPort, IfElseBlock, IfElseOptions};
     pub use crate::fnexit::{can_target_marker, exit_marker_anchor, marker_edges, project_edge_to_marker, project_exit_marker, ExitMarker, EXIT_MARKER_CLASS};

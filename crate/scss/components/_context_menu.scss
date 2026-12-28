@@ -12,6 +12,11 @@
   .sd-context-menu-trigger-wrapper {
     display: block;
     width: 100%;
+
+    // Keyboard-reachable trigger: visible focus ring (issue #204).
+    &:focus-visible {
+      @include focus-ring();
+    }
   }
 
   .sd-context-menu-backdrop {
