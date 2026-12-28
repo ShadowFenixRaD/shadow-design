@@ -1376,25 +1376,105 @@ mod table_tests {
     fn table_commands_round_trip_through_history_undo() {
         let doc = table_doc();
         let range = Range::collapsed(14);
-        for tx in [
-            insert_row(&doc, &range, InsertSide::After).expect("row"),
-            remove_row(&doc, &range).expect("remove row"),
-            insert_column(&doc, &range, InsertSide::After).expect("column"),
-            remove_column(&doc, &range).expect("remove column"),
+        for (name, tx, expected) in [
+            (
+                "insert_row",
+                insert_row(&doc, &range, InsertSide::After).expect("row"),
+                range,
+            ),
+            (
+                "remove_row",
+                remove_row(&doc, &range).expect("remove row"),
+                // `remove_row` deletes the caret row and moves selection to the
+                // surviving row's matching column ("h", which was at 24 pre-edit).
+                Range::collapsed(24),
+            ),
+            (
+                "insert_column",
+                insert_column(&doc, &range, InsertSide::After).expect("column"),
+                range,
+            ),
+            (
+                "remove_column",
+                remove_column(&doc, &range).expect("remove column"),
+                // `remove_column` deletes column 1 ("e") and moves selection to
+                // the surviving cell "f" (which was at 18 pre-edit).
+                Range::collapsed(18),
+            ),
         ] {
             let history = History::with_default_config()
                 .record(tx.clone(), 1_000)
                 .expect("record");
             let op = history.undo(tx.doc()).expect("undo");
-            assert_eq!(&op.doc, &doc, "undo restores the exact doc");
-            // Documented limitation: `ReplaceBlock`'s StepMap is coarse (the
-            // whole block is one replaced range), so the intra-table caret
-            // offset does not map back exactly through undo — PM solves this
-            // with dedicated cell-selection mapping, which arrives with the
-            // #177 selection machinery. The restored selection is valid and
-            // stable across repeated undo/redo cycles.
-            assert!(op.selection.start() <= op.doc.text().len());
+            assert_eq!(&op.doc, &doc, "{name}: undo restores the exact doc");
+            assert_eq!(
+                op.selection, expected,
+                "{name}: precise table StepMap restores exact pre-edit caret offset"
+            );
         }
+    }
+
+    #[test]
+    fn table_stepmap_restores_deep_caret_across_row_col_and_cell_edits() {
+        let table = Table::new(vec![
+            Row::body_row(vec![Cell::text("aa"), Cell::text("bb"), Cell::text("cc")]),
+            Row::body_row(vec![Cell::text("dd"), Cell::text("ee"), Cell::text("ff")]),
+            Row::body_row(vec![Cell::text("gg"), Cell::text("hh"), Cell::text("ii")]),
+        ]);
+        let doc = Doc::from_blocks(vec![Block::Table(table.clone())]);
+        // Deep caret inside cell (2, 2) "ii", at offset 1 ("i|i").
+        let (cell_start, _) = tables::cell_text_range(&table, 2, 2).unwrap();
+        let caret = Range::collapsed(cell_start + 1);
+
+        // 1. Insert row before caret row.
+        let tx = insert_row(&doc, &caret, InsertSide::Before).expect("insert row");
+        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let undone = history.undo(tx.doc()).unwrap();
+        assert_eq!(undone.doc, doc);
+        assert_eq!(undone.selection, caret);
+
+        // 2. Insert column before caret column.
+        let tx = insert_column(&doc, &caret, InsertSide::Before).expect("insert col");
+        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let undone = history.undo(tx.doc()).unwrap();
+        assert_eq!(undone.doc, doc);
+        assert_eq!(undone.selection, caret);
+
+        // 3. Remove column before caret (column 0) while keeping caret in (2, 2).
+        let new_table = tables::remove_column(&table, 0).expect("remove col 0");
+        let mut tx = Transaction::new(&doc, caret);
+        tx.step(&Step::ReplaceBlock {
+            index: 0,
+            block: Block::Table(new_table),
+        })
+        .unwrap();
+        let mapped = tx.mapping().map(caret.start());
+        let expected_after = tables::cell_text_range(&table_of(tx.doc()), 2, 1).unwrap().0 + 1;
+        assert_eq!(mapped, expected_after, "caret tracks deleted column before it");
+        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let undone = history.undo(tx.doc()).unwrap();
+        assert_eq!(undone.doc, doc);
+        assert_eq!(undone.selection, caret);
+
+        // 4. Replace content in an earlier cell (0, 0).
+        let mut replaced = table.clone();
+        replaced = Table::new(vec![
+            Row::body_row(vec![Cell::text("alpha"), Cell::text("bb"), Cell::text("cc")]),
+            replaced.rows()[1].clone(),
+            replaced.rows()[2].clone(),
+        ]);
+        let mut tx = Transaction::new(&doc, caret);
+        tx.step(&Step::ReplaceBlock {
+            index: 0,
+            block: Block::Table(replaced),
+        })
+        .unwrap();
+        let mapped = tx.mapping().map(caret.start());
+        assert_eq!(mapped, caret.start() + 3, "aa -> alpha shifts caret by +3");
+        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let undone = history.undo(tx.doc()).unwrap();
+        assert_eq!(undone.doc, doc);
+        assert_eq!(undone.selection, caret);
     }
 
     #[test]

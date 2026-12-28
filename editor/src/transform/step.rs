@@ -403,13 +403,15 @@ impl Step {
             }
             Self::ReplaceBlock { index, block } => {
                 let old = self_block(doc, *index)?;
+                let base = block_flat_start(doc, *index);
+                let map = match (old, block) {
+                    (Block::Table(old_table), Block::Table(new_table)) => {
+                        crate::tables::table_step_map(base, old_table, new_table)
+                    }
+                    _ => StepMap::replace(base, old.to_text().len(), block.to_text().len()),
+                };
                 let mut blocks = doc.blocks().to_vec();
                 blocks[*index] = block.clone();
-                let map = StepMap::replace(
-                    block_flat_start(doc, *index),
-                    old.to_text().len(),
-                    block.to_text().len(),
-                );
                 Ok((Doc::from_blocks(blocks), map))
             }
         }

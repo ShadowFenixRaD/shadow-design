@@ -39,6 +39,7 @@
 //! slice (the commands return `None` instead).
 
 use crate::doc::{Cell, Row, Table};
+use crate::stepmap::StepMap;
 use crate::tables::cellmap::CellMap;
 use crate::tables::empty_cell;
 
@@ -392,6 +393,187 @@ pub fn remove_column(table: &Table, index: usize) -> Option<Table> {
     }
     Some(Table::new(rows))
 }
+
+fn cell_text(cell: &Cell) -> String {
+    let mut out = String::new();
+    for b in cell.blocks() {
+        out.push_str(&b.to_text());
+    }
+    out
+}
+
+fn row_text_len(row: &Row) -> usize {
+    let cells = row.cells();
+    let sep = cells.len().saturating_sub(1) * 3;
+    cells.iter().map(cell_text_len).sum::<usize>() + sep
+}
+
+fn rows_text_len(rows: &[Row]) -> usize {
+    if rows.is_empty() {
+        return 0;
+    }
+    rows.iter().map(row_text_len).sum::<usize>() + rows.len() - 1
+}
+
+fn row_text_eq(a: &Row, b: &Row) -> bool {
+    a.cells().len() == b.cells().len()
+        && a.cells()
+            .iter()
+            .zip(b.cells())
+            .all(|(ca, cb)| cell_text(ca) == cell_text(cb))
+}
+
+fn cells_span_len(cells: &[Cell]) -> usize {
+    if cells.is_empty() {
+        return 0;
+    }
+    cells.iter().map(cell_text_len).sum::<usize>() + (cells.len() - 1) * 3
+}
+
+/// Emit per-cell `StepMap` triples for two rows of differing text at
+/// document offset `row_start`.
+fn diff_row_cells(row_start: usize, old_cells: &[Cell], new_cells: &[Cell], out: &mut Vec<[usize; 3]>) {
+    if old_cells.len() == new_cells.len() {
+        let mut pos = row_start;
+        for (i, (oc, nc)) in old_cells.iter().zip(new_cells).enumerate() {
+            if i > 0 {
+                pos += 3;
+            }
+            let olen = cell_text_len(oc);
+            if cell_text(oc) != cell_text(nc) {
+                out.push([pos, olen, cell_text_len(nc)]);
+            }
+            pos += olen;
+        }
+        return;
+    }
+
+    let min_len = old_cells.len().min(new_cells.len());
+    let prefix = old_cells
+        .iter()
+        .zip(new_cells)
+        .take(min_len)
+        .take_while(|(a, b)| cell_text(a) == cell_text(b))
+        .count();
+    let max_suffix = min_len - prefix;
+    let suffix = old_cells
+        .iter()
+        .rev()
+        .zip(new_cells.iter().rev())
+        .take(max_suffix)
+        .take_while(|(a, b)| cell_text(a) == cell_text(b))
+        .count();
+
+    let old_mid = &old_cells[prefix..old_cells.len() - suffix];
+    let new_mid = &new_cells[prefix..new_cells.len() - suffix];
+    let old_mid_len = cells_span_len(old_mid);
+    let new_mid_len = cells_span_len(new_mid);
+    let prefix_len = cells_span_len(&old_cells[..prefix]);
+
+    if new_mid.is_empty() {
+        if prefix == 0 && suffix == 0 {
+            out.push([row_start, old_mid_len, 0]);
+        } else if prefix == 0 {
+            out.push([row_start, old_mid_len + 3, 0]);
+        } else {
+            out.push([row_start + prefix_len, 3 + old_mid_len, 0]);
+        }
+    } else if old_mid.is_empty() {
+        if prefix == 0 && suffix == 0 {
+            out.push([row_start, 0, new_mid_len]);
+        } else if prefix == 0 {
+            out.push([row_start, 0, new_mid_len + 3]);
+        } else {
+            out.push([row_start + prefix_len, 0, 3 + new_mid_len]);
+        }
+    } else {
+        let start = if prefix == 0 {
+            row_start
+        } else {
+            row_start + prefix_len + 3
+        };
+        out.push([start, old_mid_len, new_mid_len]);
+    }
+}
+
+/// Build a precise [`StepMap`] for replacing `old` with `new` at document
+/// offset `base` (table projection: rows joined by `\n`, cells by `" | "`).
+///
+/// Unchanged rows and cells are skipped so positions outside the edited
+/// sub-ranges (and across row/column inserts and deletes) survive exact
+/// forward and inverse mapping.
+pub(crate) fn table_step_map(base: usize, old: &Table, new: &Table) -> StepMap {
+    let old_rows = old.rows();
+    let new_rows = new.rows();
+    let min_rows = old_rows.len().min(new_rows.len());
+
+    let prefix = old_rows
+        .iter()
+        .zip(new_rows)
+        .take(min_rows)
+        .take_while(|(a, b)| row_text_eq(a, b))
+        .count();
+    let max_suffix = min_rows - prefix;
+    let suffix = old_rows
+        .iter()
+        .rev()
+        .zip(new_rows.iter().rev())
+        .take(max_suffix)
+        .take_while(|(a, b)| row_text_eq(a, b))
+        .count();
+
+    let old_mid = &old_rows[prefix..old_rows.len() - suffix];
+    let new_mid = &new_rows[prefix..new_rows.len() - suffix];
+    if old_mid.is_empty() && new_mid.is_empty() {
+        return StepMap::empty();
+    }
+
+    let prefix_len = rows_text_len(&old_rows[..prefix]);
+    let mid_start = if prefix == 0 {
+        base
+    } else {
+        base + prefix_len + 1
+    };
+
+    let mut ranges = Vec::new();
+    if old_mid.len() == new_mid.len() {
+        let mut row_pos = mid_start;
+        for (ri, (orow, nrow)) in old_mid.iter().zip(new_mid).enumerate() {
+            if ri > 0 {
+                row_pos += 1;
+            }
+            if !row_text_eq(orow, nrow) {
+                diff_row_cells(row_pos, orow.cells(), nrow.cells(), &mut ranges);
+            }
+            row_pos += row_text_len(orow);
+        }
+    } else {
+        let old_mid_len = rows_text_len(old_mid);
+        let new_mid_len = rows_text_len(new_mid);
+        if new_mid.is_empty() {
+            if prefix == 0 && suffix == 0 {
+                ranges.push([base, old_mid_len, 0]);
+            } else if prefix == 0 {
+                ranges.push([base, old_mid_len + 1, 0]);
+            } else {
+                ranges.push([base + prefix_len, 1 + old_mid_len, 0]);
+            }
+        } else if old_mid.is_empty() {
+            if prefix == 0 && suffix == 0 {
+                ranges.push([base, 0, new_mid_len]);
+            } else if prefix == 0 {
+                ranges.push([base, 0, new_mid_len + 1]);
+            } else {
+                ranges.push([base + prefix_len, 0, 1 + new_mid_len]);
+            }
+        } else {
+            ranges.push([mid_start, old_mid_len, new_mid_len]);
+        }
+    }
+
+    StepMap::new(ranges)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
