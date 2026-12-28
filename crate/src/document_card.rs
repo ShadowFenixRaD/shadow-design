@@ -6,17 +6,34 @@ use shadow_icons::{Icon, IconKind};
 /// Rich card for documents and files with thumbnail preview, author metadata, and action buttons.
 #[component]
 pub fn DocumentCard(
+    /// Document name shown as the card title (and as the preview `alt` text).
     #[props(default)] file_name: String,
+    /// File type/extension used for the badge label and its color (e.g.
+    /// "pdf", "docx", "rs"); unknown types get the neutral badge style.
     #[props(default)] file_type: String,
+    /// Optional preformatted size string shown in the meta row (e.g.
+    /// "2.4 MB"); omitted when `None`.
     #[props(default)] file_size: Option<String>,
+    /// Optional thumbnail image URL; without it the card shows a file icon.
     #[props(default)] preview_url: Option<String>,
+    /// Author persona (avatar, name, presence status) shown in the footer.
     #[props(default)] author: PersonaProps,
+    /// Optional view count shown with an eye icon in the meta row.
     #[props(default)] views: Option<usize>,
+    /// Optional modification-date display string for the meta row. It is not
+    /// validated or parsed — pass a preformatted string. When empty (the
+    /// default) nothing is rendered for it (issue #94: the empty-string span
+    /// was always rendered and the prop undocumented).
     #[props(default)] modified_at: String,
+    /// Callback for the quick download action button.
     #[props(default)] on_download: Option<EventHandler<MouseEvent>>,
+    /// Callback for the quick share action button.
     #[props(default)] on_share: Option<EventHandler<MouseEvent>>,
+    /// Callback for the quick delete action button.
     #[props(default)] on_delete: Option<EventHandler<MouseEvent>>,
+    /// Callback fired when the card body is clicked.
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
+    /// Additional CSS classes for the card root.
     #[props(default)] class: String,
 ) -> Element {
     let locale = crate::locale::use_locale();
@@ -135,7 +152,9 @@ pub fn DocumentCard(
                                 "{v}"
                             }
                         }
-                        span { "{modified_at}" }
+                        if !modified_at.is_empty() {
+                            span { "{modified_at}" }
+                        }
                     }
                 }
             }
