@@ -68,7 +68,25 @@ fn resizable_handle_class(disabled: bool, extra_class: &str) -> String {
 
 fn resizable_init_script(group_id: &str, is_horiz: bool) -> String {
     format!(
-        "(function(){{let a=0;function ap(p,s,h,ov){{const t=p.style;t.flex=\"0 1 \"+s;t.minWidth=\"0px\";t.minHeight=\"0px\";if(ov)t.overflow=\"auto\";t.width=h?s:\"100%\";t.height=h?\"100%\":s;}}function ti(){{const g=document.getElementById(\"{group_id}\");if(!g){{if(a++<30)setTimeout(ti,40);return;}}const h={is_horiz};g.setAttribute(\"data-direction\",h?\"true\":\"false\");g.querySelectorAll(\".sd-resizable-panel\").forEach(function(p){{const d=p.getAttribute(\"data-default-size\");ap(p,d?parseFloat(d).toFixed(2)+\"%\":\"50.00%\",h,0);}});if(g._hasResizableInit)return;g._hasResizableInit=true;g.addEventListener(\"pointerdown\",function(e){{const hd=e.target.closest(\"[data-resizable-handle]\");if(!hd||hd.classList.contains(\"sd-resizable-handle--disabled\"))return;const pp=hd.previousElementSibling,np=hd.nextElementSibling;if(!pp||!np)return;e.preventDefault();e.stopPropagation();if(hd.setPointerCapture){{try{{hd.setPointerCapture(e.pointerId);}}catch(_){{}}}}hd.classList.add(\"sd-resizable-handle--active\");document.body.style.userSelect=\"none\";const ch=g.classList.contains(\"sd-resizable-group--horizontal\")||g.getAttribute(\"data-direction\")===\"true\";document.body.style.cursor=ch?\"col-resize\":\"row-resize\";const pMin=parseFloat(pp.getAttribute(\"data-min-size\")||\"10\"),pMax=parseFloat(pp.getAttribute(\"data-max-size\")||\"90\"),nMin=parseFloat(np.getAttribute(\"data-min-size\")||\"10\"),nMax=parseFloat(np.getAttribute(\"data-max-size\")||\"90\");const gr=g.getBoundingClientRect(),gs=ch?gr.width:gr.height;if(gs<=0)return;const pr=pp.getBoundingClientRect(),nr=np.getBoundingClientRect(),ps=ch?pr.width+nr.width:pr.height+nr.height,ppct=ps/gs*100,poff=(ch?pr.left-gr.left:pr.top-gr.top)/gs*100,eMin=Math.max(pMin,ppct-nMax),eMax=Math.min(pMax,ppct-nMin);function om(ev){{const cp=(ch?ev.clientX-gr.left:ev.clientY-gr.top)/gs*100;let pv=cp-poff;if(pv<eMin)pv=eMin;if(pv>eMax)pv=eMax;let nv=ppct-pv;if(nv<0)nv=0;ap(pp,pv.toFixed(2)+\"%\",ch,1);ap(np,nv.toFixed(2)+\"%\",ch,1);try{{dioxus.send(pv);}}catch(_){{}}}}function ou(ev){{if(hd.releasePointerCapture&&ev&&ev.pointerId){{try{{hd.releasePointerCapture(ev.pointerId);}}catch(_){{}}}}hd.classList.remove(\"sd-resizable-handle--active\");document.body.style.userSelect=\"\";document.body.style.cursor=\"\";window.removeEventListener(\"pointermove\",om);window.removeEventListener(\"pointerup\",ou);window.removeEventListener(\"pointercancel\",ou);hd.removeEventListener(\"lostpointercapture\",ou);}}window.addEventListener(\"pointermove\",om);window.addEventListener(\"pointerup\",ou);window.addEventListener(\"pointercancel\",ou);hd.addEventListener(\"lostpointercapture\",ou);}});}}ti();}})();"
+        "(function(){{let a=0;function ap(p,s,h,ov){{const t=p.style;t.flex=\"0 1 \"+s;t.minWidth=\"0px\";t.minHeight=\"0px\";if(ov)t.overflow=\"auto\";t.width=h?s:\"100%\";t.height=h?\"100%\":s;}}function ti(){{const g=document.getElementById(\"{group_id}\");if(!g){{if(a++<30)setTimeout(ti,40);return;}}const h={is_horiz};g.setAttribute(\"data-direction\",h?\"true\":\"false\");g.querySelectorAll(\".sd-resizable-panel\").forEach(function(p){{const d=p.getAttribute(\"data-default-size\");ap(p,d?parseFloat(d).toFixed(2)+\"%\":\"50.00%\",h,0);}});g.querySelectorAll(\"[data-resizable-handle]\").forEach(function(hd2){{const ppd=hd2.previousElementSibling;if(ppd){{const dd=ppd.getAttribute(\"data-default-size\");if(dd)hd2.setAttribute(\"aria-valuenow\",parseFloat(dd).toFixed(0));}}}});if(g._hasResizableInit)return;g._hasResizableInit=true;g.addEventListener(\"pointerdown\",function(e){{const hd=e.target.closest(\"[data-resizable-handle]\");if(!hd||hd.classList.contains(\"sd-resizable-handle--disabled\"))return;const pp=hd.previousElementSibling,np=hd.nextElementSibling;if(!pp||!np)return;e.preventDefault();e.stopPropagation();if(hd.setPointerCapture){{try{{hd.setPointerCapture(e.pointerId);}}catch(_){{}}}}hd.classList.add(\"sd-resizable-handle--active\");document.body.style.userSelect=\"none\";const ch=g.classList.contains(\"sd-resizable-group--horizontal\")||g.getAttribute(\"data-direction\")===\"true\";document.body.style.cursor=ch?\"col-resize\":\"row-resize\";const pMin=parseFloat(pp.getAttribute(\"data-min-size\")||\"10\"),pMax=parseFloat(pp.getAttribute(\"data-max-size\")||\"90\"),nMin=parseFloat(np.getAttribute(\"data-min-size\")||\"10\"),nMax=parseFloat(np.getAttribute(\"data-max-size\")||\"90\");const gr=g.getBoundingClientRect(),gs=ch?gr.width:gr.height;if(gs<=0)return;const pr=pp.getBoundingClientRect(),nr=np.getBoundingClientRect(),ps=ch?pr.width+nr.width:pr.height+nr.height,ppct=ps/gs*100,poff=(ch?pr.left-gr.left:pr.top-gr.top)/gs*100,eMin=Math.max(pMin,ppct-nMax),eMax=Math.min(pMax,ppct-nMin);function om(ev){{const cp=(ch?ev.clientX-gr.left:ev.clientY-gr.top)/gs*100;let pv=cp-poff;if(pv<eMin)pv=eMin;if(pv>eMax)pv=eMax;let nv=ppct-pv;if(nv<0)nv=0;ap(pp,pv.toFixed(2)+\"%\",ch,1);ap(np,nv.toFixed(2)+\"%\",ch,1);hd.setAttribute(\"aria-valuenow\",pv.toFixed(0));try{{dioxus.send(pv);}}catch(_){{}}}}function ou(ev){{if(hd.releasePointerCapture&&ev&&ev.pointerId){{try{{hd.releasePointerCapture(ev.pointerId);}}catch(_){{}}}}hd.classList.remove(\"sd-resizable-handle--active\");document.body.style.userSelect=\"\";document.body.style.cursor=\"\";window.removeEventListener(\"pointermove\",om);window.removeEventListener(\"pointerup\",ou);window.removeEventListener(\"pointercancel\",ou);hd.removeEventListener(\"lostpointercapture\",ou);}}window.addEventListener(\"pointermove\",om);window.addEventListener(\"pointerup\",ou);window.addEventListener(\"pointercancel\",ou);hd.addEventListener(\"lostpointercapture\",ou);}});}}ti();}})();"
+    )
+}
+
+/// JS script that enables keyboard resizing for the divider handles of the
+/// group with id `group_id` (issue #91).
+///
+/// Arrow Left/Up shrinks the leading panel by 2%, Arrow Right/Down grows it,
+/// Home/End jump to the computed min/max bounds. Each adjustment reuses the
+/// pointer-drag math of [`resizable_init_script`] (same bounds and panel
+/// sizing helpers), updates the handle `aria-valuenow`, and sends the new
+/// leading-panel percentage back over this script's eval channel so the
+/// group-level `on_resize` handler fires exactly as during pointer drags.
+/// Listeners are registered once per group (`_hasResizableKeys` guard) and
+/// are scoped to the group element, so they only react to events originating
+/// inside this group.
+fn resizable_key_script(group_id: &str) -> String {
+    format!(
+        "(function(){{let a=0;function ap(p,s,h){{const t=p.style;t.flex=\"0 1 \"+s;t.minWidth=\"0px\";t.minHeight=\"0px\";t.overflow=\"auto\";t.width=h?s:\"100%\";t.height=h?\"100%\":s;}}function ti(){{const g=document.getElementById(\"{group_id}\");if(!g){{if(a++<30)setTimeout(ti,40);return;}}if(g._hasResizableKeys)return;g._hasResizableKeys=true;g.addEventListener(\"keydown\",function(e){{const hd=e.target&&e.target.closest?e.target.closest(\"[data-resizable-handle]\"):null;if(!hd||hd.classList.contains(\"sd-resizable-handle--disabled\"))return;const k=e.key;if(k!==\"ArrowLeft\"&&k!==\"ArrowUp\"&&k!==\"ArrowRight\"&&k!==\"ArrowDown\"&&k!==\"Home\"&&k!==\"End\")return;const pp=hd.previousElementSibling,np=hd.nextElementSibling;if(!pp||!np)return;const ch=g.classList.contains(\"sd-resizable-group--horizontal\")||g.getAttribute(\"data-direction\")===\"true\";const gr=g.getBoundingClientRect(),gs=ch?gr.width:gr.height;if(gs<=0)return;e.preventDefault();e.stopPropagation();const pr=pp.getBoundingClientRect(),nr=np.getBoundingClientRect();const pMin=parseFloat(pp.getAttribute(\"data-min-size\")||\"10\"),pMax=parseFloat(pp.getAttribute(\"data-max-size\")||\"90\"),nMin=parseFloat(np.getAttribute(\"data-min-size\")||\"10\"),nMax=parseFloat(np.getAttribute(\"data-max-size\")||\"90\");const combined=(ch?pr.width+nr.width:pr.height+nr.height)/gs*100;const cur=parseFloat(hd.getAttribute(\"aria-valuenow\"));const curPct=isFinite(cur)?cur:(ch?pr.width:pr.height)/gs*100;const eMin=Math.max(pMin,combined-nMax),eMax=Math.min(pMax,combined-nMin);let pv;if(k===\"Home\")pv=eMin;else if(k===\"End\")pv=eMax;else{{const dir=(k===\"ArrowRight\"||k===\"ArrowDown\")?1:-1;pv=curPct+dir*2;}}if(pv<eMin)pv=eMin;if(pv>eMax)pv=eMax;let nv=combined-pv;if(nv<0)nv=0;ap(pp,pv.toFixed(2)+\"%\",ch);ap(np,nv.toFixed(2)+\"%\",ch);hd.setAttribute(\"aria-valuenow\",pv.toFixed(0));try{{dioxus.send(pv);}}catch(_){{}}}});}}ti();}})();"
     )
 }
 
@@ -91,6 +109,11 @@ pub fn ResizablePanelGroup(
     let dir_is_horiz = direction == ResizableDirection::Horizontal;
     let group_class = resizable_group_class(direction, &class);
 
+    // Own copy of the callback for the keyboard-resize effect below so both
+    // eval channels can forward their percentages to `on_resize`.
+    let on_resize_keys = on_resize;
+    let gid_for_keys = group_id.clone();
+
     let gid_clone = group_id.clone();
     use_effect(use_reactive(&direction, move |current_dir| {
         let js = resizable_init_script(&gid_clone, current_dir == ResizableDirection::Horizontal);
@@ -103,6 +126,21 @@ pub fn ResizablePanelGroup(
             }
         });
     }));
+
+    // Keyboard resizing (issue #91): Arrow/Home/End keys on the separator
+    // handles resize the panels and report through `on_resize`, mirroring
+    // the pointer-drag behavior.
+    use_effect(move || {
+        let js = resizable_key_script(&gid_for_keys);
+        let mut eval = document::eval(&js);
+        spawn(async move {
+            while let Ok(pct) = eval.recv::<f64>().await {
+                if let Some(ref handler) = on_resize_keys {
+                    handler.call(pct);
+                }
+            }
+        });
+    });
 
     rsx! {
         div {
