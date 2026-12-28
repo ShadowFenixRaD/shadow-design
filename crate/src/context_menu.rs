@@ -6,6 +6,9 @@ use dioxus::prelude::*;
 pub struct ContextMenuContext {
     pub is_open: Signal<bool>,
     pub coords: Signal<(f64, f64)>,
+    /// DOM id of the [`ContextMenuContent`] panel, shared with the trigger
+    /// so it can expose `aria-controls`/`aria-expanded` (issue #107).
+    pub menu_id: Signal<String>,
 }
 
 /// Programmatic handle for driving a [`ContextMenu`] from consumer logic
@@ -58,6 +61,38 @@ pub fn use_context_menu() -> ContextMenuHandle {
     use_context::<ContextMenuContext>().into()
 }
 
+/// JS script run when the menu panel mounts: clamps the panel inside the
+/// viewport (issue #107) and focuses the first enabled item (issue #204).
+fn menu_mount_script(menu_id: &str) -> String {
+    let id = crate::a11y::js_string(menu_id);
+    format!(
+        r#"(() => {{
+            const root = document.getElementById({id});
+            if (!root) return;
+            // Viewport clamp: the raw click coordinates can push the menu
+            // off-screen at the window edges.
+            const margin = 8;
+            const rect = root.getBoundingClientRect();
+            let left = parseFloat(root.style.left);
+            let top = parseFloat(root.style.top);
+            if (!Number.isFinite(left)) left = rect.left;
+            if (!Number.isFinite(top)) top = rect.top;
+            if (rect.right > window.innerWidth - margin) {{
+                left -= rect.right - (window.innerWidth - margin);
+            }}
+            if (rect.bottom > window.innerHeight - margin) {{
+                top -= rect.bottom - (window.innerHeight - margin);
+            }}
+            if (left < margin) left = margin;
+            if (top < margin) top = margin;
+            root.style.left = left + "px";
+            root.style.top = top + "px";
+            const items = Array.from(root.querySelectorAll('[role^="menuitem"]:not([disabled])'));
+            if (items.length > 0) items[0].focus();
+        }})()"#
+    )
+}
+
 /// JS script that moves focus between the enabled menu items of the menu
 /// element with id `menu_id`. `action` is one of the fixed internal
 /// constants `first`, `last`, `prev`, `next` (never consumer input).
@@ -101,8 +136,14 @@ pub fn ContextMenu(
 ) -> Element {
     let is_open = use_signal(|| false);
     let coords = use_signal(|| (0.0, 0.0));
+    let initial_menu_id = crate::a11y::use_unique_id("sd-context-menu-content", None);
+    let menu_id = use_signal(move || initial_menu_id);
 
-    use_context_provider(|| ContextMenuContext { is_open, coords });
+    use_context_provider(|| ContextMenuContext {
+        is_open,
+        coords,
+        menu_id,
+    });
 
     rsx! {
         div {
@@ -134,6 +175,10 @@ pub fn ContextMenuTrigger(
             // equivalent of a right click (issue #204).
             tabindex: "0",
             class: "sd-context-menu-trigger-wrapper {class}",
+            // Disclosure semantics for the menu trigger (issue #107).
+            "aria-haspopup": "menu",
+            "aria-expanded": "{*ctx.is_open.read()}",
+            "aria-controls": "{}", ctx.menu_id(),
             oncontextmenu: move |e| {
                 e.prevent_default();
                 let mouse_coords = e.client_coordinates();
@@ -186,8 +231,7 @@ pub fn ContextMenuContent(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<ContextMenuContext>();
-    // Hook order: the unique id must be created before the early return.
-    let menu_id = crate::a11y::use_unique_id("sd-context-menu-content", None);
+    let menu_id = ctx.menu_id();
     let is_open = *ctx.is_open.read();
 
     if !is_open {
@@ -224,14 +268,15 @@ pub fn ContextMenuContent(
             style: "left: {x}px; top: {y}px;",
             // Keyboard accessibility (issue #204): focus the first enabled
             // item when the menu mounts so arrows work immediately.
+            // Issue #107: the same pass clamps the panel into the viewport.
             onmounted: {
                 let focus_id = menu_id.clone();
                 move |_m| {
                     // Clone again: the handler may run repeatedly, so the
-                    // async focus script gets its own copy each time.
+                    // async script gets its own copy each time.
                     let focus_id = focus_id.clone();
                     spawn(async move {
-                        let _ = document::eval(&menu_focus_script(&focus_id, "first")).await;
+                        let _ = document::eval(&menu_mount_script(&focus_id)).await;
                     });
                 }
             },
