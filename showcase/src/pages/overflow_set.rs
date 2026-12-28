@@ -11,7 +11,7 @@ pub fn OverflowSetPage() -> Element {
 
     let toolbar_actions = vec![
         ToolbarAction::new("new", "New File").with_icon(IconKind::Plus),
-        ToolbarAction::new("edit", "Edit").with_icon(IconKind::Sparkles),
+        ToolbarAction::new("edit", "Edit").with_icon(IconKind::Edit),
         ToolbarAction::new("copy", "Copy").with_icon(IconKind::Copy),
         ToolbarAction::new("share", "Share").with_icon(IconKind::Share2),
         ToolbarAction::new("download", "Download").with_icon(IconKind::Download),

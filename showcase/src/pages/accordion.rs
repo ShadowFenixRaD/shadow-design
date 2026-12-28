@@ -131,7 +131,7 @@ rsx! {
                             }
 
                             AccordionItem { value: "security-keys".to_string(),
-                                AccordionControl { icon: Some(IconKind::Eye), "Cryptography & Ed25519 Signatures" }
+                                AccordionControl { icon: Some(IconKind::Key), "Cryptography & Ed25519 Signatures" }
                                 AccordionPanel {
                                     p { class: "text-zinc-300", "Every transaction and message exchanged in the cluster is asymmetrically signed using high-speed Curve25519 keys." }
                                 }

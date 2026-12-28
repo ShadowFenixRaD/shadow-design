@@ -185,7 +185,7 @@ pub fn CardsPage() -> Element {
             false,
             "Average Latency",
             "1.2 ms",
-            IconKind::Check,
+            IconKind::SignalHigh,
             "+14% performance",
             "text-emerald-400",
             "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400",
