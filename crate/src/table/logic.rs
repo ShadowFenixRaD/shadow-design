@@ -168,6 +168,7 @@ pub(crate) fn sort_data_rows<T: Clone + 'static>(
 }
 
 /// Slices rows for client-side pagination when `total_items` is omitted.
+/// Out-of-range pages are clamped to the last available page instead of returning `[]`.
 pub(crate) fn paginate_slice<T: Clone>(
     sorted_data: Vec<T>,
     current_page: usize,
@@ -176,13 +177,14 @@ pub(crate) fn paginate_slice<T: Clone>(
 ) -> Vec<T> {
     let safe_page_size = page_size.max(1);
     if total_items.is_none() && sorted_data.len() > safe_page_size {
-        let start = current_page.saturating_sub(1) * safe_page_size;
+        // Clamp the page into the valid range so an out-of-range page (e.g. the
+        // user was on page 5 when a filter shrank the data to 1 page) never yields
+        // an empty slice while rows exist (issue #101).
+        let last_page = sorted_data.len().div_ceil(safe_page_size);
+        let safe_page = current_page.clamp(1, last_page);
+        let start = (safe_page - 1) * safe_page_size;
         let end = (start + safe_page_size).min(sorted_data.len());
-        if start < sorted_data.len() {
-            sorted_data[start..end].to_vec()
-        } else {
-            Vec::new()
-        }
+        sorted_data[start..end].to_vec()
     } else {
         sorted_data
     }

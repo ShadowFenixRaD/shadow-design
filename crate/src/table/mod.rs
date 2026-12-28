@@ -35,6 +35,32 @@ mod tests {
         assert_eq!(total_pages_count(0, 10), 1);
         assert_eq!(total_pages_count(21, 10), 3);
         assert_eq!(paginate_slice(vec![1, 2, 3, 4, 5], 2, 2, None), vec![3, 4]);
-        assert_eq!(paginate_slice(vec![1, 2, 3], 5, 2, None), Vec::<i32>::new());
+    }
+
+    #[test]
+    fn test_paginate_slice_out_of_range_page_clamps_to_last() {
+        // Issue #101: an out-of-range page must not render "No data available"
+        // while rows exist; it clamps to the last available page instead.
+        assert_eq!(paginate_slice(vec![1, 2, 3], 5, 2, None), vec![3]);
+    }
+
+    #[test]
+    fn test_paginate_slice_page_zero_clamps_to_first() {
+        assert_eq!(paginate_slice(vec![1, 2, 3, 4], 0, 2, None), vec![1, 2]);
+    }
+
+    #[test]
+    fn test_paginate_slice_empty_and_small_data_unchanged() {
+        assert_eq!(paginate_slice(Vec::<i32>::new(), 1, 10, None), Vec::<i32>::new());
+        // Data not exceeding one page is returned whole, any page.
+        assert_eq!(paginate_slice(vec![1, 2], 9, 10, None), vec![1, 2]);
+        // With total_items provided, server-side pagination is trusted as-is.
+        assert_eq!(paginate_slice(vec![1, 2], 2, 10, Some(100)), vec![1, 2]);
+    }
+
+    #[test]
+    fn test_total_pages_count_zero_page_size_is_safe() {
+        // page_size 0 would divide by zero: guarded via max(1).
+        assert_eq!(total_pages_count(5, 0), 5);
     }
 }

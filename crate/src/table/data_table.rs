@@ -165,11 +165,15 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
 
     let active_sort_key = sort_key.map_or_else(&*internal_sort_key, |s| s());
     let active_sort_dir = sort_direction.map_or_else(&*internal_sort_dir, |s| s());
-    let current_page = page.map_or(1, |p| p());
+    let requested_page = page.map_or(1, |p| p());
 
     let sorted_data = sort_data_rows(&data, &columns, active_sort_key.as_deref(), active_sort_dir);
     let total = total_items.unwrap_or(sorted_data.len());
     let total_pages = total_pages_count(total, page_size);
+    // Clamp the requested page into the valid range: after filtering, a stale
+    // signal value could point past the last page (issue #101). total_pages is
+    // always >= 1, so the clamp bounds are well-ordered.
+    let current_page = requested_page.clamp(1, total_pages);
     let display_items = paginate_slice(sorted_data, current_page, page_size, total_items);
 
     rsx! {
