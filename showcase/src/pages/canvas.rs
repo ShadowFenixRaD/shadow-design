@@ -4,6 +4,7 @@
 use dioxus::prelude::*;
 use shadow_canvas::canvas::{Canvas, CanvasNode};
 use shadow_canvas::hit::{hit_test_topmost, Rect};
+use shadow_canvas::minimap::MinimapConfig;
 use shadow_canvas::viewport::ViewTransform;
 use shadow_design::prelude::*;
 
@@ -58,6 +59,7 @@ pub fn CanvasPage() -> Element {
     let mut viewport = use_signal(ViewTransform::default);
     let mut last_event = use_signal(|| String::from("no event yet"));
     let mut hit_readout = use_signal(|| String::from("pick a sample point below"));
+    let mut show_minimap = use_signal(|| false);
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -90,6 +92,12 @@ pub fn CanvasPage() -> Element {
             r#type: "Option<Callback<(String, (f64, f64))>>",
             default: "None",
             description: "Fires while dragging a node with its id and new world-space position",
+        },
+        PropRow {
+            name: "minimap",
+            r#type: "Option<MinimapConfig>",
+            default: "None",
+            description: "Optional minimap overview inset: scaled node bounding boxes plus the viewport rect; click/drag navigates via on_viewport",
         },
         PropRow {
             name: "children",
@@ -131,6 +139,7 @@ pub fn CanvasPage() -> Element {
                             }
                             nodes.set(list);
                         },
+                        minimap: show_minimap().then(|| MinimapConfig::default()),
                         // children slot: extra content inside the transformed
                         // world layer (same slot the flow editor uses for its
                         // svg overlay and port dots).
@@ -147,6 +156,12 @@ pub fn CanvasPage() -> Element {
                         size: ButtonSize::Sm,
                         onclick: move |_| viewport.set(ViewTransform::DEFAULT),
                         "Reset viewport"
+                    }
+                    Button {
+                        variant: if show_minimap() { ButtonVariant::Primary } else { ButtonVariant::Ghost },
+                        size: ButtonSize::Sm,
+                        onclick: move |_| show_minimap.toggle(),
+                        "Toggle minimap"
                     }
                     Button {
                         variant: ButtonVariant::Ghost,
