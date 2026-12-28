@@ -29,9 +29,14 @@ dioxus = { workspace = true, features = ["lib"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 shadow-icons = { path = "../icons", version = "0.1.0", optional = true }
+shadow-editor = { path = "../editor", version = "0.1.0", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-gloo-timers = { version = "0.4", features = ["futures"] }
+# 0.3 not 0.4: gloo-timers 0.4 requires js-sys ^0.3.91, which conflicts with
+# exact js-sys =0.3.85 pins in the wasm-bindgen-futures/libp2p-swarm chain
+# (the-mind T7a measurement). 0.3 requires js-sys ^0.3.31 and exposes the same
+# TimeoutFuture API used here.
+gloo-timers = { version = "0.3", features = ["futures"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { version = "1", features = ["time", "rt"] }
@@ -278,7 +283,8 @@ chart_heatmap = ["chart_primitives"]
 chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards
-rich_text = ["icon"]
+# `rich_text` is a pass-through to the extracted `shadow-editor` crate (#163).
+rich_text = ["dep:shadow-editor"]
 rich-text = ["rich_text"]
 document_card = ["avatar", "icon"]
 document-card = ["document_card"]

@@ -40,6 +40,31 @@ fn build_rating_classes(disabled: bool, readonly: bool, class: &str) -> String {
     .join(" ")
 }
 
+/// Fill color used for an "empty" rating item (mirrors the theme's muted star fill).
+const RATING_EMPTY_FILL: &str = "rgba(255, 255, 255, 0.04)";
+
+/// Icon layers required for a custom-icon rating item (issue #93): the
+/// custom-icon branch must honor the same full/half/empty states as the
+/// default star. `Half` renders a muted base icon plus a left-half clipped
+/// filled copy; `Full` a single filled icon; `Empty` a single muted icon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CustomIconLayer {
+    Full,
+    Half,
+    Empty,
+}
+
+/// Maps the computed fill-state class of a rating item to the icon layers
+/// needed to visualize that state with a custom icon.
+#[must_use]
+pub(crate) fn custom_icon_layer(fill_state: &str) -> CustomIconLayer {
+    match fill_state {
+        "sd-rating__item--half" => CustomIconLayer::Half,
+        "sd-rating__item--empty" => CustomIconLayer::Empty,
+        _ => CustomIconLayer::Full,
+    }
+}
+
 /// Computes the CSS state class and SVG fill value for a single rating star.
 #[must_use]
 fn rating_star_appearance(
@@ -55,10 +80,7 @@ fn rating_star_appearance(
     } else if is_half {
         ("sd-rating__item--half", format!("url(#{grad_id})"))
     } else {
-        (
-            "sd-rating__item--empty",
-            "rgba(255, 255, 255, 0.04)".to_string(),
-        )
+        ("sd-rating__item--empty", RATING_EMPTY_FILL.to_string())
     }
 }
 
@@ -159,6 +181,9 @@ pub fn Rating(
                         let grad_id = format!("{rating_id}-grad-{i}");
                         let (fill_state, fill_color) =
                             rating_star_appearance(display_val, star_idx, fractions, &grad_id);
+                        // Issue #93: decide the custom-icon fill layers outside
+                        // the rsx template (`let` is not an rsx statement).
+                        let icon_layer = custom_icon_layer(fill_state);
 
                         rsx! {
                             div {
@@ -208,7 +233,36 @@ pub fn Rating(
 
                                 // Visual Symbol (Custom icon or native geometric star)
                                 if let Some(custom_ic) = icon {
-                                    Icon { kind: custom_ic, size }
+                                    // Issue #93: custom icons must honor the same
+                                    // full/half/empty fill states as the default star.
+                                    // The item wrapper already carries the
+                                    // `--full`/`--half`/`--empty` state class, which
+                                    // drives `currentColor`; for the half state a
+                                    // muted base icon is overlaid by a left-half
+                                    // clipped filled copy (same visual split the
+                                    // default branch gets from its gradient fill).
+                                    // NOTE: `match`/`let` are not rsx statements, so
+                                    // the precomputed layer is dispatched via if/else.
+                                    if icon_layer == CustomIconLayer::Half {
+                                        span {
+                                            class: "sd-rating__icon sd-rating__icon--empty",
+                                            Icon { kind: custom_ic, size }
+                                        }
+                                        span {
+                                            class: "sd-rating__icon sd-rating__icon--fill",
+                                            Icon { kind: custom_ic, size }
+                                        }
+                                    } else if icon_layer == CustomIconLayer::Empty {
+                                        span {
+                                            class: "sd-rating__icon sd-rating__icon--empty",
+                                            Icon { kind: custom_ic, size }
+                                        }
+                                    } else {
+                                        span {
+                                            class: "sd-rating__icon sd-rating__icon--full",
+                                            Icon { kind: custom_ic, size }
+                                        }
+                                    }
                                 } else {
                                     svg {
                                         view_box: "0 0 24 24",
@@ -256,5 +310,40 @@ mod tests {
         assert_eq!(clamp_rating_value(3.2, 5, 2), 3.0);
         assert_eq!(clamp_rating_value(3.4, 5, 2), 3.5);
         assert_eq!(clamp_rating_value(3.8, 5, 2), 4.0);
+    }
+
+    #[test]
+    fn test_rating_star_appearance_states() {
+        assert_eq!(
+            rating_star_appearance(3.0, 2.0, 2, "g1").0,
+            "sd-rating__item--full"
+        );
+        assert_eq!(
+            rating_star_appearance(2.5, 3.0, 2, "g1").0,
+            "sd-rating__item--half"
+        );
+        assert_eq!(
+            rating_star_appearance(2.0, 3.0, 2, "g1").0,
+            "sd-rating__item--empty"
+        );
+    }
+
+    #[test]
+    fn test_custom_icon_layer_maps_fill_states() {
+        // Regression for issue #93: the custom-icon branch previously ignored
+        // fill state entirely and always rendered a plain icon.
+        assert_eq!(
+            custom_icon_layer("sd-rating__item--full"),
+            CustomIconLayer::Full
+        );
+        assert_eq!(
+            custom_icon_layer("sd-rating__item--half"),
+            CustomIconLayer::Half,
+            "half state needs base + clipped filled overlay"
+        );
+        assert_eq!(
+            custom_icon_layer("sd-rating__item--empty"),
+            CustomIconLayer::Empty
+        );
     }
 }

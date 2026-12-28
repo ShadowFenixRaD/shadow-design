@@ -1,16 +1,18 @@
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+
 use dioxus::prelude::*;
 
-use crate::locale::use_locale;
+use crate::locale::use_rte_locale;
 
-use super::html::html_to_markdown;
 use super::logic::{
     build_wysiwyg_command_args, compute_markdown_command_edit, rte_body_class, rte_root_class,
     wysiwyg_exec_script, wysiwyg_query_formats_script, wysiwyg_read_state_script,
     JS_READ_SELECTION_SCRIPT, JS_SYNC_HTML_SCRIPT, JS_WRITE_SELECTION_SCRIPT,
 };
-use super::markdown::markdown_to_html;
 use super::toolbar::DefaultRichTextToolbar;
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
+use crate::{html_to_markdown, markdown_to_html};
 
 /// Rich text editor supporting WYSIWYG editing, raw Markdown mode, and Split view.
 #[component]
@@ -23,7 +25,8 @@ pub fn RichTextEditor(
     #[props(default)] toolbar: Option<Element>,
     /// Initial editing mode only: this prop is read once at mount and does not
     /// react to later changes. Switch modes via the toolbar mode switcher.
-    #[props(default)] mode: Option<RichTextMode>,
+    #[props(default)]
+    mode: Option<RichTextMode>,
     #[props(default)] min_height: Option<String>,
     #[props(default)] on_change: Option<EventHandler<String>>,
     #[props(default)] class: String,
@@ -34,19 +37,22 @@ pub fn RichTextEditor(
     let mut last_mode = use_signal(|| *current_mode.peek());
     let mut active_formats = use_signal(ActiveFormats::default);
 
-    let locale = use_locale();
+    // Generation counter coordinating the fire-and-forget `document::eval`
+    // tasks (issue #148): every oninput DOM-read task and every effect-driven
+    // innerHTML sync bumps the generation; a task that observes an advanced
+    // generation aborts its state write so a stale DOM snapshot can never
+    // overwrite newer content. NOTE: the original race could not be
+    // runtime-confirmed in a webview (uncertain finding); this is defensive
+    // ordering insurance.
+    let dom_generation = use_signal(|| Arc::new(AtomicU64::new(0)));
+
+    let locale = use_rte_locale();
     let effective_placeholder = placeholder.unwrap_or_else(|| locale.rte_placeholder.clone());
     let h_style = min_height.unwrap_or_else(|| "240px".to_string());
-    let editor_id = crate::a11y::use_unique_id("rte", None);
+    let editor_id = crate::util::use_unique_id("rte", None);
     let md_id = format!("{editor_id}-md");
 
-    let resolved = crate::util::resolve_component_theme(
-        "rich_text",
-        crate::a11y::ControlSize::Md,
-        None,
-        &class,
-        "",
-    );
+    let resolved = crate::util::resolve_component_theme("rich_text", None, &class, "");
     let root_cls = rte_root_class(
         &resolved.base_override,
         &resolved.radius_class,
@@ -56,6 +62,7 @@ pub fn RichTextEditor(
     );
 
     let eid_effect = editor_id.clone();
+    let gen_effect = dom_generation.read().clone();
     use_effect(move || {
         let md = value();
         let mode_val = current_mode();
@@ -71,8 +78,16 @@ pub fn RichTextEditor(
             } else {
                 let html = markdown_to_html(&md);
                 let el_id = eid_effect.clone();
+                let gen = gen_effect.clone();
+                // Claim a generation for this sync: any in-flight oninput read
+                // task will see the advance and skip its stale `value.set`.
+                let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
                 spawn(async move {
                     for attempt in 0..10u32 {
+                        // Abort if a newer input/sync superseded this task.
+                        if gen.load(Ordering::SeqCst) != my_gen {
+                            break;
+                        }
                         if attempt > 0 {
                             crate::util::sleep_ms(50).await;
                         }
@@ -224,6 +239,9 @@ pub fn RichTextEditor(
                         "data-placeholder": "{effective_placeholder}",
                         contenteditable: if editable { "true" } else { "false" },
                         role: "textbox",
+                        // Accessible name for the contenteditable region so it
+                        // is not announced as an unnamed textbox (#155).
+                        aria_label: "{locale.rte_editor_label}",
                         aria_multiline: "true",
                         aria_readonly: if !editable { "true" } else { "false" },
                         onkeyup: {
@@ -240,12 +258,23 @@ pub fn RichTextEditor(
                         },
                         oninput: {
                             let el_id = eid_sync.clone();
+                            let gen = dom_generation.read().clone();
                             move |_| {
                                 let el_id = el_id.clone();
+                                let gen = gen.clone();
+                                // Claim a generation for this read: any older
+                                // still-running task aborts its stale write.
+                                let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
                                 spawn(async move {
                                     let eval = document::eval(&wysiwyg_read_state_script());
                                     let _ = eval.send(el_id);
                                     if let Ok(res) = eval.await {
+                                        // Abort if a newer input (or an effect
+                                        // sync) advanced the generation while
+                                        // this DOM read was in flight (#148).
+                                        if gen.load(Ordering::SeqCst) != my_gen {
+                                            return;
+                                        }
                                         if let Some(arr) = res.as_array() {
                                             let h = arr.first().and_then(|v| v.as_str()).unwrap_or("");
                                             let flags = arr.get(1).and_then(|v| v.as_str()).unwrap_or("");

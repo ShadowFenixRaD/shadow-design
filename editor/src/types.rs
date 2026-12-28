@@ -1,6 +1,6 @@
 use shadow_icons::IconKind;
 
-use crate::locale::Locale;
+use crate::locale::RteLocale;
 
 /// Viewing and editing mode for [`RichTextEditor`](super::RichTextEditor).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -49,6 +49,9 @@ impl RichTextCommand {
             Self::Heading(1) => IconKind::Heading1,
             Self::Heading(2) => IconKind::Heading2,
             Self::Heading(3) => IconKind::Heading3,
+            // The icon set only provides Heading1..Heading3 glyphs, so H4-H6
+            // fall back to the Heading1 icon. The WYSIWYG command mapping
+            // still emits the correct h4/h5/h6 block format.
             Self::Heading(_) => IconKind::Heading1,
             Self::Blockquote => IconKind::Quote,
             Self::BulletList => IconKind::List,
@@ -90,7 +93,7 @@ impl RichTextCommand {
         self.apply_to_text_with_table(text, "Header 1", "Header 2", "Cell 1", "Cell 2")
     }
 
-    pub(crate) fn apply_to_text_with_locale(&self, text: &str, locale: &Locale) -> String {
+    pub(crate) fn apply_to_text_with_locale(&self, text: &str, locale: &RteLocale) -> String {
         self.apply_to_text_with_table(
             text,
             &locale.rte_table_header_1,
@@ -111,21 +114,20 @@ impl RichTextCommand {
         match self {
             Self::Bold => toggle_wrap(text, "**", "**"),
             Self::Italic => match unwrap_balanced(text, "*", "*") {
-                Some(inner) if !text.starts_with("**") => inner.to_string(),
+                // Invariant: `unwrap_balanced` returns `Some` only when the
+                // inner content contains no `*` at all, so a matched pair is
+                // always a genuine `*...*` wrapper and can never be part of a
+                // `**...**` bold run (issue #156: the old `!starts_with("**")`
+                // guard was unreachable-false).
+                Some(inner) => inner.to_string(),
                 _ => format!("*{text}*"),
             },
             Self::Underline => toggle_wrap(text, "<u>", "</u>"),
             Self::Strikethrough => toggle_wrap(text, "~~", "~~"),
             Self::Highlight => toggle_wrap(text, "<mark>", "</mark>"),
-            Self::ClearFormat => text
-                .replace("**", "")
-                .replace('*', "")
-                .replace("~~", "")
-                .replace('`', "")
-                .replace("<u>", "")
-                .replace("</u>", "")
-                .replace("<mark>", "")
-                .replace("</mark>", ""),
+            // Block prefixes/fences are stripped before inline wrappers so a
+            // quoted or listed wrapper (`> **x**`) unwraps fully (#154).
+            Self::ClearFormat => clear_inline_format(&clear_block_format(text)),
             Self::Heading(lvl) => toggle_heading(text, (*lvl as usize).clamp(1, 6)),
             Self::Blockquote => prefix_lines(text, LinePrefix::Fixed("> ")),
             Self::BulletList => prefix_lines(text, LinePrefix::Fixed("- ")),
@@ -161,10 +163,14 @@ impl RichTextCommand {
             Self::Strikethrough => "strike",
             Self::Highlight => "highlight",
             Self::ClearFormat => "clear",
-            Self::Heading(1) => "h1",
-            Self::Heading(2) => "h2",
-            Self::Heading(3) => "h3",
-            Self::Heading(_) => "p",
+            Self::Heading(lvl) => match (*lvl).clamp(1, 6) {
+                1 => "h1",
+                2 => "h2",
+                3 => "h3",
+                4 => "h4",
+                5 => "h5",
+                _ => "h6",
+            },
             Self::Blockquote => "blockquote",
             Self::BulletList => "ul",
             Self::OrderedList => "ol",
@@ -180,6 +186,85 @@ fn toggle_wrap(text: &str, prefix: &str, suffix: &str) -> String {
     match unwrap_balanced(text, prefix, suffix) {
         Some(inner) => inner.to_string(),
         None => format!("{prefix}{text}{suffix}"),
+    }
+}
+
+/// Genuine paired inline wrappers, longest marker first so `**` is tested
+/// before `*`. Used by `clear_inline_format` (#149).
+const INLINE_WRAPPERS: [(&str, &str); 6] = [
+    ("**", "**"),
+    ("~~", "~~"),
+    ("<u>", "</u>"),
+    ("<mark>", "</mark>"),
+    ("`", "`"),
+    ("*", "*"),
+];
+
+/// Strips block-level Markdown formatting (#154): blockquote markers,
+/// unordered/ordered list markers, and code fences (fenced content is kept
+/// as plain lines). Inline wrappers are handled separately by
+/// `clear_inline_format`.
+fn clear_block_format(text: &str) -> String {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let mut out: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let line = lines[i];
+        if line.trim_start().starts_with("```") {
+            // Unwrap the fenced block: keep the inner lines, drop the fences.
+            i += 1;
+            while i < lines.len() && !lines[i].trim_start().starts_with("```") {
+                out.push(lines[i].to_string());
+                i += 1;
+            }
+            i += 1; // skip the closing fence when present
+            continue;
+        }
+        out.push(strip_line_prefixes(line));
+        i += 1;
+    }
+    out.join("\n")
+}
+
+/// Strips one line's block-level prefixes: (nested) blockquote markers,
+/// `- `/`* `/`+ ` bullets, and `N. `/`N) ` ordered markers.
+fn strip_line_prefixes(line: &str) -> String {
+    let mut rest = line;
+    while let Some(after) = rest.strip_prefix('>') {
+        rest = after.strip_prefix(' ').unwrap_or(after);
+    }
+    for marker in ["- ", "* ", "+ "] {
+        if let Some(after) = rest.strip_prefix(marker) {
+            return after.to_string();
+        }
+    }
+    let digits = rest.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits > 0 {
+        let after = &rest[digits..];
+        for sep in [". ", ") "] {
+            if let Some(inner) = after.strip_prefix(sep) {
+                return inner.to_string();
+            }
+        }
+    }
+    rest.to_string()
+}
+
+/// Strips only genuine paired formatting wrappers (reusing the
+/// `unwrap_balanced` rule) instead of blanket-deleting marker characters,
+/// so plain text like `2 * 3 * 4` survives "Clear formatting" (#149).
+/// Iterates to a fixed point so nested wrappers (`**a *b* c**`) unwind too.
+fn clear_inline_format(text: &str) -> String {
+    let mut current = text.to_string();
+    loop {
+        let Some((prefix, suffix)) = INLINE_WRAPPERS
+            .iter()
+            .find(|(prefix, suffix)| unwrap_balanced(&current, prefix, suffix).is_some())
+        else {
+            return current;
+        };
+        let inner = unwrap_balanced(&current, prefix, suffix).expect("checked above");
+        current = inner.to_string();
     }
 }
 
