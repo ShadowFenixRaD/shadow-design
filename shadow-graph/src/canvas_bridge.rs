@@ -50,8 +50,9 @@ pub enum CardModel {
 ///
 /// Port labels become card entry names (parameters, fields, variants), and
 /// [`GraphPort::port_type`](crate::model::GraphPort::port_type) threads into
-/// the corresponding type slots (`Param.ty`, `Field.ty`, `EnumVariant.payload`,
-/// and `FunctionCard.ret` with fallback to the port label when untyped). The
+/// the corresponding type slots when present (`Param.ty`, `Field.ty`,
+/// `EnumVariant.payload`, and `FunctionCard.ret` with fallback to the port
+/// label when the port is untyped). The
 /// call card defaults to the `?` error style; callers with real error-style
 /// information must override it.
 #[must_use]
@@ -65,19 +66,16 @@ pub fn project_card(node: &GraphNode) -> CardModel {
                 .filter(|p| p.side == PortSide::Left)
                 .map(|p| Param {
                     name: p.label.clone(),
-                    ty: p.port_type.clone(),
+                    ty: p.port_type.clone().unwrap_or_default(),
                 })
                 .collect(),
             ret: node
                 .ports
                 .iter()
                 .find(|p| p.side == PortSide::Right)
-                .map(|p| {
-                    if p.port_type.is_empty() {
-                        p.label.clone()
-                    } else {
-                        p.port_type.clone()
-                    }
+                .map(|p| match p.port_type.as_deref() {
+                    Some(ty) if !ty.is_empty() => ty.to_string(),
+                    _ => p.label.clone(),
                 })
                 .unwrap_or_default(),
             lifetimes: Vec::new(),
@@ -90,7 +88,7 @@ pub fn project_card(node: &GraphNode) -> CardModel {
                 .iter()
                 .map(|p| Field {
                     name: p.label.clone(),
-                    ty: p.port_type.clone(),
+                    ty: p.port_type.clone().unwrap_or_default(),
                     lifetime: None,
                 })
                 .collect(),
@@ -103,7 +101,7 @@ pub fn project_card(node: &GraphNode) -> CardModel {
                 .iter()
                 .map(|p| EnumVariant {
                     name: p.label.clone(),
-                    payload: (!p.port_type.is_empty()).then(|| p.port_type.clone()),
+                    payload: p.port_type.clone().filter(|ty| !ty.is_empty()),
                 })
                 .collect(),
         }),
@@ -301,10 +299,16 @@ mod tests {
     fn typed_ports_thread_through_card_projections() {
         let mut g = Graph::new();
         let f = g.add_node(NodeKind::Function, "parse");
-        g.add_typed_port(f, PortSide::Left, "src", PortKind::Connection, "&str")
+        g.add_typed_port(f, PortSide::Left, "src", PortKind::Connection, Some("&str"))
             .unwrap();
-        g.add_typed_port(f, PortSide::Right, "result", PortKind::Connection, "Token")
-            .unwrap();
+        g.add_typed_port(
+            f,
+            PortSide::Right,
+            "result",
+            PortKind::Connection,
+            Some("Token"),
+        )
+        .unwrap();
         match project_card(g.node(f).unwrap()) {
             CardModel::Function(card) => {
                 assert_eq!(card.params[0].ty, "&str");
@@ -314,7 +318,7 @@ mod tests {
         }
 
         let s = g.add_node(NodeKind::Struct, "Point");
-        g.add_typed_port(s, PortSide::Right, "x", PortKind::Literal, "f64")
+        g.add_typed_port(s, PortSide::Right, "x", PortKind::Literal, Some("f64"))
             .unwrap();
         match project_card(g.node(s).unwrap()) {
             CardModel::Struct(card) => {
@@ -325,7 +329,7 @@ mod tests {
         }
 
         let e = g.add_node(NodeKind::Enum, "Value");
-        g.add_typed_port(e, PortSide::Right, "Num", PortKind::Connection, "i32")
+        g.add_typed_port(e, PortSide::Right, "Num", PortKind::Connection, Some("i32"))
             .unwrap();
         g.add_port(e, PortSide::Right, "Unit", PortKind::Connection)
             .unwrap();

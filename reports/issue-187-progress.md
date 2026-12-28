@@ -106,3 +106,108 @@ Added optional port type metadata (`GraphPort::port_type: String`) and a pure, m
 ## Commit Notes
 
 Committed locally on `graph/187-typed-ports` using `/usr/local/bin/gemgit` as `Gemini <gemini@mail.shadowfenix.net>` (no push performed).
+
+---
+
+# Round 2 - Spec Compliance Fixes (issue #187 comment 3922)
+
+Round-1 delivery passed review but deviated from Christian's design
+correction (issue #187 comment id 3922) in three places. This round aligns
+the implementation with the authoritative spec: the library provides the
+MECHANISM, every non-structural rule is OPT-IN, and defaults are fully
+permissive.
+
+## What Changed Per Item
+
+### 1. `GraphPort.port_type: Option<String>` (was `String` with `""` = untyped)
+- Field is now `Option<String>`; `None` means untyped.
+- Serde: `#[serde(default, skip_serializing_if = "Option::is_none")]`, accepting
+  BOTH a missing field (legacy payloads) AND explicit `null`
+  (serde maps `null` to `None` for `Option`), and omits the field entirely
+  when untyped.
+- `Graph::add_port` delegates with `None`; `Graph::add_typed_port` now takes
+  `port_type: Option<&str>`.
+- Tests adjusted: `add_port_requires_existing_node` asserts `None`;
+  `legacy_graph_json_without_port_type_deserializes` extended with a second
+  port carrying explicit `"port_type": null` (both deserialize to `None`);
+  new `untyped_ports_omit_port_type_on_serialize` proves the field is not
+  emitted for untyped ports and round-trips.
+
+### 2. Direction is now opt-in (`enforce_direction`, default `false`)
+- `ConnectionPolicy` gains `pub enforce_direction: bool`, default `false`;
+  builder `with_enforce_direction(bool)`.
+- The Right->Left rule in `validate_connection` runs only when
+  `policy.enforce_direction` is true AND a policy is present.
+- Tests: existing `direction_must_be_right_to_left` now uses
+  `.with_enforce_direction(true)` and still passes unchanged in its
+  assertions; new `direction_is_opt_in_and_defaults_to_off` proves the
+  default policy (and `None` policy) allows Left->Right.
+
+### 3. Style gating is never baked into defaults
+- `allowed_styles` changed from `Vec<EdgeStyle>` (default excluded `Cable`)
+  to `Option<Vec<EdgeStyle>>` with `None` = NO style gating (all styles
+  allowed, including `Cable`). Gating is active only when a consumer
+  explicitly supplies an allow-list via `with_allowed_styles`.
+- `DEFAULT_ALLOWED_STYLES` constant REMOVED (and its prelude re-export):
+  a named default that excluded `Cable` was exactly the baked-in consumer
+  semantics the spec forbids. Consumers express their own gating by
+  setting `allowed_styles` explicitly.
+- `is_style_allowed` returns `true` when no allow-list is set.
+- Tests: `edge_style_gating_excludes_cable_by_default` replaced by
+  `style_gating_is_opt_in_and_defaults_to_no_gating` (default allows every
+  style incl. Cable; explicit allow-list rejects Cable with
+  `DisallowedStyle`; `None` policy gates nothing).
+
+### `can_connect` signature: `policy: Option<&ConnectionPolicy>` (chosen)
+`Graph::can_connect` and `Graph::connect` now take
+`Option<&ConnectionPolicy>` instead of a required `&ConnectionPolicy`.
+Justification: the spec names `Option<&ConnectionPolicy>` first; an
+explicit `None` makes "structural rules only" visible at every call site
+instead of relying on callers remembering that defaults happen to be
+permissive; and it keeps any future policy field from silently changing
+zero-config behavior, at zero ergonomic cost (`Some(&policy)` is trivial).
+
+### Structural rules remain unconditional (confirmed)
+In `validate_connection` the structural rules run FIRST and regardless of
+policy: port existence (`UnknownPort`), no self-connection
+(`SelfConnection`), no duplicate port pair (`DuplicateEdge`). With
+`policy == None` validation returns success immediately after those three.
+Enforced even with no policy in tests (`unknown_port_is_rejected`,
+`self_connection_is_rejected`,
+`duplicate_port_pair_is_rejected_regardless_of_style` each assert the
+`None`-policy case).
+
+### Type compatibility gating (spec detail)
+The type check now only runs when BOTH ports carry a type (new private
+`check_type_compat` helper); a custom predicate never sees untyped ports.
+Covered by the new both-typed-gating assertions in
+`incompatible_types_and_custom_predicate`.
+
+## Neutrality Test (mandatory regression proof)
+`neutrality_untyped_left_to_right_cable_is_allowed_by_default`
+(constraint.rs): default policy + untyped ports + Left->Right + `Cable`
+style => `can_connect` returns `Ok(EdgeId(0))`, `connect` inserts, and the
+same verdict holds with `None` policy. PASSES (part of the 39/44-test
+runs below).
+
+## Round-2 Gate Results (sequential, plain cargo)
+
+| Command | Result | Exit code |
+| --- | --- | --- |
+| `cargo test -p shadow-graph` | PASS (39 passed, 0 failed) | 0 |
+| `cargo test -p shadow-graph --features serde` | PASS (44 passed, 0 failed) | 0 |
+| `cargo clippy -p shadow-graph --all-targets -- -D warnings` | PASS (0 warnings) | 0 |
+| `cargo check -p shadow-canvas` | PASS | 0 |
+| `cargo check -p showcase` | PASS | 0 |
+| `cargo fmt -p shadow-graph -- --check` | PASS (after fmt) | 0 |
+| ASCII cleanliness of modified sources | PASS (0 non-ASCII bytes) | - |
+
+Consumers: `showcase` uses only `add_port`/`add_edge` and needed no change;
+`shadow-canvas` is untouched (its own `port_type` fields are unrelated).
+`canvas_bridge` call sites adjusted minimally for the `Option` type change
+(`unwrap_or_default` for card `ty` slots, label fallback for `ret`,
+`filter` for enum payload).
+
+## Commit Notes
+Round-2 committed on `graph/187-typed-ports` using `/usr/local/bin/gemgit`
+as `Gemini <gemini@mail.shadowfenix.net>` and pushed to `origin`.

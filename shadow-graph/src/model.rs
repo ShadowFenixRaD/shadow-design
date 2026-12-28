@@ -115,9 +115,16 @@ pub struct GraphPort {
     pub label: String,
     /// Literal vs connection presentation state.
     pub kind: PortKind,
-    /// Optional port type name; empty string means untyped.
-    #[cfg_attr(feature = "serde", serde(default))]
-    pub port_type: String,
+    /// Optional port type name; `None` means untyped.
+    ///
+    /// Serde accepts both a missing field and an explicit `null` for
+    /// backwards compatibility with legacy payloads, and omits the field
+    /// entirely when untyped.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub port_type: Option<String>,
 }
 
 /// One node of the graph: an Unfold construct with a canvas position.
@@ -177,8 +184,9 @@ impl Graph {
         id
     }
 
-    /// Adds an untyped port (`port_type = ""`) to an existing node. Returns
-    /// `None` when the node does not exist; otherwise the new port id.
+    /// Adds an untyped port (`port_type = None`) to an existing node.
+    /// Returns `None` when the node does not exist; otherwise the new port
+    /// id.
     ///
     /// Prefer [`Self::add_typed_port`] when type information is available.
     pub fn add_port(
@@ -188,18 +196,19 @@ impl Graph {
         label: &str,
         kind: PortKind,
     ) -> Option<PortId> {
-        self.add_typed_port(node, side, label, kind, "")
+        self.add_typed_port(node, side, label, kind, None)
     }
 
-    /// Adds a typed port to an existing node. Returns `None` when the node
-    /// does not exist; otherwise the new port id.
+    /// Adds a port with an optional type name to an existing node. Pass
+    /// `None` for `port_type` to add an untyped port. Returns `None` when
+    /// the node does not exist; otherwise the new port id.
     pub fn add_typed_port(
         &mut self,
         node: NodeId,
         side: PortSide,
         label: &str,
         kind: PortKind,
-        port_type: &str,
+        port_type: Option<&str>,
     ) -> Option<PortId> {
         let gnode = self.nodes.iter_mut().find(|n| n.id == node)?;
         let id = PortId(self.next_port);
@@ -210,13 +219,19 @@ impl Graph {
             side,
             label: label.to_string(),
             kind,
-            port_type: port_type.to_string(),
+            port_type: port_type.map(str::to_string),
         });
         Some(id)
     }
 
-    /// Purely validates whether connecting `from` to `to` with `style`
-    /// satisfies `policy`, without mutating the graph.
+    /// Purely validates whether connecting `from` to `to` with `style` is
+    /// allowed, without mutating the graph.
+    ///
+    /// `policy` is optional: `None` applies only the always-on structural
+    /// rules (port existence, no self-connection, no duplicate port pair).
+    /// `Some(policy)` additionally applies the policy's opt-in rules
+    /// (direction when enforced, style gating when configured, type
+    /// compatibility for typed port pairs, fan limits, cycle policy).
     ///
     /// Returns `Ok(EdgeId)` holding the next monotonic id that
     /// [`Self::connect`] would allocate, or a typed [`ConnectionError`].
@@ -225,20 +240,20 @@ impl Graph {
         from: PortId,
         to: PortId,
         style: EdgeStyle,
-        policy: &ConnectionPolicy,
+        policy: Option<&ConnectionPolicy>,
     ) -> Result<EdgeId, ConnectionError> {
         validate_connection(self, from, to, style, policy, EdgeId(self.next_edge))
     }
 
-    /// Validates a connection against `policy` and inserts the edge on
-    /// success. Returns the newly allocated [`EdgeId`], or a typed
+    /// Validates a connection under the optional `policy` and inserts the
+    /// edge on success. Returns the newly allocated [`EdgeId`], or a typed
     /// [`ConnectionError`] leaving the graph unchanged.
     pub fn connect(
         &mut self,
         from: PortId,
         to: PortId,
         style: EdgeStyle,
-        policy: &ConnectionPolicy,
+        policy: Option<&ConnectionPolicy>,
     ) -> Result<EdgeId, ConnectionError> {
         self.can_connect(from, to, style, policy)?;
         let id = EdgeId(self.next_edge);
@@ -413,12 +428,12 @@ mod tests {
         assert_eq!(port.node, a);
         assert_eq!(port.side, PortSide::Right);
         assert_eq!(port.kind, PortKind::Literal);
-        assert_eq!(port.port_type, "");
+        assert!(port.port_type.is_none());
 
         let typed = g
-            .add_typed_port(a, PortSide::Left, "x", PortKind::Connection, "i32")
+            .add_typed_port(a, PortSide::Left, "x", PortKind::Connection, Some("i32"))
             .unwrap();
-        assert_eq!(g.port(typed).unwrap().port_type, "i32");
+        assert_eq!(g.port(typed).unwrap().port_type.as_deref(), Some("i32"));
     }
 
     #[test]

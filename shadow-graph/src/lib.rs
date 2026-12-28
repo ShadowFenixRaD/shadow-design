@@ -47,7 +47,7 @@ pub mod prelude {
     };
     pub use crate::constraint::{
         default_type_compatible, primitive_family, ConnectionError, ConnectionPolicy,
-        PrimitiveFamily, TypeCompatFn, DEFAULT_ALLOWED_STYLES,
+        PrimitiveFamily, TypeCompatFn,
     };
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
@@ -96,22 +96,42 @@ mod serde_tests {
         let a = g.add_node(NodeKind::Function, "a");
         let b = g.add_node(NodeKind::Function, "b");
         let pa = g
-            .add_typed_port(a, PortSide::Right, "out", PortKind::Connection, "i32")
+            .add_typed_port(a, PortSide::Right, "out", PortKind::Connection, Some("i32"))
             .unwrap();
         let pb = g
-            .add_typed_port(b, PortSide::Left, "in", PortKind::Connection, "i64")
+            .add_typed_port(b, PortSide::Left, "in", PortKind::Connection, Some("i64"))
             .unwrap();
         g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
         let json = serde_json::to_string(&g).expect("serialize");
         assert!(json.contains("\"port_type\":\"i32\""));
         let back: Graph = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(g, back);
-        assert_eq!(back.port(pa).unwrap().port_type, "i32");
-        assert_eq!(back.port(pb).unwrap().port_type, "i64");
+        assert_eq!(back.port(pa).unwrap().port_type.as_deref(), Some("i32"));
+        assert_eq!(back.port(pb).unwrap().port_type.as_deref(), Some("i64"));
+    }
+
+    #[test]
+    fn untyped_ports_omit_port_type_on_serialize() {
+        let mut g = Graph::new();
+        let a = g.add_node(NodeKind::Function, "a");
+        g.add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let json = serde_json::to_string(&g).expect("serialize");
+        assert!(!json.contains("port_type"));
+        let back: Graph = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(g, back);
+        assert!(back
+            .port(crate::model::PortId(0))
+            .unwrap()
+            .port_type
+            .is_none());
     }
 
     #[test]
     fn legacy_graph_json_without_port_type_deserializes() {
+        // Backwards compatibility (issue #187): legacy payloads carry
+        // neither the field nor any placeholder; explicit `null` must be
+        // accepted as well and both deserialize to `None` (untyped).
         let legacy = r#"{
             "nodes": [{
                 "id": 0,
@@ -119,23 +139,36 @@ mod serde_tests {
                 "title": "old",
                 "position": [0.0, 0.0],
                 "size": [200.0, 120.0],
-                "ports": [{
-                    "id": 0,
-                    "node": 0,
-                    "side": "Right",
-                    "label": "out",
-                    "kind": "Connection"
-                }]
+                "ports": [
+                    {
+                        "id": 0,
+                        "node": 0,
+                        "side": "Right",
+                        "label": "out",
+                        "kind": "Connection"
+                    },
+                    {
+                        "id": 1,
+                        "node": 0,
+                        "side": "Left",
+                        "label": "in",
+                        "kind": "Connection",
+                        "port_type": null
+                    }
+                ]
             }],
             "edges": [],
             "next_node": 1,
-            "next_port": 1,
+            "next_port": 2,
             "next_edge": 0
         }"#;
         let g: Graph = serde_json::from_str(legacy).expect("deserialize legacy payload");
-        let port = g.port(crate::model::PortId(0)).expect("port present");
-        assert_eq!(port.port_type, "");
-        assert_eq!(port.label, "out");
+        let missing = g.port(crate::model::PortId(0)).expect("port present");
+        assert!(missing.port_type.is_none());
+        assert_eq!(missing.label, "out");
+        let explicit_null = g.port(crate::model::PortId(1)).expect("port present");
+        assert!(explicit_null.port_type.is_none());
+        assert_eq!(explicit_null.label, "in");
     }
 
     #[test]
