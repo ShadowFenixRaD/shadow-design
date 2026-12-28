@@ -3,16 +3,21 @@ use dioxus::prelude::*;
 /// Reactively matches a CSS media query string (e.g. "(min-width: 768px)" or "(prefers-color-scheme: dark)")
 /// and returns a reactive `Signal<bool>`.
 pub fn use_media_query(query: impl Into<String>) -> Signal<bool> {
-    use_media_query_inner(&query.into())
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the query changes instead of keeping the mount-time value (#97).
+    let query = crate::util::use_prop_signal(query.into());
+    use_media_query_inner(query)
 }
 
-fn use_media_query_inner(query: &str) -> Signal<bool> {
-    let q_clone = query.to_string();
+fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
     let mut matches = use_signal(|| false);
     let listener_key = crate::a11y::use_unique_id("sd-mq", None);
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Read the query inside the effect so it is tracked and the effect
+        // re-runs (re-installing the listener) on prop changes (#97).
+        let q_clone = query.read().clone();
         let key_js = crate::a11y::js_string(&key_for_effect);
         let q_js = crate::a11y::js_string(&q_clone);
         let js = format!(

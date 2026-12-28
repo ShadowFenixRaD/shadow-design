@@ -23,6 +23,21 @@ pub(crate) fn use_controllable_signal<T: 'static>(
     external.unwrap_or(internal)
 }
 
+/// Mirrors a plain prop value into a `Signal` so that effects reading it
+/// re-run whenever the prop changes between renders (issue #97).
+///
+/// `use_effect` only re-runs when a signal read *inside* the effect changes,
+/// so values captured before the effect used to be frozen at mount time.
+/// The write is guarded by an equality check, so steady-state renders
+/// (unchanged prop) never touch the signal and never schedule a re-run.
+pub(crate) fn use_prop_signal<T: Clone + PartialEq + 'static>(value: T) -> Signal<T> {
+    let signal = use_signal(|| value.clone());
+    if *signal.read() != value {
+        signal.set(value);
+    }
+    signal
+}
+
 /// Lightweight resolved theme classes for components.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ResolvedComponentTheme {

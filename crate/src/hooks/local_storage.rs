@@ -6,17 +6,24 @@ pub fn use_local_storage(
     key: impl Into<String>,
     default_value: impl Into<String>,
 ) -> Signal<String> {
-    use_local_storage_inner(key.into(), default_value.into())
+    // Mirror the key prop into a signal so the load/save effects below are
+    // re-triggered when the key changes instead of keeping the mount-time
+    // value (#97).
+    let key = crate::util::use_prop_signal(key.into());
+    use_local_storage_inner(key, default_value.into())
 }
 
-fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
+fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<String> {
     let mut signal = use_signal(|| def_str.clone());
     let mut is_loaded = use_signal(|| false);
     let last_saved = use_hook(|| Arc::new(Mutex::new(def_str)));
 
-    // Initial load from localStorage
-    let key_js = crate::a11y::js_string(&key_str);
-    use_hook(|| {
+    // Load from localStorage. The key is read inside the effect so changing
+    // the key prop re-fetches instead of staying on the mount-time key (#97).
+    let key_for_load = key;
+    use_effect(move || {
+        let k = key_for_load.read().clone();
+        let key_js = crate::a11y::js_string(&k);
         spawn(async move {
             let eval = document::eval(&format!(
                 "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem({key_js});return null;}}catch(e){{return null;}}"
@@ -31,7 +38,7 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
     });
 
     // Auto-save on change
-    let key_save = key_str;
+    let key_save = key;
     let last_clone = Arc::clone(&last_saved);
     use_effect(move || {
         if !*is_loaded.read() {
@@ -45,9 +52,11 @@ fn use_local_storage_inner(key_str: String, def_str: String) -> Signal<String> {
             *guard = current.clone();
         }
 
+        // Read the key inside the effect so a key change re-saves under the
+        // new storage key instead of the stale one (#97).
         let js_call = format!(
             "window.localStorage.setItem({k},{json_val});",
-            k = crate::a11y::js_string(&key_save),
+            k = crate::a11y::js_string(&key_save.read().clone()),
             json_val = serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
         );
         spawn(async move {
