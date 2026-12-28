@@ -206,7 +206,11 @@ mod tests {
     #[test]
     fn chain_gets_consecutive_layers() {
         let mut g = Graph::new();
-        let (a, b, c) = (fn_node(&mut g, "a"), fn_node(&mut g, "b"), fn_node(&mut g, "c"));
+        let (a, b, c) = (
+            fn_node(&mut g, "a"),
+            fn_node(&mut g, "b"),
+            fn_node(&mut g, "c"),
+        );
         link(&mut g, a, b);
         link(&mut g, b, c);
         layout(&mut g);
@@ -284,7 +288,10 @@ mod tests {
         link(&mut g, a2, b1);
         layout(&mut g);
         assert!(y(&g, a1) < y(&g, a2));
-        assert!(y(&g, b2) < y(&g, b1), "b2 precedes a1... flips to reduce crossing");
+        assert!(
+            y(&g, b2) < y(&g, b1),
+            "b2 precedes a1... flips to reduce crossing"
+        );
     }
 
     #[test]

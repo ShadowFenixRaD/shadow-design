@@ -4,6 +4,10 @@ use dioxus::html::geometry::WheelDelta;
 use dioxus::prelude::*;
 
 use crate::hit::Rect;
+use crate::minimap::{
+    centered_view, fit_projection, project_rect, union_rects, viewport_world_rect, MinimapConfig,
+};
+use crate::selection::{apply_selection_mode, marquee_select, marquee_world_rect, SelectionMode};
 use crate::viewport::ViewTransform;
 
 /// A canvas node rectangle rendered by [`Canvas`] in z-order.
@@ -113,8 +117,25 @@ pub(crate) fn pinch_step(
 /// pinch zooms around the fingers' midpoint and moving both fingers pans. Pass `viewport` to control the
 /// transform externally, or omit it and let the canvas own an internal
 /// transform. `nodes` are rendered z-ordered and draggable: dragging one
-/// emits `on_node_move` with its new world-space position. Extra content can
-/// be provided via the children slot inside the transformed world layer.
+/// emits `on_node_move` with its new world-space position. Pass
+/// `minimap: Some(MinimapConfig { .. })` to overlay the optional minimap
+/// overview inset (scaled node bounding boxes plus the current viewport
+/// rectangle); clicking or dragging inside it navigates the viewport through
+/// the same `on_viewport` callback. The inset renders nothing unless enabled.
+///
+/// ## Marquee selection (issue #205, opt-in)
+///
+/// With `marquee_selection: true`, a Shift + primary-button drag on the
+/// empty surface draws a marquee rectangle; releasing it selects every node
+/// whose rect intersects the marquee under the current view transform, and
+/// fires `on_selection_change` with the new set (merged per `selection_mode`).
+/// Interaction precedence: node drags always win (node pointerdowns stop
+/// propagation), plain empty-surface drags keep panning, and the marquee only
+/// activates on the Shift modifier -- so the tool never displaces an existing
+/// gesture. With the default `marquee_selection: false`, none of this exists:
+/// zero-config behavior is unchanged.
+///
+/// Extra content can be provided via the children slot inside the transformed world layer.
 #[component]
 pub fn Canvas(
     /// Optional externally controlled viewport transform.
@@ -129,6 +150,25 @@ pub fn Canvas(
     #[props(default = 4.0)] max_scale: f64,
     /// Fires while dragging a node with its id and new world position.
     #[props(default)] on_node_move: Option<Callback<(String, (f64, f64))>>,
+    /// Enables the marquee selection tool (issue #205). Default `false`:
+    /// the canvas has no selection behavior at all, exactly as before.
+    #[props(default = false)]
+    marquee_selection: bool,
+    /// Currently selected node ids. Members render the `--selected` style;
+    /// the set is owned by the consumer (controlled component pattern).
+    #[props(default)]
+    selected: Vec<String>,
+    /// How a marquee release merges into `selected`. Default `Replace`.
+    #[props(default)]
+    selection_mode: SelectionMode,
+    /// Fires with the new selected set when a marquee drag is released.
+    #[props(default)]
+    on_selection_change: Option<Callback<Vec<String>>>,
+    /// Optional minimap overview inset (issue #202). When `Some`, an inset
+    /// shows the node bounding boxes scaled to fit and the current viewport
+    /// rectangle; clicking or dragging inside it centers the viewport on the
+    /// clicked world point. When `None` (the default) nothing is rendered.
+    #[props(default)] minimap: Option<MinimapConfig>,
     /// Extra content rendered inside the transformed world layer.
     children: Element,
 ) -> Element {
@@ -155,6 +195,30 @@ pub fn Canvas(
     // Two-finger pinch baseline, reset whenever fewer than two touches are
     // down (issue #183).
     let mut pinch_state = use_signal(|| Option::<PinchState>::None);
+    // Marquee drag state (issue #205): both endpoints in canvas-surface-local
+    // coordinates, the same space the world transform is applied in.
+    let mut marquee_active = use_signal(|| false);
+    let mut marquee_start = use_signal(|| (0.0f64, 0.0f64));
+    let mut marquee_end = use_signal(|| (0.0f64, 0.0f64));
+    // Surface size in CSS pixels, measured once after mount (issue #202) so
+    // the minimap can draw the viewport rectangle. Renderers without element
+    // inspection leave it unknown; the minimap then navigates without the
+    // viewport rect drawn.
+    let mut surface_size = use_signal(|| Option::<(f64, f64)>::None);
+    // True while a pointer is held inside the minimap inset (issue #202).
+    let mut minimap_dragging = use_signal(|| false);
+
+    // Measure the surface size once after mount. `get_client_rect` is async
+    // and reports `NotSupported` on renderers without element inspection,
+    // which simply leaves the size unknown.
+    let on_surface_mounted = move |m: MountedEvent| {
+        let data = m.data();
+        spawn(async move {
+            if let Ok(rect) = data.get_client_rect().await {
+                *surface_size.write() = Some((rect.width(), rect.height()));
+            }
+        });
+    };
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
@@ -164,6 +228,20 @@ pub fn Canvas(
         // Capture the surface origin while the event target is guaranteed to
         // be the surface itself (issue #182).
         *surface_origin.write() = Some((p.x - e.x, p.y - e.y));
+        // Marquee activation (issue #205): Shift + primary drag on the empty
+        // surface starts a selection rectangle instead of a pan. Only active
+        // when the tool is enabled; otherwise this branch is unreachable and
+        // panning behaves exactly as before.
+        if marquee_selection && ev.modifiers().shift() {
+            let origin = (p.x - e.x, p.y - e.y);
+            let local = (p.x - origin.0, p.y - origin.1);
+            *marquee_active.write() = true;
+            *marquee_start.write() = local;
+            *marquee_end.write() = local;
+            *panning.write() = false;
+            *dragging_node.write() = None;
+            return;
+        }
         *pan_origin.write() = (c.x, c.y);
         *panning.write() = true;
     };
@@ -172,6 +250,14 @@ pub fn Canvas(
         let c = ev.client_coordinates();
         let p = ev.page_coordinates();
         *cursor_page.write() = (p.x, p.y);
+        // While a marquee is being drawn, only its live endpoint updates;
+        // pan/drag state was cleared at activation and stays cleared.
+        if *marquee_active.read() {
+            if let Some(o) = *surface_origin.read() {
+                *marquee_end.write() = (p.x - o.0, p.y - o.1);
+            }
+            return;
+        }
         let drag = dragging_node.read().clone();
         if let Some(id) = drag {
             if let Some(cb) = &on_node_move {
@@ -200,9 +286,58 @@ pub fn Canvas(
         }
     };
 
-    // Shared release handler: pointerup, and also pointerleave/pointercancel
-    // so a release outside the surface cannot leave pan/drag stuck on.
+    // Shared release handler: pointerleave/pointercancel only clear state
+    // so a release outside the surface cannot leave pan/drag/marquee stuck
+    // on. Selection is applied on pointerup only, by the separate
+    // `on_surface_up` handler below.
     let on_surface_release = move |_ev: PointerEvent| {
+        *panning.write() = false;
+        *dragging_node.write() = None;
+        *marquee_active.write() = false;
+    };
+
+    // Node rects snapshot for the marquee selection, captured by value into
+    // the single-use pointerup handler below (the shared release handler
+    // must stay `Copy` because it is attached to three events).
+    let node_rects: Vec<(String, Rect)> =
+        nodes.iter().map(|n| (n.id.clone(), n.rect)).collect();
+
+    let mut sorted = nodes.clone();
+    sorted.sort_by_key(|n| n.z);
+    // Each item carries the node position, its selected flag, and the style
+    // so the pointerdown closure can compute its own grab offset without
+    // sharing state across closures.
+    let node_items: Vec<(String, String, f64, f64, bool)> = sorted
+        .into_iter()
+        .map(|node| {
+            // No CSS z-index: stacking comes from the z-sorted DOM order.
+            let style = format!(
+                "left: {}px; top: {}px; width: {}px; height: {}px;",
+                node.rect.x, node.rect.y, node.rect.w, node.rect.h
+            );
+            let is_selected = selected.contains(&node.id);
+            (node.id, style, node.rect.x, node.rect.y, is_selected)
+        })
+        .collect();
+
+    // Pointerup handler: releases shared state and, when a marquee drag was
+    // active, converts the screen-space drag to a world rect under the
+    // current transform and selects every intersecting node. A zero-movement
+    // release degenerates to a point-in-rect test.
+    let on_surface_up = move |_ev: PointerEvent| {
+        if *marquee_active.read() {
+            *marquee_active.write() = false;
+            let world = marquee_world_rect(
+                *marquee_start.read(),
+                *marquee_end.read(),
+                &view.read(),
+            );
+            let hits = marquee_select(&node_rects, &world);
+            let next = apply_selection_mode(&selected, &hits, selection_mode);
+            if let Some(cb) = &on_selection_change {
+                cb.call(next);
+            }
+        }
         *panning.write() = false;
         *dragging_node.write() = None;
     };
@@ -310,38 +445,163 @@ pub fn Canvas(
         }
     };
 
-    let mut sorted = nodes.clone();
-    sorted.sort_by_key(|n| n.z);
-    // Each item carries the node position so the pointerdown closure can
-    // compute its own grab offset without sharing state across closures.
-    let node_items: Vec<(String, String, f64, f64)> = sorted
-        .into_iter()
-        .map(|node| {
-            // No CSS z-index: stacking comes from the z-sorted DOM order.
-            let style = format!(
-                "left: {}px; top: {}px; width: {}px; height: {}px;",
-                node.rect.x, node.rect.y, node.rect.w, node.rect.h
-            );
-            (node.id, style, node.rect.x, node.rect.y)
-        })
-        .collect();
+    // Optional minimap overview inset (issue #202): pure projection only —
+    // world bounds from the config or the union of the node rects, then the
+    // node boxes and the viewport rect projected into minimap pixels.
+    let mm_cfg = minimap.clone();
+    let mm_proj = mm_cfg.as_ref().and_then(|cfg| {
+        let rects: Vec<Rect> = nodes.iter().map(|n| n.rect).collect();
+        let world = cfg.world_bounds.or_else(|| union_rects(&rects))?;
+        Some(fit_projection(world, cfg.size, cfg.padding))
+    });
+    let mm_items: Vec<(String, String)> = match (mm_cfg.as_ref(), mm_proj) {
+        (Some(_), Some(proj)) => nodes
+            .iter()
+            .map(|n| {
+                let r = project_rect(n.rect, &proj);
+                (
+                    n.id.clone(),
+                    format!(
+                        "left: {}px; top: {}px; width: {}px; height: {}px;",
+                        r.x, r.y, r.w, r.h
+                    ),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
 
     let v = *view.read();
+
+    // Viewport rectangle style for the minimap inset; omitted until the
+    // surface size has been measured (issue #202).
+    let mm_viewport_style = match (mm_cfg.as_ref(), mm_proj, *surface_size.read()) {
+        (Some(_), Some(proj), Some(size)) => {
+            let r = project_rect(viewport_world_rect(v, size), &proj);
+            Some(format!(
+                "left: {}px; top: {}px; width: {}px; height: {}px;",
+                r.x, r.y, r.w, r.h
+            ))
+        }
+        _ => None,
+    };
+
+    // Minimap navigation: map the click position back to world space and
+    // center the viewport on it at the current scale. With an unmeasured
+    // surface the point lands at the surface top-left; the degenerate
+    // collapsed projection (scale 0) is skipped.
+    let mm_navigate = move |local: (f64, f64)| {
+        let Some(proj) = mm_proj else { return; };
+        if proj.scale <= 0.0 {
+            return;
+        }
+        let world = proj.minimap_to_world(local);
+        let cur = *view.read();
+        let size = (*surface_size.read()).unwrap_or((0.0, 0.0));
+        let next = centered_view(world, size, cur.scale);
+        *view.write() = next;
+        if let Some(cb) = &on_viewport {
+            cb.call(next);
+        }
+    };
+
+    let on_minimap_down = {
+        let mut navigate = mm_navigate;
+        move |ev: PointerEvent| {
+            // Keep the gesture inside the inset: the surface must not pan.
+            ev.stop_propagation();
+            *minimap_dragging.write() = true;
+            let c = ev.element_coordinates();
+            navigate((c.x, c.y));
+        }
+    };
+
+    let on_minimap_move = {
+        let mut navigate = mm_navigate;
+        move |ev: PointerEvent| {
+            if !*minimap_dragging.read() {
+                return;
+            }
+            ev.stop_propagation();
+            let c = ev.element_coordinates();
+            navigate((c.x, c.y));
+        }
+    };
+
+    let on_minimap_release = move |_ev: PointerEvent| {
+        *minimap_dragging.write() = false;
+    };
+
+    // Wheel over the inset must not zoom the canvas underneath.
+    let on_minimap_wheel = move |ev: WheelEvent| {
+        ev.stop_propagation();
+    };
+
+    let minimap_el: Option<Element> = mm_cfg.as_ref().map(|cfg| {
+        let pos_class = cfg.position.modifier();
+        let size_style = format!("width: {}px; height: {}px;", cfg.size.0, cfg.size.1);
+        rsx! {
+            div {
+                class: "sd-canvas__minimap {pos_class}",
+                style: "{size_style}",
+                onpointerdown: on_minimap_down,
+                onpointermove: on_minimap_move,
+                onpointerup: on_minimap_release,
+                onpointerleave: on_minimap_release,
+                onpointercancel: on_minimap_release,
+                onwheel: on_minimap_wheel,
+                for (node_id, style) in mm_items {
+                    div {
+                        key: "{node_id}",
+                        class: "sd-canvas__minimap-node",
+                        style: "{style}",
+                    }
+                }
+                {mm_viewport_style.map(|style| rsx! {
+                    div {
+                        class: "sd-canvas__minimap-viewport",
+                        style: "{style}",
+                    }
+                })}
+            }
+        }
+    });
+
     let world_style = format!(
         "transform: translate({}px, {}px) scale({});",
         v.offset.0, v.offset.1, v.scale
     );
-    let root_class = if *panning.read() {
-        "sd-canvas sd-canvas--panning"
+    // Live marquee rectangle in screen space (issue #205): rendered in the
+    // canvas surface, outside the transformed world layer, so it tracks the
+    // cursor pixel-exactly while dragging.
+    let marquee_drawing = *marquee_active.read();
+    let marquee_style = if marquee_drawing {
+        let (sx, sy) = *marquee_start.read();
+        let (ex, ey) = *marquee_end.read();
+        format!(
+            "left: {}px; top: {}px; width: {}px; height: {}px;",
+            sx.min(ex),
+            sy.min(ey),
+            (sx - ex).abs(),
+            (sy - ey).abs()
+        )
     } else {
-        "sd-canvas"
+        String::new()
     };
+    let mut root_class = String::from("sd-canvas");
+    if *panning.read() {
+        root_class.push_str(" sd-canvas--panning");
+    }
+    if marquee_drawing {
+        root_class.push_str(" sd-canvas--marquee");
+    }
     rsx! {
         div {
             class: "{root_class}",
+            onmounted: on_surface_mounted,
             onpointerdown: on_surface_down,
             onpointermove: on_surface_move,
-            onpointerup: on_surface_release,
+            onpointerup: on_surface_up,
             onpointerleave: on_surface_release,
             onpointercancel: on_surface_release,
             onwheel: on_wheel,
@@ -355,10 +615,14 @@ pub fn Canvas(
             div {
                 class: "sd-canvas__world",
                 style: "{world_style}",
-                for (node_id, style, node_x, node_y) in node_items {
+                for (node_id, style, node_x, node_y, is_selected) in node_items {
                     div {
                         key: "{node_id}",
-                        class: "sd-canvas__node",
+                        class: if is_selected {
+                            "sd-canvas__node sd-canvas__node--selected"
+                        } else {
+                            "sd-canvas__node"
+                        },
                         "data-sd-canvas-node": "{node_id}",
                         style: "{style}",
                         onpointerdown: move |ev: PointerEvent| {
@@ -373,6 +637,13 @@ pub fn Canvas(
                 }
                 {children}
             }
+            if marquee_drawing {
+                div {
+                    class: "sd-canvas__marquee",
+                    style: "{marquee_style}",
+                }
+            }
+            {minimap_el}
         }
     }
 }

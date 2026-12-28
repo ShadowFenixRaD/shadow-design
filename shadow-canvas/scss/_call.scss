@@ -29,6 +29,23 @@
     color: var(--sd-text-primary, #fafafa);
   }
 
+  // Per-style color hint on each segment (issue #190): ties the option to
+  // the marker its topology renders on the arc layer — question-mark and
+  // explicit-match carry an error arc (red), unwrap-family a panic marker
+  // (amber), fallback-family a merge marker (accent violet).
+  .sd-call__option--question-mark,
+  .sd-call__option--explicit-match {
+    box-shadow: inset 0 -2px 0 0 var(--sd-error-default, #f87171);
+  }
+
+  .sd-call__option--unwrap-family {
+    box-shadow: inset 0 -2px 0 0 var(--sd-warning-default, #fbbf24);
+  }
+
+  .sd-call__option--fallback-family {
+    box-shadow: inset 0 -2px 0 0 var(--sd-accent-default, #8b5cf6);
+  }
+
   .sd-call__topology {
     display: flex;
     align-items: center;
