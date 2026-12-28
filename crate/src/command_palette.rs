@@ -1,6 +1,7 @@
 use crate::typography::Kbd;
 use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
+use std::sync::{Arc, Mutex};
 
 /// Represents a single action inside [`CommandPalette`].
 #[derive(Clone, PartialEq, Debug)]
@@ -211,6 +212,13 @@ pub fn CommandPalette(
     let mut active_index = use_signal(|| 0usize);
 
     let filtered_actions = filter_command_actions(&actions, &search_query.read());
+    // Snapshot handle shared with the global key listener below: refreshed on
+    // every render so arrow navigation and Enter always resolve against the
+    // current filtered list, never a clone captured when the effect ran (#97).
+    let filtered_handle = use_hook(|| Arc::new(Mutex::new(Vec::<CommandAction>::new())));
+    if let Ok(mut guard) = filtered_handle.lock() {
+        *guard = filtered_actions.clone();
+    }
     let current_idx = clamp_active_index(*active_index.read(), filtered_actions.len());
     let dialog_class = command_palette_dialog_class(&class);
     let grouped_actions = group_actions_with_headers(&filtered_actions);
@@ -248,9 +256,17 @@ pub fn CommandPalette(
     };
 
     // Native / global keyboard event handler when the palette is open
-    let filtered_actions_for_keys = filtered_actions.clone();
     use_effect(move || {
         if !*opened.read() {
+            // Remove the global listener when the palette closes, not only on
+            // unmount (#97). The install script is idempotent per window.
+            let _ = document::eval(
+                r#"
+                if (window._sdCmdPaletteCleanup) {
+                    window._sdCmdPaletteCleanup();
+                }
+                "#,
+            );
             return;
         }
 
@@ -282,25 +298,37 @@ pub fn CommandPalette(
             "#,
         );
 
-        let filtered_len = filtered_actions_for_keys.len();
-        let current_acts = filtered_actions_for_keys.clone();
         let handle_sel = handle_select;
+        // Clone the Arc (not move): the effect closure must stay FnMut and
+        // can re-run, so the captured handle is only borrowed here.
+        let filtered = filtered_handle.clone();
 
         spawn(async move {
             while let Ok(msg) = eval.recv::<String>().await {
+                // Resolve the list on every key event: the handle is refreshed
+                // on each render, so navigation and Enter always see the
+                // current filtered actions (query and props included) (#97).
+                let len = filtered.lock().map(|g| g.len()).unwrap_or(0);
                 match msg.as_str() {
-                    "down" if filtered_len > 0 => {
-                        let cur = *active_index.read();
-                        active_index.set((cur + 1) % filtered_len);
+                    "down" if len > 0 => {
+                        // Clamp first: the active index may exceed the list
+                        // after the query filtered it down (#97).
+                        let cur = clamp_active_index(*active_index.read(), len);
+                        active_index.set((cur + 1) % len);
                     }
-                    "up" if filtered_len > 0 => {
-                        let cur = *active_index.read();
-                        active_index.set(if cur == 0 { filtered_len - 1 } else { cur - 1 });
+                    "up" if len > 0 => {
+                        let cur = clamp_active_index(*active_index.read(), len);
+                        active_index.set(if cur == 0 { len - 1 } else { cur - 1 });
                     }
                     "enter" => {
-                        let cur = *active_index.read();
-                        if let Some(act) = current_acts.get(cur) {
-                            handle_sel(act.clone());
+                        // Resolve against the same clamped index the UI shows.
+                        let cur = clamp_active_index(*active_index.read(), len);
+                        let act = filtered
+                            .lock()
+                            .ok()
+                            .and_then(|g| g.get(cur).cloned());
+                        if let Some(act) = act {
+                            handle_sel(act);
                         }
                     }
                     "escape" => close_command_palette(opened, search_query),
