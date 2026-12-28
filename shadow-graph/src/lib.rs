@@ -36,6 +36,7 @@ pub mod context_menu;
 pub mod edge;
 pub mod ifelse;
 pub mod fnexit;
+pub mod inspector;
 pub mod layout;
 pub mod let_node;
 pub mod loop_widget;
