@@ -32,6 +32,7 @@ pub mod canvas_bridge;
 pub mod constraint;
 pub mod edge;
 pub mod layout;
+pub mod loop_widget;
 pub mod model;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
@@ -51,6 +52,7 @@ pub mod prelude {
     };
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
+    pub use crate::loop_widget::{add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort, LoopState, StateChannel};
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
