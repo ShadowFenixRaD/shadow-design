@@ -111,6 +111,15 @@ pub const COMPONENTS: &[ComponentItem] = &[
         description: "Styled orthogonal SVG connectors with deterministic obstacle-avoiding routing.",
     },
     ComponentItem {
+        name: "Flow Editor",
+        slug: "flow-editor",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Share2,
+        keywords: "flow editor canvas connect ports drag nodes wiring graph orthogonal route",
+        description: "Full canvas with draggable nodes and two-click port-to-port connections that re-route live.",
+    },
+    ComponentItem {
         name: "Cables",
         slug: "cables",
         class: "Canvas & Graph",

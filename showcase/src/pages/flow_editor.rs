@@ -1,0 +1,438 @@
+//! Showcase page combining shadow-canvas primitives into an interactive
+//! flow editor (issue #186): draggable nodes with input/output ports,
+//! two-click port-to-port connections, and live orthogonal re-routing.
+
+use dioxus::prelude::*;
+use shadow_canvas::arc::arc_path;
+use shadow_canvas::canvas::{Canvas, CanvasNode};
+use shadow_canvas::hit::Rect;
+use shadow_canvas::routing::{route, Dir};
+use shadow_canvas::viewport::ViewTransform;
+use shadow_design::prelude::*;
+
+use crate::components::demo::{CodePreview, DemoSection};
+use crate::components::{PropRow, PropsTable};
+
+const MIN_SCALE: f64 = 0.25;
+const MAX_SCALE: f64 = 3.0;
+/// Size of the connection overlay svg inside the world layer. Paths may
+/// extend past it; `overflow: visible` keeps them rendered.
+const OVERLAY_W: f64 = 2000.0;
+const OVERLAY_H: f64 = 1600.0;
+/// Port dot diameter in world pixels.
+const PORT_SIZE: f64 = 12.0;
+
+#[derive(Clone)]
+struct FlowNode {
+    id: String,
+    name: String,
+    rect: Rect,
+    z: i32,
+}
+
+#[derive(Clone)]
+struct Connection {
+    id: String,
+    from: String,
+    to: String,
+}
+
+fn initial_nodes() -> Vec<FlowNode> {
+    vec![
+        FlowNode {
+            id: "source".into(),
+            name: "Source".into(),
+            rect: Rect::new(40.0, 60.0, 170.0, 80.0),
+            z: 1,
+        },
+        FlowNode {
+            id: "process".into(),
+            name: "Process".into(),
+            rect: Rect::new(320.0, 60.0, 180.0, 80.0),
+            z: 2,
+        },
+        FlowNode {
+            id: "filter".into(),
+            name: "Filter".into(),
+            rect: Rect::new(140.0, 260.0, 170.0, 80.0),
+            z: 3,
+        },
+        FlowNode {
+            id: "sink".into(),
+            name: "Sink".into(),
+            rect: Rect::new(460.0, 260.0, 170.0, 80.0),
+            z: 4,
+        },
+    ]
+}
+
+fn initial_connections() -> Vec<Connection> {
+    vec![Connection {
+        id: "c-seed".into(),
+        from: "source".into(),
+        to: "process".into(),
+    }]
+}
+
+/// Port position on a node rect: outputs on the right edge, inputs on the
+/// left edge, both vertically centered.
+fn out_port(rect: &Rect) -> (f64, f64) {
+    (rect.x + rect.w, rect.y + rect.h / 2.0)
+}
+
+fn in_port(rect: &Rect) -> (f64, f64) {
+    (rect.x, rect.y + rect.h / 2.0)
+}
+
+/// Style string for a centered port dot of the given color scheme.
+fn port_style(pos: (f64, f64), bg: &str, border: &str, extra: &str) -> String {
+    let half = PORT_SIZE / 2.0;
+    format!(
+        "position: absolute; left: {x}px; top: {y}px; width: {s}px; height: {s}px; \
+         margin-left: -{h}px; margin-top: -{h}px; border-radius: 50%; \
+         background: {bg}; border: 2px solid {border}; cursor: crosshair;{extra}",
+        x = pos.0,
+        y = pos.1,
+        s = PORT_SIZE,
+        h = half,
+        bg = bg,
+        border = border,
+        extra = extra,
+    )
+}
+
+#[component]
+pub fn FlowEditorPage() -> Element {
+    let mut nodes = use_signal(initial_nodes);
+    let mut viewport = use_signal(ViewTransform::default);
+    let mut connections = use_signal(initial_connections);
+    let mut pending = use_signal(|| Option::<String>::None);
+    let mut next_id = use_signal(|| 2i32);
+    let mut readout = use_signal(|| {
+        String::from(
+            "Click the green out-port of a node, then the blue in-port of another node to connect them.",
+        )
+    });
+
+    let node_list = nodes();
+    let conn_list = connections();
+    let pend = pending();
+
+    // Precompute routed connection paths from the current node rects so
+    // dragging a node re-routes its connections on the next render.
+    let mut paths: Vec<(String, String)> = Vec::new();
+    for conn in &conn_list {
+        let (Some(from_node), Some(to_node)) = (
+            node_list.iter().find(|n| n.id == conn.from),
+            node_list.iter().find(|n| n.id == conn.to),
+        ) else {
+            continue;
+        };
+        let obstacles: Vec<Rect> = node_list
+            .iter()
+            .filter(|n| n.id != conn.from && n.id != conn.to)
+            .map(|n| n.rect)
+            .collect();
+        let points = route(
+            out_port(&from_node.rect),
+            Dir::Right,
+            in_port(&to_node.rect),
+            Dir::Left,
+            &obstacles,
+        );
+        paths.push((conn.id.clone(), arc_path(&points)));
+    }
+
+    let canvas_nodes: Vec<CanvasNode> = node_list
+        .iter()
+        .map(|n| CanvasNode {
+            id: n.id.clone(),
+            rect: n.rect,
+            z: n.z,
+        })
+        .collect();
+
+    // Pre-render descriptors: the rsx body only allows elements and flow
+    // control, so labels/ports are built here as plain data.
+    // (key, style, name)
+    let label_items: Vec<(String, String, String)> = node_list
+        .iter()
+        .map(|n| {
+            let x = n.rect.x + n.rect.w / 2.0;
+            let y = n.rect.y + n.rect.h / 2.0;
+            (
+                format!("label-{}", n.id),
+                format!(
+                    "position: absolute; left: {x}px; top: {y}px; \
+                     transform: translate(-50%, -50%); pointer-events: none; \
+                     color: #e4e4e7; font-size: 13px; white-space: nowrap;",
+                    x = x,
+                    y = y
+                ),
+                n.name.clone(),
+            )
+        })
+        .collect();
+
+    // (key, style, node id, node name)
+    let out_items: Vec<(String, String, String, String)> = node_list
+        .iter()
+        .map(|n| {
+            let armed = pend.as_deref() == Some(n.id.as_str());
+            let extra = if armed {
+                "; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35)"
+            } else {
+                ""
+            };
+            (
+                format!("out-{}", n.id),
+                port_style(out_port(&n.rect), "#10b981", "#064e3b", extra),
+                n.id.clone(),
+                n.name.clone(),
+            )
+        })
+        .collect();
+
+    let in_items: Vec<(String, String, String, String)> = node_list
+        .iter()
+        .map(|n| {
+            (
+                format!("in-{}", n.id),
+                port_style(in_port(&n.rect), "#3b82f6", "#1e3a8a", ""),
+                n.id.clone(),
+                n.name.clone(),
+            )
+        })
+        .collect();
+
+    let conn_count = conn_list.len();
+    let pending_label = pend.clone().unwrap_or_else(|| "none".to_string());
+
+    let props: &'static [PropRow] = &[
+        PropRow {
+            name: "nodes",
+            r#type: "Vec<CanvasNode>",
+            default: "-",
+            description: "Draggable flow nodes; each node carries one output (right) and one input (left) port rendered in the world layer",
+        },
+        PropRow {
+            name: "viewport",
+            r#type: "Option<Signal<ViewTransform>>",
+            default: "None",
+            description: "Page-owned viewport so ports and connections stay glued to node rects under pan/zoom",
+        },
+        PropRow {
+            name: "route()",
+            r#type: "fn((f64, f64), Dir, (f64, f64), Dir, &[Rect]) -> Vec<(f64, f64)>",
+            default: "-",
+            description: "Connections re-route around every other node on each render, so drags update the cables live",
+        },
+        PropRow {
+            name: "arc_path()",
+            r#type: "fn(&[(f64, f64)]) -> String",
+            default: "-",
+            description: "Rounded waypoint list becomes the SVG path d string",
+        },
+    ];
+
+    const USAGE_SNIPPET: &str = "// Two-click connection: out-port arms, in-port commits.\nlet points = route(out_port(&from.rect), Dir::Right, in_port(&to.rect), Dir::Left, &obstacles);\nlet d = arc_path(&points);\n// Rendered inside <Canvas> children: svg overlay + port dots + labels.";
+
+    rsx! {
+        div { class: "max-w-4xl space-y-8",
+            div {
+                Heading { order: HeadingOrder::H2, "Flow Editor / Canvas + ports + routing" }
+                Text { dimmed: true, size: TextSize::Sm, "A full canvas where nodes are wired together. Drag nodes to rearrange; connections re-route around the other nodes live. Connect with two clicks: click a green out-port, then a blue in-port. Click a cable to remove it; click empty canvas to cancel a pending connection." }
+            }
+
+            DemoSection { title: "Live flow editor", subtitle: "Two-click port-to-port connections with deterministic orthogonal routing (no crate API changes; all logic lives in this page)",
+                div {
+                    // Surface clicks bubble here: nodes and ports stop
+                    // propagation, so only empty-surface clicks cancel.
+                    onpointerdown: move |_ev: PointerEvent| {
+                        if pending().is_some() {
+                            pending.set(None);
+                            readout.set("Connection cancelled.".to_string());
+                        }
+                    },
+                    div { class: "rounded-xl border border-white/[0.08] overflow-hidden", style: "height: 520px;",
+                        Canvas {
+                            viewport: Some(viewport),
+                            nodes: canvas_nodes.clone(),
+                            min_scale: MIN_SCALE,
+                            max_scale: MAX_SCALE,
+                            on_node_move: move |(id, pos): (String, (f64, f64))| {
+                                let mut list = nodes();
+                                for node in list.iter_mut() {
+                                    if node.id == id {
+                                        node.rect.x = pos.0;
+                                        node.rect.y = pos.1;
+                                    }
+                                }
+                                nodes.set(list);
+                            },
+
+                            // Connection overlay: visible paths plus a
+                            // wide invisible hit path for click-to-remove.
+                            svg {
+                                style: "position: absolute; left: 0; top: 0; width: {OVERLAY_W}px; height: {OVERLAY_H}px; overflow: visible; pointer-events: none;",
+                                defs {
+                                    marker {
+                                        id: "flow-editor-arrow",
+                                        marker_width: "8",
+                                        marker_height: "8",
+                                        ref_x: "7",
+                                        ref_y: "3",
+                                        orient: "auto",
+                                        marker_units: "strokeWidth",
+                                        path { d: "M0,0 L7,3 L0,6 Z", fill: "#94a3b8" }
+                                    }
+                                }
+                                for (cid, d) in paths.clone() {
+                                    g { key: "conn-{cid}",
+                                    path {
+                                        d: "{d}",
+                                        stroke: "#94a3b8",
+                                        stroke_width: "2",
+                                        fill: "none",
+                                        marker_end: "url(#flow-editor-arrow)",
+                                    }
+                                    path {
+                                        d: "{d}",
+                                        stroke: "transparent",
+                                        stroke_width: "14",
+                                        fill: "none",
+                                        style: "pointer-events: stroke; cursor: pointer;",
+                                        onpointerdown: move |ev: PointerEvent| {
+                                            ev.stop_propagation();
+                                            let mut list = connections();
+                                            let before = list.len();
+                                            list.retain(|c| c.id != cid);
+                                            let after = list.len();
+                                            connections.set(list);
+                                            readout.set(if after != before {
+                                                "Connection removed.".to_string()
+                                            } else {
+                                                "Connection not found.".to_string()
+                                            });
+                                        },
+                                    }
+                                    }
+                                }
+                            }
+
+                            // Node labels (pointer-events: none so drags
+                            // always hit the node rectangle below).
+                            for (label_key, label_style, label_name) in label_items.clone() {
+                                div {
+                                    key: "{label_key}",
+                                    style: "{label_style}",
+                                    "{label_name}"
+                                }
+                            }
+
+                            // Output ports: armed by the first click.
+                            for (out_key, out_style, out_id, out_name) in out_items.clone() {
+                                div {
+                                    key: "{out_key}",
+                                    style: "{out_style}",
+                                    onpointerdown: move |ev: PointerEvent| {
+                                        ev.stop_propagation();
+                                        let cur = pending();
+                                        if cur.as_deref() == Some(out_id.as_str()) {
+                                            pending.set(None);
+                                            readout.set("Connection cancelled.".to_string());
+                                        } else {
+                                            pending.set(Some(out_id.clone()));
+                                            readout.set(format!(
+                                                "Out-port of '{out_name}' armed: click a blue in-port to connect, or empty canvas to cancel."
+                                            ));
+                                        }
+                                    },
+                                }
+                            }
+
+                            // Input ports: committing the second click.
+                            for (in_key, in_style, in_id, in_name) in in_items.clone() {
+                                div {
+                                    key: "{in_key}",
+                                    style: "{in_style}",
+                                    onpointerdown: move |ev: PointerEvent| {
+                                        ev.stop_propagation();
+                                        if let Some(from) = pending() {
+                                            if from == in_id {
+                                                pending.set(None);
+                                                readout.set("A node cannot connect to itself.".to_string());
+                                            } else if connections()
+                                                .iter()
+                                                .any(|c| c.from == from && c.to == in_id)
+                                            {
+                                                pending.set(None);
+                                                readout
+                                                    .set("Those ports are already connected.".to_string());
+                                            } else {
+                                                let mut list = connections();
+                                                list.push(Connection {
+                                                    id: format!("c{}", next_id()),
+                                                    from: from.clone(),
+                                                    to: in_id.clone(),
+                                                });
+                                                connections.set(list);
+                                                next_id.set(next_id() + 1);
+                                                pending.set(None);
+                                                readout.set(format!(
+                                                    "Connected '{from}' -> '{in_name}'."
+                                                ));
+                                            }
+                                        } else {
+                                            readout
+                                                .set("Click a green out-port first, then this in-port.".to_string());
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                }
+                div { class: "mt-4 flex flex-wrap items-center gap-2",
+                    Button {
+                        variant: ButtonVariant::Secondary,
+                        size: ButtonSize::Sm,
+                        onclick: move |_| viewport.set(ViewTransform::DEFAULT),
+                        "Reset viewport"
+                    }
+                    Button {
+                        variant: ButtonVariant::Ghost,
+                        size: ButtonSize::Sm,
+                        onclick: move |_| {
+                            pending.set(None);
+                            readout.set("Connection cancelled.".to_string());
+                        },
+                        "Cancel pending connection"
+                    }
+                    Button {
+                        variant: ButtonVariant::Ghost,
+                        size: ButtonSize::Sm,
+                        onclick: move |_| {
+                            connections.set(initial_connections());
+                            pending.set(None);
+                            readout.set("Connections reset to the initial layout.".to_string());
+                        },
+                        "Reset connections"
+                    }
+                    span { class: "font-mono text-xs text-zinc-400",
+                        "connections: {conn_count} | pending: {pending_label}"
+                    }
+                }
+                div { class: "mt-4 font-mono text-xs sd-text-accent", "{readout}" }
+            }
+
+            DemoSection { title: "Flow editor props",
+                PropsTable { rows: props }
+            }
+
+            DemoSection { title: "Minimal usage",
+                CodePreview { code: USAGE_SNIPPET.to_string() }
+            }
+        }
+    }
+}
