@@ -106,7 +106,11 @@ fn pill_selector<T: Copy + PartialEq + 'static>(
 
 #[component]
 pub fn PinInputPage() -> Element {
-    let pin_4 = use_signal(|| "12".to_string());
+    // One independent signal per size demo below (issue #112: they used to
+    // share a single pin_4 signal, so typing in one cell updated all three).
+    let pin_sm = use_signal(|| "12".to_string());
+    let pin_md = use_signal(|| "12".to_string());
+    let pin_lg = use_signal(|| "12".to_string());
     let otp_6 = use_signal(String::new);
     let masked_pin = use_signal(|| "4096".to_string());
     let alpha_code = use_signal(|| "A7".to_string());
@@ -251,11 +255,15 @@ pub fn PinInputPage() -> Element {
                             DemoSection {
                                 title: "Size Scale (Sm / Md / Lg)",
                                 div { class: "space-y-4",
-                                    for (size, name) in sizes.iter().copied() {
+                                    for (size, name, sig) in [
+                                        (ControlSize::Sm, "Sm", pin_sm),
+                                        (ControlSize::Md, "Md", pin_md),
+                                        (ControlSize::Lg, "Lg", pin_lg),
+                                    ] {
                                         div { key: "{name}", class: "flex items-center gap-3",
                                             span { class: "w-8 text-xs text-zinc-400", "{name}" }
                                             PinInput {
-                                                value: pin_4,
+                                                value: sig,
                                                 length: 4,
                                                 size: size,
                                             }
