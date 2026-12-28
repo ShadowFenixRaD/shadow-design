@@ -33,10 +33,10 @@ pub fn Coachmark(
     /// Step position orientation. Defaults to Bottom.
     #[props(default)]
     position: CoachmarkPosition,
-    /// Callback triggered when "Next" is pressed.
+    /// Callback triggered when the next step button is pressed.
     #[props(default)]
     on_next: Option<EventHandler<()>>,
-    /// Callback triggered when "Previous" is pressed.
+    /// Callback triggered when the previous step button is pressed.
     #[props(default)]
     on_prev: Option<EventHandler<()>>,
     /// Callback triggered when the tour is dismissed or closed.

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 ### Added
+- **`Locale` (issue #92)**: new keys covering previously hardcoded UI strings — coachmark navigation (`step_of` template with `format_step_of()`, `back`, `next`, `previous`, `finish`), `menu`, carousel accessibility labels (`carousel_label`, `previous_slide`, `next_slide`, `go_to_slide` template with `format_go_to_slide()`), calendar `month_names` (12) and `weekday_short` (7, Monday-first), `download`, `share`, `drop_files_title`, `accepted_formats`, `back_to_top`, avatar `presence_*`, chat `delivery_*`, `toggle_suggestions`, transfer-list move buttons, `collapse_path`, and `notifications`. Populated in both `Locale::english()` and `Locale::italian()`.
+- **Tests (`issue92_tests.rs`)**: regression guard asserting the new locale keys are populated and that component sources contain no re-introduced hardcoded UI literals.
 - **`TextInput` / `Textarea` (`input`, `textarea`)**: added `on_change: Option<EventHandler<String>>` on `TextInput`, fired on every keystroke with the current value (matching the `Select`/`Checkbox` `on_change` idiom; `Textarea` already had it). Added `description: Option<String>` as the canonical helper-text prop on `TextInput`, `Textarea`, and `AutoResizeTextarea`.
 - **Showcase**: `TextInput`/`Textarea` pages now use `description` and document the new `on_change` prop.
 
@@ -20,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - **ThemeProvider**: the `theme` prop is now reactive — changing it after mount pushes the new value into the context `Signal<ThemeState>`, so `data-theme`, `data-sd-color-scheme` and the inline CSS variables follow, while imperative mutations through the context signal are preserved while the prop stays unchanged (#103).
 - **`use_theme()`**: without a `ThemeProvider` in scope it now falls back to a component-local signal instead of panicking (#103).
 - **`TextInput` / `Textarea` / `AutoResizeTextarea`**: `help_text` is now a legacy alias for `description` (ignored when `description` is set). Cross-component unification of `help_text` → `description` for `Radio`, `RadioCard`, and `NumberInput` is a pending follow-up.
+- **i18n (issue #92)**: hardcoded EN/IT UI strings now route through `use_locale()`/`LocaleProvider` across `coachmark`, `dropdown`, `carousel` (aria-labels included), `date_picker` (month names, weekday headers, Previous/Next aria-labels — English defaults reproduce the previous visible strings), `document_card`, `attachment_card`, `select`, `transfer_list`, `breadcrumbs`, `chat`, `avatar`, `dropzone`, `affix`, and `notification`.
+- **Notifications (issue #92)**: `NotificationHandle::info()/success()/warning()/danger()` no longer inject duplicate English titles; the toast category label is resolved from the active `Locale` and the container landmark aria-label falls back to `Locale::notifications`.
 
 ### Fixed
 - **a11y (`use_focus_restore`)**: focus is restored only on the open → closed transition; mounting with the overlay closed no longer consumes the snapshot or steals focus, and the closing render can no longer clobber the remembered opener (#103).
@@ -28,6 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ### Changed (Breaking)
 - **Badge (`badge`)**: Renamed prop `label: String` → `content: String` (RS-25 API convention: content props use `content`). No deprecated alias; update usages to `content`.
 - **Tooltip (`tooltip`)**: `content` is now an optional `Option<String>` plain-text fallback for the bubble. `children` remains the trigger element (not bubble content); the bubble renders only non-empty `content`. Previously `content: String` was required.
+- **Chat / Avatar (issue #92)**: `DeliveryStatus::label()` and `PresenceStatus::label()` now take `&Locale` and return `String` (they previously returned hardcoded Italian `&'static str`).
+- **`NotificationVariant` (issue #92)**: `prefix()` replaced by `localized_title(&Locale)`.
+- **`Dropzone` (issue #92)**: `title` prop is now `Option<String>`; when omitted it falls back to the localized `Locale::drop_files_title` instead of a hardcoded English default.
 
 ### Fixed
 - **`shadow-icons` dispatch (issue #105)**: `IconPack::Phosphor` is routed to the Phosphor pack translator again (it was merged into the `Shadows` arm, so the translator had no call-site); external-pack elements now always receive `size`/`width`/`height`/`color`/`label` (and the spinner animation) via a shared wrapper instead of being dropped; the `dioxus-icon-component` pack falls back to the built-in Phosphor shape mapping when no translator is registered, and `set_translator` now overwrites instead of silently discarding a second registration; the `icons` and `dioxus-icons` lookup tables cover all 98 `IconKind`s with exhaustive matches (previously 44/98 with a silent fallback); the 98 `*Icon` components delegate to `get_icon` instead of rendering an identical HelpCircle placeholder when the pack is `Shadows` or disabled.
