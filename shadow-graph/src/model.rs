@@ -8,6 +8,7 @@
 //! [`PortState`](shadow_canvas::port::PortState)) are reused from
 //! shadow-canvas so the model and the canvas never disagree.
 
+use crate::constraint::{validate_connection, ConnectionError, ConnectionPolicy};
 use crate::edge::{EdgeStyle, GraphEdge};
 use shadow_canvas::port::{PortKind, PortSide};
 
@@ -114,6 +115,16 @@ pub struct GraphPort {
     pub label: String,
     /// Literal vs connection presentation state.
     pub kind: PortKind,
+    /// Optional port type name; `None` means untyped.
+    ///
+    /// Serde accepts both a missing field and an explicit `null` for
+    /// backwards compatibility with legacy payloads, and omits the field
+    /// entirely when untyped.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub port_type: Option<String>,
 }
 
 /// One node of the graph: an Unfold construct with a canvas position.
@@ -173,14 +184,31 @@ impl Graph {
         id
     }
 
-    /// Adds a port to an existing node. Returns `None` when the node does
-    /// not exist; otherwise the new port id.
+    /// Adds an untyped port (`port_type = None`) to an existing node.
+    /// Returns `None` when the node does not exist; otherwise the new port
+    /// id.
+    ///
+    /// Prefer [`Self::add_typed_port`] when type information is available.
     pub fn add_port(
         &mut self,
         node: NodeId,
         side: PortSide,
         label: &str,
         kind: PortKind,
+    ) -> Option<PortId> {
+        self.add_typed_port(node, side, label, kind, None)
+    }
+
+    /// Adds a port with an optional type name to an existing node. Pass
+    /// `None` for `port_type` to add an untyped port. Returns `None` when
+    /// the node does not exist; otherwise the new port id.
+    pub fn add_typed_port(
+        &mut self,
+        node: NodeId,
+        side: PortSide,
+        label: &str,
+        kind: PortKind,
+        port_type: Option<&str>,
     ) -> Option<PortId> {
         let gnode = self.nodes.iter_mut().find(|n| n.id == node)?;
         let id = PortId(self.next_port);
@@ -191,8 +219,52 @@ impl Graph {
             side,
             label: label.to_string(),
             kind,
+            port_type: port_type.map(str::to_string),
         });
         Some(id)
+    }
+
+    /// Purely validates whether connecting `from` to `to` with `style` is
+    /// allowed, without mutating the graph.
+    ///
+    /// `policy` is optional: `None` applies only the always-on structural
+    /// rules (port existence, no self-connection, no duplicate port pair).
+    /// `Some(policy)` additionally applies the policy's opt-in rules
+    /// (direction when enforced, style gating when configured, type
+    /// compatibility for typed port pairs, fan limits, cycle policy).
+    ///
+    /// Returns `Ok(EdgeId)` holding the next monotonic id that
+    /// [`Self::connect`] would allocate, or a typed [`ConnectionError`].
+    pub fn can_connect(
+        &self,
+        from: PortId,
+        to: PortId,
+        style: EdgeStyle,
+        policy: Option<&ConnectionPolicy>,
+    ) -> Result<EdgeId, ConnectionError> {
+        validate_connection(self, from, to, style, policy, EdgeId(self.next_edge))
+    }
+
+    /// Validates a connection under the optional `policy` and inserts the
+    /// edge on success. Returns the newly allocated [`EdgeId`], or a typed
+    /// [`ConnectionError`] leaving the graph unchanged.
+    pub fn connect(
+        &mut self,
+        from: PortId,
+        to: PortId,
+        style: EdgeStyle,
+        policy: Option<&ConnectionPolicy>,
+    ) -> Result<EdgeId, ConnectionError> {
+        self.can_connect(from, to, style, policy)?;
+        let id = EdgeId(self.next_edge);
+        self.next_edge = self.next_edge.wrapping_add(1);
+        self.edges.push(GraphEdge {
+            id,
+            from,
+            to,
+            style,
+        });
+        Ok(id)
     }
 
     /// Adds an edge from one existing port to another with the given
@@ -347,20 +419,32 @@ mod tests {
     fn add_port_requires_existing_node() {
         let (mut g, a, _b) = pair();
         let unknown = NodeId(99);
-        assert!(g.add_port(unknown, PortSide::Left, "in", PortKind::Connection).is_none());
+        assert!(g
+            .add_port(unknown, PortSide::Left, "in", PortKind::Connection)
+            .is_none());
         let p = g.add_port(a, PortSide::Right, "out", PortKind::Literal);
         assert!(p.is_some());
         let port = g.port(p.unwrap()).unwrap();
         assert_eq!(port.node, a);
         assert_eq!(port.side, PortSide::Right);
         assert_eq!(port.kind, PortKind::Literal);
+        assert!(port.port_type.is_none());
+
+        let typed = g
+            .add_typed_port(a, PortSide::Left, "x", PortKind::Connection, Some("i32"))
+            .unwrap();
+        assert_eq!(g.port(typed).unwrap().port_type.as_deref(), Some("i32"));
     }
 
     #[test]
     fn add_edge_requires_known_ports() {
         let (mut g, a, b) = pair();
-        let pa = g.add_port(a, PortSide::Right, "out", PortKind::Connection).unwrap();
-        let pb = g.add_port(b, PortSide::Left, "in", PortKind::Connection).unwrap();
+        let pa = g
+            .add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let pb = g
+            .add_port(b, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
         let unknown = PortId(99);
         assert!(g.add_edge(pa, unknown, EdgeStyle::Value).is_none());
         assert!(g.add_edge(unknown, pb, EdgeStyle::Value).is_none());
@@ -371,8 +455,12 @@ mod tests {
     #[test]
     fn remove_node_cascades_ports_and_edges() {
         let (mut g, a, b) = pair();
-        let pa = g.add_port(a, PortSide::Right, "out", PortKind::Connection).unwrap();
-        let pb = g.add_port(b, PortSide::Left, "in", PortKind::Connection).unwrap();
+        let pa = g
+            .add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let pb = g
+            .add_port(b, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
         let e = g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
         assert!(g.remove_node(b));
         assert!(g.port(pb).is_none());
@@ -385,10 +473,18 @@ mod tests {
     fn adjacency_and_port_queries() {
         let (mut g, a, b) = pair();
         let c = g.add_node(NodeKind::Enum, "c");
-        let pa = g.add_port(a, PortSide::Right, "out", PortKind::Connection).unwrap();
-        let pb = g.add_port(b, PortSide::Left, "in", PortKind::Connection).unwrap();
-        let pb2 = g.add_port(b, PortSide::Left, "in2", PortKind::Connection).unwrap();
-        let pc = g.add_port(c, PortSide::Left, "in", PortKind::Connection).unwrap();
+        let pa = g
+            .add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let pb = g
+            .add_port(b, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        let pb2 = g
+            .add_port(b, PortSide::Left, "in2", PortKind::Connection)
+            .unwrap();
+        let pc = g
+            .add_port(c, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
         g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
         g.add_edge(pa, pc, EdgeStyle::Error).unwrap();
         assert_eq!(g.connected_nodes(a), vec![b, c]);

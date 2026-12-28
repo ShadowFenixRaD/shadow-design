@@ -11,7 +11,7 @@ use shadow_design::prelude::*;
 use crate::components::demo::{CodePreview, DemoSection};
 use crate::components::{PropRow, PropsTable};
 
-const USAGE_SNIPPET: &str = "Canvas {\n    viewport: Some(viewport),\n    nodes,\n    min_scale: 0.25,\n    max_scale: 3.0,\n    on_viewport: move |vt| last_event.set(vt),\n    on_node_move: move |(id, pos)| update_node_rect(id, pos),\n}";
+const USAGE_SNIPPET: &str = "Canvas {\n    viewport: Some(viewport),\n    nodes,\n    min_scale: 0.25,\n    max_scale: 3.0,\n    on_viewport: move |vt| last_event.set(vt),\n    on_node_move: move |(id, pos)| update_node_rect(id, pos),\n\n    // children render inside the transformed world layer:\n    div { class: \"annotation\", \"world-anchored overlay\" }\n}";
 
 const MIN_SCALE: f64 = 0.25;
 const MAX_SCALE: f64 = 3.0;
@@ -116,7 +116,7 @@ pub fn CanvasPage() -> Element {
                 Text { dimmed: true, size: TextSize::Sm, "Infinite pan/zoom canvas built on the pure viewport, hit, and routing core modules. Drag the empty surface to pan, scroll to zoom around the cursor, and drag the rectangles to move nodes." }
             }
 
-            DemoSection { title: "Live canvas", subtitle: "Pan, wheel-zoom, and drag nodes; wheel zoom clamped to min_scale..=max_scale (0.25..=3.0)",
+            DemoSection { title: "Live canvas", subtitle: "Pan, wheel-zoom, and drag nodes; wheel zoom clamped to min_scale..=max_scale (0.25..=3.0). The annotation chip above node n2 is rendered through the children slot inside the transformed world layer, so it pans and zooms with the nodes.",
                 div { class: "rounded-xl border border-white/[0.08] overflow-hidden", style: "height: 480px;",
                     Canvas {
                         viewport: Some(viewport),
@@ -140,6 +140,14 @@ pub fn CanvasPage() -> Element {
                             nodes.set(list);
                         },
                         minimap: show_minimap().then(|| MinimapConfig::default()),
+                        // children slot: extra content inside the transformed
+                        // world layer (same slot the flow editor uses for its
+                        // svg overlay and port dots).
+                        div {
+                            class: "sd-canvas-annotation",
+                            style: "position: absolute; left: 300px; top: 20px; pointer-events: none; user-select: none; padding: 4px 12px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 9999px; background: rgba(0, 0, 0, 0.6); font-size: 12px; color: #d4d4d8; white-space: nowrap;",
+                            "children slot: world-anchored overlay"
+                        }
                     }
                 }
                 div { class: "mt-4 flex flex-wrap items-center gap-2",
