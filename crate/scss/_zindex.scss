@@ -12,10 +12,10 @@ $z-layers: (
   'sidebar':           25,
   'header':            30,
   'menubar':           40,
-  'marquee':           40,
+  'marquee':           41, // was 40 (tie with menubar): unique + monotonic, declared second
   'loading-overlay':   50,
   'speed-dial':        60,
-  'affix':             60,
+  'affix':             61, // was 60 (tie with speed-dial): unique + monotonic, declared second
   'drawer-back':       65,
   'drawer':            70,
   'modal-back':        75,
@@ -26,11 +26,11 @@ $z-layers: (
   'tooltip':           100,
   'popover-back':      989,
   'popover':           990,
-  'calendar':          990,
+  'calendar':          991, // was 990 (tie with popover): unique + monotonic, declared second
   'dropdown-back':     995,
-  'context-menu-back': 995,
+  'context-menu-back': 996, // was 995 (tie with dropdown-back): unique + monotonic, declared second
   'dropdown':          1000,
-  'context-menu':      1000,
+  'context-menu':      1001, // was 1000 (tie with dropdown): unique + monotonic, declared second
   'command-palette':   1050
 );
 
