@@ -3,6 +3,10 @@
     width: 100%;
     orphans: 1;
     widows: 1;
+    // Base column count published by `MasonryGrid`/`ImageList` via the
+    // `--sd-masonry-cols-*` custom properties (issue #94). Kept out of the
+    // inline style so the breakpoint media queries below can override it.
+    column-count: var(--sd-masonry-cols-base, 3);
 
     &__item {
       border-radius: var(--sd-radius-md);
@@ -52,6 +56,36 @@
       color: var(--sd-text-secondary);
       border-top: var(--sd-border-width) solid var(--sd-border-subtle);
       font-family: var(--sd-font-mono);
+    }
+  }
+
+  // Responsive column counts (issue #94): `ResponsiveCols` publishes its
+  // per-breakpoint values as CSS custom properties on the grid element;
+  // these media queries apply them. Breakpoints match the responsive
+  // utilities in _utilities.scss. When the custom properties are absent
+  // (grid markup without the component), the fallback keeps the base value
+  // and unlayered author CSS still wins over this layer.
+  @media (min-width: 640px) {
+    .sd-masonry {
+      column-count: var(--sd-masonry-cols-sm, var(--sd-masonry-cols-base));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sd-masonry {
+      column-count: var(--sd-masonry-cols-md, var(--sd-masonry-cols-base));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sd-masonry {
+      column-count: var(--sd-masonry-cols-lg, var(--sd-masonry-cols-base));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .sd-masonry {
+      column-count: var(--sd-masonry-cols-xl, var(--sd-masonry-cols-base));
     }
   }
 }
