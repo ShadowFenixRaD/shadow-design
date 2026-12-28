@@ -76,7 +76,8 @@ fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> 
         .into_iter()
         .map(|item| {
             let name = item["name"].as_str().unwrap_or("file").to_string();
-            let size_bytes = item["size"].as_u64().unwrap_or(1024 * 256);
+            // Never invent a size: report 0 when the browser omits it.
+            let size_bytes = item["size"].as_u64().unwrap_or(0);
             let mime_type = item["type"]
                 .as_str()
                 .filter(|s| !s.is_empty())
@@ -228,17 +229,8 @@ pub fn Dropzone(
                                 mime_type: file_data.content_type(),
                             });
                         }
-                        if files.is_empty() {
-                            let val = e.value();
-                            let clean_name = val.rsplit(['/', '\\']).next().unwrap_or("").trim().to_string();
-                            if !clean_name.is_empty() {
-                                files.push(FileMetadata {
-                                    name: clean_name,
-                                    size_bytes: 1024 * 512,
-                                    mime_type: None,
-                                });
-                            }
-                        }
+                        // No synthesized fallback file: never deliver
+                        // fabricated metadata (fake size/mime) to on_drop.
                         if !files.is_empty() {
                             handler.call(files);
                         }
