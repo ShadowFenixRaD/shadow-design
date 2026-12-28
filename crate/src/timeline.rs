@@ -125,6 +125,13 @@ pub fn Timeline(
 }
 
 /// Singolo evento o voce all'interno di una `Timeline`.
+///
+/// # Panics
+/// Panics if used outside a [`Timeline`] ancestor: the item reads its layout
+/// from the `TimelineContext` provided by `Timeline` via `use_context`. This
+/// mirrors the library's panicking-hook convention (cf.
+/// [`crate::notification::use_notification`]); wrap standalone usage in a
+/// [`Timeline`] to avoid the panic.
 #[component]
 pub fn TimelineItem(
     #[props(default)] title: Option<String>,
