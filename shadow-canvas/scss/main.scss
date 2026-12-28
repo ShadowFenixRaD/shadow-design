@@ -6,8 +6,11 @@
 @use "arc";
 @use "call";
 @use "cable";
+@use "edge_label";
 @use "node";
 @use "project_view";
+@use "selection";
+@use "minimap";
 
 @layer sd-components {
   .sd-canvas {

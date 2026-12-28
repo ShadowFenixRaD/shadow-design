@@ -40,6 +40,25 @@
     line-height: 1.6;
   }
 
+  // Node-card kind modifiers (issue #190): a left accent per card family so
+  // function/struct/enum/call cards are visually distinguishable on the
+  // canvas. Colors follow the marker-token convention of this partial.
+  .sd-node--function {
+    border-left: 3px solid var(--sd-node-function, #38bdf8);
+  }
+
+  .sd-node--struct {
+    border-left: 3px solid var(--sd-node-struct, #4ade80);
+  }
+
+  .sd-node--enum {
+    border-left: 3px solid var(--sd-node-enum, #a78bfa);
+  }
+
+  .sd-node--call {
+    border-left: 3px solid var(--sd-node-call, #fbbf24);
+  }
+
   // Written lifetime declarations: accent border, normal text.
   .sd-node--lifetime-explicit {
     border-color: var(--sd-accent-default, #8b5cf6);
