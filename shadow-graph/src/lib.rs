@@ -30,6 +30,7 @@
 
 pub mod canvas_bridge;
 pub mod edge;
+pub mod ifelse;
 pub mod layout;
 pub mod model;
 
@@ -43,6 +44,7 @@ pub use shadow_canvas::routing::Dir;
 pub mod prelude {
     pub use crate::canvas_bridge::{port_dir, port_point, project_card, project_edge, CardModel, RoutedEdge};
     pub use crate::edge::{EdgeStyle, GraphEdge};
+    pub use crate::ifelse::{add_ifelse, set_guard, BranchLabels, BranchPort, IfElseBlock, IfElseOptions};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
