@@ -142,20 +142,14 @@ pub(crate) fn next_active_index(
 pub(crate) fn prev_active_index(
     non_disabled: &[usize],
     current: Option<usize>,
-    item_count: usize,
-    allow_create: bool,
+    _item_count: usize,
+    _allow_create: bool,
 ) -> Option<usize> {
     match current {
         None => non_disabled.last().copied(),
         Some(curr) => {
             let found = non_disabled.iter().rev().copied().find(|&idx| idx < curr);
-            found.or_else(|| {
-                if allow_create {
-                    Some(item_count)
-                } else {
-                    non_disabled.last().copied()
-                }
-            })
+            found.or_else(|| non_disabled.last().copied())
         }
     }
 }
