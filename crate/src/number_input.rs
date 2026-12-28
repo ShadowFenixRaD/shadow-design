@@ -138,6 +138,9 @@ pub fn NumberInput(
     let can_increment = can_step_increment(disabled, current_val, step, max);
     let can_decrement = can_step_decrement(disabled, current_val, step, min);
 
+    let mut is_focused = use_signal(|| false);
+    let mut raw_text = use_signal(|| display_str.clone());
+
     let do_update = move |new_val: f64| {
         let clamped = format_and_clamp_number(new_val, min, max, precision);
         let mut value = value;
@@ -147,16 +150,38 @@ pub fn NumberInput(
         }
     };
 
+    // Commit the raw field text with clamping (used on blur and Enter).
+    let commit_raw_text = move || {
+        let text = raw_text();
+        if let Ok(parsed) = text.trim().parse::<f64>() {
+            do_update(parsed);
+        } else if text.trim().is_empty() {
+            let fallback = min.unwrap_or(0.0);
+            do_update(fallback);
+        }
+    };
+
+    // Base for stepper actions: while focused, prefer the in-progress raw
+    // text so steppers keep working on top of freshly typed digits without
+    // waiting for a blur/commit.
+    let stepper_base = move || -> f64 {
+        if is_focused() {
+            raw_text().trim().parse::<f64>().unwrap_or(*value.read())
+        } else {
+            *value.read()
+        }
+    };
+
     let do_increment = move || {
         if can_increment {
-            let current = *value.read();
+            let current = stepper_base();
             do_update(current + step);
         }
     };
 
     let do_decrement = move || {
         if can_decrement {
-            let current = *value.read();
+            let current = stepper_base();
             do_update(current - step);
         }
     };
@@ -167,9 +192,6 @@ pub fn NumberInput(
         build_number_input_container_classes(size, is_err, glow, disabled, &class);
     let up_disabled_class = if !can_increment { "sd-number-input__stepper--disabled" } else { "" };
     let down_disabled_class = if !can_decrement { "sd-number-input__stepper--disabled" } else { "" };
-
-    let mut is_focused = use_signal(|| false);
-    let mut raw_text = use_signal(|| display_str.clone());
 
     rsx! {
         div {
@@ -208,24 +230,14 @@ pub fn NumberInput(
                     },
                     onblur: move |_| {
                         is_focused.set(false);
-                        let text = raw_text();
-                        if let Ok(parsed) = text.trim().parse::<f64>() {
-                            do_update(parsed);
-                        } else if text.trim().is_empty() {
-                            let fallback = min.unwrap_or(0.0);
-                            do_update(fallback);
-                        }
+                        commit_raw_text();
                     },
                     oninput: move |e| {
-                        let text = e.value();
-                        raw_text.set(text.clone());
-                        if let Ok(parsed) = text.trim().parse::<f64>() {
-                            let clamped = format_and_clamp_number(parsed, min, max, precision);
-                            *value.write() = clamped;
-                            if let Some(handler) = on_change.as_ref() {
-                                handler.call(clamped);
-                            }
-                        }
+                        // Track the raw text only; clamping and committing happen
+                        // on blur/stepper/Enter so typing an intermediate value
+                        // like "12" with max=10 is not blocked mid-keystroke
+                        // (issue #90).
+                        raw_text.set(e.value());
                     },
                     onkeydown: move |e| {
                         match e.key() {
@@ -248,6 +260,9 @@ pub fn NumberInput(
                                     e.prevent_default();
                                     do_update(m);
                                 }
+                            }
+                            Key::Enter => {
+                                commit_raw_text();
                             }
                             _ => {}
                         }
