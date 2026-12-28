@@ -6,9 +6,9 @@ pub mod shadow;
 pub mod tokens;
 
 pub use dynamic::{
-    apply_accent_color, apply_dynamic_overrides, is_valid_token_name, is_valid_token_value,
-    set_color_scheme, set_glow_level, set_radius_preset, set_surface_scale, DynamicTheme,
-    DynamicThemeBuilder,
+    apply_accent_color, apply_dynamic_overrides, is_emit_safe_token_value, is_valid_token_name,
+    is_valid_token_value, set_color_scheme, set_glow_level, set_radius_preset, set_surface_scale,
+    DynamicTheme, DynamicThemeBuilder,
 };
 pub use provider::{use_theme, ThemeManager, ThemeProvider, ThemeState};
 pub use shadow::ThemeKind;
