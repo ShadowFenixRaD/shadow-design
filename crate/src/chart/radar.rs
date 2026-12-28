@@ -63,14 +63,18 @@ pub fn RadarChart(
 
     let active_series = filter_active_series(&series, &hidden_series());
 
-    let mut max_val = 1.0f64;
+    let mut max_val: Option<f64> = None;
     for pt in &data {
         for (_, s) in &active_series {
             if let Some(&v) = pt.values.get(&s.name) {
-                max_val = max_val.max(v);
+                max_val = Some(match max_val {
+                    Some(cur) => cur.max(v),
+                    None => v,
+                });
             }
         }
     }
+    let max_val = max_val.filter(|&v| v > 0.0).unwrap_or(1.0);
 
     let angle_step = (2.0 * PI) / num_axes as f64;
 
@@ -120,7 +124,7 @@ pub fn RadarChart(
 
             for (i, pt) in data.iter().enumerate() {
                 let val = pt.values.get(&s.name).copied().unwrap_or(0.0);
-                let r = (val / max_val) * max_radius;
+                let r = (val.max(0.0) / max_val) * max_radius;
                 let angle = -PI / 2.0 + i as f64 * angle_step;
                 let px = center_x + r * angle.cos();
                 let py = center_y + r * angle.sin();
