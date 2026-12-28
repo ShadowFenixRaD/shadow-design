@@ -96,7 +96,7 @@ rsx! {
                 z_index: 70,
                 Button {
                     variant: ButtonVariant::Secondary,
-                    "Affix ancorato: {selected_pos:?}"
+                    "Affix ancorato: {selected_pos():?}"
                 }
             }
 
