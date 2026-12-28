@@ -59,6 +59,88 @@
     border-left: 3px solid var(--sd-node-call, #fbbf24);
   }
 
+  // Closure block (issue #138): left accent like the other card families.
+  .sd-node--closure {
+    border-left: 3px solid var(--sd-node-closure, #fb7185);
+  }
+
+  // Compiler-inferred closure kind chips (Fn / FnMut / FnOnce).
+  .sd-node--kind-fn,
+  .sd-node--kind-fnmut,
+  .sd-node--kind-fonce {
+    border-color: var(--sd-node-closure, #fb7185);
+    color: var(--sd-text-primary, #fafafa);
+    font-family: var(--sd-font-mono, ui-monospace, monospace);
+  }
+
+  // Written `move` keyword: accent chip (captures by value, solid arcs).
+  .sd-node--move-written {
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  // Inferred move state: muted, dashed chip (nothing was written; capture
+  // arcs render dashed like the NLL cables).
+  .sd-node--move-inferred {
+    border-style: dashed;
+    border-color: var(--sd-border-default, #3f3f46);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  // Capture list: entries are annotations from the compiler analysis,
+  // never source patches. The edition rule class marks the granularity the
+  // analysis reported (2021 disjoint fields vs 2015/2018 whole variable).
+  .sd-node__captures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    border-top: 1px dashed var(--sd-border-default, #3f3f46);
+    padding-top: 4px;
+  }
+
+  .sd-node__captures-label {
+    font-size: var(--sd-font-size-xs, 11px);
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-node--captures-disjoint .sd-node__captures-label::after {
+    content: " (2021 disjoint)";
+  }
+
+  .sd-node--captures-whole .sd-node__captures-label::after {
+    content: " (whole-variable)";
+  }
+
+  .sd-node__capture {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    padding: 0 6px;
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+  }
+
+  // Inferred captures (move absent): dashed border mirroring the dashed
+  // capture arcs, like the NLL cables.
+  .sd-node__capture--inferred {
+    border-style: dashed;
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  // `move` written: captures by value, solid border mirroring solid arcs.
+  .sd-node__capture--by-value {
+    border-style: solid;
+    border-color: var(--sd-node-closure, #fb7185);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  .sd-node__capture-ty {
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
   // Written lifetime declarations: accent border, normal text.
   .sd-node--lifetime-explicit {
     border-color: var(--sd-accent-default, #8b5cf6);

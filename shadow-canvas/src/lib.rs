@@ -5,8 +5,10 @@
 //! a pan/zoom `Canvas`, `Port` endpoints (literal/connection duality),
 //! styled `ArcView` connectors, `CableView` time-region cables with
 //! conflict detection, reusable `EdgeLabelView` labels that ride arc or
-//! cable paths (issue #206), and Unfold node cards (function, struct, enum,
-//! impl, call) with lifetime chips.
+//! cable paths (issue #206), Unfold node cards (function, struct, enum,
+//! impl, call) with lifetime chips, and the Unfold closure block
+//! (param/return ports, capture arcs, move indicator, kind chip —
+//! issue #138).
 //!
 //! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`selection`],
 //! [`a11y`], [`minimap`]) and
@@ -31,6 +33,7 @@ pub mod a11y;
 pub mod arc;
 pub mod call;
 pub mod cable;
+pub mod closure;
 pub mod canvas;
 pub mod edge_label;
 pub mod enum_card;
@@ -51,6 +54,10 @@ pub mod prelude {
     };
     pub use crate::cable::{
         find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
+    };
+    pub use crate::closure::{
+        Capture, CaptureRules, ClosureCard, ClosureCardView, ClosureKind, KindChip, MoveIndicator,
+        MoveState,
     };
     pub use crate::call::{
         call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
