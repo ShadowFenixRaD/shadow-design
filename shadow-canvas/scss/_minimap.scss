@@ -1,0 +1,53 @@
+// Minimap overview inset styles (issue #202). BEM sd-canvas__minimap*.
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  .sd-canvas__minimap {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-border-default, #27272a);
+    border-radius: var(--sd-radius-md, 8px);
+    background-color: var(--sd-surface-primary, #101012);
+    overflow: hidden;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .sd-canvas__minimap--bottom-right {
+    right: var(--sd-spacing-md, 12px);
+    bottom: var(--sd-spacing-md, 12px);
+  }
+
+  .sd-canvas__minimap--bottom-left {
+    left: var(--sd-spacing-md, 12px);
+    bottom: var(--sd-spacing-md, 12px);
+  }
+
+  .sd-canvas__minimap--top-right {
+    right: var(--sd-spacing-md, 12px);
+    top: var(--sd-spacing-md, 12px);
+  }
+
+  .sd-canvas__minimap--top-left {
+    left: var(--sd-spacing-md, 12px);
+    top: var(--sd-spacing-md, 12px);
+  }
+
+  // Projected node bounding boxes; never hit-tested so clicks always land
+  // on the inset surface itself.
+  .sd-canvas__minimap-node {
+    position: absolute;
+    box-sizing: border-box;
+    background-color: var(--sd-surface-tertiary, #27272a);
+    pointer-events: none;
+  }
+
+  // Projected current-viewport rectangle.
+  .sd-canvas__minimap-viewport {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-accent-default, #8b5cf6);
+    pointer-events: none;
+  }
+}
