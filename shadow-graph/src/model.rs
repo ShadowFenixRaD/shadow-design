@@ -10,6 +10,7 @@
 
 use crate::constraint::{validate_connection, ConnectionError, ConnectionPolicy};
 use crate::edge::{EdgeStyle, GraphEdge};
+use crate::panic_marker::PanicState;
 use shadow_canvas::port::{PortKind, PortSide};
 
 /// Stable identifier of a [`GraphNode`]. Allocated monotonically.
@@ -143,6 +144,10 @@ pub struct GraphNode {
     pub size: (f64, f64),
     /// Ports of this node in ascending id order.
     pub ports: Vec<GraphPort>,
+    /// Optional panic marker badge state (issue #198); the default
+    /// [`PanicState::Off`] renders no badge and keeps prior behavior.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub panic: PanicState,
 }
 
 /// The graph container: nodes with ports, plus port-referencing edges.
@@ -180,6 +185,7 @@ impl Graph {
             position: (0.0, 0.0),
             size: DEFAULT_SIZE,
             ports: Vec::new(),
+            panic: PanicState::default(),
         });
         id
     }

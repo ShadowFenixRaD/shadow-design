@@ -36,6 +36,7 @@ pub mod layout;
 pub mod let_node;
 pub mod loop_widget;
 pub mod model;
+pub mod panic_marker;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
@@ -60,6 +61,7 @@ pub mod prelude {
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
+    pub use crate::panic_marker::{project_card_widget, PanicMarker, PanicState, ProjectedCard};
     pub use crate::{ArcStyle, PortKind, PortSide, Rect};
 }
 
