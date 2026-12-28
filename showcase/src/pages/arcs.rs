@@ -3,6 +3,7 @@
 
 use dioxus::prelude::*;
 use shadow_canvas::arc::{arc_path, merge_marker_position, Arc, ArcStyle, ArcView};
+use shadow_canvas::edge_label::EdgeLabelView;
 use shadow_canvas::hit::Rect;
 use shadow_canvas::routing::{route, Dir};
 use shadow_design::prelude::*;
@@ -58,6 +59,12 @@ pub fn ArcsPage() -> Element {
             description: "Merge indicator only for Fallback arcs: midpoint along the path, on the cable (#185)",
         },
         PropRow {
+            name: "EdgeLabelView",
+            r#type: "component",
+            default: "no content",
+            description: "Reusable edge label (#206): text on the path at an optional fraction with lift, optional background chip; all props optional, position derived from current points so labels survive rerouting",
+        },
+        PropRow {
             name: "route()",
             r#type: "fn((f64, f64), Dir, (f64, f64), Dir, &[Rect]) -> Vec<(f64, f64)>",
             default: "-",
@@ -98,7 +105,17 @@ pub fn ArcsPage() -> Element {
                     for (style, description) in styles {
                         div { key: "{style:?}",
                             div { class: "text-xs text-zinc-400 mb-1", "{description}" }
-                            div { class: "w-full rounded-lg border border-white/[0.08] bg-black/40", style: "height: 160px;",
+                            div { class: "w-full rounded-lg border border-white/[0.08] bg-black/40", style: "height: 160px; position: relative;",
+                                // Minimal EdgeLabelView demo (issue #206): the
+                                // label rides the shared routed polyline and
+                                // follows it when the obstacle toggle reroutes.
+                                if style == ArcStyle::Value {
+                                    EdgeLabelView {
+                                        content: Some("flow".to_string()),
+                                        points: points.clone(),
+                                        chip: true,
+                                    }
+                                }
                                 ArcView {
                                     arc: Arc {
                                         id: format!("arc-{:?}", style).to_lowercase(),
