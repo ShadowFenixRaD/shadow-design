@@ -167,6 +167,40 @@ $typography-scale: (
     --sd-focus-ring-width: 2px;
     --sd-focus-ring-offset: 2px;
     --sd-glow-strength: 0.5;
+
+    // --- Canvas & Graph Tokens (issue #207) ---
+    // Owned by the design system; shadow-canvas/shadow-graph styles consume
+    // them via var() with the values below as defaults. The dark defaults
+    // are byte-identical to the previous per-file fallbacks, so zero-config
+    // rendering is unchanged; themes and DynamicTheme consumers can now
+    // retint the canvas by overriding these tokens only.
+    --sd-canvas-grid: transparent;
+    --sd-canvas-marquee-fill: rgba(59, 130, 246, 0.12);
+    --sd-arc-value: #60a5fa;
+    --sd-arc-error: #f87171;
+    --sd-arc-fallback: #fbbf24;
+    --sd-arc-relief: #9ca3af;
+    --sd-arc-width: 2px;
+    --sd-cable-mutable: #f97316;
+    --sd-cable-shared: #38bdf8;
+    --sd-edge-label-chip: #18181b;
+    --sd-edge-label-chip-border: #3f3f46;
+    --sd-node-function: #38bdf8;
+    --sd-node-struct: #4ade80;
+    --sd-node-enum: #a78bfa;
+    --sd-node-call: #fbbf24;
+    --sd-port-literal: #38bdf8;
+    --sd-port-connection: #4ade80;
+    --sd-danger: #ef4444;
+    --sd-error-default: #f87171;
+    --sd-warning-default: #fbbf24;
+    --sd-border-focus: #3b82f6;
+    --sd-font-size-xs: 11px;
+    --sd-font-size-sm: 13px;
+    --sd-font-size-md: 14px;
+    --sd-spacing-xs: 4px;
+    --sd-spacing-sm: 8px;
+    --sd-spacing-md: 12px;
   }
 
   // --- Light Mode Semantic Overrides ---
@@ -287,5 +321,14 @@ $typography-scale: (
     .border-white\/\[0\.14\] {
       border-color: var(--sd-border-subtle);
     }
+
+    // --- Canvas & Graph Tokens (Light, issue #207) ---
+    // Surface-bound canvas tokens follow the light scheme; graph semantics
+    // (arc/cable/port hues) stay constant so edge meaning never flips with
+    // the scheme.
+    --sd-edge-label-chip: #f4f4f6;
+    --sd-edge-label-chip-border: #d4d4d8;
+    --sd-canvas-marquee-fill: rgba(37, 99, 235, 0.10);
+    --sd-border-focus: #2563eb;
   }
 }
