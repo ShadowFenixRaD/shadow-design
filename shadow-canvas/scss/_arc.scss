@@ -49,5 +49,8 @@
   .sd-arc__label {
     font-size: var(--sd-font-size-sm, 12px);
     fill: var(--sd-text-secondary, #a1a1aa);
+    // Center the label on its x position so it sits above the path midpoint
+    // regardless of text length (issue #184).
+    text-anchor: middle;
   }
 }
