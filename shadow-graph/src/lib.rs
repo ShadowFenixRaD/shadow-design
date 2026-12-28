@@ -31,6 +31,7 @@
 pub mod canvas_bridge;
 pub mod constraint;
 pub mod edge;
+pub mod fnexit;
 pub mod layout;
 pub mod let_node;
 pub mod loop_widget;
@@ -52,6 +53,7 @@ pub mod prelude {
         PrimitiveFamily, TypeCompatFn,
     };
     pub use crate::edge::{EdgeStyle, GraphEdge};
+    pub use crate::fnexit::{can_target_marker, exit_marker_anchor, marker_edges, project_edge_to_marker, project_exit_marker, ExitMarker, EXIT_MARKER_CLASS};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
     pub use crate::let_node::{add_let_node, can_toggle_written_as, connect_binding, is_let_shape, toggle_written_as, written_as, LetNode, LetNodeOptions, DEFAULT_TITLE, DEFAULT_VALUE_LABEL};
     pub use crate::loop_widget::{add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort, LoopState, StateChannel};
