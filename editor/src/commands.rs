@@ -22,9 +22,15 @@
 //!
 //! # Documented deviations from ProseMirror commands
 //!
-//! - Collapsed selections on mark commands are a no-op (`None`): PM stores
-//!   marks for the *next typed character* (`storedMarks`); that arrives with
-//!   input rules (#171), not here.
+//! - Collapsed selections on mark commands update the *storedMarks* instead
+//!   of being a no-op (issue #210, PM semantics): the toggle returns one
+//!   step-less transaction whose [`Transaction::stored_marks`] is the new
+//!   pending set; the typing path consumes it through
+//!   [`insert_text_with_stored_marks`]. Deviation from PM: PM also seeds the
+//!   pending base from the marks surrounding the caret (`$from.marks()`);
+//!   this doc model has no position-mark query, and the issue defines
+//!   storedMarks as the last *explicitly toggled* marks, so the base here is
+//!   only the previously stored set (`CommandArgs::stored_marks`).
 //! - `InsertTable` inserts the table *before* the caret block (or replaces
 //!   an empty caret paragraph); PM splits the paragraph around the table —
 //!   paragraph splitting across a table needs the #169/#171 cell work.
@@ -66,6 +72,11 @@ pub struct CommandArgs {
     pub table_rows: usize,
     /// Table column count for [`RichTextCommand::InsertTable`] (min 1).
     pub table_cols: usize,
+    /// The pending storedMarks handed to the command (issue #210): the mark
+    /// set a previous collapsed toggle left pending for the next typed
+    /// character. The command layer never invents pending marks itself —
+    /// `None` (the default) reproduces the zero-config behavior.
+    pub stored_marks: Option<Marks>,
 }
 
 impl Default for CommandArgs {
@@ -77,25 +88,28 @@ impl Default for CommandArgs {
             lang: None,
             table_rows: 2,
             table_cols: 2,
+            stored_marks: None,
         }
     }
 }
 
 impl RichTextCommand {
     /// The transaction this command applies to `doc` over `range`, or
-    /// `None` when the command does not apply (collapsed selection on a
-    /// mark command, no addressable block, missing required args).
+    /// `None` when the command does not apply (no addressable block,
+    /// missing required args). Collapsed selections on mark commands
+    /// produce a step-less transaction carrying the new pending storedMarks
+    /// (issue #210), never `None`.
     ///
     /// The issue #168 contract: one mode-agnostic implementation per
     /// command; the UI layer only maps its state to `(&Doc, Range, args)`.
     #[must_use]
     pub fn transaction(&self, doc: &Doc, range: &Range, args: &CommandArgs) -> Option<Transaction> {
         match self {
-            Self::Bold => toggle_mark(doc, range, Marks::BOLD),
-            Self::Italic => toggle_mark(doc, range, Marks::ITALIC),
-            Self::Underline => toggle_mark(doc, range, Marks::UNDERLINE),
-            Self::Strikethrough => toggle_mark(doc, range, Marks::STRIKE),
-            Self::Highlight => toggle_mark(doc, range, Marks::HIGHLIGHT),
+            Self::Bold => toggle_mark(doc, range, Marks::BOLD, args),
+            Self::Italic => toggle_mark(doc, range, Marks::ITALIC, args),
+            Self::Underline => toggle_mark(doc, range, Marks::UNDERLINE, args),
+            Self::Strikethrough => toggle_mark(doc, range, Marks::STRIKE, args),
+            Self::Highlight => toggle_mark(doc, range, Marks::HIGHLIGHT, args),
             Self::ClearFormat => clear_format(doc, range),
             Self::Heading(level) => set_block_kind_toggled(doc, range, BlockKind::Heading(*level)),
             Self::Blockquote => set_block_kind_toggled(doc, range, BlockKind::Quote),
@@ -128,11 +142,20 @@ impl RichTextCommand {
 /// under inversion (issue #168 review E1). One [`Step::SetMark`] per covered
 /// top-level block; mark changes are pointwise (empty
 /// [`crate::stepmap::StepMap`]), so positions survive.
-fn toggle_mark(doc: &Doc, range: &Range, mark: Marks) -> Option<Transaction> {
+fn toggle_mark(doc: &Doc, range: &Range, mark: Marks, args: &CommandArgs) -> Option<Transaction> {
     if range.is_collapsed() {
-        // storedMarks (marks for the next typed character) arrive with
-        // input rules (#171); collapsed toggles are a documented no-op.
-        return None;
+        // Issue #210 (PM `toggleMark` on an empty selection): instead of a
+        // no-op the toggle updates the *storedMarks* — the mark set the next
+        // typed character carries. The base is the currently pending set
+        // (`args.stored_marks`, itself produced by an earlier collapsed
+        // toggle); toggling the last pending mark off clears the pending
+        // state. One transaction, no steps: the storedMarks mutation is the
+        // whole edit (undo semantics documented on `Transaction` and in
+        // `history`).
+        let next = args.stored_marks.unwrap_or(Marks::NONE).toggle(mark);
+        let mut tx = Transaction::new(doc, *range);
+        tx.set_stored_marks(if next.is_empty() { None } else { Some(next) });
+        return Some(tx);
     }
     let covered = covered_blocks(doc, range)?;
     let add = !covered
@@ -457,20 +480,42 @@ fn insert_image(doc: &Doc, range: &Range, args: &CommandArgs) -> Option<Transact
 
 /// Insert `text` over the range (replacing it when not collapsed), caret
 /// after the inserted text. The typing primitive every key handler routes
-/// through.
+/// through. Pending storedMarks are `None` here; the marks-carrying variant
+/// is [`insert_text_with_stored_marks`] (issue #210).
 #[must_use]
 pub fn insert_text(doc: &Doc, range: &Range, text: &str) -> Option<Transaction> {
+    insert_text_with_stored_marks(doc, range, text, None)
+}
+
+/// [`insert_text`] with pending storedMarks (issue #210): the inserted run
+/// carries the pending marks and they are consumed — the returned
+/// transaction ends with [`stored_marks`](Transaction::stored_marks) `None`
+/// (a committed step clears pending marks, and consumption is the point).
+/// Passing `None` reproduces [`insert_text`] exactly.
+#[must_use]
+pub fn insert_text_with_stored_marks(
+    doc: &Doc,
+    range: &Range,
+    text: &str,
+    stored_marks: Option<Marks>,
+) -> Option<Transaction> {
     let index = block_at(doc, range.start())?;
     let block_start = block_flat_start(doc, index);
     let block_len = doc.blocks()[index].to_text().len();
     let start = range.start().saturating_sub(block_start);
     let end = range.end().min(block_start + block_len) - block_start;
+    let marks = stored_marks.unwrap_or(Marks::NONE);
+    let inserted = if marks.is_empty() {
+        Inline::text(text)
+    } else {
+        Inline::marked(text, marks)
+    };
     let mut tx = Transaction::new(doc, *range);
     tx.step(&Step::Replace {
         index,
         start,
         end,
-        inlines: vec![Inline::text(text)],
+        inlines: vec![inserted],
     })
     .ok()?;
     // Caret right after the inserted text.
@@ -846,11 +891,114 @@ mod tests {
     }
 
     #[test]
-    fn collapsed_mark_command_is_a_documented_no_op() {
+    fn collapsed_mark_toggle_sets_stored_marks_and_typing_consumes_them() {
+        // Issue #210 acceptance: toggle bold on an empty caret, type text
+        // -> the text is bold. The collapsed toggle is one step-less
+        // transaction carrying the pending marks; the typing path consumes
+        // them and ends with none pending.
         let doc = plain("hello");
-        assert!(RichTextCommand::Italic
-            .transaction(&doc, &Range::collapsed(2), &CommandArgs::default())
-            .is_none());
+        let caret = Range::collapsed(0);
+        let tx = RichTextCommand::Bold
+            .transaction(&doc, &caret, &CommandArgs::default())
+            .expect("collapsed bold toggle");
+        assert!(tx.is_empty(), "the storedMarks toggle carries no steps");
+        assert_eq!(tx.doc(), &doc, "the toggle does not edit the doc");
+        assert_eq!(tx.stored_marks(), Some(Marks::BOLD));
+        let typed = insert_text_with_stored_marks(tx.doc(), &caret, "ab", tx.stored_marks())
+            .expect("insert with stored marks");
+        assert_eq!(typed.doc().text(), "abhello");
+        assert_eq!(
+            typed.doc().blocks()[0].inline_content().unwrap(),
+            vec![Inline::marked("ab", Marks::BOLD), Inline::text("hello")]
+        );
+        assert_eq!(
+            typed.stored_marks(),
+            None,
+            "typing consumes the pending marks"
+        );
+        // insert_text (no stored marks) is the untouched zero-config path.
+        let plain_typed = insert_text(&doc, &caret, "ab").expect("insert");
+        assert_eq!(
+            plain_typed.doc().blocks()[0].inline_content().unwrap(),
+            vec![Inline::text("abhello")],
+            "plain insertion coalesces into one unmarked run (zero-config unchanged)"
+        );
+    }
+
+    #[test]
+    fn repeated_collapsed_toggles_accumulate_and_clear_pending_marks() {
+        // storedMarks keep the last explicitly toggled marks for the next
+        // typed character (issue #210): bold + italic accumulate, toggling
+        // the last mark off clears the pending state.
+        let doc = plain("x");
+        let caret = Range::collapsed(0);
+        let bold = RichTextCommand::Bold
+            .transaction(&doc, &caret, &CommandArgs::default())
+            .expect("bold");
+        assert_eq!(bold.stored_marks(), Some(Marks::BOLD));
+        let args = CommandArgs {
+            stored_marks: bold.stored_marks(),
+            ..CommandArgs::default()
+        };
+        let italic = RichTextCommand::Italic
+            .transaction(&doc, &caret, &args)
+            .expect("italic");
+        assert_eq!(
+            italic.stored_marks(),
+            Some(Marks::BOLD.insert(Marks::ITALIC))
+        );
+        let args = CommandArgs {
+            stored_marks: italic.stored_marks(),
+            ..CommandArgs::default()
+        };
+        let bold_off = RichTextCommand::Bold
+            .transaction(&doc, &caret, &args)
+            .expect("bold off");
+        assert_eq!(bold_off.stored_marks(), Some(Marks::ITALIC));
+        let args = CommandArgs {
+            stored_marks: bold_off.stored_marks(),
+            ..CommandArgs::default()
+        };
+        let italic_off = RichTextCommand::Italic
+            .transaction(&doc, &caret, &args)
+            .expect("italic off");
+        assert_eq!(
+            italic_off.stored_marks(),
+            None,
+            "toggling the last pending mark off clears the state"
+        );
+    }
+
+    #[test]
+    fn selection_change_clears_pending_marks_before_typing() {
+        // Issue #210: moving the caret clears the pending state, so typing
+        // afterwards is unmarked. The clear hook is the transaction's
+        // selection-change path; the pending state simply does not survive
+        // a caret move into the typing transaction.
+        let doc = plain("hello");
+        let caret = Range::collapsed(0);
+        let tx = RichTextCommand::Bold
+            .transaction(&doc, &caret, &CommandArgs::default())
+            .expect("toggle");
+        // A caret move produces a selection-only transaction with no
+        // pending marks (set_selection clears them, issue #210).
+        let mut moved = Transaction::new(&doc, caret);
+        moved.set_stored_marks(tx.stored_marks());
+        moved.set_selection(Range::collapsed(3));
+        assert_eq!(moved.stored_marks(), None);
+        // Typing with no pending marks is plain.
+        let typed = insert_text_with_stored_marks(
+            moved.doc(),
+            &moved.selection(),
+            "z",
+            moved.stored_marks(),
+        )
+        .expect("insert");
+        assert_eq!(
+            typed.doc().blocks()[0].inline_content().unwrap(),
+            vec![Inline::text("helzlo")],
+            "adjacent plain runs coalesce (documented normalization)"
+        );
     }
 
     #[test]

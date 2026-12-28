@@ -80,8 +80,21 @@
 //!   category rule above: within the delay window, same-category edits
 //!   merge even when spatially apart, and PM would not; block ops never
 //!   merge even when adjacent.
+//!
+//! # storedMarks handling (issue #210)
+//!
+//! A collapsed mark toggle is a step-less transaction carrying the pending
+//! marks ([`Transaction::stored_marks`]); `record` accepts such
+//! transactions as [`HistoryCategory::Mark`] items so every toggle is one
+//! undoable transaction. The storedMarks lifecycle across undo/redo is the
+//! documented PM-consistent choice: storedMarks are ephemeral *input* state
+//! (pending marks for the next typed character), so **undo clears them**
+//! rather than resurrecting them — the restored selection consumes pending
+//! marks, exactly like a caret move — while **redo restores the undone
+//! item's pending set**. Both outcomes are reported to the caller through
+//! [`HistoryOp::stored_marks`].
 
-use crate::doc::Doc;
+use crate::doc::{Doc, Marks};
 use crate::transform::{Range, Step, StepError, Transaction};
 use std::fmt;
 
@@ -164,6 +177,11 @@ pub struct HistoryOp {
     /// The selection restored by the operation (mapped through the applied
     /// transaction's composed StepMaps).
     pub selection: Range,
+    /// The pending storedMarks after the operation (issue #210): `undo`
+    /// clears pending marks (the restored selection consumes them — see the
+    /// module docs), `redo` restores the undone item's pending set. Any
+    /// operation carrying steps yields `None`.
+    pub stored_marks: Option<Marks>,
 }
 
 /// One history entry: a forward transaction, its inverted counterpart and
@@ -386,8 +404,17 @@ impl History {
     ///   built and verified by application up front.
     /// - The redo stack is always cleared (a new edit after an undo drops
     ///   the undone branch — no PM-style branching).
+    /// - A step-less transaction carrying pending storedMarks (issue #210,
+    ///   the collapsed mark toggle) is recorded as a [`HistoryCategory::
+    ///   Mark`] item: every toggle is one undoable transaction. Undo of
+    ///   such an item clears pending marks, redo restores them (module
+    ///   docs, storedMarks handling); both surface in
+    ///   [`HistoryOp::stored_marks`].
     pub fn record(&self, tx: Transaction, time: u64) -> Result<History, HistoryError> {
-        if tx.is_empty() {
+        // Issue #210: a storedMarks-only collapsed toggle carries no steps
+        // but is a real (undoable) edit of the pending-mark state; only
+        // truly empty transactions (selection-only moves) stay ignored.
+        if tx.is_empty() && tx.stored_marks().is_none() {
             return Ok(self.clone());
         }
         if let Some(current) = self.current_doc() {
@@ -395,7 +422,14 @@ impl History {
                 return Err(HistoryError::DocumentMismatch);
             }
         }
-        let category = HistoryCategory::of(tx.steps());
+        let category = if tx.steps().is_empty() {
+            // A step-less transaction reaching this point can only carry
+            // pending marks: it is a mark event (PM groups stored-mark
+            // toggles with other mark events).
+            HistoryCategory::Mark
+        } else {
+            HistoryCategory::of(tx.steps())
+        };
         let mut next = self.clone();
         next.redo.clear();
         let merges = next
@@ -435,6 +469,9 @@ impl History {
             history: next,
             doc: outcome.doc().clone(),
             selection: outcome.selection(),
+            // Issue #210: undo clears pending marks — the restored
+            // selection consumes them (module docs, storedMarks handling).
+            stored_marks: None,
         })
     }
 
@@ -455,11 +492,16 @@ impl History {
             .selection_before
             .clamp(item.forward.before().text().len());
         let outcome = Transaction::apply_all(doc, selection, item.forward.steps())?;
+        // Issue #210: redo restores the undone item's pending marks (the
+        // forward transaction's storedMarks; `None` for any step-carrying
+        // edit). Read before `item` moves into the undo stack.
+        let stored_marks = item.forward.stored_marks();
         next.undo.push(item);
         Ok(HistoryOp {
             history: next,
             doc: outcome.doc().clone(),
             selection: outcome.selection(),
+            stored_marks,
         })
     }
 }
@@ -500,6 +542,11 @@ fn merge_items(top: &HistoryItem, tx: Transaction, time: u64) -> Result<HistoryI
     let mut forward = Transaction::new(top.forward.before(), top.selection_before());
     forward.steps_batch(top.forward.steps())?;
     forward.steps_batch(tx.steps())?;
+    // Issue #210: the merged entry's pending marks are the newest item's
+    // (a step-carrying newer edit consumes them to `None`; two storedMarks
+    // toggles keep the newer, accumulated set — `set_stored_marks` is the
+    // transaction's final word, see its docs).
+    forward.set_stored_marks(tx.stored_marks());
     // Inverted side: newest edits invert first, then the older item's.
     let mut inverted_steps = tx.invert()?;
     inverted_steps.extend(top.inverted.steps().iter().cloned());
@@ -1332,5 +1379,112 @@ mod tests {
         assert_eq!(u2.doc, doc, "nested link marks restore exactly");
         // Sanity: the marked state really differs from the original.
         assert_ne!(d1, doc);
+    }
+
+    // ------------------------------------------------------------------
+    // storedMarks toggles (issue #210): step-less mark events.
+    // ------------------------------------------------------------------
+
+    /// A collapsed mark toggle as the command layer produces it: no steps,
+    /// the pending marks on the transaction.
+    fn stored_toggle(doc: &Doc, marks: Marks) -> Transaction {
+        let mut tx = Transaction::new(doc, Range::collapsed(0));
+        tx.set_stored_marks(Some(marks));
+        tx
+    }
+
+    #[test]
+    fn collapsed_toggle_is_one_undoable_transaction() {
+        // Issue #210 scope 3: each toggle is ONE undoable transaction; undo
+        // of a storedMarks-only toggle restores the doc unchanged and
+        // clears the pending marks (documented PM-consistent choice), redo
+        // restores the toggled marks.
+        let doc = doc_with("hello");
+        let toggle = stored_toggle(&doc, Marks::BOLD);
+        let history = History::with_default_config()
+            .record(toggle, 1_000)
+            .expect("record");
+        assert_eq!(
+            history.undo_len(),
+            1,
+            "a storedMarks-only toggle is recordable"
+        );
+        let op = history.undo(&doc).expect("undo");
+        assert_eq!(op.doc, doc, "undo restores the untouched doc");
+        assert_eq!(op.stored_marks, None, "undo clears pending marks");
+        let op = op.history.redo(&doc).expect("redo");
+        assert_eq!(op.doc, doc);
+        assert_eq!(
+            op.stored_marks,
+            Some(Marks::BOLD),
+            "redo restores the toggled pending marks"
+        );
+    }
+
+    #[test]
+    fn stored_marks_toggles_merge_within_the_group_delay() {
+        // Two collapsed toggles are Mark-category events: they merge into
+        // one entry, and the merged entry's redo restores the newest
+        // (accumulated) pending set.
+        let doc = doc_with("hello");
+        let history = History::with_default_config()
+            .record(stored_toggle(&doc, Marks::BOLD), 1_000)
+            .expect("record bold")
+            .record(
+                stored_toggle(&doc, Marks::BOLD.insert(Marks::ITALIC)),
+                1_100,
+            )
+            .expect("record italic");
+        assert_eq!(
+            history.undo_len(),
+            1,
+            "Mark events merge within the group delay"
+        );
+        let op = history.undo(&doc).expect("undo");
+        assert_eq!(op.doc, doc);
+        assert_eq!(op.stored_marks, None);
+        let op = op.history.redo(&doc).expect("redo");
+        assert_eq!(
+            op.stored_marks,
+            Some(Marks::BOLD.insert(Marks::ITALIC)),
+            "merged redo restores the newest pending set"
+        );
+    }
+
+    #[test]
+    fn stepless_toggle_does_not_break_the_zero_config_stack() {
+        // Library neutrality: a toggle whose pending marks were cleared
+        // back to `None` (toggling the last mark off) carries no marks and
+        // stays ignored like any selection-only transaction; step-carrying
+        // operations report `None` pending marks.
+        let doc = doc_with("hello");
+        let history = History::with_default_config()
+            .record(Transaction::new(&doc, Range::collapsed(2)), 1_000)
+            .expect("record selection-only");
+        assert!(
+            history.is_empty(),
+            "step-less, mark-less transactions stay ignored"
+        );
+        let mark_tx = tx_with(
+            &doc,
+            &[Step::SetMark {
+                index: 0,
+                start: 0,
+                end: 5,
+                marks: Marks::BOLD,
+                add: true,
+            }],
+            Range::collapsed(0),
+        );
+        let op = History::with_default_config()
+            .record(mark_tx.clone(), 1_000)
+            .expect("record mark")
+            .undo(mark_tx.doc())
+            .expect("undo");
+        assert_eq!(op.doc, doc);
+        assert_eq!(
+            op.stored_marks, None,
+            "step edits never carry pending marks"
+        );
     }
 }

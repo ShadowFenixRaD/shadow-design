@@ -18,16 +18,30 @@
 //!
 //! # Deviations from `transaction.ts`
 //!
-//! - No `storedMarks`/`meta`/`time` fields: stored marks arrive with input
-//!   rules (#171); meta/time have no consumer yet.
+//! - `storedMarks` arrived with issue #210 as an additive
+//!   `Option<Marks>` field (the pending marks the next typed character
+//!   carries); `meta`/`time` still have no consumer.
 //! - The selection is a plain [`Range`] (two positions) rather than PM's
 //!   `Selection` object with `apply`/`getBookmark` — the minimal selection
 //!   representation per report §B9; normalization is the map+clamp the
 //!   [`Step::apply`] contract supports.
-//! - No transaction `scrollIntoView`/`addStoredMark` view hooks (the view
-//!   layer is out of scope for this crate).
+//! - No transaction `scrollIntoView` view hook (the view layer is out of
+//!   scope for this crate).
+//!
+//! # storedMarks lifecycle (issue #210)
+//!
+//! - **Set**: collapsed mark toggles set the pending marks
+//!   ([`Transaction::set_stored_marks`]); such transactions carry no steps.
+//! - **Consume/clear**: committing any step ([`Transaction::step`]) or
+//!   changing the selection ([`Transaction::set_selection`]) clears the
+//!   pending marks — a document edit or a caret move consumes them (the
+//!   typing path applies them to the typed run first, see
+//!   `commands::insert_text_with_stored_marks`).
+//! - **Undo**: undoing an edit clears pending marks rather than restoring
+//!   them (PM-consistent: the restored selection consumes them); the
+//!   history stack documents and exposes this in `HistoryOp::stored_marks`.
 
-use crate::doc::Doc;
+use crate::doc::{Doc, Marks};
 use crate::stepmap::Mapping;
 
 use super::{Range, Step, StepError};
@@ -52,6 +66,10 @@ pub struct Transaction {
     /// coordinates; kept for the history stack, #169: undo items store the
     /// selection before/after the edit).
     initial_selection: Range,
+    /// The pending stored marks for the next typed character (issue
+    /// #210), or `None` when nothing is pending. `None` everywhere is the
+    /// zero-config state: every pre-#210 transaction behaves identically.
+    stored_marks: Option<Marks>,
 }
 
 impl Transaction {
@@ -65,6 +83,7 @@ impl Transaction {
             mapping: Mapping::new(),
             selection,
             initial_selection: selection,
+            stored_marks: None,
         }
     }
 
@@ -119,8 +138,30 @@ impl Transaction {
 
     /// Replace the selection (already in post-transaction coordinates; the
     /// caller maps it, e.g. via [`Transaction::map_selection`]).
+    ///
+    /// Selection changes consume pending storedMarks (issue #210): a caret
+    /// move clears the pending mark state, PM-style.
     pub fn set_selection(&mut self, selection: Range) {
         self.selection = selection;
+        self.stored_marks = None;
+    }
+
+    /// The pending stored marks (issue #210): the mark set the next typed
+    /// character should carry, or `None` when nothing is pending. Set by
+    /// collapsed mark toggles (see `commands::RichTextCommand::
+    /// transaction`) and consumed by the typing path.
+    #[must_use]
+    pub fn stored_marks(&self) -> Option<Marks> {
+        self.stored_marks
+    }
+
+    /// Set the pending stored marks (issue #210). This is the transaction's
+    /// final word: [`step`](Self::step) and
+    /// [`set_selection`](Self::set_selection) clear pending marks, so call
+    /// this *after* applying steps when composing a storedMarks-carrying
+    /// transaction (the collapsed-toggle transactions carry no steps).
+    pub fn set_stored_marks(&mut self, marks: Option<Marks>) {
+        self.stored_marks = marks;
     }
 
     /// Map a pre-transaction position through the composed mapping and
@@ -150,6 +191,10 @@ impl Transaction {
         self.mapping.append_map(map.clone(), None);
         // Carry the selection through this step, clamped into the new doc.
         self.selection = self.selection.map(&map).clamp(self.doc().text().len());
+        // A committed document edit consumes pending storedMarks (issue
+        // #210): the typing path applies them to the typed run before the
+        // step lands, any other edit drops them.
+        self.stored_marks = None;
         Ok(())
     }
 
@@ -362,6 +407,45 @@ mod tests {
             restored = next;
         }
         assert_eq!(restored, doc, "invert round trip must restore the doc");
+    }
+
+    #[test]
+    fn stored_marks_default_to_none_and_steps_consume_them() {
+        // Issue #210 zero-config: transactions never carry pending marks
+        // unless explicitly set — pre-#210 behavior is untouched.
+        let doc = doc_with("hello");
+        let tx = Transaction::new(&doc, Range::collapsed(0));
+        assert_eq!(tx.stored_marks(), None);
+        // A committed step clears pending marks (the consume/clear hook).
+        let mut tx = Transaction::new(&doc, Range::collapsed(0));
+        tx.set_stored_marks(Some(crate::doc::Marks::BOLD));
+        assert_eq!(tx.stored_marks(), Some(crate::doc::Marks::BOLD));
+        tx.step(&Step::Replace {
+            index: 0,
+            start: 0,
+            end: 0,
+            inlines: vec![Inline::text("z")],
+        })
+        .expect("step");
+        assert_eq!(
+            tx.stored_marks(),
+            None,
+            "a committed step consumes pending marks"
+        );
+    }
+
+    #[test]
+    fn selection_change_clears_pending_stored_marks() {
+        // Issue #210: caret moves clear the pending state — the clear hook
+        // lives on the existing selection-change path (`set_selection`).
+        let doc = doc_with("hello");
+        let mut tx = Transaction::new(&doc, Range::collapsed(0));
+        tx.set_stored_marks(Some(crate::doc::Marks::BOLD));
+        tx.set_selection(Range::collapsed(3));
+        assert_eq!(tx.stored_marks(), None, "caret move clears pending marks");
+        // set_stored_marks is the final word when called after the change.
+        tx.set_stored_marks(Some(crate::doc::Marks::ITALIC));
+        assert_eq!(tx.stored_marks(), Some(crate::doc::Marks::ITALIC));
     }
 
     #[test]
