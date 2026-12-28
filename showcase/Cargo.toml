@@ -18,28 +18,13 @@ serde_json = { workspace = true }
 web-sys = { version = "0.3", features = ["Location"] }
 
 [features]
-default = ["web", "all-pages"]
+default = ["web"]
 web = ["dioxus/web"]
 desktop = ["dioxus/desktop"]
 mobile = ["dioxus/mobile"]
 dev-tools = ["dioxus/devtools", "dioxus/logger"]
-all-pages = [
-    "page-core",
-    "page-inputs",
-    "page-layout",
-    "page-navigation",
-    "page-overlays",
-    "page-data",
-    "page-charts",
-    "page-rich",
-    "page-utilities",
-]
-page-core = []
-page-inputs = []
-page-layout = []
-page-navigation = []
-page-overlays = []
-page-data = []
-page-charts = []
-page-rich = []
-page-utilities = []
+# NOTE: the former `all-pages` / `page-*` features were removed (issue #112).
+# No `#[cfg(feature = ...)]` gate ever referenced them, so they were pure
+# no-ops: `--no-default-features` did not remove any page. If real page
+# gating is ever wanted, reintroduce the features together with the actual
+# cfg gates in the router and navigation.
