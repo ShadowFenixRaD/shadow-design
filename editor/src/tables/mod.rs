@@ -22,7 +22,7 @@ pub mod cellmap;
 mod ops;
 
 pub use cellmap::{repair, CellMap, Problem};
-pub(crate) use ops::cell_text_len;
+pub(crate) use ops::{cell_text_len, table_step_map};
 pub use ops::{
     cell_at_offset, cell_text_range, insert_column, insert_row, next_cell, previous_cell,
     remove_column, remove_row, CellRef, InsertSide,
