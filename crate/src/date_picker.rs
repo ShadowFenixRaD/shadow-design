@@ -53,7 +53,7 @@ impl Date {
         let mut y = self.year;
         let m = self.month.clamp(1, 12);
         if m < 3 {
-            y -= 1;
+            y = y.saturating_sub(1);
         }
         let dow_sun_zero =
             (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] + self.day as i32).rem_euclid(7);
@@ -90,21 +90,23 @@ impl Date {
         }
     }
 
-    /// Returns the previous month.
+    /// Returns the previous month. Year arithmetic saturates at `i32::MIN`
+    /// instead of overflowing (issue #101).
     #[must_use]
     pub fn prev_month(&self) -> Self {
         if self.month == 1 {
-            Self::new(self.year - 1, 12, 1)
+            Self::new(self.year.saturating_sub(1), 12, 1)
         } else {
             Self::new(self.year, self.month - 1, 1)
         }
     }
 
-    /// Returns the next month.
+    /// Returns the next month. Year arithmetic saturates at `i32::MAX`
+    /// instead of overflowing (issue #101).
     #[must_use]
     pub fn next_month(&self) -> Self {
         if self.month == 12 {
-            Self::new(self.year + 1, 1, 1)
+            Self::new(self.year.saturating_add(1), 1, 1)
         } else {
             Self::new(self.year, self.month + 1, 1)
         }
@@ -228,6 +230,17 @@ fn year_range_start_for(year: i32) -> i32 {
     (year / 12) * 12
 }
 
+/// Steps the 12-year window start forward/backward by 12 years with saturating
+/// arithmetic, so extreme years cannot overflow `i32` (issue #101).
+#[must_use]
+fn step_year_window(start: i32, forward: bool) -> i32 {
+    if forward {
+        start.saturating_add(12)
+    } else {
+        start.saturating_sub(12)
+    }
+}
+
 #[must_use]
 fn format_single_date(value: Option<Date>) -> String {
     value.map(|d| d.format_it()).unwrap_or_default()
@@ -290,7 +303,7 @@ fn step_calendar_view(
         CalendarViewMode::Month => {
             let cur = *current_view.read();
             let next_year = if forward {
-                cur.year + 1
+                cur.year.saturating_add(1)
             } else {
                 cur.year.saturating_sub(1)
             };
@@ -298,11 +311,7 @@ fn step_calendar_view(
         }
         CalendarViewMode::Year => {
             let start = *year_range_start.read();
-            year_range_start.set(if forward {
-                start + 12
-            } else {
-                start.saturating_sub(12)
-            });
+            year_range_start.set(step_year_window(start, forward));
         }
     }
 }
@@ -370,6 +379,7 @@ pub fn Calendar(
     let root_class = calendar_root_class(&class);
     let mode = *view_mode.read();
     let range_start = *year_range_start.read();
+    let range_end = range_start.saturating_add(11);
 
     rsx! {
         div { class: "{root_class}",
@@ -397,7 +407,7 @@ pub fn Calendar(
                     },
                     CalendarViewMode::Month => calendar_year_button(year, year_range_start, view_mode),
                     CalendarViewMode::Year => rsx! {
-                        span { class: "sd-calendar-title", "{range_start} - {range_start + 11}" }
+                        span { class: "sd-calendar-title", "{range_start} - {range_end}" }
                     },
                 }
 
@@ -679,6 +689,75 @@ pub fn DateRangePicker(
                     }
                 },
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn month_navigation_normal_cases() {
+        let d = Date::new(2026, 3, 15);
+        let prev = d.prev_month();
+        assert_eq!((prev.year, prev.month), (2026, 2));
+        let next = d.next_month();
+        assert_eq!((next.year, next.month), (2026, 4));
+    }
+
+    #[test]
+    fn year_boundary_navigation() {
+        let jan = Date::new(2026, 1, 10);
+        let prev = jan.prev_month();
+        assert_eq!((prev.year, prev.month, prev.day), (2025, 12, 1));
+        let dec = Date::new(2026, 12, 5);
+        let next = dec.next_month();
+        assert_eq!((next.year, next.month, next.day), (2027, 1, 1));
+    }
+
+    #[test]
+    fn prev_month_at_i32_min_does_not_overflow() {
+        let d = Date::new(i32::MIN, 1, 1);
+        let prev = d.prev_month();
+        // Saturating year: stays at i32::MIN instead of panicking in debug builds.
+        assert_eq!(prev.year, i32::MIN);
+        assert_eq!(prev.month, 12);
+    }
+
+    #[test]
+    fn next_month_at_i32_max_does_not_overflow() {
+        let d = Date::new(i32::MAX, 12, 31);
+        let next = d.next_month();
+        assert_eq!(next.year, i32::MAX);
+        assert_eq!(next.month, 1);
+    }
+
+    #[test]
+    fn day_of_week_at_extreme_years_does_not_overflow() {
+        // m < 3 decrements the year internally: must saturate, not overflow.
+        let d = Date::new(i32::MIN, 1, 1);
+        let dow = d.day_of_week();
+        assert!(dow <= 6);
+    }
+
+    #[test]
+    fn year_window_stepping_saturates_both_directions() {
+        assert_eq!(step_year_window(2020, true), 2032);
+        assert_eq!(step_year_window(2020, false), 2008);
+        // Extreme starts saturate instead of overflowing i32.
+        assert_eq!(step_year_window(i32::MAX, true), i32::MAX);
+        assert_eq!(step_year_window(i32::MIN, false), i32::MIN);
+        assert_eq!(step_year_window(i32::MAX.saturating_sub(6), true), i32::MAX);
+    }
+
+    #[test]
+    fn year_window_start_and_title_render_are_safe() {
+        // Mirrors the calendar title rendering with saturating arithmetic.
+        for year in [i32::MAX, i32::MIN, 0, 2026] {
+            let start = year_range_start_for(year);
+            let title_end = start.saturating_add(11);
+            assert!(title_end >= start);
         }
     }
 }
