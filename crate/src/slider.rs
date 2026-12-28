@@ -29,23 +29,29 @@ impl SliderMark {
 }
 
 /// Helper to compute the normalized percentage [0.0, 100.0] of a value between min and max.
+/// Non-finite inputs (`NaN`/`±inf` in `val`, `min`, or `max`) yield `0.0` instead of
+/// propagating `NaN` into `f64::clamp` (which panics).
 #[must_use]
 pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
+    if !val.is_finite() || !min.is_finite() || !max.is_finite() {
+        return 0.0;
+    }
     if (max - min).abs() < 1e-9 {
         return 0.0;
     }
     ((val - min) / (max - min) * 100.0).clamp(0.0, 100.0)
 }
 
-/// Helper to snap a value to the specified step.
+/// Helper to snap a value to the specified step. Uses a panic-free clamp, so an
+/// inverted range (`min > max`) or non-finite inputs cannot crash rendering.
 #[must_use]
 pub fn snap_to_step(val: f64, min: f64, max: f64, step: f64) -> f64 {
-    if step <= 0.0 {
-        return val.clamp(min, max);
+    if !step.is_finite() || step <= 0.0 {
+        return crate::util::clamp_f64(val, min, max);
     }
     let steps = ((val - min) / step).round();
     let snapped = min + steps * step;
-    snapped.clamp(min, max)
+    crate::util::clamp_f64(snapped, min, max)
 }
 
 /// Clamps the lower bound of a `RangeSlider` so it does not exceed `current_high`.
@@ -413,6 +419,44 @@ mod tests {
         assert_eq!(snap_to_step(4.7, 0.0, 10.0, 1.0), 5.0);
         assert_eq!(snap_to_step(23.0, 0.0, 100.0, 5.0), 25.0);
         assert_eq!(snap_to_step(105.0, 0.0, 100.0, 10.0), 100.0);
+    }
+
+    #[test]
+    fn calc_percentage_nan_and_infinity_inputs_do_not_panic() {
+        let nan = f64::NAN;
+        assert_eq!(calc_percentage(nan, 0.0, 100.0), 0.0);
+        assert_eq!(calc_percentage(50.0, nan, 100.0), 0.0);
+        assert_eq!(calc_percentage(50.0, 0.0, nan), 0.0);
+        assert_eq!(calc_percentage(f64::INFINITY, 0.0, 100.0), 0.0);
+    }
+
+    #[test]
+    fn calc_percentage_inverted_range_is_ordered_not_panic() {
+        // min > max must not crash: bounds are treated as the swapped interval.
+        let pct = calc_percentage(50.0, 100.0, 0.0);
+        assert!(pct.is_finite());
+        assert!((0.0..=100.0).contains(&pct));
+    }
+
+    #[test]
+    fn snap_to_step_inverted_range_does_not_panic() {
+        let snapped = snap_to_step(50.0, 100.0, 0.0, 5.0);
+        assert!(snapped.is_finite());
+        assert!((0.0..=100.0).contains(&snapped));
+    }
+
+    #[test]
+    fn snap_to_step_nan_value_does_not_panic() {
+        let snapped = snap_to_step(f64::NAN, 0.0, 100.0, 5.0);
+        assert!(snapped.is_finite());
+        // NaN value falls back to the ordered lower bound.
+        assert_eq!(snapped, 0.0);
+    }
+
+    #[test]
+    fn snap_to_step_nan_step_falls_back_to_safe_clamp() {
+        let snapped = snap_to_step(150.0, 0.0, 100.0, f64::NAN);
+        assert_eq!(snapped, 100.0);
     }
 
     #[test]
