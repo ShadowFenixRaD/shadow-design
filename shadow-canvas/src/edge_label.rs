@@ -53,9 +53,13 @@ pub const DEFAULT_FRACTION: f64 = 0.5;
 /// baseline sits. 8.0 matches the built-in ArcView label from issue #184.
 pub const DEFAULT_LIFT: f64 = 8.0;
 
-/// Approximate per-character advance width used for chip sizing, in pixels,
-/// at the default 12px label font. SVG cannot measure text without DOM
-/// access, so the chip is a documented approximation.
+/// Approximate per-character advance width used for chip sizing, in pixels.
+/// SVG cannot measure text without DOM access, so the chip is a documented,
+/// intentionally loose approximation. It was calibrated for the historical
+/// 12px label font; issue #233 unified the label font to the
+/// `--sd-font-size-sm` token (13px), so the estimate is slightly tight
+/// (~0.5px/char). Kept as-is: the chip is a legibility backdrop, not an
+/// exact fit, and the 1px font bump is an intentional normalization.
 const CHIP_CHAR_WIDTH: f64 = 7.0;
 
 /// Horizontal padding inside the chip, in pixels.
