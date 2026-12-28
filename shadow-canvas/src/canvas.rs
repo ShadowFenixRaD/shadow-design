@@ -4,6 +4,9 @@ use dioxus::html::geometry::WheelDelta;
 use dioxus::prelude::*;
 
 use crate::hit::Rect;
+use crate::minimap::{
+    centered_view, fit_projection, project_rect, union_rects, viewport_world_rect, MinimapConfig,
+};
 use crate::viewport::ViewTransform;
 
 /// A canvas node rectangle rendered by [`Canvas`] in z-order.
@@ -113,8 +116,12 @@ pub(crate) fn pinch_step(
 /// pinch zooms around the fingers' midpoint and moving both fingers pans. Pass `viewport` to control the
 /// transform externally, or omit it and let the canvas own an internal
 /// transform. `nodes` are rendered z-ordered and draggable: dragging one
-/// emits `on_node_move` with its new world-space position. Extra content can
-/// be provided via the children slot inside the transformed world layer.
+/// emits `on_node_move` with its new world-space position. Pass
+/// `minimap: Some(MinimapConfig { .. })` to overlay the optional minimap
+/// overview inset (scaled node bounding boxes plus the current viewport
+/// rectangle); clicking or dragging inside it navigates the viewport through
+/// the same `on_viewport` callback. The inset renders nothing unless enabled.
+/// Extra content can be provided via the children slot inside the transformed world layer.
 #[component]
 pub fn Canvas(
     /// Optional externally controlled viewport transform.
@@ -129,6 +136,11 @@ pub fn Canvas(
     #[props(default = 4.0)] max_scale: f64,
     /// Fires while dragging a node with its id and new world position.
     #[props(default)] on_node_move: Option<Callback<(String, (f64, f64))>>,
+    /// Optional minimap overview inset (issue #202). When `Some`, an inset
+    /// shows the node bounding boxes scaled to fit and the current viewport
+    /// rectangle; clicking or dragging inside it centers the viewport on the
+    /// clicked world point. When `None` (the default) nothing is rendered.
+    #[props(default)] minimap: Option<MinimapConfig>,
     /// Extra content rendered inside the transformed world layer.
     children: Element,
 ) -> Element {
@@ -155,6 +167,25 @@ pub fn Canvas(
     // Two-finger pinch baseline, reset whenever fewer than two touches are
     // down (issue #183).
     let mut pinch_state = use_signal(|| Option::<PinchState>::None);
+    // Surface size in CSS pixels, measured once after mount (issue #202) so
+    // the minimap can draw the viewport rectangle. Renderers without element
+    // inspection leave it unknown; the minimap then navigates without the
+    // viewport rect drawn.
+    let mut surface_size = use_signal(|| Option::<(f64, f64)>::None);
+    // True while a pointer is held inside the minimap inset (issue #202).
+    let mut minimap_dragging = use_signal(|| false);
+
+    // Measure the surface size once after mount. `get_client_rect` is async
+    // and reports `NotSupported` on renderers without element inspection,
+    // which simply leaves the size unknown.
+    let on_surface_mounted = move |m: MountedEvent| {
+        let data = m.data();
+        spawn(async move {
+            if let Ok(rect) = data.get_client_rect().await {
+                *surface_size.write() = Some((rect.width(), rect.height()));
+            }
+        });
+    };
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
@@ -310,6 +341,32 @@ pub fn Canvas(
         }
     };
 
+    // Optional minimap overview inset (issue #202): pure projection only —
+    // world bounds from the config or the union of the node rects, then the
+    // node boxes and the viewport rect projected into minimap pixels.
+    let mm_cfg = minimap.clone();
+    let mm_proj = mm_cfg.as_ref().and_then(|cfg| {
+        let rects: Vec<Rect> = nodes.iter().map(|n| n.rect).collect();
+        let world = cfg.world_bounds.or_else(|| union_rects(&rects))?;
+        Some(fit_projection(world, cfg.size, cfg.padding))
+    });
+    let mm_items: Vec<(String, String)> = match (mm_cfg.as_ref(), mm_proj) {
+        (Some(_), Some(proj)) => nodes
+            .iter()
+            .map(|n| {
+                let r = project_rect(n.rect, &proj);
+                (
+                    n.id.clone(),
+                    format!(
+                        "left: {}px; top: {}px; width: {}px; height: {}px;",
+                        r.x, r.y, r.w, r.h
+                    ),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+
     let mut sorted = nodes.clone();
     sorted.sort_by_key(|n| n.z);
     // Each item carries the node position so the pointerdown closure can
@@ -327,6 +384,101 @@ pub fn Canvas(
         .collect();
 
     let v = *view.read();
+
+    // Viewport rectangle style for the minimap inset; omitted until the
+    // surface size has been measured (issue #202).
+    let mm_viewport_style = match (mm_cfg.as_ref(), mm_proj, *surface_size.read()) {
+        (Some(_), Some(proj), Some(size)) => {
+            let r = project_rect(viewport_world_rect(v, size), &proj);
+            Some(format!(
+                "left: {}px; top: {}px; width: {}px; height: {}px;",
+                r.x, r.y, r.w, r.h
+            ))
+        }
+        _ => None,
+    };
+
+    // Minimap navigation: map the click position back to world space and
+    // center the viewport on it at the current scale. With an unmeasured
+    // surface the point lands at the surface top-left; the degenerate
+    // collapsed projection (scale 0) is skipped.
+    let mm_navigate = move |local: (f64, f64)| {
+        let Some(proj) = mm_proj else { return; };
+        if proj.scale <= 0.0 {
+            return;
+        }
+        let world = proj.minimap_to_world(local);
+        let cur = *view.read();
+        let size = (*surface_size.read()).unwrap_or((0.0, 0.0));
+        let next = centered_view(world, size, cur.scale);
+        *view.write() = next;
+        if let Some(cb) = &on_viewport {
+            cb.call(next);
+        }
+    };
+
+    let on_minimap_down = {
+        let mut navigate = mm_navigate;
+        move |ev: PointerEvent| {
+            // Keep the gesture inside the inset: the surface must not pan.
+            ev.stop_propagation();
+            *minimap_dragging.write() = true;
+            let c = ev.element_coordinates();
+            navigate((c.x, c.y));
+        }
+    };
+
+    let on_minimap_move = {
+        let mut navigate = mm_navigate;
+        move |ev: PointerEvent| {
+            if !*minimap_dragging.read() {
+                return;
+            }
+            ev.stop_propagation();
+            let c = ev.element_coordinates();
+            navigate((c.x, c.y));
+        }
+    };
+
+    let on_minimap_release = move |_ev: PointerEvent| {
+        *minimap_dragging.write() = false;
+    };
+
+    // Wheel over the inset must not zoom the canvas underneath.
+    let on_minimap_wheel = move |ev: WheelEvent| {
+        ev.stop_propagation();
+    };
+
+    let minimap_el: Option<Element> = mm_cfg.as_ref().map(|cfg| {
+        let pos_class = cfg.position.modifier();
+        let size_style = format!("width: {}px; height: {}px;", cfg.size.0, cfg.size.1);
+        rsx! {
+            div {
+                class: "sd-canvas__minimap {pos_class}",
+                style: "{size_style}",
+                onpointerdown: on_minimap_down,
+                onpointermove: on_minimap_move,
+                onpointerup: on_minimap_release,
+                onpointerleave: on_minimap_release,
+                onpointercancel: on_minimap_release,
+                onwheel: on_minimap_wheel,
+                for (node_id, style) in mm_items {
+                    div {
+                        key: "{node_id}",
+                        class: "sd-canvas__minimap-node",
+                        style: "{style}",
+                    }
+                }
+                {mm_viewport_style.map(|style| rsx! {
+                    div {
+                        class: "sd-canvas__minimap-viewport",
+                        style: "{style}",
+                    }
+                })}
+            }
+        }
+    });
+
     let world_style = format!(
         "transform: translate({}px, {}px) scale({});",
         v.offset.0, v.offset.1, v.scale
@@ -339,6 +491,7 @@ pub fn Canvas(
     rsx! {
         div {
             class: "{root_class}",
+            onmounted: on_surface_mounted,
             onpointerdown: on_surface_down,
             onpointermove: on_surface_move,
             onpointerup: on_surface_release,
@@ -373,6 +526,7 @@ pub fn Canvas(
                 }
                 {children}
             }
+            {minimap_el}
         }
     }
 }

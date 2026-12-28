@@ -7,7 +7,8 @@
 //! conflict detection, and Unfold node cards (function, struct, enum, impl,
 //! call) with lifetime chips.
 //!
-//! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`a11y`]) and
+//! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`a11y`],
+//! [`minimap`]) and
 //! the pure parts of [`port`], [`arc`], and [`cable`] do not depend on
 //! Dioxus, so they can be used and tested headlessly.
 //!
@@ -33,6 +34,7 @@ pub mod canvas;
 pub mod enum_card;
 pub mod hit;
 pub mod impl_card;
+pub mod minimap;
 pub mod node;
 pub mod port;
 pub mod routing;
@@ -54,6 +56,10 @@ pub mod prelude {
     pub use crate::enum_card::{EnumCard, EnumCardView, EnumVariant};
     pub use crate::hit::{hit_test_topmost, point_to_segment_distance, Rect};
     pub use crate::impl_card::{ImplCard, ImplCardView};
+    pub use crate::minimap::{
+        centered_view, fit_projection, project_rect, union_rects, viewport_world_rect,
+        MinimapConfig, MinimapPosition, MinimapProjection,
+    };
     pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
     pub use crate::struct_card::{Field, StructCard, StructCardView};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
