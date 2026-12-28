@@ -40,27 +40,49 @@ pub fn Spoiler(
     let is_expanded = *is_expanded_sig.read();
 
     let content_id = crate::a11y::use_unique_id("sd-spoiler-content", None);
-    let mut is_overflowing = use_signal(|| true);
+    // Tri-valued overflow state: None means "not measured yet" so the toggle
+    // and overlay are not rendered before the first measurement (no one-frame
+    // flash of the toggle), and Some(bool) is the measured result.
+    let mut is_overflowing = use_signal(|| None::<bool>);
 
-    let content_id_effect = content_id.clone();
+    // Overflow is re-evaluated continuously via ResizeObserver (viewport /
+    // container resize) and MutationObserver (content changes) instead of a
+    // single mount-time measurement, and the observers are torn down in
+    // use_drop so remounts do not accumulate orphan observers (issue #90).
+    let observer_key = crate::a11y::use_unique_id("sd-spoiler-obs", None);
+    let key_for_effect = observer_key.clone();
+    let cid_for_effect = content_id.clone();
+    let max_for_effect = max_height;
     use_effect(move || {
-        let cid = content_id_effect.clone();
+        let k_js = crate::a11y::js_string(&key_for_effect);
+        let cid_js = crate::a11y::js_string(&cid_for_effect);
+        let js = format!(
+            "(function(){{const k={k_js},cid={cid_js};window._sd_spoiler=window._sd_spoiler||{{}};const p=window._sd_spoiler[k];if(p){{p.ro.disconnect();p.mo.disconnect();}}const cfg={{max:{max_for_effect}}};function measure(){{const el=document.getElementById(cid);if(el)dioxus.send(el.scrollHeight>cfg.max);}}cfg.re=measure;let t=0;function attach(){{const el=document.getElementById(cid);if(!el){{if(t++<120)requestAnimationFrame(attach);return;}}const ro=new ResizeObserver(measure),mo=new MutationObserver(measure);ro.observe(el);mo.observe(el,{{childList:true,subtree:true,characterData:true}});window._sd_spoiler[k]={{ro:ro,mo:mo,cfg:cfg}};measure();}}attach();}})();"
+        );
         spawn(async move {
-            let eval_res = document::eval(&format!(
-                r#"
-                const el = document.getElementById("{cid}");
-                if (el) {{
-                    return el.scrollHeight > {max_height};
-                }}
-                return true;
-                "#
-            ));
-            if let Ok(val) = eval_res.await {
-                if let Some(b) = val.as_bool() {
-                    is_overflowing.set(b);
-                }
+            let mut eval = document::eval(&js);
+            while let Ok(val) = eval.recv::<bool>().await {
+                is_overflowing.set(Some(val));
             }
         });
+    });
+
+    // Keep the observed max-height in sync with the prop and re-measure when
+    // it changes, so the overflow verdict stays reactive.
+    let key_for_max = observer_key.clone();
+    use_effect(use_reactive(&max_height, move |mh| {
+        let k_js = crate::a11y::js_string(&key_for_max);
+        let _ = document::eval(&format!(
+            "(function(){{const c=window._sd_spoiler&&window._sd_spoiler[{k_js}];if(c){{c.cfg.max={mh};c.cfg.re();}}}})();"
+        ));
+    }));
+
+    let key_for_drop = observer_key;
+    use_drop(move || {
+        let k_js = crate::a11y::js_string(&key_for_drop);
+        let _ = document::eval(&format!(
+            "(function(){{const c=window._sd_spoiler&&window._sd_spoiler[{k_js}];if(c){{c.ro.disconnect();c.mo.disconnect();delete window._sd_spoiler[{k_js}];}}}})();"
+        ));
     });
 
     let toggle_action = move |_: MouseEvent| {
@@ -97,10 +119,10 @@ pub fn Spoiler(
                 style: "{content_style}",
                 {children}
             }
-            if !is_expanded && is_overflowing() {
+            if !is_expanded && is_overflowing() == Some(true) {
                 div { class: "sd-spoiler__overlay" }
             }
-            if is_overflowing() {
+            if is_overflowing() == Some(true) {
                 div { class: "sd-spoiler__actions",
                     Button {
                         variant: ButtonVariant::Ghost,
