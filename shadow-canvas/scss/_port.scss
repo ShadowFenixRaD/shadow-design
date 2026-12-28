@@ -14,6 +14,11 @@
     flex-direction: row-reverse;
   }
 
+  // Explicit default direction; sibling of --left (issue #190).
+  .sd-port--right {
+    flex-direction: row;
+  }
+
   .sd-port__dot {
     width: 10px;
     height: 10px;
