@@ -397,6 +397,10 @@ pub fn FlowEditorPage() -> Element {
              explain why below.",
         )
     });
+    // Marquee selection demo state (issue #205): the tool is off until the
+    // toggle is pressed; the selected set is page-owned (controlled pattern).
+    let mut marquee_on = use_signal(|| false);
+    let mut selected = use_signal(Vec::<String>::new);
 
     let d = demo();
     let pend = pending();
@@ -538,6 +542,7 @@ pub fn FlowEditorPage() -> Element {
         )
         .collect();
 
+    let marquee_label = if marquee_on() { "on" } else { "off" };
     let conn_count = d.graph.edges().len();
     let pending_label = pend
         .map(|p| format!("{}:{}", d.node_title(p), d.label_of(p)))
@@ -601,6 +606,15 @@ pub fn FlowEditorPage() -> Element {
                             nodes: canvas_nodes.clone(),
                             min_scale: MIN_SCALE,
                             max_scale: MAX_SCALE,
+                            marquee_selection: marquee_on(),
+                            selected: selected(),
+                            on_selection_change: move |ids: Vec<String>| {
+                                readout.set(format!(
+                                    "Selected {n} node(s) with the marquee.",
+                                    n = ids.len()
+                                ));
+                                selected.set(ids);
+                            },
                             on_node_move: move |(id, pos): (String, (f64, f64))| {
                                 let Some(node) = parse_canvas_id(&id) else {
                                     return;
@@ -744,6 +758,20 @@ pub fn FlowEditorPage() -> Element {
                     }
                 }
                 div { class: "mt-4 flex flex-wrap items-center gap-2",
+                    Button {
+                        variant: ButtonVariant::Secondary,
+                        size: ButtonSize::Sm,
+                        onclick: move |_| {
+                            marquee_on.set(!marquee_on());
+                            if marquee_on() {
+                                readout.set("Marquee selection on: Shift+drag on the empty canvas to select nodes.".to_string());
+                            } else {
+                                selected.set(Vec::new());
+                                readout.set("Marquee selection off.".to_string());
+                            }
+                        },
+                        "Marquee selection: {marquee_label}"
+                    }
                     Button {
                         variant: ButtonVariant::Secondary,
                         size: ButtonSize::Sm,
