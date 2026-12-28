@@ -48,6 +48,15 @@ pub struct PopoverContext {
     pub glow: Option<bool>,
 }
 
+/// Element ids shared between [`Popover`] and its subcomponents so the
+/// trigger and the dropdown panel can reference each other via ARIA
+/// (`aria-controls` / `aria-labelledby`, issue #107).
+#[derive(Clone)]
+pub struct PopoverIds {
+    pub trigger_id: String,
+    pub dropdown_id: String,
+}
+
 #[must_use]
 fn popover_root_class(extra_class: &str) -> String {
     format!("sd-popover {extra_class}").trim().to_string()
@@ -117,6 +126,16 @@ pub fn Popover(
         arrow_sig.set(arr);
     }));
 
+    let uid = crate::a11y::use_unique_id("sd-popover", None);
+    let ids = PopoverIds {
+        trigger_id: format!("{uid}-trigger"),
+        dropdown_id: format!("{uid}-dropdown"),
+    };
+    use_context_provider(|| ids.clone());
+
+    // Restore focus to the opener when the popover closes (issue #107).
+    crate::a11y::use_focus_restore(opened, format!("popover-{uid}"));
+
     use_context_provider(|| PopoverContext {
         opened,
         position: position_sig,
@@ -154,16 +173,30 @@ pub fn PopoverTrigger(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<PopoverContext>();
+    let ids = use_context::<PopoverIds>();
     let trigger_class = popover_trigger_class(&class);
 
     rsx! {
         div {
+            id: "{ids.trigger_id}",
             class: "{trigger_class}",
+            // Keyboard-operable disclosure trigger (issue #107): the wrapper
+            // is focusable and acts as a button via Enter/Space.
+            role: "button",
+            tabindex: "0",
             "aria-haspopup": "dialog",
             "aria-expanded": "{*ctx.opened.read()}",
+            "aria-controls": "{ids.dropdown_id}",
             onclick: move |_| {
                 let next = !*ctx.opened.read();
                 *ctx.opened.write() = next;
+            },
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::Enter || e.key() == Key::Space {
+                    e.prevent_default();
+                    let next = !*ctx.opened.read();
+                    *ctx.opened.write() = next;
+                }
             },
             {children}
         }
@@ -183,6 +216,7 @@ pub fn PopoverDropdown(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<PopoverContext>();
+    let ids = use_context::<PopoverIds>();
     if !*ctx.opened.read() {
         return rsx! {};
     }
@@ -208,8 +242,19 @@ pub fn PopoverDropdown(
             }
         }
         div {
+            id: "{ids.dropdown_id}",
             role: "dialog",
+            tabindex: "-1",
+            "aria-labelledby": "{ids.trigger_id}",
             class: "{dropdown_class}",
+            // Move focus into the panel when it opens so Escape and further
+            // navigation work immediately (issue #107).
+            onmounted: move |m| {
+                let data = m.data();
+                spawn(async move {
+                    let _ = data.set_focus(true).await;
+                });
+            },
             onclick: move |e| e.stop_propagation(),
             if *ctx.with_arrow.read() {
                 div { class: "sd-popover-arrow" }
