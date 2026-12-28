@@ -128,6 +128,16 @@ pub fn Checkbox(
         &class,
     );
 
+    let eval_id = input_id.clone();
+    use_effect(move || {
+        let escaped_id = eval_id.replace('\\', "\\\\").replace('\'', "\\'");
+        let js = format!(
+            "var e=document.getElementById('{escaped_id}');if(e)e.indeterminate={};",
+            if indeterminate { "true" } else { "false" }
+        );
+        let _ = document::eval(&js);
+    });
+
     rsx! {
         label {
             class: "{root_class}",
