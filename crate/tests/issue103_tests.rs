@@ -1,0 +1,109 @@
+#![cfg(feature = "theme")]
+
+//! Regression tests for issue #103: theme engine fixes — reactive
+//! `ThemeProvider` prop, `use_theme()` fallback without a provider, and
+//! `use_focus_restore` lifecycle (mount must not steal focus; restore only on
+//! the open -> closed transition).
+
+use dioxus::prelude::*;
+use shadow_design::a11y::use_focus_restore;
+use shadow_design::prelude::*;
+
+/// Probe component: mirrors the active theme signal into `seen` via an effect
+/// and hands the signal itself back through `holder` so the test can mutate
+/// it imperatively (the way consumers would).
+#[component]
+fn ThemeProbe(
+    seen: Signal<ThemeState>,
+    holder: Signal<Option<Signal<ThemeState>>>,
+) -> Element {
+    let theme = use_theme();
+    holder.write().set(Some(theme));
+    use_effect(move || {
+        *seen.write() = theme.read();
+    });
+    rsx! { div {} }
+}
+
+#[test]
+fn theme_provider_reflects_prop_changes_after_mount() {
+    let prop = Signal::new(ThemeState::shadow());
+    let seen = Signal::new(ThemeState::shadow());
+    let holder = Signal::new(None);
+    let mut dom = VirtualDom::new(move || {
+        rsx! {
+            ThemeProvider {
+                theme: Some(prop()),
+                ThemeProbe { seen, holder }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+    dom.process_events();
+    assert_eq!(seen.read().kind, ThemeKind::Shadow);
+
+    // Change the prop after mount: the context signal (and therefore the
+    // rendered `data-theme`/`style`) must follow (issue #103 item 2).
+    let mut dyn_theme = DynamicTheme::empty();
+    set_color_scheme(&mut dyn_theme, ColorScheme::Light);
+    *prop.write() = ThemeState::dynamic(dyn_theme);
+    dom.process_events();
+    assert_eq!(seen.read().kind, ThemeKind::Dynamic);
+    assert_eq!(seen.read().color_scheme, ColorScheme::Light);
+
+    // While the prop stays unchanged, imperative edits through the context
+    // signal are preserved: the provider must not clobber them back to the
+    // stale prop value.
+    let sig = holder.read().clone().expect("probe captured theme signal");
+    ThemeManager::set_token(sig, "--sd-accent", "#123456");
+    dom.process_events();
+    assert_eq!(seen.read().kind, ThemeKind::Dynamic);
+    assert_eq!(
+        seen.read().dynamic.tokens.get("--sd-accent").map(String::as_str),
+        Some("#123456")
+    );
+    // The prop was never changed since the last sync, so the accent edit
+    // survived; the prop-driven value was not re-applied over it.
+}
+
+#[test]
+fn use_theme_without_provider_falls_back_without_panic() {
+    // Inside a runtime but without any ThemeProvider above: the local
+    // use_signal fallback must work and mutations must not panic (issue #103
+    // item 1: no unguarded Runtime::current(), no ROOT context re-provision).
+    let mut dom = VirtualDom::new(|| {
+        let theme = use_theme();
+        use_effect(move || {
+            *theme.write() = ThemeState::dynamic(DynamicTheme::empty());
+        });
+        rsx! { div {} }
+    });
+    dom.rebuild_in_place();
+    dom.process_events();
+}
+
+#[test]
+fn focus_restore_lifecycle_survives_mount_open_close_unmount() {
+    // Mount with is_open == false must not consume the snapshot or restore
+    // focus (issue #103 item 3). On native targets `document::eval` is a
+    // safe no-op, so this test locks in that the effect bookkeeping runs
+    // cleanly across all transitions.
+    let open = Signal::new(false);
+    let mut dom = VirtualDom::new(move || {
+        use_focus_restore(open, "issue103-test-overlay".to_string());
+        rsx! { div {} }
+    });
+    dom.rebuild_in_place();
+    dom.process_events();
+
+    *open.write() = true;
+    dom.process_events();
+    *open.write() = false;
+    dom.process_events();
+    // Re-open/close again to exercise the re-snapshot path.
+    *open.write() = true;
+    dom.process_events();
+    *open.write() = false;
+    dom.process_events();
+    drop(dom);
+}
