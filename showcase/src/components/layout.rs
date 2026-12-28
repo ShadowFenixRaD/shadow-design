@@ -7,9 +7,7 @@ use crate::{Route, HEADER_SVG, VERSION};
 
 #[component]
 pub fn Layout() -> Element {
-    let is_mobile = use_media_query("(max-width: 767px)");
     let mut is_sidebar_collapsed = use_signal(|| false);
-    let mut is_mobile_menu_open = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
 
     // Global light/dark scheme quick-toggle (SC-240): same behavior as the
@@ -34,22 +32,8 @@ pub fn Layout() -> Element {
 
             // Upper Header with Theme Toolbar
             header { class: "sd-header sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4",
-                // Brand and Sidebar Toggle
+                // Brand
                 div { class: "flex items-center gap-2 sm:gap-3 min-w-0",
-                    Button {
-                        variant: ButtonVariant::Ghost,
-                        size: ButtonSize::Sm,
-                        class: "p-1.5 text-zinc-300 hover:text-white shrink-0",
-                        onclick: move |_| {
-                            if is_mobile() {
-                                is_mobile_menu_open.toggle();
-                            } else {
-                                is_sidebar_collapsed.toggle();
-                            }
-                        },
-                        MenuIcon { size: 18 }
-                    }
-
                     Link {
                         to: Route::Home {},
                         class: "flex items-center gap-2.5 sm:gap-3 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity group min-w-0",
@@ -86,7 +70,6 @@ pub fn Layout() -> Element {
                         aria_label: "Search components",
                         class: "flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm",
                         onclick: move |_| is_search_open.set(true),
-                        SearchIcon { size: 14 }
                         span { class: "hidden sm:inline", "Search..." }
                         kbd { class: "hidden md:inline text-[9px] px-1 py-0.5 rounded bg-white/[0.08] text-zinc-400 font-mono", "Ctrl K" }
                     }
@@ -94,7 +77,6 @@ pub fn Layout() -> Element {
                         to: Route::ThemeBuilderPage {},
                         aria_label: "Theme Builder",
                         class: "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg sd-accent-soft sd-text-accent border sd-border-accent transition-all shadow-sm",
-                        PaletteIcon { size: 14 }
                         span { class: "hidden sm:inline", "Theme Builder" }
                     }
                     button {
@@ -114,19 +96,6 @@ pub fn Layout() -> Element {
                         if is_light_scheme { SunIcon { size: 14 } } else { MoonIcon { size: 14 } }
                         span { class: "hidden sm:inline", "{scheme_toggle_label}" }
                     }
-                }
-            }
-
-            // Mobile Navigation Drawer (< 768px)
-            Drawer {
-                is_open: is_mobile_menu_open,
-                position: DrawerPosition::Left,
-                size: DrawerSize::Sm,
-                title: Some(format!("Shadow Design v{VERSION}")),
-                SidebarView {
-                    collapsed: false,
-                    in_drawer: true,
-                    on_navigate: move |_| is_mobile_menu_open.set(false),
                 }
             }
 
