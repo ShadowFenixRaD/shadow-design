@@ -11,6 +11,7 @@ serde = ["dep:serde", "shadow-canvas/serde"]
 
 [dependencies]
 shadow-canvas = { path = "../shadow-canvas", version = "0.1.0" }
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks"] }
 serde = { workspace = true, optional = true }
 
 [dev-dependencies]

@@ -1,0 +1,26 @@
+// Marquee selection tool styles (issue #205).
+// BEM with sd- prefix, inside the sd-components cascade layer.
+// Every class emitted by the selection tool has a rule here (#190
+// convention); colors only via --sd-* tokens with fallbacks.
+
+@layer sd-components {
+  // Root surface while a marquee drag is in progress.
+  .sd-canvas--marquee {
+    cursor: crosshair;
+  }
+
+  // The live selection rectangle, screen-space inside the canvas surface.
+  .sd-canvas__marquee {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--sd-border-focus, #3b82f6);
+    background-color: var(--sd-canvas-marquee-fill, rgba(59, 130, 246, 0.12));
+    pointer-events: none;
+  }
+
+  // Nodes in the controlled selected set.
+  .sd-canvas__node--selected {
+    border-color: var(--sd-border-focus, #3b82f6);
+    box-shadow: 0 0 0 2px var(--sd-border-focus, #3b82f6);
+  }
+}
