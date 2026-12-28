@@ -247,7 +247,7 @@ pub fn CablesPage() -> Element {
                     if conflicts.is_empty() {
                         div { class: "text-emerald-400", "no conflicts among the current regions" }
                     } else {
-                        div { class: "text-red-400 mb-1", "conflicting pairs ({conflicts.len()}):" }
+                        div { class: "text-rose-400 mb-1", "conflicting pairs ({conflicts.len()}):" }
                         for (a, b) in conflicts.iter() {
                             div { key: "{a}-{b}", class: "text-rose-300 pl-3", "{a} <-> {b}" }
                         }
