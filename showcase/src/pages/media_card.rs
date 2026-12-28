@@ -5,7 +5,9 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn MediaCardPage() -> Element {
-    let mut click_count = use_signal(|| 0);
+    // Per-instance counters: each card must track its own clicks.
+    let mut click_count_a = use_signal(|| 0);
+    let mut click_count_b = use_signal(|| 0);
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -57,9 +59,9 @@ rsx! {
                             title: Some("Mesh Radio Station".to_string()),
                             subtitle: Some("High frequency P2P encrypted channel".to_string()),
                             badge: Some("ACTIVE".to_string()),
-                            on_click: move |_| click_count += 1,
+                            on_click: move |_| click_count_a += 1,
                             footer: rsx! {
-                                span { class: "font-mono sd-text-accent font-bold", "Click: {click_count()}" }
+                                span { class: "font-mono sd-text-accent font-bold", "Click: {click_count_a()}" }
                                 span { "View details →" }
                             },
                         }
@@ -69,7 +71,7 @@ rsx! {
                             title: Some("Telemetry Matrix".to_string()),
                             subtitle: Some("SVG vector analysis & live streaming".to_string()),
                             badge: Some("PROD".to_string()),
-                            on_click: move |_| click_count += 1,
+                            on_click: move |_| click_count_b += 1,
                             footer: rsx! {
                                 span { class: "text-zinc-500", "Latency: 12ms" }
                                 span { class: "text-emerald-400 font-mono", "Online" }
