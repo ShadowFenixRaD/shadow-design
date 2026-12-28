@@ -1,7 +1,7 @@
-use shadow_icons::*;
 use crate::Route;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct ComponentItem {
@@ -29,18 +29,124 @@ pub struct ComponentCategory {
 }
 
 pub const CATEGORIES: &[ComponentCategory] = &[
-    ComponentCategory { name: "Overview & Foundations", icon: IconKind::Home, is_accent: false },
-    ComponentCategory { name: "Layout & Surfaces", icon: IconKind::Layout, is_accent: false },
-    ComponentCategory { name: "Navigation", icon: IconKind::Compass, is_accent: false },
-    ComponentCategory { name: "Inputs & Forms", icon: IconKind::Edit, is_accent: false },
-    ComponentCategory { name: "Data Display", icon: IconKind::Table, is_accent: false },
-    ComponentCategory { name: "Feedback & Status", icon: IconKind::Bell, is_accent: false },
-    ComponentCategory { name: "Overlays & Floating", icon: IconKind::Layers, is_accent: false },
-    ComponentCategory { name: "Rich Content & Collaboration", icon: IconKind::Users, is_accent: true },
-    ComponentCategory { name: "Hooks & Utilities", icon: IconKind::Zap, is_accent: false },
+    ComponentCategory {
+        name: "Overview & Foundations",
+        icon: IconKind::Home,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Layout & Surfaces",
+        icon: IconKind::Layout,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Navigation",
+        icon: IconKind::Compass,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Inputs & Forms",
+        icon: IconKind::Edit,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Data Display",
+        icon: IconKind::Table,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Feedback & Status",
+        icon: IconKind::Bell,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Overlays & Floating",
+        icon: IconKind::Layers,
+        is_accent: false,
+    },
+    ComponentCategory {
+        name: "Rich Content & Collaboration",
+        icon: IconKind::Users,
+        is_accent: true,
+    },
+    ComponentCategory {
+        name: "Canvas & Graph",
+        icon: IconKind::Share2,
+        is_accent: true,
+    },
+    ComponentCategory {
+        name: "Hooks & Utilities",
+        icon: IconKind::Zap,
+        is_accent: false,
+    },
 ];
 
 pub const COMPONENTS: &[ComponentItem] = &[
+    // Canvas & Graph (shadow-canvas / shadow-graph)
+    ComponentItem {
+        name: "Canvas",
+        slug: "canvas",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Square,
+        keywords: "canvas pan zoom viewport transform node drag hit test world screen",
+        description: "Infinite pan/zoom canvas with draggable z-ordered nodes and viewport transform.",
+    },
+    ComponentItem {
+        name: "Ports",
+        slug: "ports",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Link,
+        keywords: "port literal connection toggle simple type dot endpoint",
+        description: "Two-state port endpoints with the literal/connection duality and simple-type toggle gate.",
+    },
+    ComponentItem {
+        name: "Arcs",
+        slug: "arcs",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Share2,
+        keywords: "arc connector route orthogonal waypoints detour obstacle merge fallback",
+        description: "Styled orthogonal SVG connectors with deterministic obstacle-avoiding routing.",
+    },
+    ComponentItem {
+        name: "Flow Editor",
+        slug: "flow-editor",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Share2,
+        keywords: "flow editor canvas connect ports drag nodes wiring graph orthogonal route",
+        description: "Full canvas with draggable nodes and two-click port-to-port connections that re-route live.",
+    },
+    ComponentItem {
+        name: "Cables",
+        slug: "cables",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::SignalHigh,
+        keywords: "cable borrow shared mutable region timeline conflict overlap",
+        description: "Time-region borrow cables with live conflict detection over editable regions.",
+    },
+    ComponentItem {
+        name: "Node Cards",
+        slug: "node-cards",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Box,
+        keywords: "node card function struct enum impl call lifetime chip error style topology",
+        description: "Unfold node cards: function, struct, enum, impl, and call with lifetime chips.",
+    },
+    ComponentItem {
+        name: "Graph Layout",
+        slug: "graph-layout",
+        class: "Canvas & Graph",
+        features: &["shadow_graph"],
+        icon: IconKind::Code,
+        keywords: "graph layout deterministic layered bridge projection serde json routed edges",
+        description: "Pure graph model, deterministic layered layout, and canvas bridge projection.",
+    },
+
     // Overview & Foundations
     ComponentItem {
         name: "Overview",

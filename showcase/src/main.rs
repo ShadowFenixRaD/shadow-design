@@ -10,18 +10,23 @@ mod pages;
 
 use components::Layout;
 use pages::{
-    AccordionPage, AlertsPage, AnimationsPage, AppShellPage, AspectRatioPage, AttachmentCardsPage, AvatarsPage, BadgesPage, BottomNavigationPage, BreadcrumbsPage, ButtonsPage, CardsPage, ChatPage,
-    CheckboxPage, DividersPage, DrawerPage, DropdownPage, GridPage, GroupPage, Home, IconsPage, InputsPage, ListsPage, MenubarPage, ModalsPage,
-    CenterPage,
-    ChipPage, ColorPickerPage, NavbarDemoPage, NavLinkPage, NotificationsPage, NumberInputPage, PaginationPage, PinInputPage, ProgressPage, RadioPage, RatingPage, ScrollAreaPage, SegmentedControlsPage, SelectPage,
-    SkeletonsPage, SliderPage, SpoilerPage, StackPage, StepperPage, SwitchPage, TablesPage, TabsPage, TextareaPage, ThemeBuilderPage, TimelinesPage, TooltipPage, TreesPage,
-    TypographyPage,
-    PopoverPage, HoverCardPage, ContextMenuPage, AlertDialogPage, CoachmarkPage, SpeedDialPage, AffixPage,
-    BurgerPage, CloseButtonPage, CopyButtonPage, IndicatorPage, HighlightPage, LoadingOverlayPage, FieldsetPage, MarqueeSelectionPage, KeytipPage,
-    FormValidationPage, ReactiveHooksPage,
-    CommandPalettePage, DatePickerPage, DropzonePage, ResizablePage, CarouselPage, VirtualListPage, CodeHighlightPage,
-    ChartsPage, RichTextPage, DocumentCardPage, MasonryPage, MediaCardPage,
-    NavigationMenuPage, OverflowSetPage, TransferListPage, FacepilePage, ActivityFeedPage,
+    AccordionPage, ActivityFeedPage, AffixPage, AlertDialogPage, AlertsPage, AnimationsPage,
+    AppShellPage, ArcsPage, AspectRatioPage, AttachmentCardsPage, AvatarsPage, BadgesPage,
+    BottomNavigationPage, BreadcrumbsPage, BurgerPage, ButtonsPage, CablesPage, CanvasPage,
+    CardsPage, CarouselPage, CenterPage, ChartsPage, ChatPage, CheckboxPage, ChipPage,
+    CloseButtonPage, CoachmarkPage, CodeHighlightPage, ColorPickerPage, CommandPalettePage,
+    ContextMenuPage, CopyButtonPage, DatePickerPage, DividersPage, DocumentCardPage, DrawerPage,
+    DropdownPage, DropzonePage, FacepilePage, FieldsetPage, FlowEditorPage, FormValidationPage,
+    GraphLayoutPage,
+    GridPage, GroupPage, HighlightPage, Home, HoverCardPage, IconsPage, IndicatorPage, InputsPage,
+    KeytipPage, ListsPage, LoadingOverlayPage, MarqueeSelectionPage, MasonryPage, MediaCardPage,
+    MenubarPage, ModalsPage, NavLinkPage, NavbarDemoPage, NavigationMenuPage, NodeCardsPage,
+    NotificationsPage, NumberInputPage, OverflowSetPage, PaginationPage, PinInputPage, PopoverPage,
+    PortsPage, ProgressPage, RadioPage, RatingPage, ReactiveHooksPage, ResizablePage, RichTextPage,
+    ScrollAreaPage, SegmentedControlsPage, SelectPage, SkeletonsPage, SliderPage, SpeedDialPage,
+    SpoilerPage, StackPage, StepperPage, SwitchPage, TablesPage, TabsPage, TextareaPage,
+    ThemeBuilderPage, TimelinesPage, TooltipPage, TransferListPage, TreesPage, TypographyPage,
+    VirtualListPage,
 };
 
 #[derive(Debug, Clone, Routable, PartialEq)]
@@ -43,7 +48,9 @@ pub fn route_for_slug(slug: &str) -> Route {
     match s {
         "" => Route::Home {},
         "theme-builder" => Route::ThemeBuilderPage {},
-        _ => Route::ComponentPage { slug: s.to_string() },
+        _ => Route::ComponentPage {
+            slug: s.to_string(),
+        },
     }
 }
 
@@ -137,6 +144,13 @@ fn ComponentPage(slug: String) -> Element {
         "transfer-list" => rsx! { TransferListPage {} },
         "facepile" => rsx! { FacepilePage {} },
         "activity-feed" => rsx! { ActivityFeedPage {} },
+        "canvas" => rsx! { CanvasPage {} },
+        "flow-editor" => rsx! { FlowEditorPage {} },
+        "ports" => rsx! { PortsPage {} },
+        "arcs" => rsx! { ArcsPage {} },
+        "cables" => rsx! { CablesPage {} },
+        "node-cards" => rsx! { NodeCardsPage {} },
+        "graph-layout" => rsx! { GraphLayoutPage {} },
         // Singular aliases matching the nav registry slugs (showcase/src/components/nav.rs).
         "button" => rsx! { ButtonsPage {} },
         "card" => rsx! { CardsPage {} },
@@ -176,6 +190,7 @@ fn NotFound(segments: Vec<String>) -> Element {
 
 pub const CRITICAL_CSS: Asset = asset!("/assets/critical.css");
 pub const STYLES: Asset = shadow_design::STYLES;
+pub const CANVAS_STYLES: Asset = shadow_canvas::STYLES;
 pub const HEADER_SVG: Asset = asset!("/assets/header.svg");
 pub const FAVICON_SVG: Asset = asset!("/assets/favicon.svg");
 
@@ -192,6 +207,7 @@ fn App() -> Element {
         document::Link { rel: "preconnect", href: "https://fonts.gstatic.com" }
         document::Link { rel: "stylesheet", href: CRITICAL_CSS }
         document::Link { rel: "stylesheet", href: STYLES }
+        document::Link { rel: "stylesheet", href: CANVAS_STYLES }
         ThemeProvider {
             NotificationProvider {
                 Router::<Route> {}
@@ -199,4 +215,3 @@ fn App() -> Element {
         }
     }
 }
-

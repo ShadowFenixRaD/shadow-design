@@ -364,7 +364,12 @@ $spacers: (
 .leading-relaxed  { line-height: 1.625; }
 
 .whitespace-nowrap { white-space: nowrap; }
+.whitespace-pre-wrap { white-space: pre-wrap; }
 .truncate         { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.break-all        { word-break: break-all; }
+
+// Semantic accent text helper bound to the theme tokens (issue #179).
+.sd-text-accent { color: var(--sd-accent-default, var(--sd-accent, #a855f7)); }
 .border-collapse  { border-collapse: collapse; }
 
 // ------------------------------------------------------------------------------
@@ -542,6 +547,7 @@ $spacers: (
   .sm\:flex        { display: flex; }
   .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sm\:col-span-2 { grid-column: span 2 / span 2; }
   .sm\:w-80        { width: 320px; }
   .sm\:w-96        { width: 384px; }
   .sm\:w-\[32rem\] { width: 32rem; }

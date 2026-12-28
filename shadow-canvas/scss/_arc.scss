@@ -17,6 +17,16 @@
     fill: var(--sd-arc-value, #60a5fa);
   }
 
+  // Value arcs are the default style; the explicit modifier mirrors the base
+  // colors so every emitted class has its own rule (issue #190).
+  .sd-arc--value .sd-arc__path {
+    stroke: var(--sd-arc-value, #60a5fa);
+  }
+
+  .sd-arc--value .sd-arc__arrow {
+    fill: var(--sd-arc-value, #60a5fa);
+  }
+
   .sd-arc--error .sd-arc__path {
     stroke: var(--sd-arc-error, #f87171);
   }
@@ -49,5 +59,8 @@
   .sd-arc__label {
     font-size: var(--sd-font-size-sm, 12px);
     fill: var(--sd-text-secondary, #a1a1aa);
+    // Center the label on its x position so it sits above the path midpoint
+    // regardless of text length (issue #184).
+    text-anchor: middle;
   }
 }
