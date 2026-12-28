@@ -8,6 +8,88 @@ pub struct ContextMenuContext {
     pub coords: Signal<(f64, f64)>,
 }
 
+/// Programmatic handle for driving a [`ContextMenu`] from consumer logic
+/// instead of the built-in right-click trigger (issue #204).
+///
+/// Node-targeted menus are the motivating case: the canvas hit logic knows
+/// which node was right-clicked and where, so it opens the menu itself via
+/// [`ContextMenuHandle::open_at`]. Obtain the handle inside a
+/// [`ContextMenu`] descendant with [`use_context_menu`].
+#[derive(Clone, Copy)]
+pub struct ContextMenuHandle {
+    is_open: Signal<bool>,
+    coords: Signal<(f64, f64)>,
+}
+
+impl ContextMenuHandle {
+    /// Opens the menu at the given client coordinates.
+    pub fn open_at(&mut self, coords: (f64, f64)) {
+        self.coords.set(coords);
+        self.is_open.set(true);
+    }
+
+    /// Closes the menu.
+    pub fn close(&mut self) {
+        self.is_open.set(false);
+    }
+
+    /// Current open state.
+    #[must_use]
+    pub fn is_open(&self) -> bool {
+        *self.is_open.read()
+    }
+}
+
+impl From<ContextMenuContext> for ContextMenuHandle {
+    fn from(ctx: ContextMenuContext) -> Self {
+        Self {
+            is_open: ctx.is_open,
+            coords: ctx.coords,
+        }
+    }
+}
+
+/// Handle to the enclosing [`ContextMenu`].
+///
+/// Must be called inside a [`ContextMenu`] subtree; panics like
+/// [`use_context`] when no context is provided.
+#[must_use]
+pub fn use_context_menu() -> ContextMenuHandle {
+    use_context::<ContextMenuContext>().into()
+}
+
+/// JS script that moves focus between the enabled menu items of the menu
+/// element with id `menu_id`. `action` is one of the fixed internal
+/// constants `first`, `last`, `prev`, `next` (never consumer input).
+fn menu_focus_script(menu_id: &str, action: &str) -> String {
+    let id = crate::a11y::js_string(menu_id);
+    format!(
+        r#"(() => {{
+            const root = document.getElementById({id});
+            if (!root) return;
+            const items = Array.from(root.querySelectorAll('[role^="menuitem"]:not([disabled])'));
+            if (items.length === 0) return;
+            const idx = items.indexOf(document.activeElement);
+            let next;
+            switch ({action}) {{
+                case 'first': next = items[0]; break;
+                case 'last': next = items[items.length - 1]; break;
+                case 'prev': next = idx > 0 ? items[idx - 1] : items[items.length - 1]; break;
+                default: next = idx >= 0 && idx < items.length - 1 ? items[idx + 1] : items[0]; break;
+            }}
+            if (next) next.focus();
+        }})()"#
+    )
+}
+
+/// Spawns an async focus move between the menu items of `menu_id`.
+fn move_menu_focus(menu_id: &str, action: &'static str) {
+    let menu_id = menu_id.to_string();
+    spawn(async move {
+        let _ = document::eval(&menu_focus_script(&menu_id, action)).await;
+    });
+}
+
 /// Context menu container handling right-click activation and pointer-anchored placement.
 #[component]
 pub fn ContextMenu(
@@ -40,15 +122,51 @@ pub fn ContextMenuTrigger(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<ContextMenuContext>();
+    // Stable id so the keyboard shortcut can look the trigger up for its
+    // bounding rect (keyboard events carry no coordinates).
+    let trigger_id = crate::a11y::use_unique_id("sd-context-menu-trigger", None);
 
     rsx! {
         div {
+            id: "{trigger_id}",
+            // WAI-ARIA context-menu pattern: the trigger is keyboard
+            // reachable, and Shift+F10 opens the menu as the keyboard
+            // equivalent of a right click (issue #204).
+            tabindex: "0",
             class: "sd-context-menu-trigger-wrapper {class}",
             oncontextmenu: move |e| {
                 e.prevent_default();
                 let mouse_coords = e.client_coordinates();
                 ctx.coords.set((mouse_coords.x, mouse_coords.y));
                 ctx.is_open.set(true);
+            },
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::F10 && e.modifiers().contains(Modifiers::SHIFT) {
+                    e.prevent_default();
+                    let trigger_id = trigger_id.clone();
+                    let mut coords = ctx.coords;
+                    let mut is_open = ctx.is_open;
+                    spawn(async move {
+                        // Keyboard events carry no coordinates, so the menu
+                        // anchors at the trigger's client-rect center. The
+                        // value travels back over the eval channel
+                        // (dioxus.send), not the script return value.
+                        let mut eval = document::eval(&format!(
+                            "(() => {{ const el = document.getElementById({id}); \
+                             if (el) {{ \
+                               const r = el.getBoundingClientRect(); \
+                               dioxus.send([r.left + r.width / 2, r.top + r.height / 2]); \
+                             }} }})()",
+                            id = crate::a11y::js_string(&trigger_id)
+                        ));
+                        if let Ok(pt) = eval.recv::<Vec<f64>>().await {
+                            if pt.len() == 2 {
+                                coords.set((pt[0], pt[1]));
+                                is_open.set(true);
+                            }
+                        }
+                    });
+                }
             },
             {children}
         }
@@ -68,6 +186,8 @@ pub fn ContextMenuContent(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<ContextMenuContext>();
+    // Hook order: the unique id must be created before the early return.
+    let menu_id = crate::a11y::use_unique_id("sd-context-menu-content", None);
     let is_open = *ctx.is_open.read();
 
     if !is_open {
@@ -97,13 +217,46 @@ pub fn ContextMenuContent(
             },
         }
         div {
+            id: "{menu_id}",
             role: "menu",
             tabindex: "-1",
             class: "sd-context-menu-content {glow_class} {base_override} {class}",
             style: "left: {x}px; top: {y}px;",
+            // Keyboard accessibility (issue #204): focus the first enabled
+            // item when the menu mounts so arrows work immediately.
+            onmounted: {
+                let focus_id = menu_id.clone();
+                move |_m| {
+                    // Clone again: the handler may run repeatedly, so the
+                    // async focus script gets its own copy each time.
+                    let focus_id = focus_id.clone();
+                    spawn(async move {
+                        let _ = document::eval(&menu_focus_script(&focus_id, "first")).await;
+                    });
+                }
+            },
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Escape {
-                    ctx.is_open.set(false);
+                match e.key() {
+                    Key::Escape => {
+                        ctx.is_open.set(false);
+                    }
+                    Key::ArrowDown => {
+                        e.prevent_default();
+                        move_menu_focus(&menu_id, "next");
+                    }
+                    Key::ArrowUp => {
+                        e.prevent_default();
+                        move_menu_focus(&menu_id, "prev");
+                    }
+                    Key::Home => {
+                        e.prevent_default();
+                        move_menu_focus(&menu_id, "first");
+                    }
+                    Key::End => {
+                        e.prevent_default();
+                        move_menu_focus(&menu_id, "last");
+                    }
+                    _ => {}
                 }
             },
             {children}

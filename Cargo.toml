@@ -4,6 +4,8 @@ members = [
     "crate",
     "icons",
     "editor",
+    "shadow-canvas",
+    "shadow-graph",
     "showcase"
 ]
 

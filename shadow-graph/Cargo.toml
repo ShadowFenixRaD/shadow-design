@@ -1,0 +1,18 @@
+[package]
+name = "shadow-graph"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Pure graph model and deterministic layered layout for the Shadow Design graph stack, projecting onto shadow-canvas render inputs"
+
+[features]
+default = []
+serde = ["dep:serde", "shadow-canvas/serde"]
+
+[dependencies]
+shadow-canvas = { path = "../shadow-canvas", version = "0.1.0" }
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks"] }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
