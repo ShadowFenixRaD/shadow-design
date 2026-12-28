@@ -22,16 +22,16 @@ pub fn NotificationsPage() -> Element {
             description: "Provides handle to show, dismiss, or clear notifications from any component",
         },
         PropRow {
-            name: "show(msg, variant)",
+            name: "show(title, msg, variant)",
             r#type: "Method -> usize",
             default: "-",
-            description: "Creates a toast notification with specified variant and returns its unique ID",
+            description: "Creates a toast notification with title, message and variant; returns its unique ID",
         },
         PropRow {
             name: "show_with_title(t, msg, variant)",
             r#type: "Method -> usize",
             default: "-",
-            description: "Creates a toast notification with highlighted title",
+            description: "Deprecated alias of show() — identical signature (issue #94); prefer show()",
         },
         PropRow {
             name: "dismiss(id)",
@@ -107,7 +107,7 @@ rsx! {
                                     variant: ButtonVariant::Secondary,
                                     left_icon: rsx! { SparklesIcon { size: 14 } },
                                     onclick: move |_| {
-                                        notify.show_with_title(
+                                        notify.show(
                                             "Rust Compilation OK",
                                             "0 errors and 0 warnings in 0.31s with release profile.",
                                             NotificationVariant::Success

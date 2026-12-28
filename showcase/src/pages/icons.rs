@@ -105,7 +105,7 @@ let props_rows: &'static [PropRow] = &[
                             spawn(async move {
                                 let ok = copy_text(&snippet).await;
                                 if ok {
-                                    toast.show_with_title(
+                                    toast.show(
                                         format!("Copied IconKind::{name}"),
                                         "RSX snippet copied to clipboard",
                                         NotificationVariant::Success,
