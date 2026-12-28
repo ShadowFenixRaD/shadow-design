@@ -156,6 +156,22 @@ pub fn Dropdown(
     let mut is_open = crate::util::use_controllable_signal(is_open, || false);
     let mut trigger_mount = use_signal(|| None::<std::rc::Rc<MountedData>>);
 
+    // Monotonic open-epoch counter: bumped every time the menu transitions to
+    // open. Pending focusout tasks capture it and bail out if the menu was
+    // closed/re-opened while they slept, so a stale focusout can never close
+    // a freshly re-opened menu (#97, partial — see also #90). Rc<Cell> keeps
+    // this non-reactive on purpose: the effect below reads `is_open`, not the
+    // epoch, so incrementing cannot retrigger it.
+    let open_epoch = use_hook(|| std::rc::Rc::new(std::cell::Cell::new(0u64)));
+    {
+        let epoch = std::rc::Rc::clone(&open_epoch);
+        use_effect(move || {
+            if *is_open.read() {
+                epoch.set(epoch.get() + 1);
+            }
+        });
+    }
+
     let dropdown_id = crate::a11y::use_unique_id("sd-dropdown", id);
     let trigger_id = format!("{dropdown_id}-trigger");
     let menu_id = format!("{dropdown_id}-menu");
@@ -260,8 +276,19 @@ pub fn Dropdown(
             class: "{container_class}",
             onfocusout: move |_| {
                 let cid = dropdown_id.clone();
+                // Capture the open epoch: if the menu is closed and re-opened
+                // during the 50ms grace period, this task is stale and must
+                // not close the new menu (#97). Clone the Rc so the handler
+                // stays callable (it may fire more than once).
+                let epoch = open_epoch.get();
+                let epoch_rc = std::rc::Rc::clone(&open_epoch);
                 spawn(async move {
                     sleep_ms(50).await;
+                    // Re-verify the menu is still the same open instance
+                    // before closing it (#97).
+                    if epoch_rc.get() != epoch {
+                        return;
+                    }
                     let script = dropdown_focusout_check_script(&cid);
                     if let Ok(res) = document::eval(&script).await {
                         if res.as_bool().unwrap_or(false) {
