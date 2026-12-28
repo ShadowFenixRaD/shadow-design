@@ -10,6 +10,12 @@ pub fn DatePickerPage() -> Element {
     let range_start = use_signal(|| Some(Date::new(2026, 10, 15)));
     let range_end = use_signal(|| Some(Date::new(2026, 10, 28)));
 
+    // Month-granular key for the inline Calendar demo (see the Calendar below).
+    let calendar_key = selected_date
+        .read()
+        .map(|d| format!("cal-{:04}-{:02}", d.year, d.month))
+        .unwrap_or_else(|| "cal-none".to_string());
+
     let props: &'static [PropRow] = &[
         PropRow {
             name: "value",
@@ -100,7 +106,14 @@ let display_single = match *selected_date.read() {
                         // 3. Fixed Inline Calendar
                         div { class: "p-6 rounded-xl border border-white/[0.06] bg-zinc-950/40 flex flex-col items-center gap-4",
                             span { class: "text-xs font-mono text-zinc-400 font-semibold uppercase", "Standalone Inline Calendar Component" }
+                            // Calendar reads view_date only on mount (its internal
+                            // current_view is a use_signal seeded once), so the
+                            // component is keyed by the selected year-month: the grid
+                            // follows the selection across months instead of staying
+                            // stuck on the month it first rendered.
                             Calendar {
+                                key: "{calendar_key}",
+                                view_date: *selected_date.read(),
                                 selected: *selected_date.read(),
                                 on_select: move |d| *selected_date.write() = Some(d),
                             }
