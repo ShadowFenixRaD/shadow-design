@@ -135,21 +135,6 @@ mod tests {
     }
 
     #[test]
-    fn test_wysiwyg_exec_script_supports_h4_to_h6_blocks() {
-        // Locks the JS command map in sync with `js_command_kind`: every
-        // heading kind emitted by Rust must exist as a formatBlock tag in
-        // the WYSIWYG evaluator script.
-        let script = logic::wysiwyg_exec_script();
-        for lvl in 1..=6u8 {
-            let needle = format!("h{lvl}:'<h{lvl}>'");
-            assert!(
-                script.contains(&needle),
-                "wysiwyg exec script must map '{needle}' (issue #93)"
-            );
-        }
-    }
-
-    #[test]
     fn test_heading_4_to_6_markdown_serialization_matches_wysiwyg_levels() {
         for lvl in 1..=6u8 {
             let cmd = RichTextCommand::Heading(lvl);

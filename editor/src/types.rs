@@ -155,6 +155,12 @@ impl RichTextCommand {
         }
     }
 
+    /// The stable command-kind vocabulary (`bold`, `h1`…`h6`, `link`, …).
+    /// The legacy browser-side exec path that consumed it is deleted (issue
+    /// #177): commands now commit through the pure command layer, so this
+    /// mapping is kept only as the pinned kind vocabulary (tests and any
+    /// future consumer metadata), not as wiring.
+    #[allow(dead_code)]
     pub(crate) fn js_command_kind(&self) -> &'static str {
         match self {
             Self::Bold => "bold",
