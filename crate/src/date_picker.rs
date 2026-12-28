@@ -243,6 +243,20 @@ fn step_year_window(start: i32, forward: bool) -> i32 {
     }
 }
 
+/// Resolves a 1-based month number to the localized month name (#92).
+#[must_use]
+fn locale_month_name(locale: &crate::locale::Locale, month: u32) -> &str {
+    if (1..=12).contains(&month) {
+        locale
+            .month_names
+            .get((month - 1) as usize)
+            .map(String::as_str)
+            .unwrap_or("")
+    } else {
+        ""
+    }
+}
+
 #[must_use]
 fn format_single_date(value: Option<Date>) -> String {
     value.map(|d| d.format_it()).unwrap_or_default()
@@ -382,6 +396,7 @@ pub fn Calendar(
     let mode = *view_mode.read();
     let range_start = *year_range_start.read();
     let range_end = range_start.saturating_add(11);
+    let locale = crate::locale::use_locale();
 
     rsx! {
         div { class: "{root_class}",
@@ -391,7 +406,7 @@ pub fn Calendar(
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
                     onclick: move |_| step_calendar_view(mode, current_view, year_range_start, false),
-                    "aria-label": "Previous",
+                    "aria-label": "{locale.previous}",
                     Icon { kind: IconKind::ChevronLeft, size: 16 }
                 }
 
@@ -402,7 +417,7 @@ pub fn Calendar(
                                 r#type: "button",
                                 class: "sd-calendar-title-btn",
                                 onclick: move |_| view_mode.set(CalendarViewMode::Month),
-                                "{Date::month_name(month)}"
+                                "{locale_month_name(&locale, month)}"
                             }
                             {calendar_year_button(year, year_range_start, view_mode)}
                         }
@@ -417,7 +432,7 @@ pub fn Calendar(
                     r#type: "button",
                     class: "sd-calendar-nav-btn",
                     onclick: move |_| step_calendar_view(mode, current_view, year_range_start, true),
-                    "aria-label": "Next",
+                    "aria-label": "{locale.next}",
                     Icon { kind: IconKind::ChevronRight, size: 16 }
                 }
             }
@@ -427,7 +442,7 @@ pub fn Calendar(
                 CalendarViewMode::Day => rsx! {
                     // Weekday header
                     div { class: "sd-calendar-weekdays",
-                        for dow in &["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] {
+                        for dow in &locale.weekday_short {
                             div { class: "sd-calendar-weekday", "{dow}" }
                         }
                     }
@@ -479,10 +494,10 @@ pub fn Calendar(
                                     let val = if is_month { i + 1 } else { range_start + i };
                                     let is_selected = if is_month { val as u32 == month } else { val == year };
                                     let btn_cls = calendar_item_btn_class(is_selected);
-                                    let label: std::borrow::Cow<'static, str> = if is_month {
-                                        Date::month_name(val as u32).into()
+                                    let label: String = if is_month {
+                                        locale_month_name(&locale, val as u32).to_string()
                                     } else {
-                                        val.to_string().into()
+                                        val.to_string()
                                     };
 
                                     rsx! {
