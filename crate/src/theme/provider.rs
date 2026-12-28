@@ -65,12 +65,31 @@ impl ThemeManager {
 }
 
 /// Provides `Signal<ThemeState>` to the subtree and binds `data-theme` + `data-sd-color-scheme`.
+///
+/// The `theme` prop is reactive (issue #103): changing it after mount pushes
+/// the new value into the context `Signal<ThemeState>`, so `data-theme`,
+/// `data-sd-color-scheme` and the inline CSS variables follow. While the prop
+/// is unchanged, imperative mutations of the context signal (e.g. via
+/// [`ThemeManager`]) are preserved.
 #[component]
 pub fn ThemeProvider(
     #[props(default)] theme: Option<ThemeState>,
     children: Element,
 ) -> Element {
-    let active = use_context_provider(|| Signal::new(theme.unwrap_or_else(ThemeState::shadow)));
+    let mut active =
+        use_context_provider(|| Signal::new(theme.clone().unwrap_or_else(ThemeState::shadow)));
+
+    // Reactive prop sync: only write when the prop itself changed, so
+    // signal edits made while the prop stays put are never clobbered.
+    let mut applied_prop = use_signal(|| theme.clone());
+    let current_prop = theme.clone();
+    if *applied_prop.peek() != current_prop {
+        applied_prop.set(current_prop.clone());
+        if let Some(state) = current_prop {
+            *active.write() = state;
+        }
+    }
+
     let state = active.read();
     let kind_attr = state.kind.attr_value();
     let scheme_attr = state.color_scheme.attr_value();
@@ -91,15 +110,48 @@ pub fn ThemeProvider(
     }
 }
 
-/// Returns the active `Signal<ThemeState>` from context (or a root fallback).
+/// Returns the active `Signal<ThemeState>` from context.
+///
+/// Fallback behavior (issue #103):
+/// - Outside a Dioxus runtime (no hooks are available at all), returns a
+///   detached local `Signal` instead of panicking on an unguarded
+///   `Runtime::current()`.
+/// - Inside a runtime but without a [`ThemeProvider`] above, falls back to a
+///   component-local `use_signal` instead of (re-)creating and providing a
+///   `ScopeId::ROOT` context on every call, which used to orphan previous
+///   fallback signals.
+///
+/// Note: without a provider, each call site owns its own fallback signal;
+/// mutations are not shared across components. Provide a `ThemeProvider` to
+/// share theme state.
 #[must_use]
 pub fn use_theme() -> Signal<ThemeState> {
-    match try_use_context::<Signal<ThemeState>>() {
-        Some(s) => s,
-        None => {
-            let rt = dioxus_core::Runtime::current();
-            let sig = Signal::new_in_scope(ThemeState::shadow(), ScopeId::ROOT);
-            rt.provide_context(ScopeId::ROOT, sig)
-        }
+    // No active Dioxus runtime or scope: hooks are unavailable, so hand back
+    // a detached local signal rather than panicking.
+    let in_scope = dioxus_core::Runtime::try_current()
+        .and_then(|rt| rt.try_current_scope_id())
+        .is_some();
+    if !in_scope {
+        return Signal::new(ThemeState::shadow());
+    }
+    if let Some(provided) = try_use_context::<Signal<ThemeState>>() {
+        return provided;
+    }
+    // Component-local fallback: stable per call site across re-renders.
+    use_signal(ThemeState::shadow)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn use_theme_outside_runtime_does_not_panic() {
+        // No Dioxus runtime in a plain unit test: the guarded fallback must
+        // return a usable detached signal instead of panicking (issue #103).
+        let mut sig = use_theme();
+        assert_eq!(sig.read().kind, ThemeKind::Shadow);
+        *sig.write() = ThemeState::dynamic(DynamicTheme::empty());
+        assert_eq!(sig.read().kind, ThemeKind::Dynamic);
     }
 }
