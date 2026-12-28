@@ -182,7 +182,7 @@ pub const COMPONENTS: &[ComponentItem] = &[
         features: &["icon"],
         icon: IconKind::Sparkles,
         keywords: "icon svg vector glyph symbols",
-        description: "69 icons in a high-clarity native vector geometric suite.",
+        description: "98 icons in a high-clarity native vector geometric suite.",
     },
     ComponentItem {
         name: "Animation",

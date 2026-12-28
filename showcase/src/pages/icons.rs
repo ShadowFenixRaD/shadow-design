@@ -23,7 +23,7 @@ let props_rows: &'static [PropRow] = &[
             name: "kind",
             r#type: "IconKind",
             default: "-",
-            description: "Sharp 1.5px stroke vector geometric variant (69 icons, zero external dependencies).",
+            description: "Sharp 1.5px stroke vector geometric variant (98 icons, zero external dependencies).",
         },
         PropRow {
             name: "size",
@@ -149,7 +149,7 @@ let props_rows: &'static [PropRow] = &[
             div { class: "flex flex-col gap-2",
                 Heading { order: HeadingOrder::H1, "Icon" }
                 Text { size: TextSize::Md, class: "text-zinc-400",
-                    "Complete suite of 69 icons with 1.5px stroke native vectors and zero external dependencies."
+                    "Complete suite of 98 icons with 1.5px stroke native vectors and zero external dependencies."
                 }
             }
             ShowcaseTabs {
