@@ -13,6 +13,9 @@ use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 /// - `on_download`: Callback that renders the download button
 /// - `on_share`: Callback that renders the share button
 /// - `buttons`: Additional slot for custom actions or buttons
+/// - `actions`: **(legacy)** alias of `buttons`, rendered after it. Kept only
+///   for source compatibility (issue #94 duplicate-slot finding); prefer
+///   `buttons`. Removal candidate for a future major release.
 #[component]
 pub fn AttachmentCard(
     #[props(default)] title: String,
@@ -26,7 +29,12 @@ pub fn AttachmentCard(
     #[props(default)] description: Option<String>,
     #[props(default)] on_download: Option<EventHandler<MouseEvent>>,
     #[props(default)] on_share: Option<EventHandler<MouseEvent>>,
+    /// Custom action elements, rendered in the action bar after the built-in
+    /// download/share buttons.
     #[props(default)] buttons: Option<Element>,
+    /// LEGACY alias of `buttons` (issue #94): two equivalent action slots with
+    /// no semantic difference; when both are set they render one after the
+    /// other. Prefer `buttons` — this prop is a removal candidate.
     #[props(default)] actions: Option<Element>,
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(default)] class: String,
