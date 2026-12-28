@@ -51,15 +51,23 @@ pub fn Canvas(
     // Cursor-to-node-top-left offset captured at node pointerdown so the
     // grabbed point stays fixed under the cursor while dragging (issue #180).
     let mut grab_offset = use_signal(|| (0.0f64, 0.0f64));
+    // Last cursor position in client (viewport) coordinates, tracked from
+    // pointer events. The Dioxus web event serializer does not transmit
+    // coordinates for wheel events, so `on_wheel` cannot read the pointer
+    // position from the event itself and would always anchor the zoom at
+    // (0, 0) (issue #182). Pointer events do carry coordinates.
+    let mut cursor_pos = use_signal(|| (0.0f64, 0.0f64));
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
+        *cursor_pos.write() = (c.x, c.y);
         *pan_origin.write() = (c.x, c.y);
         *panning.write() = true;
     };
 
     let on_surface_move = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
+        *cursor_pos.write() = (c.x, c.y);
         let drag = dragging_node.read().clone();
         if let Some(id) = drag {
             if let Some(cb) = &on_node_move {
@@ -109,8 +117,11 @@ pub fn Canvas(
         } else {
             return;
         };
-        let c = ev.client_coordinates();
-        let center = (c.x, c.y);
+        // Anchor at the last tracked pointer position, not at the event's
+        // own coordinates: wheel events carry none in web builds (#182).
+        // Before any pointer interaction the tracked position is (0, 0),
+        // which anchors at the viewport origin as before.
+        let center = *cursor_pos.read();
         let cur = *view.read();
         let target = (cur.scale * factor).clamp(min_scale, max_scale);
         if (target - cur.scale).abs() < f64::EPSILON {
