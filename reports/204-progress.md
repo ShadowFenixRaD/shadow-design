@@ -100,3 +100,56 @@ unchanged (component already in main.scss).
   documented here for the reviewer.
 - The empty-menu rule is demonstrated in the showcase via the terminal
   `Sink` node having no action entries; right-clicking it opens nothing.
+## Round 2 (reviewer REQUEST CHANGES on 88bbba3) — keyboard open path
+
+**Resolution chosen: option 1 (wire the keyboard path), implemented
+entirely at showcase page level** (the task's explicitly acceptable simpler
+composition). No library code changed; `shadow-graph`, `shadow-canvas`, and
+`shadow-design` are untouched, so library neutrality is trivially preserved.
+
+**What was wired** (`showcase/src/pages/flow_editor.rs` only):
+
+- The canvas surface div (`id: "flow-editor-surface"`) became a keyboard
+  region: `tabindex="0"`, focus-visible ring, and an `onkeydown` handler.
+  Shift+F10 opens the node context menu; other keys pass through.
+- **Anchor-node semantics (deliberate decision):** the keyboard path targets
+  the **last right-clicked node** (new `last_node` signal, updated on every
+  right-click). Rationale: it mirrors the pointer path exactly — including
+  the sink node's empty-menu path (Shift+F10 after right-clicking Sink shows
+  the same "No actions" readout instead of opening) — and needs no new canvas
+  prop or node-selection concept. If no node was right-clicked yet, the menu
+  does not open and the readout explains the semantics.
+- Anchor position: the node's center in client coordinates, computed from
+  the surface element's client rect (one `document::eval` round trip, the
+  proven `dioxus.send` pattern from the crate trigger) plus the current
+  world transform (`node_center_client`, pure and unit tested).
+- Right-click and keyboard now share one open path (`open_node_menu`)
+  enforcing the empty-menu rule via `resolve_menu`.
+
+**PROPOSAL-1 addressed:** both open paths now clamp the anchor with
+`place_menu` from shadow-graph (consumer supplies an estimated menu size,
+`menu_estimate`, and the live viewport size read via eval). If the viewport
+size cannot be read (non-browser host), the raw anchor is kept — prior
+behavior. Menus right-clicked near the window edge no longer render
+off-viewport.
+
+**Copy corrected:** the page text now describes the actual keyboard access
+path (Tab to the canvas surface, Shift+F10 opens the last right-clicked
+node's menu); the usage snippet documents the anchor math.
+
+**Tests:** 3 new unit tests for the pure helpers in flow_editor.rs
+(`node_center_client` transform math incl. identity case, `menu_estimate`
+monotonicity/min-width) — 3 passed via `cargo test -p showcase --bin
+showcase`. The keyboard state-machine logic itself was already covered by
+shadow-graph's `MenuNav`/`place_menu` suite; the remaining new code is DOM
+wiring reviewed by source only (no browser run; `dx serve` prohibited).
+
+### Round-2 gate results (sequential, logs /tmp/t17-204r2-*.log with EXIT markers)
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| 1 | `cargo test -p shadow-graph` | 0 | 36 passed, 0 failed |
+| 2 | `cargo clippy -p shadow-graph --all-targets -- -D warnings` | 0 | zero warnings |
+| 3 | `cargo check -p showcase` | 0 | clean |
+| 4 | `cargo check --workspace` | 0 | clean |
+| extra | `cargo test -p showcase --bin showcase` | 0 | 3 passed (new helpers) |
