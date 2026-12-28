@@ -109,7 +109,7 @@ pub fn CanvasPage() -> Element {
             }
 
             DemoSection { title: "Live canvas", subtitle: "Pan, wheel-zoom, and drag nodes; wheel zoom clamped to min_scale..=max_scale (0.25..=3.0)",
-                div { class: "h-[480px] rounded-xl border border-white/[0.08] overflow-hidden",
+                div { class: "rounded-xl border border-white/[0.08] overflow-hidden", style: "height: 480px;",
                     Canvas {
                         viewport: Some(viewport),
                         nodes: nodes(),
@@ -170,8 +170,6 @@ pub fn CanvasPage() -> Element {
                 }
             }
 
-
-            DemoSection { title: "Externally controlled viewport + clamp_scale", subtitle: "The zoom buttons drive ViewTransform::zoom_at + clamp_scale on the same Signal the canvas reads: zoom_at keeps the world point under the anchor fixed, clamp_scale bounds the scale" }
 
             DemoSection { title: "Hit-testing core (pure)", subtitle: "Rect::contains and hit_test_topmost over the current node rects, computed on demand",
                 div { class: "flex flex-wrap gap-2",

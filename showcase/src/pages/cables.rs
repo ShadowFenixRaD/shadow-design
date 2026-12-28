@@ -245,11 +245,11 @@ pub fn CablesPage() -> Element {
                 }
                 div { class: "mt-4 font-mono text-xs",
                     if conflicts.is_empty() {
-                        div { class: "text-green-400", "no conflicts among the current regions" }
+                        div { class: "text-emerald-400", "no conflicts among the current regions" }
                     } else {
                         div { class: "text-red-400 mb-1", "conflicting pairs ({conflicts.len()}):" }
                         for (a, b) in conflicts.iter() {
-                            div { key: "{a}-{b}", class: "text-red-300 pl-3", "{a} <-> {b}" }
+                            div { key: "{a}-{b}", class: "text-rose-300 pl-3", "{a} <-> {b}" }
                         }
                     }
                 }

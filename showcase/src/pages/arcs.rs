@@ -98,7 +98,7 @@ pub fn ArcsPage() -> Element {
                     for (style, description) in styles {
                         div { key: "{style:?}",
                             div { class: "text-xs text-zinc-400 mb-1", "{description}" }
-                            div { class: "h-[160px] w-full rounded-lg border border-white/[0.08] bg-black/40",
+                            div { class: "w-full rounded-lg border border-white/[0.08] bg-black/40", style: "height: 160px;",
                                 ArcView {
                                     arc: Arc {
                                         id: format!("arc-{:?}", style).to_lowercase(),
