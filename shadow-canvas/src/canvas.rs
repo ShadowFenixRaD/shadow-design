@@ -48,6 +48,9 @@ pub fn Canvas(
     let mut panning = use_signal(|| false);
     let mut pan_origin = use_signal(|| (0.0f64, 0.0f64));
     let mut dragging_node: Signal<Option<String>> = use_signal(|| None);
+    // Cursor-to-node-top-left offset captured at node pointerdown so the
+    // grabbed point stays fixed under the cursor while dragging (issue #180).
+    let mut grab_offset = use_signal(|| (0.0f64, 0.0f64));
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
@@ -60,7 +63,9 @@ pub fn Canvas(
         let drag = dragging_node.read().clone();
         if let Some(id) = drag {
             if let Some(cb) = &on_node_move {
-                cb.call((id, view.read().screen_to_world((c.x, c.y))));
+                let g = *grab_offset.read();
+                let w = view.read().screen_to_world((c.x, c.y));
+                cb.call((id, (w.0 + g.0, w.1 + g.1)));
             }
             return;
         }
@@ -74,6 +79,10 @@ pub fn Canvas(
             scale: cur.scale,
         };
         *view.write() = next;
+        // Advance the origin to the current position: the offset delta above
+        // is now applied, so keeping the old origin would re-add the whole
+        // cumulative drag distance on every move (accelerating pan, #180).
+        *pan_origin.write() = (c.x, c.y);
         if let Some(cb) = &on_viewport {
             cb.call(next);
         }
@@ -120,7 +129,9 @@ pub fn Canvas(
 
     let mut sorted = nodes.clone();
     sorted.sort_by_key(|n| n.z);
-    let node_items: Vec<(String, String)> = sorted
+    // Each item carries the node position so the pointerdown closure can
+    // compute its own grab offset without sharing state across closures.
+    let node_items: Vec<(String, String, f64, f64)> = sorted
         .into_iter()
         .map(|node| {
             // No CSS z-index: stacking comes from the z-sorted DOM order.
@@ -128,7 +139,7 @@ pub fn Canvas(
                 "left: {}px; top: {}px; width: {}px; height: {};",
                 node.rect.x, node.rect.y, node.rect.w, node.rect.h
             );
-            (node.id, style)
+            (node.id, style, node.rect.x, node.rect.y)
         })
         .collect();
 
@@ -157,7 +168,7 @@ pub fn Canvas(
             div {
                 class: "sd-canvas__world",
                 style: "{world_style}",
-                for (node_id, style) in node_items {
+                for (node_id, style, node_x, node_y) in node_items {
                     div {
                         key: "{node_id}",
                         class: "sd-canvas__node",
@@ -165,6 +176,10 @@ pub fn Canvas(
                         style: "{style}",
                         onpointerdown: move |ev: PointerEvent| {
                             ev.stop_propagation();
+                            let c = ev.client_coordinates();
+                            let w = view.read().screen_to_world((c.x, c.y));
+                            // Keep the grabbed point fixed under the cursor (#180).
+                            *grab_offset.write() = (node_x - w.0, node_y - w.1);
                             *dragging_node.write() = Some(node_id.clone());
                         },
                     }
