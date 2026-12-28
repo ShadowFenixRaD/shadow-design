@@ -82,7 +82,7 @@ pub fn ChartsPage() -> Element {
     ];
 
     let sample_radar = vec![
-        RadarDataPoint::new("Speed").with_value("Product A", 85.0).with_value("Product B", 65.0),
+        RadarDataPoint::new("Speed").with_value("Prodotto A", 85.0).with_value("Prodotto B", 65.0),
         RadarDataPoint::new("Reliability").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
         RadarDataPoint::new("Comfort").with_value("Prodotto A", 70.0).with_value("Prodotto B", 95.0),
         RadarDataPoint::new("Security").with_value("Prodotto A", 95.0).with_value("Prodotto B", 85.0),
