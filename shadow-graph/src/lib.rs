@@ -18,8 +18,9 @@
 //! The dependency direction is strict: shadow-graph depends on
 //! shadow-canvas only, never the reverse.
 //!
-//! All modules are pure logic (no Dioxus components in this slice), so the
-//! whole crate can be used and tested headlessly.
+//! The model, layout, and bridge modules are pure logic; the only Dioxus
+//! component lives in [`project_view`], whose tree adapter is headless and
+//! unit-tested on its own.
 //!
 //! ## Determinism contract
 //!
@@ -32,6 +33,7 @@ pub mod canvas_bridge;
 pub mod edge;
 pub mod layout;
 pub mod model;
+pub mod project_view;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
@@ -47,6 +49,7 @@ pub mod prelude {
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
+    pub use crate::project_view::{FlatRow, ProjectNode, ProjectView, ProjectViewPanel, TreeItemId};
     pub use crate::{ArcStyle, PortKind, PortSide, Rect};
 }
 

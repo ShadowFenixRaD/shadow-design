@@ -1,0 +1,83 @@
+// Project view tree panel styles (shadow-graph::project_view, issue #201).
+// BEM with sd- prefix; colors only via --sd-* tokens with fallbacks;
+// no raw z-index values.
+
+@layer sd-components {
+  .sd-project-view {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    width: 100%;
+    height: 100%;
+    padding: var(--sd-spacing-sm, 8px) 0;
+    border-right: 1px solid var(--sd-border-default, #27272a);
+    background-color: var(--sd-surface-primary, #101012);
+    color: var(--sd-text-primary, #fafafa);
+    font-size: var(--sd-font-size-sm, 13px);
+    line-height: 1.4;
+  }
+
+  .sd-project-view__row {
+    display: flex;
+    align-items: center;
+    gap: var(--sd-spacing-xs, 4px);
+    box-sizing: border-box;
+    min-height: 24px;
+    padding-right: var(--sd-spacing-sm, 8px);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sd-project-view__row:hover {
+    background-color: var(--sd-surface-secondary, #18181b);
+  }
+
+  .sd-project-view__row:focus-visible {
+    outline: 1px solid var(--sd-focus-ring, #3b82f6);
+    outline-offset: -1px;
+  }
+
+  .sd-project-view__row--selected {
+    background-color: var(--sd-surface-tertiary, #27272a);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  .sd-project-view__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: none;
+    border-radius: var(--sd-radius-xs, 4px);
+    background: transparent;
+    color: inherit;
+    font-size: var(--sd-font-size-xs, 10px);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .sd-project-view__chevron:hover {
+    background-color: var(--sd-surface-secondary, #18181b);
+  }
+
+  // Open state: accent-colored glyph (markup swaps the chevron character).
+  .sd-project-view__chevron--open {
+    color: var(--sd-accent-default, #8b5cf6);
+  }
+
+  // Depth alignment placeholder for leaf rows without a chevron.
+  .sd-project-view__spacer {
+    flex: 0 0 auto;
+    width: 16px;
+  }
+
+  .sd-project-view__label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
