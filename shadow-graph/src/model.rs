@@ -132,6 +132,15 @@ pub struct GraphNode {
     pub size: (f64, f64),
     /// Ports of this node in ascending id order.
     pub ports: Vec<GraphPort>,
+    /// Container (parent) node of this node; `None` when top-level.
+    /// Managed through [`crate::container`]; `None` by default so
+    /// zero-config graphs behave exactly as before.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub container: Option<NodeId>,
+    /// OPTIONAL collapse/expand state for container nodes (#200);
+    /// `None` (the default) means expanded.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub collapsed: Option<bool>,
 }
 
 /// The graph container: nodes with ports, plus port-referencing edges.
@@ -169,6 +178,8 @@ impl Graph {
             position: (0.0, 0.0),
             size: DEFAULT_SIZE,
             ports: Vec::new(),
+            container: None,
+            collapsed: None,
         });
         id
     }
@@ -223,6 +234,13 @@ impl Graph {
         let port_ids: Vec<PortId> = node.ports.iter().map(|p| p.id).collect();
         self.edges
             .retain(|e| !port_ids.contains(&e.from) && !port_ids.contains(&e.to));
+        // Contained nodes survive but become top-level again, so no node
+        // ever points at a removed container.
+        for n in &mut self.nodes {
+            if n.container == Some(id) {
+                n.container = None;
+            }
+        }
         true
     }
 
