@@ -159,9 +159,26 @@ pub fn ImageList(
                                 key: "{item.id}",
                                 class: "sd-masonry__item break-inside-avoid group relative overflow-hidden cursor-pointer transition-all",
                                 style: "margin-bottom: {gap_px}px;",
+                                role: with_lightbox.then_some("button"),
+                                tabindex: with_lightbox.then_some(0),
                                 onclick: move |_| {
                                     if with_lightbox {
                                         selected_index.set(Some(idx));
+                                    }
+                                },
+                                onkeydown: move |e| {
+                                    if with_lightbox {
+                                        match e.key() {
+                                            Key::Enter => {
+                                                e.prevent_default();
+                                                selected_index.set(Some(idx));
+                                            }
+                                            Key::Character(ref c) if c == " " => {
+                                                e.prevent_default();
+                                                selected_index.set(Some(idx));
+                                            }
+                                            _ => {}
+                                        }
                                     }
                                 },
 
@@ -199,7 +216,37 @@ pub fn ImageList(
                         rsx! {
                             div {
                                 class: "fixed inset-0 z-layer-modal bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 select-none",
+                                role: "dialog",
+                                aria_modal: "true",
+                                tabindex: -1,
                                 onclick: move |_| selected_index.set(None),
+                                onkeydown: move |e| match e.key() {
+                                    Key::Escape => {
+                                        e.stop_propagation();
+                                        selected_index.set(None);
+                                    }
+                                    Key::ArrowLeft => {
+                                        e.stop_propagation();
+                                        if let Some(i) = selected_index() {
+                                            if i > 0 {
+                                                selected_index.set(Some(i - 1));
+                                            } else if total > 0 {
+                                                selected_index.set(Some(total - 1));
+                                            }
+                                        }
+                                    }
+                                    Key::ArrowRight => {
+                                        e.stop_propagation();
+                                        if let Some(i) = selected_index() {
+                                            if i + 1 < total {
+                                                selected_index.set(Some(i + 1));
+                                            } else {
+                                                selected_index.set(Some(0));
+                                            }
+                                        }
+                                    }
+                                    _ => {}
+                                },
 
                                 // Barra superiore
                                 div {
