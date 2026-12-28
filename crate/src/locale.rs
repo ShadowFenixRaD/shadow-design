@@ -32,6 +32,8 @@ pub struct Locale {
     pub rte_table_header_2: String,
     pub rte_table_cell_1: String,
     pub rte_table_cell_2: String,
+    /// Accessible name for the WYSIWYG contenteditable region (#155).
+    pub rte_editor_label: String,
     // Shared UI strings
     pub navbar_landmark: String,
     pub navbar_open_menu: String,
@@ -92,6 +94,7 @@ impl Locale {
             rte_table_header_2: "Header 2".to_string(),
             rte_table_cell_1: "Cell 1".to_string(),
             rte_table_cell_2: "Cell 2".to_string(),
+            rte_editor_label: "Rich text editor".to_string(),
             navbar_landmark: "Main navigation".to_string(),
             navbar_open_menu: "Open navigation menu".to_string(),
             navbar_close_menu: "Close navigation menu".to_string(),
@@ -145,6 +148,7 @@ impl Locale {
             rte_table_header_2: "Intestazione 2".to_string(),
             rte_table_cell_1: "Cella 1".to_string(),
             rte_table_cell_2: "Cella 2".to_string(),
+            rte_editor_label: "Editor di testo".to_string(),
             navbar_landmark: "Navigazione principale".to_string(),
             navbar_open_menu: "Apri menu di navigazione".to_string(),
             navbar_close_menu: "Chiudi menu di navigazione".to_string(),
@@ -179,12 +183,52 @@ impl Locale {
     }
 }
 
+/// Bridges the editor-facing subset of [`Locale`] into the extracted
+/// `shadow-editor` crate (issue #163), which cannot depend on shadow-design
+/// and therefore reads `shadow_editor::RteLocale` from Dioxus context.
+#[cfg(feature = "rich_text")]
+impl From<&Locale> for shadow_editor::RteLocale {
+    fn from(locale: &Locale) -> Self {
+        Self {
+            rte_placeholder: locale.rte_placeholder.clone(),
+            rte_mode_visual: locale.rte_mode_visual.clone(),
+            rte_mode_markdown: locale.rte_mode_markdown.clone(),
+            rte_mode_split: locale.rte_mode_split.clone(),
+            rte_link_prompt: locale.rte_link_prompt.clone(),
+            rte_image_prompt: locale.rte_image_prompt.clone(),
+            rte_table_header_1: locale.rte_table_header_1.clone(),
+            rte_table_header_2: locale.rte_table_header_2.clone(),
+            rte_table_cell_1: locale.rte_table_cell_1.clone(),
+            rte_table_cell_2: locale.rte_table_cell_2.clone(),
+            rte_editor_label: locale.rte_editor_label.clone(),
+        }
+    }
+}
+
 /// Provides a global [`Locale`] configuration to the Dioxus component tree.
 #[component]
-pub fn LocaleProvider(#[props(default)] locale: Option<Signal<Locale>>, children: Element) -> Element {
+pub fn LocaleProvider(
+    #[props(default)] locale: Option<Signal<Locale>>,
+    children: Element,
+) -> Element {
     let owned = use_signal(Locale::default);
     let active = locale.unwrap_or(owned);
     use_context_provider(|| active);
+    #[cfg(feature = "rich_text")]
+    {
+        // Bridge the central locale into the extracted `shadow-editor` crate
+        // (issue #163). The editor reads `Signal<shadow_editor::RteLocale>`
+        // from context; the effect keeps the bridge in sync so localized RTE
+        // strings update on locale changes exactly as when the editor read the
+        // central `Locale` directly. `peek()` in the initializer avoids
+        // subscribing the provider itself (its previous behavior).
+        let mut rte_locale = use_signal(move || shadow_editor::RteLocale::from(&*active.peek()));
+        use_effect(move || {
+            let snapshot = active.read();
+            rte_locale.set(shadow_editor::RteLocale::from(&*snapshot));
+        });
+        use_context_provider(|| rte_locale);
+    }
     rsx! { {children} }
 }
 

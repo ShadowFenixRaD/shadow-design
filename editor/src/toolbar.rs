@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use shadow_icons::Icon;
 
-use crate::locale::Locale;
+use crate::locale::RteLocale;
 
 use super::logic::{rte_control_class, rte_mode_btn_class, rte_toolbar_class};
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
@@ -50,10 +50,7 @@ pub fn RichTextControlsGroup(children: Element) -> Element {
 
 /// Modular toolbar container for [`RichTextEditor`](super::RichTextEditor).
 #[component]
-pub fn RichTextToolbar(
-    #[props(default = true)] sticky: bool,
-    children: Element,
-) -> Element {
+pub fn RichTextToolbar(#[props(default = true)] sticky: bool, children: Element) -> Element {
     let toolbar_cls = rte_toolbar_class(sticky);
 
     rsx! {
@@ -70,7 +67,7 @@ pub(crate) fn DefaultRichTextToolbar(
     editable: bool,
     formats: ActiveFormats,
     mode: RichTextMode,
-    locale: Locale,
+    locale: RteLocale,
     on_command: EventHandler<RichTextCommand>,
     on_mode_change: EventHandler<RichTextMode>,
 ) -> Element {
@@ -106,21 +103,26 @@ pub(crate) fn DefaultRichTextToolbar(
             }
 
             div { class: "sd-rte__mode-switcher",
+                // aria-pressed exposes the active mode to assistive tech, which
+                // previously relied on the CSS class alone (#155).
                 button {
                     r#type: "button",
                     class: "{btn_preview_cls}",
+                    aria_pressed: if mode == RichTextMode::Wysiwyg { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Wysiwyg),
                     "{locale.rte_mode_visual}"
                 }
                 button {
                     r#type: "button",
                     class: "{btn_md_cls}",
+                    aria_pressed: if mode == RichTextMode::Markdown { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Markdown),
                     "{locale.rte_mode_markdown}"
                 }
                 button {
                     r#type: "button",
                     class: "{btn_split_cls}",
+                    aria_pressed: if mode == RichTextMode::Split { "true" } else { "false" },
                     onclick: move |_| on_mode_change.call(RichTextMode::Split),
                     "{locale.rte_mode_split}"
                 }

@@ -120,10 +120,10 @@ mod tests {
 
     #[test]
     fn test_parse_hsl() {
-        let parsed = parse_color("hsl(270, 60%, 50%)");
+        let parsed = parse_color("hsl(270, 60%, 50%)").expect("valid hsl");
         assert!(parsed.r > 100);
         assert_eq!(parsed.a, 1.0);
-        let parsed_alpha = parse_color("hsla(180, 100%, 50%, 0.75)");
+        let parsed_alpha = parse_color("hsla(180, 100%, 50%, 0.75)").expect("valid hsla");
         assert_eq!(parsed_alpha.r, 0);
         assert_eq!(parsed_alpha.g, 255);
         assert_eq!(parsed_alpha.b, 255);

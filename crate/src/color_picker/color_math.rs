@@ -133,7 +133,13 @@ pub fn parse_hsl(input: &str) -> Option<Rgba> {
     let s = parts[1].trim_end_matches('%').parse::<f32>().ok()?;
     let l = parts[2].trim_end_matches('%').parse::<f32>().ok()?;
     let a = if parts.len() >= 4 {
-        parts[3].trim_end_matches('%').parse::<f32>().ok()?.clamp(0.0, 1.0)
+        let raw_alpha = parts[3];
+        // Alpha may be given as a percentage (`50%`) or a fraction (`0.5`).
+        let alpha = match raw_alpha.strip_suffix('%') {
+            Some(pct) => pct.parse::<f32>().ok()? / 100.0,
+            None => raw_alpha.parse::<f32>().ok()?,
+        };
+        alpha.clamp(0.0, 1.0)
     } else {
         1.0
     };
@@ -147,12 +153,13 @@ pub fn parse_hsl(input: &str) -> Option<Rgba> {
 }
 
 /// Flexible color parser trying Hex, RGB, and HSL.
+/// Returns `None` for input that is not a valid color, so callers cannot
+/// silently mistake invalid input for the default color.
 #[must_use]
-pub fn parse_color(input: &str) -> Rgba {
+pub fn parse_color(input: &str) -> Option<Rgba> {
     parse_hex(input)
         .or_else(|| parse_rgb(input))
         .or_else(|| parse_hsl(input))
-        .unwrap_or_default()
 }
 
 /// Converts RGBA to Hex string.

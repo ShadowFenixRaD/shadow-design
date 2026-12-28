@@ -70,8 +70,12 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
     );
 
     let current_str = value.read().clone();
-    let rgba = parse_color(&current_str);
-    let swatch_color = preview_css_color(&rgba, props.with_alpha);
+    // Invalid values render a transparent swatch instead of silently
+    // previewing the default color.
+    let swatch_color = match parse_color(&current_str) {
+        Some(rgba) => preview_css_color(&rgba, props.with_alpha),
+        None => "transparent".to_string(),
+    };
     let has_error = props.error.is_some();
 
     let wrapper_class = input_wrapper_class(
