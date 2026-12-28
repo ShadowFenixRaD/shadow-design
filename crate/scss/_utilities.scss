@@ -800,6 +800,6 @@ $spacers: (
 .group:hover .group-hover\:opacity-100 { opacity: 1; }
 .group:hover .group-hover\:scale-105 { transform: scale(1.05); }
 .group:hover .group-hover\:text-purple-300 { color: #d8b4fe; }
-.group:hover .group-hover\:text-zinc-200 { color: -200; }
+.group:hover .group-hover\:text-zinc-200 { color: $zinc-200; }
 
 }
