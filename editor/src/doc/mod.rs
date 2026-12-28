@@ -262,6 +262,7 @@ mod tests {
                 Block::List(_) => 'l',
                 Block::ListItem(_) => 'i',
                 Block::Table(_) => 't',
+                Block::HorizontalRule => 'r',
             });
         });
         // heading, paragraph, then list (items each carry a paragraph),

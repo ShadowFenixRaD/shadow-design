@@ -15,9 +15,10 @@
 //! Grammar coverage: paragraphs (mixed marked/unmarked text runs, hard
 //! breaks, links, images), headings 1–6, fenced code blocks (with langs and
 //! tick-heavy content), nested blockquotes, bullet/ordered lists (start
-//! numbers, nesting, empty items) and GFM tables (header rows, ragged rows,
-//! marked cell content). Text runs deliberately contain markdown
-//! punctuation, escapes and multi-byte characters.
+//! numbers, nesting, empty items), thematic breaks (issue #209) and GFM
+//! tables (header rows, ragged rows, marked cell content). Text runs
+//! deliberately contain markdown punctuation, escapes and multi-byte
+//! characters.
 //!
 //! Out of the generated grammar (covered by targeted unit/corpus tests
 //! instead): `Marks::UNDERLINE`/`HIGHLIGHT` (no CommonMark syntax — HTML
@@ -181,9 +182,12 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
         .prop_map(|(lang, text)| Block::code_block(lang, text))
         .boxed();
     let table = table_strategy().prop_map(Block::Table).boxed();
+    // Thematic breaks (issue #209): legal anywhere a block is, always emit
+    // the canonical `---` form.
+    let rule = Just(Block::HorizontalRule).boxed();
     if depth >= 2 {
         // Leaf-only blocks: keep the generated tree bounded.
-        return prop_oneof![4 => paragraph, 2 => heading, 2 => code, 2 => table].boxed();
+        return prop_oneof![4 => paragraph, 2 => heading, 2 => code, 2 => table, 1 => rule].boxed();
     }
     let quote = prop::collection::vec(block(depth + 1), 1..2)
         .prop_map(Block::quote)
@@ -196,6 +200,7 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
         2 => quote,
         3 => list,
         2 => table,
+        1 => rule,
     ]
     .boxed()
 }

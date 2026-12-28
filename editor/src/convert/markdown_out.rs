@@ -33,8 +33,9 @@
 //! Headings 1–6 (`#`..`######`), paragraphs, emphasis/strong/strikethrough,
 //! inline code, links (angle-bracket destinations when needed), images, hard
 //! breaks, fenced code blocks (fence length adapts to the content),
-//! blockquotes (nested), bullet/ordered lists (start numbers, nesting) and
-//! GFM pipe tables all round-trip. Degradations:
+//! blockquotes (nested), bullet/ordered lists (start numbers, nesting),
+//! thematic breaks (always the canonical `---` form, issue #209) and GFM
+//! pipe tables all round-trip. Degradations:
 //!
 //! - `Marks::UNDERLINE` / `Marks::HIGHLIGHT` have no CommonMark syntax and
 //!   are emitted as inline HTML (`<u>` / `<mark>`), which the importer maps
@@ -52,6 +53,8 @@
 //! - A table without header rows gains an empty header row (GFM requires
 //!   one); cell-level `th` flags inside body rows and column alignments are
 //!   not representable in pipe tables.
+//! - Thematic breaks always emit the canonical `---` form; the imported
+//!   delimiter character (`***`/`___`) is not recorded in the model.
 //! - Empty paragraphs and empty headings emit nothing (there is no empty
 //!   paragraph in the markdown grammar).
 
@@ -274,6 +277,10 @@ fn write_block(block: &Block, out: &mut String) {
         // A stray top-level list item (hand-built doc): degrade to a bullet.
         Block::ListItem(item) => write_item(item, "-", "", out),
         Block::Table(table) => write_table(table, out),
+        // Thematic break (issue #209): the canonical `---` line. Blocks are
+        // joined with blank lines (write_blocks), so the line can never
+        // merge into an adjacent paragraph as a setext underline.
+        Block::HorizontalRule => out.push_str("---"),
     }
 }
 
@@ -843,6 +850,34 @@ mod tests {
         assert_eq!(format_dest("a b"), "<a b>");
         assert_eq!(format_dest("a(b)c"), "<a(b)c>");
         assert_eq!(format_dest(""), "<>");
+    }
+
+    #[test]
+    fn thematic_break_emits_canonical_form_and_round_trips() {
+        // Issue #209: the node exports as the canonical `---` line and the
+        // whole chain markdown and HTML round-trips it faithfully.
+        let doc = Doc::from_blocks(vec![
+            Block::text("a"),
+            Block::horizontal_rule(),
+            Block::text("b"),
+        ]);
+        let md = doc_to_markdown(&doc);
+        assert_eq!(md, "a\n\n---\n\nb\n", "got: {md:?}");
+        assert_eq!(crate::markdown_to_doc(&md), doc);
+        // Adjacent rules and a rule at either document edge stay distinct
+        // blocks (blank-line joining keeps them from merging).
+        let edges = Doc::from_blocks(vec![
+            Block::horizontal_rule(),
+            Block::horizontal_rule(),
+            Block::text("tail"),
+        ]);
+        let md = doc_to_markdown(&edges);
+        assert_eq!(md, "---\n\n---\n\ntail\n", "got: {md:?}");
+        assert_eq!(crate::markdown_to_doc(&md), edges);
+        // doc -> HTML -> doc preserves the break as well (acceptance).
+        let html = crate::doc_to_html(&doc);
+        assert!(html.contains("<hr>"), "got: {html}");
+        assert_eq!(crate::html_to_doc(&html), doc);
     }
 
     #[test]

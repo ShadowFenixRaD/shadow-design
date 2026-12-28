@@ -14,8 +14,9 @@
 //! (→ `Marks::CODE`), links, images (alt text flattened to a string), hard
 //! breaks (backslash / two-space forms), fenced **and** indented code blocks,
 //! blockquotes (nested), bullet and ordered lists (with start number, nested
-//! items, multi-block items) and GFM pipe tables (header/body rows, ragged
-//! rows repaired to a rectangular grid — audit M1).
+//! items, multi-block items), thematic breaks (`---`/`***`/`___` →
+//! [`Block::HorizontalRule`], issue #209) and GFM pipe tables (header/body
+//! rows, ragged rows repaired to a rectangular grid — audit M1).
 //!
 //! # Documented degradations (graceful, never panics)
 //!
@@ -23,8 +24,6 @@
 //!   soft-break node and dropping the break would lose the line boundary; the
 //!   emitter reproduces it as a backslash hard break, so the normalized form
 //!   is stable across round trips.
-//! - **Thematic breaks** (`---`) have no block kind in the model and are
-//!   dropped (they carry no text content).
 //! - **Raw HTML** (block or inline) is preserved as literal text, so pasted
 //!   HTML fragments survive as visible content instead of vanishing; it is
 //!   not converted into document structure (that is the html_in converter,
@@ -195,11 +194,17 @@ impl InParser {
                 }
             }
             Event::InlineHtml(raw) => self.inline_html(raw.as_ref()),
+            Event::Rule => {
+                // Thematic break (issue #209): a block node, so close any
+                // implicit paragraph first (tight list items) and deliver
+                // the rule like any other block.
+                self.close_dangling_paragraph();
+                self.push_block(Block::horizontal_rule());
+            }
             // Uncovered or never-emitted-with-our-options events: drop
-            // without panicking. Rules carry no text; task markers,
-            // footnotes and math are disabled in `parser_options`.
-            Event::Rule
-            | Event::TaskListMarker(_)
+            // without panicking. Task markers, footnotes and math are
+            // disabled in `parser_options`.
+            Event::TaskListMarker(_)
             | Event::FootnoteReference(_)
             | Event::InlineMath(_)
             | Event::DisplayMath(_) => {}
@@ -835,10 +840,35 @@ mod tests {
     }
 
     #[test]
-    fn thematic_break_is_dropped_without_panic() {
+    fn thematic_breaks_import_as_horizontal_rule_blocks() {
+        // Issue #209: the break survives import as a dedicated node.
         let doc = markdown_to_doc("a\n\n---\n\nb\n");
-        assert_eq!(doc.blocks().len(), 2);
-        assert_eq!(doc.text(), "a\nb");
+        assert_eq!(doc.blocks().len(), 3);
+        assert!(doc.blocks()[1].is_horizontal_rule());
+
+        // All three CommonMark rule characters import the same way (the
+        // model does not record the delimiter character).
+        for md in ["***", "___", " -  - - "] {
+            let doc = markdown_to_doc(&format!("x\n\n{md}\n\ny\n"));
+            assert!(
+                doc.blocks().iter().any(Block::is_horizontal_rule),
+                "{md:?} did not import as a rule"
+            );
+        }
+
+        // A rule inside a blockquote and inside a list item nests too.
+        let doc = markdown_to_doc("> q\n>\n> ---\n");
+        let quote = doc.blocks()[0].block_children().expect("quote blocks");
+        assert!(quote.iter().any(Block::is_horizontal_rule));
+
+        let doc = markdown_to_doc("- a\n\n---\n");
+        assert!(doc.blocks().last().is_some_and(Block::is_horizontal_rule));
+    }
+
+    #[test]
+    fn thematic_break_text_projection_is_contentless() {
+        let doc = markdown_to_doc("a\n\n---\n\nb\n");
+        assert_eq!(doc.text(), "a\n\nb");
     }
 
     #[test]

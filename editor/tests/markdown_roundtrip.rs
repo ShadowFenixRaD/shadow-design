@@ -91,6 +91,17 @@ fn commonmark_subset_corpus_passes_idempotence() {
         // Raw HTML degrades to literal text.
         "text with <b>inline html</b> here",
         "<div>block html</div>",
+        // Thematic breaks (issue #209): all delimiter forms, adjacent and
+        // at document edges, next to lists/quotes/tables.
+        "a\n\n---\n\nb",
+        "x\n\n***\n\ny",
+        "p\n\n___\n\nq",
+        "---\n\nleading rule",
+        "trailing rule\n\n***",
+        "***\n\n***",
+        "- a\n- b\n\n---\n\nc",
+        "> quote\n>\n> ---",
+        "| A |\n| --- |\n| 1 |\n\n---\n\nafter table",
         // Mixed document.
         "# Title\n\nIntro *text*.\n\n- a\n- b\n\n> quote\n\n```rust\nfn x() {}\n```\n\n| H |\n| --- |\n| v |\n",
     ];
@@ -109,6 +120,15 @@ fn doc_level_assertions_for_covered_constructs() {
         let doc = markdown_to_doc(&format!("{} H", "#".repeat(usize::from(level))));
         assert_eq!(doc.blocks()[0].as_heading_level(), Some(level));
     }
+
+    // Issue #209: thematic breaks import as HorizontalRule blocks and the
+    // emitted form is a fixed point of parse ∘ emit.
+    let doc = markdown_to_doc("a\n\n---\n\nb");
+    assert_eq!(doc.blocks().len(), 3);
+    assert!(doc.blocks()[1].is_horizontal_rule());
+    let md = doc_to_markdown(&doc);
+    assert_eq!(md, "a\n\n---\n\nb\n");
+    assert_eq!(markdown_to_doc(&md), doc);
 
     // Audit L5: `***x***` is one text run with BOLD+ITALIC.
     let doc = markdown_to_doc("***x***");

@@ -44,8 +44,9 @@
 //!
 //! # Documented degradations (graceful, never panics)
 //!
-//! - `hr` carries no text content and is dropped (same as the markdown
-//!   importer's thematic breaks).
+//! - `hr` imports as [`Block::HorizontalRule`] (issue #209); the same tag
+//!   in *inline* context (a stray `hr` between inlines) is dropped, since
+//!   the model has no inline break node.
 //! - Table `caption`/`colgroup`/`col` are presentational and not modeled;
 //!   they are dropped. Stray non-cell content directly inside `table`/`tr`
 //!   is dropped too (the html5ever parser foster-parents most of it out
@@ -556,7 +557,13 @@ impl<'a> Ctx<'a> {
                                 pending.push(inline);
                             }
                         }
-                        "hr" => {} // no text content; dropped like a markdown thematic break
+                        "hr" => {
+                            // Thematic break (issue #209): block node, no
+                            // content. Flush any pending inline first so the
+                            // rule keeps its position between paragraphs.
+                            Self::flush(&mut pending, &mut out);
+                            out.push(Block::horizontal_rule());
+                        }
                         _ if is_block_tag(tag) => {
                             Self::flush(&mut pending, &mut out);
                             match tag {

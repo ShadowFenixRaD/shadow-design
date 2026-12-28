@@ -175,6 +175,9 @@ fn emit_block(block: &Block, out: &mut String) {
             emit_blocks(item.blocks(), out);
         }
         Block::Table(table) => emit_table(table, out),
+        // Thematic break (issue #209): the html_in importer maps `<hr>`
+        // back onto the same node, keeping doc->HTML->doc a fixed point.
+        Block::HorizontalRule => out.push_str("<hr>"),
     }
 }
 

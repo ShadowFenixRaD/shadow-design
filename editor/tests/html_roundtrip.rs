@@ -52,6 +52,17 @@ fn block_constructs_round_trip() {
 }
 
 #[test]
+fn thematic_breaks_round_trip() {
+    // Issue #209: `<hr>` imports as Block::HorizontalRule and the
+    // exporter emits the same tag, so doc->HTML->doc is a fixed point.
+    assert_html_roundtrip_stable("<p>a</p><hr><p>b</p>");
+    assert_html_roundtrip_stable("<hr><p>leading</p>");
+    assert_html_roundtrip_stable("<blockquote><p>q</p><hr></blockquote>");
+    assert_html_roundtrip_stable("<ul><li><p>a</p><hr></li></ul>");
+    assert_html_roundtrip_stable("<hr><hr>");
+}
+
+#[test]
 fn tables_round_trip_with_sections_and_spans() {
     assert_html_roundtrip_stable(
         "<table><thead><tr><th>H</th></tr></thead><tbody><tr><td>a</td></tr></tbody></table>",

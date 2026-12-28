@@ -2,7 +2,8 @@
 //!
 //! Block kinds per report §B1 / issue #164: paragraph, heading (level 1–6),
 //! blockquote, list (bullet or ordered with start), list item, code block
-//! (optional language), and table. Like ProseMirror, `list_item` is itself a
+//! (optional language), table, and thematic break (`Block::HorizontalRule`,
+//! issue #209). Like ProseMirror, `list_item` is itself a
 //! block node so node iteration is uniform across block kinds; a [`List`]
 //! stores its items as [`Block::ListItem`] children.
 //!
@@ -56,6 +57,11 @@ pub enum Block {
     ListItem(ListItem),
     /// A table.
     Table(Table),
+    /// A thematic break (horizontal rule, markdown `---`/`***`/`___`, HTML
+    /// `<hr>`); carries no content (issue #209 — before this node existed,
+    /// importers dropped the break and imported content silently lost the
+    /// separator).
+    HorizontalRule,
 }
 
 impl Block {
@@ -94,6 +100,12 @@ impl Block {
             lang: lang.map(str::to_owned),
             text: text.into(),
         }
+    }
+
+    /// A thematic break (horizontal rule), issue #209.
+    #[must_use]
+    pub fn horizontal_rule() -> Self {
+        Self::HorizontalRule
     }
 
     /// The heading level, if this is a heading.
@@ -150,13 +162,19 @@ impl Block {
         }
     }
 
+    /// Whether this is a thematic break (`Block::HorizontalRule`).
+    #[must_use]
+    pub fn is_horizontal_rule(&self) -> bool {
+        matches!(self, Self::HorizontalRule)
+    }
+
     /// Append the plain-text projection of this block to `out`.
     ///
     /// Projection rules: inline blocks contribute their inline text; quotes
     /// and list items join their child blocks with `\n`; code blocks keep the
-    /// literal text; tables join cells with `" | "` and rows with `\n`
-    /// (a plain-content view — the markdown/html serializers of Fase 3 own
-    /// the real output format).
+    /// literal text; tables join cells with `" | "` and rows with `\n`;
+    /// thematic breaks contribute nothing (a plain-content view — the
+    /// markdown/html serializers of Fase 3 own the real output format).
     pub fn append_text(&self, out: &mut String) {
         match self {
             Self::Paragraph { inline } | Self::Heading { inline, .. } => {
@@ -170,6 +188,8 @@ impl Block {
                 append_blocks_text(&list.items, out);
             }
             Self::Table(table) => table.append_text(out),
+            // A thematic break carries no text content (issue #209).
+            Self::HorizontalRule => {}
         }
     }
 
@@ -389,6 +409,23 @@ mod tests {
     }
 
     #[test]
+    fn horizontal_rule_is_contentless_and_structurally_round_trips() {
+        // Issue #209: the break is a first-class node, so the doc model's
+        // structural identity (Clone + PartialEq — the model has no serde;
+        // this is the model's round-trip contract) preserves it exactly.
+        let doc = vec![Block::text("a"), Block::horizontal_rule(), Block::text("b")];
+        let clone = doc.clone();
+        assert_eq!(doc, clone);
+        assert!(doc[1].is_horizontal_rule());
+        assert_eq!(doc[1].to_text(), "");
+        // Plain-text projection joins the neighbours with the usual `\n`
+        // separators; the rule itself contributes no text.
+        let mut joined = String::new();
+        super::append_blocks_text(&doc, &mut joined);
+        assert_eq!(joined, "a\n\nb");
+    }
+
+    #[test]
     fn equality_distinguishes_marks_and_kinds() {
         let a = Block::paragraph(vec![Inline::marked("x", Marks::BOLD)]);
         let b = Block::paragraph(vec![Inline::marked("x", Marks::ITALIC)]);
@@ -396,5 +433,8 @@ mod tests {
         assert_ne!(a, b);
         assert_ne!(a, c);
         assert_eq!(a.clone(), a);
+        // A rule is distinct from every content-bearing block (issue #209).
+        assert_ne!(Block::horizontal_rule(), Block::text(""));
+        assert_ne!(Block::horizontal_rule(), Block::code_block(None, ""));
     }
 }

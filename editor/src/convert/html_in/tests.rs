@@ -272,10 +272,21 @@ fn unknown_tags_degrade_to_their_text_content() {
 }
 
 #[test]
-fn hr_and_interblock_whitespace_are_dropped() {
+fn hr_imports_as_horizontal_rule_and_whitespace_is_dropped() {
+    // Issue #209: `<hr>` is a first-class block node, not a drop.
     let doc = html_to_doc("<p>a</p>\n  <hr>\n  <p>b</p>");
-    assert_eq!(doc.blocks().len(), 2);
-    assert_eq!(doc.text(), "a\nb");
+    assert_eq!(doc.blocks().len(), 3);
+    assert!(doc.blocks()[1].is_horizontal_rule());
+    assert_eq!(doc.text(), "a\n\nb");
+
+    // The exporter's output re-imports to the same doc (doc->HTML->doc).
+    let md_doc = crate::doc::Doc::from_blocks(vec![
+        crate::doc::Block::text("a"),
+        crate::doc::Block::horizontal_rule(),
+        crate::doc::Block::text("b"),
+    ]);
+    let html = crate::doc_to_html(&md_doc);
+    assert_eq!(crate::html_to_doc(&html), md_doc);
 }
 
 // ---------------------------------------------------------------------------

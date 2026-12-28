@@ -14,11 +14,12 @@
 //!
 //! Grammar coverage: paragraphs (marked/unmarked runs incl. HTML-significant
 //! characters, hard breaks, links, images), headings 1–6, code blocks,
-//! nested blockquotes, bullet/ordered lists (start numbers, nesting, empty
-//! items), tables (header/body rows, colspan/rowspan, ragged rows, nested
-//! tables) and **all six marks** (HTML has tags for underline/highlight,
-//! unlike the markdown generator's subset). URLs are generated safe
-//! (sanitization of hostile ones is covered by the targeted tests).
+//! thematic breaks (issue #209), nested blockquotes, bullet/ordered lists
+//! (start numbers, nesting, empty items), tables (header/body rows,
+//! colspan/rowspan, ragged rows, nested tables) and **all six marks** (HTML
+//! has tags for underline/highlight, unlike the markdown generator's
+//! subset). URLs are generated safe (sanitization of hostile ones is
+//! covered by the targeted tests).
 
 use proptest::prelude::*;
 
@@ -137,8 +138,10 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
     )
         .prop_map(|(lang, text)| Block::code_block(lang, text))
         .boxed();
+    // Thematic breaks (issue #209): legal anywhere a block is.
+    let rule = Just(Block::HorizontalRule).boxed();
     if depth == 0 {
-        return prop_oneof![leaf, para, code].boxed();
+        return prop_oneof![leaf, para, code, rule].boxed();
     }
     let quote = prop::collection::vec(block(depth - 1), 1..3)
         .prop_map(Block::quote)
@@ -147,7 +150,7 @@ fn block(depth: u8) -> BoxedStrategy<Block> {
     let table = table_strategy(depth.saturating_sub(1))
         .prop_map(Block::Table)
         .boxed();
-    prop_oneof![leaf, para, code, quote, list, table].boxed()
+    prop_oneof![leaf, para, code, rule, quote, list, table].boxed()
 }
 
 fn list_item(depth: u8) -> BoxedStrategy<ListItem> {
