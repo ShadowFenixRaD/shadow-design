@@ -168,7 +168,7 @@ fn build_demo(positions: Option<&[(NodeId, (f64, f64))]>) -> FlowDemo {
         }
         for p in spec.ports {
             let id = graph
-                .add_typed_port(node, p.side, p.label, PortKind::Connection, p.ty)
+                .add_typed_port(node, p.side, p.label, PortKind::Connection, Some(p.ty))
                 .expect("node exists");
             debug_assert_eq!(id.0 as usize, port_types.len());
             port_types.push(p.ty.to_string());
@@ -225,14 +225,16 @@ impl FlowDemo {
 
     /// Pure validation of a user connection attempt (`EdgeStyle::Value`).
     fn can_connect(&self, from: PortId, to: PortId) -> Result<EdgeId, ConnectionError> {
+        let policy = self.policy_for(to);
         self.graph
-            .can_connect(from, to, EdgeStyle::Value, &self.policy_for(to))
+            .can_connect(from, to, EdgeStyle::Value, Some(&policy))
     }
 
     /// Validates and inserts a user connection attempt.
     fn try_connect(&mut self, from: PortId, to: PortId) -> Result<EdgeId, ConnectionError> {
         let policy = self.policy_for(to);
-        self.graph.connect(from, to, EdgeStyle::Value, &policy)
+        self.graph
+            .connect(from, to, EdgeStyle::Value, Some(&policy))
     }
 
     /// Type name of a port from the build-time mirror.
@@ -574,7 +576,7 @@ pub fn FlowEditorPage() -> Element {
         },
     ];
 
-    const USAGE_SNIPPET: &str = "// Every connection attempt runs through the crate policy API:\nlet policy = ConnectionPolicy::default().with_max_in(Some(1)); // value input\nmatch graph.connect(from, to, EdgeStyle::Value, &policy) {\n    Ok(edge) => readout.set(format!(\"Connected. edge {edge:?}\")),\n    Err(e) => readout.set(rejection_reason(&e)), // typed ConnectionError -> message\n}\n// While armed, dim incompatible targets: graph.can_connect(from, to, ..).is_err()";
+    const USAGE_SNIPPET: &str = "// Every connection attempt runs through the crate policy API:\nlet policy = ConnectionPolicy::default().with_max_in(Some(1)); // value input\nmatch graph.connect(from, to, EdgeStyle::Value, Some(&policy)) {\n    Ok(edge) => readout.set(format!(\"Connected. edge {edge:?}\")),\n    Err(e) => readout.set(rejection_reason(&e)), // typed ConnectionError -> message\n}\n// While armed, dim incompatible targets: graph.can_connect(from, to, .., Some(&policy)).is_err()";
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

@@ -61,3 +61,27 @@ Acceptance criteria: incompatible typed ports refused with feedback (test `incom
 
 - Commit `c8cf630` — feat(showcase): flow editor adopts typed ports and connection constraints (#188), on branch `graph/188-flow-constraints` (based on 7866086).
 - Pushed to `origin/graph/188-flow-constraints` via gemgit (exit 0). Coordinator handles PR + comments + review.
+
+## Reconciliation with graph/187-typed-ports compliance round (6f1cca6)
+
+While the adoption was built on the pre-fix API (7866086), the sibling compliance fix round landed on `graph/187-typed-ports` as commit `6f1cca6` (pushed, approve-reviewed). Merged into `graph/188-flow-constraints` via gemgit — **clean merge, no conflicts** (the adoption page is showcase-only; all shadow-graph changes came wholesale from the typed-ports side).
+
+### API changes from the fix round and adaptations in `showcase/src/pages/flow_editor.rs`
+
+- `Graph::can_connect` and `Graph::connect` now take `policy: Option<&ConnectionPolicy>`.
+  - `FlowDemo::can_connect` and `FlowDemo::try_connect`: bind `self.policy_for(to)` to a local and pass `Some(&policy)`. The page intentionally builds a per-target policy (single-cable for value inputs, neutral default elsewhere), so `Some` preserves behavior exactly.
+- `GraphPort::port_type` is now `Option<String>`. Verified the page never reads it back: it mirrors types at build time into `port_types: Vec<String>` (see the comment at the `FlowDemo` struct); only the builder changed.
+- `ConnectionPolicy`: gained `enforce_direction: bool` (default false) and `allowed_styles: Option<Vec<EdgeStyle>>` (default `None` = all styles allowed); `DEFAULT_ALLOWED_STYLES` removed. The page uses only `default()` and `.with_max_in(Some(1))`, both unchanged and still compiling; `EdgeStyle::Value` remains allowed by default, so semantics are identical.
+- `add_typed_port` now takes `Option<String>` for the type: wrapped the builder argument in `Some(p.ty)`.
+- Updated the displayed usage snippet to the new `Some(&policy)` call shape (docs text only).
+- `rejection_reason` already maps all 9 current `ConnectionError` variants including `DisallowedStyle` (it can no longer trigger from this page since value styles are always allowed by default); no change needed. Structural rules unchanged; type compatibility still only runs when both ports carry types.
+
+### Re-run gates (all exit 0)
+
+- `cargo test -p shadow-graph`: 39 passed, 0 failed (`GATE1_EXIT=0`, /tmp/t15-188r2-gate1.log).
+- `cargo test -p showcase flow_editor`: 9 passed, 0 failed (`GATE2_EXIT=0`, /tmp/t15-188r2-gate2.log; first attempt failed only on the `add_typed_port` signature, fixed, then green).
+- `cargo clippy -p shadow-graph --all-targets -- -D warnings`: clean (`GATE3_EXIT=0`).
+- `cargo check -p showcase`: clean (`GATE4_EXIT=0`).
+- `cargo check --workspace`: clean (`GATE5_EXIT=0`).
+
+Residual uncertainty: none identified — merge was conflict-free, the only compile break was the builder's `add_typed_port` argument, and all tests/gates re-passed.
