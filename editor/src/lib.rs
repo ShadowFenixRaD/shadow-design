@@ -8,6 +8,7 @@
 pub mod commands;
 pub mod convert;
 pub mod doc;
+pub mod docstore;
 pub(crate) mod editor;
 pub mod history;
 pub mod input_rules;
@@ -26,6 +27,7 @@ pub use convert::{doc_to_html, doc_to_markdown, html_to_doc, markdown_to_doc};
 pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
 };
+pub use docstore::DocStore;
 pub use editor::*;
 pub use history::{History, HistoryCategory, HistoryConfig, HistoryError, HistoryItem, HistoryOp};
 pub use input_rules::{
