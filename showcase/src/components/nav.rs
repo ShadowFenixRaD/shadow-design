@@ -138,6 +138,15 @@ pub const COMPONENTS: &[ComponentItem] = &[
         description: "Unfold node cards: function, struct, enum, impl, and call with lifetime chips.",
     },
     ComponentItem {
+        name: "Match Widget",
+        slug: "match-widget",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::Layers,
+        keywords: "match block widget arms rows scrutinee guard slot compiler-required destructuring port duality literal connection",
+        description: "Row-based match block widget: scrutinee input, per-row result ports with literal/connection swap, guard slots, compiler-required arm suggestions.",
+    },
+    ComponentItem {
         name: "Graph Layout",
         slug: "graph-layout",
         class: "Canvas & Graph",
