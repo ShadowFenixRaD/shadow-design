@@ -2,7 +2,11 @@ use dioxus::prelude::*;
 
 use crate::IconKind;
 
-/// Translates an `IconKind` into an `icons::DioxusIcon` element when available.
+/// Translates an `IconKind` into an `icons::DioxusIcon` element.
+///
+/// Covers the full `IconKind` set (all 98 kinds); the match is exhaustive so new
+/// kinds fail to compile here until a mapping is added instead of silently
+/// falling back to the embedded renderer.
 pub fn translate(kind: IconKind, class: String) -> Option<Element> {
     let icon_type = match kind {
         IconKind::ChevronRight => ::icons::IconType::ChevronRight,
@@ -49,7 +53,60 @@ pub fn translate(kind: IconKind, class: String) -> Option<Element> {
         IconKind::Wifi => ::icons::IconType::Wifi,
         IconKind::Bluetooth => ::icons::IconType::Bluetooth,
         IconKind::Radio => ::icons::IconType::Radio,
-        _ => return None,
+        IconKind::Signal => ::icons::IconType::Signal,
+        IconKind::SignalHigh => ::icons::IconType::SignalHigh,
+        IconKind::Server => ::icons::IconType::Server,
+        IconKind::Share2 => ::icons::IconType::Share2,
+        IconKind::Flame => ::icons::IconType::Flame,
+        IconKind::GripVertical => ::icons::IconType::GripVertical,
+        IconKind::MoreHorizontal => ::icons::IconType::Ellipsis,
+        IconKind::Bold => ::icons::IconType::Bold,
+        IconKind::Italic => ::icons::IconType::Italic,
+        IconKind::Underline => ::icons::IconType::Underline,
+        IconKind::Strikethrough => ::icons::IconType::Strikethrough,
+        IconKind::Highlighter => ::icons::IconType::Highlighter,
+        IconKind::Heading1 => ::icons::IconType::Heading1,
+        IconKind::Heading2 => ::icons::IconType::Heading2,
+        IconKind::Heading3 => ::icons::IconType::Heading3,
+        IconKind::List => ::icons::IconType::List,
+        IconKind::ListOrdered => ::icons::IconType::ListOrdered,
+        IconKind::Quote => ::icons::IconType::Quote,
+        IconKind::Link => ::icons::IconType::Link,
+        IconKind::Image => ::icons::IconType::Image,
+        IconKind::RemoveFormatting => ::icons::IconType::RemoveFormatting,
+        IconKind::Home => ::icons::IconType::House,
+        IconKind::User => ::icons::IconType::User,
+        IconKind::Users => ::icons::IconType::Users,
+        IconKind::Bell => ::icons::IconType::Bell,
+        IconKind::Bookmark => ::icons::IconType::Bookmark,
+        IconKind::Tag => ::icons::IconType::Tag,
+        IconKind::Folder => ::icons::IconType::Folder,
+        IconKind::File => ::icons::IconType::File,
+        IconKind::FileText => ::icons::IconType::FileText,
+        IconKind::Edit => ::icons::IconType::Pencil,
+        IconKind::Filter => ::icons::IconType::Filter,
+        IconKind::Sliders => ::icons::IconType::SlidersHorizontal,
+        IconKind::ToggleRight => ::icons::IconType::ToggleRight,
+        IconKind::Square => ::icons::IconType::Square,
+        IconKind::Grid => ::icons::IconType::Grid2X2,
+        IconKind::Columns => ::icons::IconType::Columns2,
+        IconKind::Layout => ::icons::IconType::LayoutDashboard,
+        IconKind::Maximize2 => ::icons::IconType::Maximize2,
+        IconKind::Minimize2 => ::icons::IconType::Minimize2,
+        IconKind::ArrowUp => ::icons::IconType::ArrowUp,
+        IconKind::ArrowDown => ::icons::IconType::ArrowDown,
+        IconKind::ArrowLeft => ::icons::IconType::ArrowLeft,
+        IconKind::ArrowRight => ::icons::IconType::ArrowRight,
+        IconKind::RefreshCw => ::icons::IconType::RefreshCw,
+        IconKind::Zap => ::icons::IconType::Zap,
+        IconKind::Star => ::icons::IconType::Star,
+        IconKind::Heart => ::icons::IconType::Heart,
+        IconKind::Award => ::icons::IconType::Award,
+        IconKind::Compass => ::icons::IconType::Compass,
+        IconKind::Spinner => ::icons::IconType::LoaderCircle,
+        IconKind::Unlock => ::icons::IconType::LockOpen,
+        IconKind::QrCode => ::icons::IconType::QrCode,
+        IconKind::Fingerprint => ::icons::IconType::Fingerprint,
     };
 
     let class_opt = if class.is_empty() { None } else { Some(class) };
