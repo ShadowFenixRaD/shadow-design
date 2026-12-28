@@ -6,13 +6,18 @@ use dioxus::prelude::*;
 use crate::locale::use_rte_locale;
 
 use super::logic::{
-    build_wysiwyg_command_args, compute_markdown_command_edit, rte_body_class, rte_root_class,
-    wysiwyg_exec_script, wysiwyg_query_formats_script, wysiwyg_read_state_script,
+    compute_markdown_command_edit, rte_body_class, rte_root_class, wysiwyg_apply_script,
+    wysiwyg_prompt_script, wysiwyg_query_formats_script, wysiwyg_read_state_script,
     JS_READ_SELECTION_SCRIPT, JS_SYNC_HTML_SCRIPT, JS_WRITE_SELECTION_SCRIPT,
 };
 use super::toolbar::DefaultRichTextToolbar;
 use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
-use crate::{html_to_markdown, markdown_to_html};
+use crate::commands::CommandArgs;
+use crate::selection::{byte_to_utf16, utf16_to_byte};
+use crate::transform::Range;
+use crate::{
+    doc_to_html, doc_to_markdown, html_to_doc, markdown_to_html, sanitize_url, DocStore,
+};
 
 /// Rich text editor supporting WYSIWYG editing, raw Markdown mode, and Split view.
 #[component]
@@ -36,6 +41,13 @@ pub fn RichTextEditor(
     let mut last_internal_md = use_signal(|| None::<String>);
     let mut last_mode = use_signal(|| *current_mode.peek());
     let mut active_formats = use_signal(ActiveFormats::default);
+
+    // Issue #177: the live doc model behind the pure #168 command layer.
+    // `DocStore::apply` is its single mutation entry point — the component
+    // never touches the doc directly. Zero-config: a store that is only ever
+    // `sync`ed behaves as a plain doc/selection holder until the first
+    // command commits.
+    let doc_store = use_signal(DocStore::default);
 
     // Generation counter coordinating the fire-and-forget `document::eval`
     // tasks (issue #148): every oninput DOM-read task and every effect-driven
@@ -133,6 +145,8 @@ pub fn RichTextEditor(
         let eid = editor_id.clone();
         let mid = md_id.clone();
         let locale_for_cmd = locale.clone();
+        let doc_store_cmd = doc_store.clone();
+        let gen_cmd = dom_generation.read().clone();
         EventHandler::new(move |cmd: RichTextCommand| {
             if !editable {
                 return;
@@ -141,6 +155,8 @@ pub fn RichTextEditor(
             let el_id = eid.clone();
             let textarea_id = mid.clone();
             let loc = locale_for_cmd.clone();
+            let doc_store = doc_store_cmd.clone();
+            let gen = gen_cmd.clone();
 
             spawn(async move {
                 if mode_now == RichTextMode::Markdown {
@@ -165,21 +181,118 @@ pub fn RichTextEditor(
                     return;
                 }
 
-                let args = build_wysiwyg_command_args(&cmd, el_id, &loc);
-                let eval = document::eval(&wysiwyg_exec_script());
-                let _ = eval.send(args);
-                if let Ok(res) = eval.await {
+                // WYSIWYG/Split: route the command through the pure #168
+                // command layer and commit it via `DocStore::apply` (issue
+                // #177): read the live DOM projection, import through the
+                // HTML pipeline, apply the transaction to the store, then
+                // write the result back with the committed selection
+                // restored. The legacy `document.execCommand` blob is gone.
+                // Claim a generation so in-flight DOM-read tasks cannot
+                // clobber the command write with a stale snapshot (#148).
+                let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
+                // 1. Read the live DOM state: [html, flags, selStart, selEnd].
+                let read_eval = document::eval(&wysiwyg_read_state_script());
+                let _ = read_eval.send(el_id.clone());
+                let read_res = match read_eval.await {
+                    Ok(res) => res,
+                    Err(_) => return,
+                };
+                // Abort if a newer input (or an effect sync) superseded this
+                // command while the DOM read was in flight.
+                if gen.load(Ordering::SeqCst) != my_gen {
+                    return;
+                }
+                let Some(arr) = read_res.as_array() else {
+                    return;
+                };
+                let html = arr.first().and_then(|v| v.as_str()).unwrap_or("");
+                // 2. Import the snapshot through the HTML pipeline — the same
+                // path browser-native paste lands on — and adopt it into the
+                // store. The projected selection arrives in UTF-16 offsets on
+                // the `Doc::text()` basis and converts to the byte basis;
+                // -1 sentinels mean "not addressable" and degrade to the doc
+                // start (the store clamps everything into the doc anyway).
+                let doc = html_to_doc(html);
+                let text = doc.text();
+                let sel_a = arr.get(2).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
+                let sel_b = arr.get(3).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
+                let sel = if sel_a >= 0 && sel_b >= 0 {
+                    Range::new(
+                        utf16_to_byte(text, sel_a as usize),
+                        utf16_to_byte(text, sel_b as usize),
+                    )
+                } else {
+                    Range::collapsed(0)
+                };
+                doc_store.write().sync(doc, sel);
+                // 3. Command arguments: the prompt script only collects input
+                // — the URL policy stays in Rust (`sanitize_url`, issue
+                // #177). Cancel or unsafe scheme declines the command; the
+                // DOM stays untouched.
+                let mut args = CommandArgs::default();
+                if matches!(cmd, RichTextCommand::InsertLink | RichTextCommand::InsertImage) {
+                    let prompt_msg = if matches!(cmd, RichTextCommand::InsertLink) {
+                        loc.rte_link_prompt.clone()
+                    } else {
+                        loc.rte_image_prompt.clone()
+                    };
+                    let prompt_eval = document::eval(&wysiwyg_prompt_script());
+                    let _ = prompt_eval.send(prompt_msg);
+                    let raw = match prompt_eval.await {
+                        Ok(res) => res.as_str().unwrap_or("").to_string(),
+                        Err(_) => return,
+                    };
+                    if gen.load(Ordering::SeqCst) != my_gen {
+                        return;
+                    }
+                    let url = sanitize_url(&raw);
+                    if url.is_empty() {
+                        return;
+                    }
+                    if matches!(cmd, RichTextCommand::InsertLink) {
+                        args.href = Some(url);
+                    } else {
+                        args.src = Some(url);
+                    }
+                }
+                args.stored_marks = doc_store.read().stored_marks();
+                // 4. The single mutation entry point: the command's
+                // transaction commits through `DocStore::apply`, adopting the
+                // selection already mapped through the composed StepMap chain
+                // and the pending storedMarks (issue #210).
+                if !doc_store.write().apply_command(&cmd, &args) {
+                    // Declined command: no commit, no DOM write.
+                    return;
+                }
+                // 5. Write the transaction result back into the DOM and
+                // restore the committed selection; the script reports the
+                // post-write format flags for the toolbar states.
+                let out_html;
+                let out_md;
+                let caret_start;
+                let caret_end;
+                {
+                    let st = doc_store.read();
+                    let doc = st.doc();
+                    out_html = doc_to_html(doc);
+                    out_md = doc_to_markdown(doc);
+                    let text = doc.text();
+                    caret_start = byte_to_utf16(text, st.selection().start());
+                    caret_end = byte_to_utf16(text, st.selection().end());
+                }
+                *last_internal_md.write() = Some(out_md.clone());
+                value.set(out_md.clone());
+                let apply_eval = document::eval(wysiwyg_apply_script());
+                let _ = apply_eval.send((el_id, out_html, caret_start, caret_end));
+                if let Ok(res) = apply_eval.await {
                     if let Some(arr) = res.as_array() {
-                        let html = arr.first().and_then(|v| v.as_str()).unwrap_or("");
-                        let flags = arr.get(1).and_then(|v| v.as_str()).unwrap_or("");
-                        let md = html_to_markdown(html);
-                        *last_internal_md.write() = Some(md.clone());
-                        value.set(md.clone());
-                        active_formats.set(ActiveFormats::from_flags(flags));
-                        if let Some(cb) = on_change {
-                            cb.call(md);
+                        if let Some(flags) = arr.get(1).and_then(|v| v.as_str()) {
+                            active_formats.set(ActiveFormats::from_flags(flags));
                         }
                     }
+                }
+                if let Some(cb) = on_change {
+                    cb.call(out_md);
                 }
             });
         })
@@ -259,9 +372,11 @@ pub fn RichTextEditor(
                         oninput: {
                             let el_id = eid_sync.clone();
                             let gen = dom_generation.read().clone();
+                            let doc_store_in = doc_store;
                             move |_| {
                                 let el_id = el_id.clone();
                                 let gen = gen.clone();
+                                let doc_store_in = doc_store_in.clone();
                                 // Claim a generation for this read: any older
                                 // still-running task aborts its stale write.
                                 let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;
@@ -278,7 +393,29 @@ pub fn RichTextEditor(
                                         if let Some(arr) = res.as_array() {
                                             let h = arr.first().and_then(|v| v.as_str()).unwrap_or("");
                                             let flags = arr.get(1).and_then(|v| v.as_str()).unwrap_or("");
-                                            let md = html_to_markdown(h);
+                                            // Issue #177: parse the snapshot
+                                            // once — the markdown derives from
+                                            // the same parse — and adopt the
+                                            // doc + projected selection into
+                                            // the store so the next toolbar
+                                            // command targets the caret the
+                                            // user actually sees (and pending
+                                            // storedMarks follow the issue
+                                            // #210 caret rule on `sync`).
+                                            let doc = html_to_doc(h);
+                                            let md = doc_to_markdown(&doc);
+                                            let a = arr.get(2).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
+                                            let b = arr.get(3).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
+                                            let text = doc.text();
+                                            let sel = if a >= 0 && b >= 0 {
+                                                Range::new(
+                                                    utf16_to_byte(text, a as usize),
+                                                    utf16_to_byte(text, b as usize),
+                                                )
+                                            } else {
+                                                Range::collapsed(0)
+                                            };
+                                            doc_store_in.write().sync(doc, sel);
                                             *last_internal_md.write() = Some(md.clone());
                                             value.set(md.clone());
                                             active_formats.set(ActiveFormats::from_flags(flags));
