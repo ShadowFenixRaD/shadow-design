@@ -140,13 +140,19 @@ pub fn Carousel(
     let can_go_prev = r#loop || idx > 0;
     let can_go_next = r#loop || idx < count - 1;
 
+    // Read the current index from the signal inside the handler instead of
+    // capturing the render-time `idx` snapshot: multiple navigation events in
+    // the same frame previously each computed from the stale snapshot, making
+    // the index jump (issue #90).
     let prev_slide = move || {
         let mut sig = current_idx;
-        sig.set(compute_prev_index(idx, count, r#loop));
+        let current = *sig.read();
+        sig.set(compute_prev_index(current, count, r#loop));
     };
     let next_slide = move || {
         let mut sig = current_idx;
-        sig.set(compute_next_index(idx, count, r#loop));
+        let current = *sig.read();
+        sig.set(compute_next_index(current, count, r#loop));
     };
 
     let root_class = carousel_root_class(padded, &class);
