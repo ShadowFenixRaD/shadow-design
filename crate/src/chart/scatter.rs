@@ -92,7 +92,8 @@ pub fn ScatterChart(
 
     let (mut min_x, mut max_x) = (0.0f64, 1.0f64);
     let (mut min_y, mut max_y) = (0.0f64, 1.0f64);
-    let (mut min_z, mut max_z) = (1.0f64, 10.0f64);
+    let mut min_z: Option<f64> = None;
+    let mut max_z: Option<f64> = None;
 
     if let Some(first) = data.first() {
         min_x = first.x;
@@ -105,15 +106,27 @@ pub fn ScatterChart(
             min_y = min_y.min(p.y);
             max_y = max_y.max(p.y);
             if let Some(z) = p.z {
-                min_z = min_z.min(z);
-                max_z = max_z.max(z);
+                min_z = Some(min_z.map_or(z, |m| m.min(z)));
+                max_z = Some(max_z.map_or(z, |m| m.max(z)));
             }
         }
     }
 
+    let min_z = min_z.unwrap_or(0.0);
+    let mut max_z = max_z.unwrap_or(min_z + 1.0);
+
     if (max_x - min_x).abs() < f64::EPSILON { max_x = min_x + 1.0; }
     if (max_y - min_y).abs() < f64::EPSILON { max_y = min_y + 1.0; }
     if (max_z - min_z).abs() < f64::EPSILON { max_z = min_z + 1.0; }
+
+    let mut series_order: Vec<&str> = Vec::new();
+    for pt in &data {
+        if let Some(s) = pt.series.as_deref() {
+            if !series_order.contains(&s) {
+                series_order.push(s);
+            }
+        }
+    }
 
     let mapped_points: Vec<(usize, f64, f64, f64, String, &ScatterPoint)> = data
         .iter()
@@ -128,7 +141,14 @@ pub fn ScatterChart(
                 .z
                 .map(|z| (4.0 + ((z - min_z) / (max_z - min_z)) * 18.0).clamp(4.0, 22.0))
                 .unwrap_or(5.0);
-            let color = pt.color.clone().unwrap_or_else(|| get_series_color(i, None));
+            let color = pt.color.clone().unwrap_or_else(|| {
+                let color_idx = pt
+                    .series
+                    .as_deref()
+                    .and_then(|s| series_order.iter().position(|&name| name == s))
+                    .unwrap_or(i);
+                get_series_color(color_idx, None)
+            });
             (i, cx, cy, radius, color, pt)
         })
         .collect();
