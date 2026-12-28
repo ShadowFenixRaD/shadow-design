@@ -15,7 +15,7 @@ pub fn CommandPalettePage() -> Element {
             .with_description("Return to the Shadow Design main overview")
             .with_category("Navigation")
             .with_shortcut("Ctrl+H")
-            .with_icon(IconKind::Terminal)
+            .with_icon(IconKind::Home)
             .with_keywords(["dashboard", "home"]),
         CommandAction::new("buttons", "Button Showcase")
             .with_description("Explore button variants, glow, and sizes")
@@ -37,7 +37,7 @@ pub fn CommandPalettePage() -> Element {
             .with_description("Copy the documentation URL to the clipboard")
             .with_category("Actions")
             .with_shortcut("Ctrl+C")
-            .with_icon(IconKind::Share2)
+            .with_icon(IconKind::Copy)
             .with_keywords(["clipboard", "share"]),
         CommandAction::new("settings", "Studio Settings")
             .with_description("Configure layout, Geist font, and radius scale")
