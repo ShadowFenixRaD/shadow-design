@@ -136,7 +136,7 @@ pub fn Canvas(
         .map(|node| {
             // No CSS z-index: stacking comes from the z-sorted DOM order.
             let style = format!(
-                "left: {}px; top: {}px; width: {}px; height: {};",
+                "left: {}px; top: {}px; width: {}px; height: {}px;",
                 node.rect.x, node.rect.y, node.rect.w, node.rect.h
             );
             (node.id, style, node.rect.x, node.rect.y)
