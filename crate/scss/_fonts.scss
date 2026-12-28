@@ -5,8 +5,10 @@
 // DS-08 (self-hosted): i font Geist / Geist Mono (OFL, vercel/geist-font) sono
 // serviti LOCALMENTE da crate/scss/fonts/. I binari woff2 NON sono nel repo:
 // vedi crate/scss/fonts/README.md per la lista esatta di download.
-// I pesi dichiarati (Geist 400/500/600/700, Geist Mono 400/500) coprono tutti i
-// font-weight referenziati in _tokens.scss/_variables.scss e nei componenti.
+// I pesi dichiarati (Geist 400/500/600/700/800, Geist Mono 400/500/600/700)
+// coprono tutti i font-weight referenziati in _tokens.scss/_variables.scss e
+// nei componenti (.font-extrabold usa Geist 800; il color_picker usa
+// Geist Mono 600/700).
 @font-face {
   font-family: 'Geist';
   src: url('fonts/geist-400.woff2') format('woff2');
@@ -40,6 +42,14 @@
 }
 
 @font-face {
+  font-family: 'Geist';
+  src: url('fonts/geist-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Geist Mono';
   src: url('fonts/geist-mono-400.woff2') format('woff2');
   font-weight: 400;
@@ -51,6 +61,22 @@
   font-family: 'Geist Mono';
   src: url('fonts/geist-mono-500.woff2') format('woff2');
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('fonts/geist-mono-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('fonts/geist-mono-700.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
