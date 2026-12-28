@@ -55,7 +55,7 @@ pub fn ArcsPage() -> Element {
             name: "merge_marker_position()",
             r#type: "fn(ArcStyle, &[(f64, f64)]) -> Option<(f64, f64)>",
             default: "-",
-            description: "Merge indicator only for Fallback arcs: midpoint of first and last waypoint",
+            description: "Merge indicator only for Fallback arcs: midpoint along the path, on the cable (#185)",
         },
         PropRow {
             name: "route()",

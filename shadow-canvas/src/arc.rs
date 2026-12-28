@@ -120,14 +120,15 @@ pub fn point_along_path(points: &[(f64, f64)], fraction: f64) -> Option<(f64, f6
 /// Position of the merge indicator circle for an arc, or `None` when no
 /// indicator should render. Per issue #127 only fallback arcs mark their
 /// merge point (where the flow merges back into the normal path); other
-/// styles never get a marker. The position is the [`merge_point`] of the
-/// first and last waypoint, and requires at least two waypoints.
+/// styles never get a marker. Issue #185: the indicator sits ON the path,
+/// at [`point_along_path`] 50% — the previous bounding-box midpoint fell
+/// off the path for orthogonal arcs.
 #[must_use]
 pub fn merge_marker_position(style: ArcStyle, points: &[(f64, f64)]) -> Option<(f64, f64)> {
     if style != ArcStyle::Fallback || points.len() < 2 {
         return None;
     }
-    Some(merge_point(*points.first().unwrap(), *points.last().unwrap()))
+    point_along_path(points, 0.5)
 }
 
 /// Renders a single [`Arc`] as an SVG path with an arrowhead marker and an
@@ -301,7 +302,10 @@ mod tests {
     #[test]
     fn merge_marker_position_fallback_only() {
         let pts = [(0.0, 0.0), (0.0, 40.0), (100.0, 40.0)];
-        assert_eq!(merge_marker_position(ArcStyle::Fallback, &pts), Some((50.0, 20.0)));
+        // Total length 140; halfway is 30 into the 100-long horizontal run:
+        // the marker sits ON the path, not at the bounding-box midpoint
+        // (50, 20) which fell off the path (issue #185).
+        assert_eq!(merge_marker_position(ArcStyle::Fallback, &pts), Some((30.0, 40.0)));
         assert_eq!(merge_marker_position(ArcStyle::Value, &pts), None);
         assert_eq!(merge_marker_position(ArcStyle::Error, &pts), None);
         assert_eq!(merge_marker_position(ArcStyle::Relief, &pts), None);
