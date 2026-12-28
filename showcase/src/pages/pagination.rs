@@ -5,7 +5,7 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn PaginationPage() -> Element {
-    let page = use_signal(|| 1);
+    let mut page = use_signal(|| 1);
     let mut total_pages = use_signal(|| 12);
     let siblings = use_signal(|| 1);
     let boundaries = use_signal(|| 1);
@@ -104,7 +104,11 @@ let current_p = page();
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
-                                        onclick: move |_| total_pages.set(8),
+                                        onclick: move |_| {
+                                            total_pages.set(8);
+                                            // Keep the current page inside the new range.
+                                            page.set(page().min(8));
+                                        },
                                         "8 Pages"
                                     }
                                     button {
@@ -114,7 +118,11 @@ let current_p = page();
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
-                                        onclick: move |_| total_pages.set(15),
+                                        onclick: move |_| {
+                                            total_pages.set(15);
+                                            // Keep the current page inside the new range.
+                                            page.set(page().min(15));
+                                        },
                                         "15 Pages"
                                     }
                                     button {
@@ -124,7 +132,12 @@ let current_p = page();
                                         } else {
                                             "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                         },
-                                        onclick: move |_| total_pages.set(30),
+                                        onclick: move |_| {
+                                            total_pages.set(30);
+                                            // Clamp is a no-op when growing, but keeps
+                                            // the invariant explicit for every transition.
+                                            page.set(page().min(30));
+                                        },
                                         "30 Pages"
                                     }
                                 }
