@@ -32,6 +32,7 @@ pub mod canvas_bridge;
 pub mod constraint;
 pub mod edge;
 pub mod layout;
+pub mod let_node;
 pub mod loop_widget;
 pub mod model;
 
@@ -52,6 +53,7 @@ pub mod prelude {
     };
     pub use crate::edge::{EdgeStyle, GraphEdge};
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
+    pub use crate::let_node::{add_let_node, can_toggle_written_as, connect_binding, is_let_shape, toggle_written_as, written_as, LetNode, LetNodeOptions, DEFAULT_TITLE, DEFAULT_VALUE_LABEL};
     pub use crate::loop_widget::{add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort, LoopState, StateChannel};
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
