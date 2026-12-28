@@ -3,6 +3,10 @@ use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
 
 /// Helper to compute the clamped and rounded value based on count and fractions.
+///
+/// Only two `fractions` values are meaningful (issue #94): `1` rounds to whole
+/// stars (step 1.0) and `2` enables half stars (step 0.5). Any other value
+/// behaves exactly like `1`.
 #[must_use]
 pub fn clamp_rating_value(val: f64, count: usize, fractions: usize) -> f64 {
     let step = if fractions == 2 { 0.5 } else { 1.0 };
@@ -40,8 +44,12 @@ fn build_rating_classes(disabled: bool, readonly: bool, class: &str) -> String {
     .join(" ")
 }
 
-/// Fill color used for an "empty" rating item (mirrors the theme's muted star fill).
-const RATING_EMPTY_FILL: &str = "rgba(255, 255, 255, 0.04)";
+/// Fill used for an "empty" rating star (issue #94: was a hardcoded
+/// `rgba(255, 255, 255, 0.04)`, invisible in the light theme). The empty state
+/// is now drawn purely by the token-driven stroke: the `--empty` state class
+/// sets `color: var(--sd-border-default)`, which the polygon picks up through
+/// `stroke: currentColor`, so the outline adapts to both color schemes.
+const RATING_EMPTY_FILL: &str = "none";
 
 /// Icon layers required for a custom-icon rating item (issue #93): the
 /// custom-icon branch must honor the same full/half/empty states as the
@@ -89,7 +97,12 @@ fn rating_star_appearance(
 #[component]
 pub fn Rating(
     #[props(optional)] value: Option<Signal<f64>>,
+    /// Number of rating items (stars by default). Defaults to `5`.
     #[props(default = 5)] count: usize,
+    /// Rating granularity: `1` = whole steps, `2` = half steps (0.5).
+    /// Only these two values are meaningful; any other value behaves like `1`
+    /// (issue #94: previously undocumented and silently accepted).
+    /// Defaults to `1`.
     #[props(default = 1)] fractions: usize,
     #[props(default)] readonly: bool,
     #[props(default)] disabled: bool,

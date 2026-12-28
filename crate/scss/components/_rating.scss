@@ -111,7 +111,10 @@
     height: 100%;
 
     &--empty {
-      color: rgba(255, 255, 255, 0.04);
+      // Token-driven muted color (issue #94: was a hardcoded
+      // rgba(255, 255, 255, 0.04), invisible in the light theme); matches the
+      // default star's `--empty` outline color.
+      color: var(--sd-border-default);
     }
 
     &--fill {
