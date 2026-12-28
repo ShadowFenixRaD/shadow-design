@@ -18,6 +18,7 @@ use shadow_canvas::struct_card::StructCardView;
 use shadow_design::prelude::*;
 use shadow_graph::canvas_bridge::{project_card, project_edge, CardModel};
 use shadow_graph::edge::EdgeStyle;
+use shadow_graph::guard::{GuardNode, GuardOptions};
 use shadow_graph::inspector::{
     eligible_slots, inspect_model, ConnectionEnd, EditSlot, NodeInspection,
 };
@@ -96,6 +97,58 @@ fn build_laid_out_graph() -> Graph {
     layout(&mut graph);
     graph
 }
+
+/// Builds the guard-node demo graph (issue #136): a match over
+/// `Option<i32>` where the `Some(x)` arm arc is split through a guard
+/// condition node whose title carries the boolean expression (`x > 0`),
+/// the pattern binding `x` enters through an extra input arc from the
+/// arm port (so the graph shows where the bound value comes from), and
+/// the `None` arm runs unguarded. Returns the graph plus the widget
+/// handle. The match widget of issue #135 attaches guards per arm arc
+/// through the same `GuardNode::attach_to_arc` entry point.
+fn build_guard_demo_graph() -> (Graph, GuardNode) {
+    let mut graph = Graph::new();
+
+    let scrutinee = graph.add_node(NodeKind::Enum, "Option<i32>");
+    let scrutinee_out =
+        graph.add_typed_port(scrutinee, PortSide::Right, "out", PortKind::Connection, Some("Option<i32>"));
+    let mblock = graph.add_node(NodeKind::MatchBlock, "match value");
+    let mblock_in = graph.add_port(mblock, PortSide::Left, "in", PortKind::Connection);
+    let arm_some = graph.add_port(mblock, PortSide::Right, "Some(x)", PortKind::Connection);
+    let arm_none = graph.add_port(mblock, PortSide::Right, "None", PortKind::Connection);
+
+    let guarded = graph.add_node(NodeKind::Call, "guarded body");
+    let guarded_in = graph.add_port(guarded, PortSide::Left, "in", PortKind::Connection);
+    let plain = graph.add_node(NodeKind::Call, "plain body");
+    let plain_in = graph.add_port(plain, PortSide::Left, "in", PortKind::Connection);
+
+    graph.add_edge(scrutinee_out.unwrap(), mblock_in.unwrap(), EdgeStyle::Value);
+    let arm_arc = graph
+        .add_edge(arm_some.unwrap(), guarded_in.unwrap(), EdgeStyle::Value)
+        .expect("arm arc");
+    graph.add_edge(arm_none.unwrap(), plain_in.unwrap(), EdgeStyle::Value);
+
+    // The guard widget: title carries the boolean expression, the binding
+    // input shows where the bound value comes from, and the arm arc is
+    // split through the guard.
+    let guard = GuardNode::add(
+        &mut graph,
+        GuardOptions {
+            title: Some("x > 0".to_string()),
+            ..GuardOptions::default()
+        },
+    );
+    let binding = guard
+        .add_binding(&mut graph, "x", Some("i32"))
+        .expect("binding port");
+    graph.add_edge(arm_some.unwrap(), binding, EdgeStyle::Value);
+    guard.attach_to_arc(&mut graph, arm_arc).expect("attach to arc");
+
+    layout(&mut graph);
+    (graph, guard)
+}
+
+const GUARD_SNIPPET: &str = "let guard = GuardNode::add(&mut graph, GuardOptions {\n    title: Some(\"x > 0\".to_string()),\n    ..GuardOptions::default()\n});\nlet binding = guard.add_binding(&mut graph, \"x\", Some(\"i32\"));\ngraph.add_edge(arm_port, binding, EdgeStyle::Value); // where x comes from\nguard.attach_to_arc(&mut graph, arm_arc); // splits the arm arc through the guard\n// guard.detach_from_arc(&mut graph); // splices the arm arc back together";
 
 /// Precomputed view of the currently selected node for the adjacency
 /// readout panel; all values owned so nothing borrows across rsx.
@@ -360,6 +413,77 @@ pub fn GraphLayoutPage() -> Element {
         .map(|k| (k.name(), g.nodes().iter().filter(|n| n.kind == *k).count()))
         .collect();
 
+    // Guard-node demo (issue #136): static graph plus widget handle (the
+    // demo is never mutated, so it is built directly), with all rendering
+    // data precomputed into owned rows.
+    let (gd_graph, gd_guard) = build_guard_demo_graph();
+    let gd_expression = gd_graph
+        .node(gd_guard.node)
+        .map(|n| n.title.clone())
+        .unwrap_or_default();
+    let gd_nodes: Vec<(u32, String, &'static str, f64, f64, f64, f64)> = gd_graph
+        .nodes()
+        .iter()
+        .map(|n| {
+            (
+                n.id.0,
+                n.title.clone(),
+                if n.id == gd_guard.node { "#34d399" } else { "#3f3f46" },
+                n.position.0,
+                n.position.1,
+                n.size.0,
+                n.size.1,
+            )
+        })
+        .collect();
+    let gd_edges: Vec<(String, &'static str, String)> = gd_graph
+        .edges()
+        .iter()
+        .filter_map(|edge| project_edge(&gd_graph, edge))
+        .map(|re| {
+            let pts = re
+                .points
+                .iter()
+                .map(|p| format!("{},{}", p.0, p.1))
+                .collect::<Vec<String>>()
+                .join(" ");
+            (re.id, arc_stroke(re.style), pts)
+        })
+        .collect();
+    let gd_max_x = gd_graph
+        .nodes()
+        .iter()
+        .map(|n| n.position.0 + n.size.0)
+        .fold(0.0f64, f64::max);
+    let gd_max_y = gd_graph
+        .nodes()
+        .iter()
+        .map(|n| n.position.1 + n.size.1)
+        .fold(0.0f64, f64::max);
+    let gd_bindings: Vec<(u32, String, String)> = gd_guard
+        .binding_ports(&gd_graph)
+        .iter()
+        .filter_map(|pid| gd_graph.port(*pid))
+        .map(|p| {
+            (
+                p.id.0,
+                p.label.clone(),
+                p.port_type.clone().unwrap_or_else(|| "-".to_string()),
+            )
+        })
+        .collect();
+    let gd_arcs: Vec<(u32, String)> = gd_graph
+        .edges()
+        .iter()
+        .filter(|e| {
+            e.from == gd_guard.input
+                || e.to == gd_guard.input
+                || e.from == gd_guard.output
+                || e.to == gd_guard.output
+        })
+        .map(|e| (e.id.0, format!("port {} -> port {}", e.from.0, e.to.0)))
+        .collect();
+
     let props: &'static [PropRow] = &[
         PropRow {
             name: "layout()",
@@ -492,6 +616,72 @@ pub fn GraphLayoutPage() -> Element {
                     div { class: "text-xs text-zinc-500",
                         "No node selected. Click a row in the table below or a node button in the inspector section. Removing \"parse\" is the best cascade witness: 2 ports and 3 outgoing edges vanish with it."
                     }
+                }
+            }
+
+            DemoSection { title: "Guard condition node on a match arm arc", subtitle: "Issue #136 widget demo: the Some(x) arm arc is split through a guard condition node (node title = boolean expression, highlighted green); the pattern binding x enters as an extra input arc from the arm port, so the graph shows where the bound value comes from. The None arm runs unguarded. The match widget of #135 attaches guards per arm arc through the same attach_to_arc entry point",
+                div { class: "w-full rounded-lg border border-white/[0.08] bg-black/40",
+                    svg {
+                        view_box: "0 0 {gd_max_x + 40.0} {gd_max_y + 40.0}",
+                        class: "w-full",
+                        style: "height: {gd_max_y + 40.0}px",
+                        for (nid, ntitle, stroke, nx, ny, nw, nh) in gd_nodes {
+                            rect {
+                                key: "gd-node-{nid}",
+                                x: "{nx}",
+                                y: "{ny}",
+                                width: "{nw}",
+                                height: "{nh}",
+                                fill: "none",
+                                stroke: "{stroke}",
+                                rx: "8",
+                            }
+                            text {
+                                x: "{nx + 8.0}",
+                                y: "{ny + 20.0}",
+                                fill: "#a1a1aa",
+                                "font-size": "12",
+                                "{ntitle}"
+                            }
+                        }
+                        for (arc_id, stroke, pts) in gd_edges.iter() {
+                            polyline {
+                                key: "{arc_id}",
+                                points: "{pts}",
+                                fill: "none",
+                                stroke: "{stroke}",
+                                "stroke-width": "2",
+                            }
+                        }
+                    }
+                }
+                div { class: "mt-4 space-y-2 font-mono text-xs",
+                    div { class: "text-zinc-300",
+                        span { class: "text-zinc-500", "guard node #{} · expression: ", gd_guard.node.0 }
+                        span { class: "sd-text-accent", "{gd_expression}" }
+                    }
+                    div {
+                        span { class: "text-zinc-500", "pattern bindings: " }
+                        if gd_bindings.is_empty() {
+                            span { class: "text-zinc-600", "(none)" }
+                        }
+                        for (bid, blabel, bty) in gd_bindings.iter() {
+                            span { key: "gd-binding-{bid}", class: "mr-3 text-zinc-300",
+                                "#{bid} {blabel}: {bty}"
+                            }
+                        }
+                    }
+                    div {
+                        div { class: "text-zinc-500", "arcs through the guard:" }
+                        for (aid, desc) in gd_arcs.iter() {
+                            div { key: "gd-arc-{aid}", class: "text-zinc-300",
+                                "edge #{aid}: {desc}"
+                            }
+                        }
+                    }
+                }
+                div { class: "mt-4",
+                    CodePreview { code: GUARD_SNIPPET.to_string() }
                 }
             }
 
