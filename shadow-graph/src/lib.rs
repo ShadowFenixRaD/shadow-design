@@ -30,6 +30,7 @@
 
 pub mod canvas_bridge;
 pub mod edge;
+pub mod inspector;
 pub mod layout;
 pub mod model;
 

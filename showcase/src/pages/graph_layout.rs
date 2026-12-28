@@ -13,6 +13,9 @@ use shadow_canvas::struct_card::StructCardView;
 use shadow_design::prelude::*;
 use shadow_graph::canvas_bridge::{project_card, project_edge, CardModel};
 use shadow_graph::edge::EdgeStyle;
+use shadow_graph::inspector::{
+    eligible_slots, inspect_model, ConnectionEnd, EditSlot, NodeInspection,
+};
 use shadow_graph::layout::{layout, COLUMN_PITCH, ROW_PITCH};
 use shadow_graph::model::{Graph, NodeId, NodeKind};
 
@@ -91,6 +94,9 @@ const USAGE_SNIPPET: &str = "let mut graph = Graph::new();\nlet f = graph.add_no
 pub fn GraphLayoutPage() -> Element {
     let graph = use_signal(build_demo_graph);
     let check = use_signal(String::new);
+    // Consumer-owned selection: the inspector only ever reads it, it never
+    // keeps its own copy of the graph state (issue #203).
+    let mut selected = use_signal(|| Option::<u32>::None);
 
     let g = graph();
     // Precomputed position table rows (values, not views) for the rsx loop.
@@ -136,6 +142,41 @@ pub fn GraphLayoutPage() -> Element {
         .iter()
         .map(|n| n.position.1 + n.size.1)
         .fold(0.0f64, f64::max);
+
+    // Pure selection resolution against the graph data, then rendering-data
+    // extraction: everything the inspector panel renders comes from here.
+    let inspection = selected()
+        .and_then(|id| inspect_model(&g, Some(NodeId(id))));
+
+    // Consumer-supplied edit slots for the demo panel: a node-level slot
+    // that always applies, and a port-level slot targeting the "Tok" port
+    // of "parse" (port id 1 in the deterministic demo graph), which only
+    // applies when a node owning that port is selected. Slots are optional:
+    // an empty list reproduces the read-only view.
+    let demo_slots: Vec<InspectorSlot> = vec![
+        InspectorSlot {
+            spec: EditSlot::node_level("title-edit"),
+            content: rsx! {
+                div { class: "mt-2 rounded border border-dashed border-white/20 px-2 py-1 font-mono text-xs text-zinc-400",
+                    "consumer edit slot (node-level): rename UI would live here"
+                }
+            },
+        },
+        InspectorSlot {
+            spec: EditSlot::port_level("tok-edit", &["1"]),
+            content: rsx! {
+                span { class: "rounded border border-dashed border-white/20 px-1.5 py-0.5 font-mono text-xs text-zinc-400",
+                    "consumer edit slot (port-level): Tok typing UI"
+                }
+            },
+        },
+    ];
+
+    let node_buttons: Vec<(u32, String)> = g
+        .nodes()
+        .iter()
+        .map(|n| (n.id.0, n.title.clone()))
+        .collect();
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -222,6 +263,38 @@ pub fn GraphLayoutPage() -> Element {
                 }
             }
 
+            DemoSection { title: "Node inspector panel", subtitle: "A detail pane for the selected node built on shadow-graph's pure inspector logic: kind, ports, and connections come from a data extraction over the graph, never from panel-owned state. Edit slots are optional consumer content filtered by the pure eligibility logic; with zero slots the view is read-only",
+                div { class: "flex flex-wrap gap-2",
+                    for (id, title) in node_buttons.iter() {
+                        Button {
+                            key: "select-{id}",
+                            variant: ButtonVariant::Secondary,
+                            size: ButtonSize::Sm,
+                            onclick: {
+                                let id = *id;
+                                move |_| selected.set(Some(id))
+                            },
+                            "{title}"
+                        }
+                    }
+                    Button {
+                        variant: ButtonVariant::Ghost,
+                        size: ButtonSize::Sm,
+                        onclick: move |_| selected.set(None),
+                        "Clear selection"
+                    }
+                }
+                div { class: "mt-4",
+                    if let Some(insp) = inspection {
+                        NodeInspectorPanel { inspection: insp, slots: demo_slots.clone() }
+                    } else {
+                        div { class: "text-sm text-zinc-500",
+                            "Select a node above to inspect it. The port-level demo slot only appears on nodes owning port #1 (\"Tok\" of \"parse\"); every other node shows the plain read-only view."
+                        }
+                    }
+                }
+            }
+
             DemoSection { title: "serde JSON round-trip", subtitle: "The graph serializes and deserializes equal" ,
                 CodePreview { code: ROUND_TRIP_SNIPPET.to_string() }
             }
@@ -293,6 +366,126 @@ pub fn GraphLayoutPage() -> Element {
             DemoSection { title: "Minimal usage",
                 CodePreview { code: USAGE_SNIPPET.to_string() }
             }
+        }
+    }
+}
+
+/// One consumer-supplied edit slot of the inspector panel: an eligibility
+/// spec plus the content the consumer renders for it (issue #203).
+#[derive(Clone, PartialEq)]
+struct InspectorSlot {
+    spec: EditSlot,
+    content: Element,
+}
+
+/// Node inspector panel (issue #203): read-only detail view of the selected
+/// node (kind, ports, connections) with optional consumer-supplied edit
+/// slots. Slot eligibility is the pure decision from
+/// `shadow_graph::inspector::eligible_slots`; the panel only renders slot
+/// content for specs that apply, and zero slots reproduce the read-only
+/// view.
+#[component]
+fn NodeInspectorPanel(
+    inspection: NodeInspection<NodeId>,
+    #[props(default)] slots: Vec<InspectorSlot>,
+) -> Element {
+    let specs: Vec<EditSlot> = slots.iter().map(|s| s.spec.clone()).collect();
+    let eligible_ids: Vec<String> =
+        eligible_slots(&specs, &inspection).into_iter().map(|s| s.id.clone()).collect();
+
+    // Node-level slot content: the first eligible node-level spec.
+    let node_slot: Option<Element> = slots
+        .iter()
+        .find(|s| s.spec.is_node_level() && eligible_ids.iter().any(|id| id == &s.spec.id))
+        .map(|s| s.content.clone());
+
+    // Port row id -> slot content for eligible port-level specs.
+    let mut port_slot_content: Vec<(String, Element)> = Vec::new();
+    for slot in &slots {
+        if !slot.spec.is_node_level() && eligible_ids.iter().any(|id| id == &slot.spec.id) {
+            for pid in &slot.spec.ports {
+                port_slot_content.push((pid.clone(), slot.content.clone()));
+            }
+        }
+    }
+
+    // Pre-rendered rows (values, not views) for the rsx loops.
+    let kind_label = inspection.kind.clone();
+    let title_label = inspection.title.clone();
+    let node_label = format!("node #{}", inspection.node.0);
+    let port_items: Vec<(String, String, String, Option<Element>)> = inspection
+        .ports
+        .iter()
+        .map(|p| {
+            let slot = port_slot_content
+                .iter()
+                .find(|(id, _)| id == &p.id)
+                .map(|(_, el)| el.clone());
+            (
+                p.id.clone(),
+                p.label.clone(),
+                format!("({} / {})", p.side, p.kind),
+                slot,
+            )
+        })
+        .collect();
+    let connection_items: Vec<(String, String, String, String, String)> = inspection
+        .connections
+        .iter()
+        .map(|c| {
+            let dir = if c.end == ConnectionEnd::Outgoing { "out" } else { "in" };
+            (
+                c.id.clone(),
+                dir.to_string(),
+                c.style.clone(),
+                c.peer_node.clone(),
+                c.peer_port.clone(),
+            )
+        })
+        .collect();
+
+    rsx! {
+        div { class: "rounded-lg border border-white/[0.08] bg-black/40 p-4",
+            div { class: "flex flex-wrap items-center gap-2",
+                span { class: "rounded-full border border-white/[0.12] bg-white/[0.04] px-2 py-0.5 font-mono text-xs text-zinc-300",
+                    "{kind_label}"
+                }
+                span { class: "font-mono text-sm", "{title_label}" }
+                span { class: "font-mono text-xs text-zinc-500", "{node_label}" }
+            }
+
+            div { class: "mt-3",
+                div { class: "font-mono text-xs text-zinc-500", "ports" }
+                if inspection.ports.is_empty() {
+                    div { class: "mt-1 text-xs text-zinc-600", "no ports" }
+                }
+                for (pid, label, side_kind, slot) in port_items {
+                    div { key: "port-{pid}", class: "mt-1 flex flex-wrap items-center gap-2 font-mono text-xs",
+                        span { class: "text-zinc-500", "#{pid}" }
+                        span { class: "text-zinc-200", "{label}" }
+                        span { class: "text-zinc-500", "{side_kind}" }
+                        {slot}
+                    }
+                }
+            }
+
+            div { class: "mt-3",
+                div { class: "font-mono text-xs text-zinc-500", "connections" }
+                if inspection.connections.is_empty() {
+                    div { class: "mt-1 text-xs text-zinc-600", "no connections" }
+                }
+                for (eid, dir, style, peer_node, peer_port) in connection_items {
+                    div { key: "conn-{eid}-{dir}", class: "mt-1 flex flex-wrap items-center gap-2 font-mono text-xs",
+                        span { class: "text-zinc-500", "#{eid}" }
+                        span { class: "text-zinc-300", "{dir}" }
+                        span { class: "text-zinc-500", "({style})" }
+                        span { class: "text-zinc-200", "{peer_node}" }
+                        span { class: "text-zinc-500", ".{peer_port}" }
+                    }
+                }
+            }
+
+            {node_slot}
         }
     }
 }
