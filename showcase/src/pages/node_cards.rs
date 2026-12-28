@@ -1,8 +1,12 @@
 //! Showcase page for the shadow-canvas Unfold node cards: function,
-//! struct, enum, impl, and call cards with lifetime chips.
+//! struct, enum, impl, and call cards with lifetime chips, plus the
+//! closure block with capture arcs, move indicator, and kind chip.
 
 use dioxus::prelude::*;
 use shadow_canvas::call::{call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle};
+use shadow_canvas::closure::{
+    Capture, CaptureRules, ClosureCard, ClosureCardView, ClosureKind, MoveState,
+};
 use shadow_canvas::enum_card::{EnumCard, EnumCardView, EnumVariant};
 use shadow_canvas::impl_card::{ImplCard, ImplCardView};
 use shadow_canvas::node::{FunctionCard, FunctionCardView, LifetimeState, Param};
@@ -103,6 +107,41 @@ pub fn NodeCardsPage() -> Element {
     // the new style; this page owns the state.
     let mut call_style = use_signal(|| ErrorStyle::QuestionMark);
 
+    // Closure block (issue #138): the capture list and kind chip are fed in
+    // from the "compiler analysis" (here a static fixture); the move-state
+    // toggle shows the written-as fidelity contract: written `move` captures
+    // by value (solid capture arcs), absent move is inferred (dashed arcs
+    // like the NLL cables).
+    let mut closure_move_state = use_signal(|| MoveState::Inferred);
+    let closure_card = ClosureCard {
+        name: "sort_key".into(),
+        params: vec![
+            Param {
+                name: "a".into(),
+                ty: "&T".into(),
+            },
+            Param {
+                name: "b".into(),
+                ty: "&T".into(),
+            },
+        ],
+        ret: "Ordering".into(),
+        kind: ClosureKind::FnMut,
+        move_state: closure_move_state(),
+        captures: vec![
+            Capture {
+                name: "record.field".into(),
+                ty: "String".into(),
+            },
+            Capture {
+                name: "bias".into(),
+                ty: "f64".into(),
+            },
+        ],
+        capture_rules: CaptureRules::DisjointFields,
+    };
+    let closure_arcs_dashed = closure_card.capture_arc_dashed();
+
     // Precomputed topology table rows (values, not views) for the rsx loop.
     let selected_style = call_style();
     let topology_rows: Vec<(ErrorStyle, CallTopology, bool)> = ErrorStyle::ALL
@@ -140,6 +179,18 @@ pub fn NodeCardsPage() -> Element {
             r#type: "CallCard",
             default: "-",
             description: "Callee title, error-style segmented control, topology markers (error-exit / panic / fallback-merge)",
+        },
+        PropRow {
+            name: "ClosureCardView { card }",
+            r#type: "ClosureCard",
+            default: "-",
+            description: "Signature with move keyword when written, Fn/FnMut/FnOnce kind chip, move indicator chip, compiler-fed captures with edition rules class, input port per parameter, return port",
+        },
+        PropRow {
+            name: "ClosureCard::capture_arc_dashed()",
+            r#type: "fn(&ClosureCard) -> bool",
+            default: "-",
+            description: "Capture-arc rendering: move written = solid (captures by value); inferred = dashed like the NLL cables",
         },
         PropRow {
             name: "call_arc_topology()",
@@ -220,6 +271,34 @@ pub fn NodeCardsPage() -> Element {
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            DemoSection { title: "ClosureCardView", subtitle: "Unfold closure block (issue #138): param/return ports, captures fed from the compiler analysis, kind chip, and a written-as move toggle",
+                div { class: "flex flex-col gap-4",
+                    ClosureCardView { card: closure_card }
+                    button {
+                        class: "sd-node__collapse",
+                        onclick: move |_| {
+                            let next = if closure_move_state() == MoveState::Written {
+                                MoveState::Inferred
+                            } else {
+                                MoveState::Written
+                            };
+                            closure_move_state.set(next);
+                        },
+                        "Toggle move keyword (written <-> inferred)"
+                    }
+                    div { class: "text-xs text-zinc-500",
+                        if closure_arcs_dashed {
+                            "move absent: capture shape inferred - capture arcs would render DASHED like the NLL cables, and the capture entries above render with dashed borders."
+                        } else {
+                            "move written: closure captures by value - capture arcs would render SOLID, and the capture entries above render with solid accent borders."
+                        }
+                    }
+                    div { class: "text-xs text-zinc-500",
+                        "Captures and the FnMut kind chip come from the compiler analysis (never from source text); the capture list carries the 2021 disjoint-fields rule class. Capture arcs are annotations, not source patches - the fidelity contract is intact."
                     }
                 }
             }
