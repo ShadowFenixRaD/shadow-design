@@ -1,6 +1,6 @@
 //! Unit tests for the html5ever-based HTML importer (issue #167).
 
-use super::html_to_doc;
+use super::{html_to_doc, html_to_doc_with_limits, HtmlImportLimits, ImportCapped};
 use crate::convert::doc_to_html;
 use crate::doc::{Block, Doc, Inline, Marks};
 
@@ -446,4 +446,102 @@ fn svg_and_math_namespace_content_degrades_gracefully() {
 fn empty_input_gives_empty_doc() {
     assert_eq!(html_to_doc(""), Doc::new());
     assert!(html_to_doc("   \n  ").blocks().is_empty());
+}
+
+// ---------------------------------------------------------------------------
+// Issue #176: untrusted-input caps (size + depth) applied BEFORE parsing
+// ---------------------------------------------------------------------------
+
+#[test]
+fn hostile_deep_nesting_is_capped_before_parsing() {
+    // Issue #176 measurement case: 20000 nested `<div>`s (~120 KB) used to
+    // burn ~84 s inside html5ever's tree builder (super-linear in depth) —
+    // a client-side CPU freeze via a single paste. The pre-parse depth cap
+    // must cut the input before the parser ever sees the deep tail.
+    let input = "<div>".repeat(20_000);
+    let start = std::time::Instant::now();
+    let (doc, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    let elapsed = start.elapsed();
+    assert_eq!(capped, Some(ImportCapped::TooDeep));
+    assert!(doc.text().is_empty(), "no text content in the payload");
+    // Generous bound: the capped path is sub-millisecond work; the uncapped
+    // path was measured at ~84 s. Even a 100x slower machine stays far
+    // under, so this pins the regression without being flaky.
+    assert!(
+        elapsed.as_secs() < 5,
+        "hostile deep paste took {elapsed:?} — the pre-parse cap is not effective"
+    );
+}
+
+#[test]
+fn oversized_input_is_truncated_and_reported() {
+    let limits = HtmlImportLimits { max_input_bytes: 64, max_depth: 256 };
+    let input = format!("<p>{}</p>", "x".repeat(200));
+    let (doc, capped) = html_to_doc_with_limits(&input, &limits);
+    assert_eq!(capped, Some(ImportCapped::InputTooLarge));
+    let text = doc.text();
+    assert!(text.contains('x'), "prefix content survives: {text:?}");
+    assert!(text.len() <= 64, "past-cap content is dropped: {text:?}");
+}
+
+#[test]
+fn size_cap_truncates_on_char_boundary() {
+    let limits = HtmlImportLimits { max_input_bytes: 5, max_depth: 256 };
+    // Six 2-byte chars (12 bytes): a cut at byte 5 would land mid-character;
+    // the truncation must fall back to the previous boundary ("\u{e9}\u{e9}").
+    let (doc, capped) = html_to_doc_with_limits(&"\u{e9}".repeat(6), &limits);
+    assert_eq!(capped, Some(ImportCapped::InputTooLarge));
+    assert_eq!(doc.text(), "\u{e9}\u{e9}");
+}
+
+#[test]
+fn normal_input_is_never_capped() {
+    let input =
+        "<h1>Title</h1><p>Text <b>strong</b> and a <a href=\"https://x.test\">link</a>.</p>";
+    let (doc, capped) = html_to_doc_with_limits(input, &HtmlImportLimits::default());
+    assert_eq!(capped, None);
+    assert!(doc.text().contains("Title"));
+    // The plain entry point keeps its historical signature and result.
+    assert_eq!(doc.text(), html_to_doc(input).text());
+}
+
+#[test]
+fn depth_cap_keeps_tail_text_and_skips_raw_text_elements() {
+    // `script` content is raw text for the parser: the `<` inside it must
+    // not inflate the depth count, and the content stays dropped with the
+    // element (sanitizer). Text past the depth cap is preserved as a
+    // plain-text block (graceful degradation, issue #167 E1 philosophy).
+    let mut input = String::from("<script>if (a<b) { x(); }</script>");
+    input.push_str(&"<div>".repeat(300));
+    input.push_str("tail text");
+    let (doc, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    assert_eq!(capped, Some(ImportCapped::TooDeep));
+    assert!(doc.text().contains("tail text"), "tail text survives");
+    assert!(!doc.text().contains("x()"), "script content stays dropped");
+}
+
+#[test]
+fn void_elements_do_not_count_toward_depth() {
+    // Void elements never open a parser stack frame.
+    let input = "<img src=\"https://x.test/a.png\">".repeat(300);
+    let (_, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    assert_eq!(capped, None);
+    let input = format!("{}text", "<br>".repeat(1000));
+    let (doc, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    assert_eq!(capped, None);
+    assert!(doc.text().contains("text"));
+}
+
+#[test]
+fn stray_angle_brackets_and_comments_do_not_trip_the_depth_cap() {
+    // Stray `<` in text (e.g. math notation) is not a tag.
+    let input = "5 < 6 && 7 > 6 ".repeat(300);
+    let (doc, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    assert_eq!(capped, None);
+    assert!(doc.text().contains("5 < 6"));
+    // Markup inside a comment is skipped by the scan.
+    let input = format!("<!-- <div> -->{}", "x");
+    let (doc, capped) = html_to_doc_with_limits(&input, &HtmlImportLimits::default());
+    assert_eq!(capped, None);
+    assert_eq!(doc.text(), "x");
 }
