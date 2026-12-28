@@ -64,10 +64,53 @@ pub(crate) fn wheel_anchor(
     }
 }
 
+/// In-progress two-finger pinch state (issue #183).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct PinchState {
+    /// Distance between the two touch points, in page pixels.
+    pub dist: f64,
+    /// Midpoint of the two touches in canvas-surface-local coordinates.
+    pub mid: (f64, f64),
+}
+
+/// Applies one pinch step to the current view (issue #183).
+///
+/// Scales by the ratio of the new distance to the previous one, anchored at
+/// the previous midpoint (surface-local, same contract as the wheel anchor
+/// from #182), then pans by the midpoint movement so moving both fingers
+/// together drags the canvas. Scale is clamped into `[min_scale, max_scale]`;
+/// when already clamped, the pan component still applies. Returns `None` for
+/// a degenerate gesture (zero distance on either side).
+#[must_use]
+pub(crate) fn pinch_step(
+    prev: PinchState,
+    new_dist: f64,
+    new_mid: (f64, f64),
+    cur: ViewTransform,
+    min_scale: f64,
+    max_scale: f64,
+) -> Option<ViewTransform> {
+    if !prev.dist.is_finite() || !new_dist.is_finite() || prev.dist <= 0.0 || new_dist <= 0.0 {
+        return None;
+    }
+    let factor = new_dist / prev.dist;
+    let target = (cur.scale * factor).clamp(min_scale, max_scale);
+    // Use the effective factor so the anchor stays fixed even when the scale
+    // clamp kicks in at the bounds.
+    let effective = target / cur.scale;
+    let mut next = cur.zoom_at(prev.mid, effective);
+    next.offset = (
+        next.offset.0 + (new_mid.0 - prev.mid.0),
+        next.offset.1 + (new_mid.1 - prev.mid.1),
+    );
+    Some(next)
+}
+
 /// Infinite pan/zoom canvas surface.
 ///
 /// Pan by pointer-dragging the empty surface; zoom with the wheel around the
-/// cursor, clamped to `min_scale`/`max_scale`. Pass `viewport` to control the
+/// cursor, clamped to `min_scale`/`max_scale`. On touch devices, a two-finger
+/// pinch zooms around the fingers' midpoint and moving both fingers pans. Pass `viewport` to control the
 /// transform externally, or omit it and let the canvas own an internal
 /// transform. `nodes` are rendered z-ordered and draggable: dragging one
 /// emits `on_node_move` with its new world-space position. Extra content can
@@ -109,6 +152,9 @@ pub fn Canvas(
     // Fallback anchor for event paths that deliver no coordinates at all (the
     // delta-only serialized case); page coordinates are target-independent.
     let mut cursor_page = use_signal(|| (0.0f64, 0.0f64));
+    // Two-finger pinch baseline, reset whenever fewer than two touches are
+    // down (issue #183).
+    let mut pinch_state = use_signal(|| Option::<PinchState>::None);
 
     let on_surface_down = move |ev: PointerEvent| {
         let c = ev.client_coordinates();
@@ -205,6 +251,65 @@ pub fn Canvas(
         }
     };
 
+    // Two-finger pinch-to-zoom and two-finger pan (issue #183). The touch
+    // handlers own the surface while a pinch is active: pan/drag state is
+    // cleared so the pointer events of the second finger cannot fight the
+    // gesture, and the browser's page zoom/scroll is suppressed.
+    let on_surface_touch_start = move |ev: TouchEvent| {
+        if ev.touches().len() >= 2 {
+            // Baseline is established on the first move so a gesture that
+            // starts with mixed touch counts cannot inject a stale anchor.
+            *pinch_state.write() = None;
+            *panning.write() = false;
+            *dragging_node.write() = None;
+        }
+    };
+
+    let on_surface_touch_move = move |ev: TouchEvent| {
+        let touches = ev.touches();
+        if touches.len() < 2 {
+            *pinch_state.write() = None;
+            return;
+        }
+        ev.prevent_default();
+        // Length is guaranteed to be at least 2 by the check above.
+        let a = &touches[0];
+        let b = &touches[1];
+        let pa = a.page_coordinates();
+        let pb = b.page_coordinates();
+        let dist = (pa.x - pb.x).hypot(pa.y - pb.y);
+        let mid_page = ((pa.x + pb.x) / 2.0, (pa.y + pb.y) / 2.0);
+        // Surface-local midpoint: page coordinates minus the captured surface
+        // origin (same contract as the wheel anchor, #182). Without a
+        // captured origin yet, fall back to client coordinates, which are
+        // exact only when the surface starts at the viewport origin.
+        let mid = match *surface_origin.read() {
+            Some(o) => (mid_page.0 - o.0, mid_page.1 - o.1),
+            None => {
+                let ca = a.client_coordinates();
+                let cb = b.client_coordinates();
+                ((ca.x + cb.x) / 2.0, (ca.y + cb.y) / 2.0)
+            }
+        };
+        let prev = *pinch_state.read();
+        *pinch_state.write() = Some(PinchState { dist, mid });
+        let cur = *view.read();
+        if let Some(prev) = prev {
+            if let Some(next) = pinch_step(prev, dist, mid, cur, min_scale, max_scale) {
+                *view.write() = next;
+                if let Some(cb) = &on_viewport {
+                    cb.call(next);
+                }
+            }
+        }
+    };
+
+    let on_surface_touch_end = move |ev: TouchEvent| {
+        if ev.touches().len() < 2 {
+            *pinch_state.write() = None;
+        }
+    };
+
     let mut sorted = nodes.clone();
     sorted.sort_by_key(|n| n.z);
     // Each item carries the node position so the pointerdown closure can
@@ -240,6 +345,10 @@ pub fn Canvas(
             onpointerleave: on_surface_release,
             onpointercancel: on_surface_release,
             onwheel: on_wheel,
+            ontouchstart: on_surface_touch_start,
+            ontouchmove: on_surface_touch_move,
+            ontouchend: on_surface_touch_end,
+            ontouchcancel: on_surface_touch_end,
             svg {
                 class: "sd-canvas__arcs",
             }
@@ -296,6 +405,73 @@ mod tests {
         assert_eq!(with_origin, (20.0, 35.0));
         let without_origin = wheel_anchor((0.0, 0.0), (0.0, 0.0), (30.0, 40.0), None);
         assert_eq!(without_origin, (30.0, 40.0));
+    }
+
+    #[test]
+    fn pinch_step_scales_by_distance_ratio_anchored_at_previous_midpoint() {
+        use crate::viewport::ViewTransform;
+        let cur = ViewTransform {
+            offset: (-40.0, 25.0),
+            scale: 0.8,
+        };
+        let prev = super::PinchState {
+            dist: 100.0,
+            mid: (200.0, 150.0),
+        };
+        let next = super::pinch_step(prev, 150.0, prev.mid, cur, 0.25, 3.0).unwrap();
+        assert!((next.scale - 1.2).abs() < 1e-9);
+        // The world point under the previous midpoint stays fixed.
+        let before = cur.screen_to_world(prev.mid);
+        let after = next.screen_to_world(prev.mid);
+        assert!((before.0 - after.0).abs() < 1e-9 && (before.1 - after.1).abs() < 1e-9);
+    }
+
+    #[test]
+    fn pinch_step_pans_by_midpoint_movement() {
+        use crate::viewport::ViewTransform;
+        let cur = ViewTransform::DEFAULT;
+        let prev = super::PinchState {
+            dist: 100.0,
+            mid: (100.0, 100.0),
+        };
+        // Pure translation: distance unchanged, midpoint moved by (30, -20).
+        let next = super::pinch_step(prev, 100.0, (130.0, 80.0), cur, 0.25, 3.0).unwrap();
+        assert!((next.scale - 1.0).abs() < 1e-9);
+        assert!((next.offset.0 - 30.0).abs() < 1e-9);
+        assert!((next.offset.1 - (-20.0)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn pinch_step_clamps_scale_but_still_pans() {
+        use crate::viewport::ViewTransform;
+        let cur = ViewTransform {
+            offset: (0.0, 0.0),
+            scale: 3.0,
+        };
+        let prev = super::PinchState {
+            dist: 100.0,
+            mid: (50.0, 50.0),
+        };
+        // Zoom-in at the max bound: scale stays clamped, pan still applies.
+        let next = super::pinch_step(prev, 200.0, (60.0, 50.0), cur, 0.25, 3.0).unwrap();
+        assert!((next.scale - 3.0).abs() < 1e-9);
+        assert!((next.offset.0 - 10.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn pinch_step_rejects_degenerate_distances() {
+        use crate::viewport::ViewTransform;
+        let cur = ViewTransform::DEFAULT;
+        let prev = super::PinchState {
+            dist: 0.0,
+            mid: (0.0, 0.0),
+        };
+        assert!(super::pinch_step(prev, 100.0, (10.0, 10.0), cur, 0.25, 3.0).is_none());
+        let prev = super::PinchState {
+            dist: 100.0,
+            mid: (0.0, 0.0),
+        };
+        assert!(super::pinch_step(prev, 0.0, (10.0, 10.0), cur, 0.25, 3.0).is_none());
     }
 
     #[test]
