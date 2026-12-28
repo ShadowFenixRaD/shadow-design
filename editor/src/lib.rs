@@ -10,8 +10,10 @@ pub mod convert;
 pub mod doc;
 pub(crate) mod editor;
 pub mod history;
+pub mod input_rules;
 pub(crate) mod locale;
 pub(crate) mod logic;
+pub mod selection;
 pub mod stepmap;
 pub mod tables;
 pub(crate) mod toolbar;
@@ -26,7 +28,15 @@ pub use doc::{
 };
 pub use editor::*;
 pub use history::{History, HistoryCategory, HistoryConfig, HistoryError, HistoryItem, HistoryOp};
+pub use input_rules::{
+    apply_input_rule, apply_input_rule_with_history, default_input_rules, is_in_code_block,
+    match_input_rule, match_input_rule_with, InputRule, InputRuleKind, InputRuleMatch,
+    DEFAULT_INPUT_RULES,
+};
 pub use logic::sanitize_url;
+pub use selection::{
+    byte_to_utf16, floor_char_boundary, utf16_to_byte, Selection, SelectionBookmark,
+};
 pub use stepmap::{MapResult, Mapping, StepMap};
 pub use tables::{
     cell_at_offset, cell_text_range, insert_column, insert_row, next_cell, previous_cell,

@@ -87,6 +87,10 @@ pub(crate) fn rte_mode_btn_class(is_active: bool) -> &'static str {
 }
 
 /// Computes updated markdown text and UTF-16 selection offsets for a Markdown toolbar action.
+///
+/// Delegates UTF-16 conversion to [`crate::selection::byte_to_utf16`] so
+/// multi-byte and emoji offsets follow the single boundary-safe implementation
+/// (issue #171).
 #[must_use]
 pub(crate) fn compute_markdown_command_edit(
     cmd: &RichTextCommand,
@@ -97,8 +101,8 @@ pub(crate) fn compute_markdown_command_edit(
 ) -> (String, usize, usize) {
     let replacement = cmd.apply_to_text_with_locale(selected, locale);
     let new_md = format!("{before}{replacement}{after}");
-    let base_utf16 = before.encode_utf16().count();
-    let repl_utf16 = replacement.encode_utf16().count();
+    let base_utf16 = crate::selection::byte_to_utf16(before, before.len());
+    let repl_utf16 = crate::selection::byte_to_utf16(&replacement, replacement.len());
     let (sel_start, sel_end) = if selected.is_empty() {
         let pos = base_utf16 + cmd.empty_selection_cursor_offset().min(repl_utf16);
         (pos, pos)
