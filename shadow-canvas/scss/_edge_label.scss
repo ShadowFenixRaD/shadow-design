@@ -1,0 +1,30 @@
+// Edge label styles (BEM sd-edge-label*), issue #206.
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  // 100%-sized overlay sharing the edge's coordinate space; the wrapper
+  // must be position: relative. Never intercepts pointer events.
+  .sd-edge-label {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  // Approximate background chip behind the label text for legibility;
+  // geometry is sized in Rust (edge_label_chip_rect), styling via tokens.
+  .sd-edge-label__chip {
+    fill: var(--sd-edge-label-chip, #18181b);
+    stroke: var(--sd-edge-label-chip-border, #3f3f46);
+    stroke-width: 1px;
+  }
+
+  .sd-edge-label__text {
+    font-size: var(--sd-font-size-sm, 12px);
+    fill: var(--sd-text-secondary, #a1a1aa);
+    // Center the label on its x position regardless of text length.
+    text-anchor: middle;
+  }
+}
