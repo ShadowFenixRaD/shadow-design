@@ -19,6 +19,7 @@ fn apply_column_sort(
     sort_direction: Option<Signal<SortDirection>>,
     mut internal_sort_dir: Signal<SortDirection>,
     page: Option<Signal<usize>>,
+    mut internal_page: Signal<usize>,
     on_sort: Option<EventHandler<(String, SortDirection)>>,
 ) {
     let (next_key, next_dir) = compute_next_sort(is_active_col, active_sort_dir, col_key);
@@ -34,6 +35,8 @@ fn apply_column_sort(
     }
     if let Some(mut p) = page {
         p.set(1);
+    } else {
+        internal_page.set(1);
     }
     if let Some(h) = &on_sort {
         h.call((col_key.to_string(), next_dir));
@@ -90,7 +93,7 @@ fn DataTableEmptyRow(col_span: usize, empty_state: Option<Element>) -> Element {
 
 #[component]
 fn DataTablePagination(
-    mut page: Signal<usize>,
+    on_page_change: EventHandler<usize>,
     current_page: usize,
     total: usize,
     total_pages: usize,
@@ -111,7 +114,7 @@ fn DataTablePagination(
                     disabled: current_page <= 1,
                     onclick: move |_| {
                         if current_page > 1 {
-                            page.set(current_page - 1);
+                            on_page_change.call(current_page - 1);
                         }
                     },
                     "« Prec"
@@ -120,7 +123,7 @@ fn DataTablePagination(
                     button {
                         key: "{p_num}",
                         class: "{pagination_page_btn_class(p_num == current_page)}",
-                        onclick: move |_| page.set(p_num),
+                        onclick: move |_| on_page_change.call(p_num),
                         "{p_num}"
                     }
                 }
@@ -129,7 +132,7 @@ fn DataTablePagination(
                     disabled: current_page >= total_pages,
                     onclick: move |_| {
                         if current_page < total_pages {
-                            page.set(current_page + 1);
+                            on_page_change.call(current_page + 1);
                         }
                     },
                     "Succ »"
@@ -162,19 +165,35 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
 ) -> Element {
     let internal_sort_key = use_signal(|| None::<String>);
     let internal_sort_dir = use_signal(|| SortDirection::None);
+    let internal_page = use_signal(|| 1usize);
 
     let active_sort_key = sort_key.map_or_else(&*internal_sort_key, |s| s());
     let active_sort_dir = sort_direction.map_or_else(&*internal_sort_dir, |s| s());
-    let requested_page = page.map_or(1, |p| p());
+    let requested_page = page.map_or(internal_page(), |p| p());
+
+    // Route page changes to the caller-provided signal when present, otherwise to the
+    // internal fallback state, so the pagination UI works with and without a `page` prop.
+    let set_page: EventHandler<usize> = if page.is_some() {
+        EventHandler::new(move |next: usize| {
+            if let Some(mut p) = page {
+                p.set(next);
+            }
+        })
+    } else {
+        EventHandler::new(move |next: usize| {
+            internal_page.set(next);
+        })
+    };
 
     let sorted_data = sort_data_rows(&data, &columns, active_sort_key.as_deref(), active_sort_dir);
     let total = total_items.unwrap_or(sorted_data.len());
     let total_pages = total_pages_count(total, page_size);
     // Clamp the requested page into the valid range: after filtering, a stale
     // signal value could point past the last page (issue #101). total_pages is
-    // always >= 1, so the clamp bounds are well-ordered.
+    // always >= 1, so the clamp bounds are well-ordered. `paginate_slice` clamps
+    // against the actual row count as well, keeping both consistent.
     let current_page = requested_page.clamp(1, total_pages);
-    let display_items = paginate_slice(sorted_data, current_page, page_size, total_items);
+    let display_items = paginate_slice(sorted_data, current_page, page_size);
 
     rsx! {
         div { class: "sd-data-table-wrapper {class}",
@@ -193,12 +212,15 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                             {
                                 let col_key = col.key.clone();
                                 let is_active_col = active_sort_key.as_ref() == Some(&col_key);
+                                // A sortable flag without a comparator would render a clickable
+                                // header whose sort is inert; only offer sorting when it works.
+                                let is_sortable = col.sortable && col.comparator.is_some();
                                 let col_dir = resolve_header_sort_direction(
                                     is_active_col,
-                                    col.sortable,
+                                    is_sortable,
                                     active_sort_dir,
                                 );
-                                let on_sort_handler = col.sortable.then(|| {
+                                let on_sort_handler = is_sortable.then(|| {
                                     let c_key = col_key.clone();
                                     EventHandler::new(move |_| {
                                         apply_column_sort(
@@ -210,6 +232,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                             sort_direction,
                                             internal_sort_dir,
                                             page,
+                                            internal_page,
                                             on_sort,
                                         );
                                     })
@@ -263,13 +286,11 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                 }
             }
 
-            if let Some(p_sig) = page {
-                DataTablePagination {
-                    page: p_sig,
-                    current_page: current_page,
-                    total: total,
-                    total_pages: total_pages,
-                }
+            DataTablePagination {
+                on_page_change: set_page,
+                current_page: current_page,
+                total: total,
+                total_pages: total_pages,
             }
         }
     }
