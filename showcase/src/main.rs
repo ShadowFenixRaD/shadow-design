@@ -15,7 +15,8 @@ use pages::{
     BottomNavigationPage, BreadcrumbsPage, BurgerPage, ButtonsPage, CablesPage, CanvasPage,
     CardsPage, CarouselPage, CenterPage, ChartsPage, ChatPage, CheckboxPage, ChipPage,
     CloseButtonPage, CoachmarkPage, CodeHighlightPage, ColorPickerPage, CommandPalettePage,
-    ContextMenuPage, CopyButtonPage, DatePickerPage, DividersPage, DocumentCardPage, DrawerPage,
+    ContextMenuPage, CopyButtonPage, DatePickerPage, DiagnosticsPage, DividersPage, DocumentCardPage,
+    DrawerPage,
     DropdownPage, DropzonePage, FacepilePage, FieldsetPage, FlowEditorPage, FormValidationPage,
     GraphLayoutPage,
     GridPage, GroupPage, HighlightPage, Home, HoverCardPage, IconsPage, IndicatorPage, InputsPage,
@@ -152,6 +153,7 @@ fn ComponentPage(slug: String) -> Element {
         "arcs" => rsx! { ArcsPage {} },
         "cables" => rsx! { CablesPage {} },
         "node-cards" => rsx! { NodeCardsPage {} },
+        "diagnostics" => rsx! { DiagnosticsPage {} },
         "graph-layout" => rsx! { GraphLayoutPage {} },
         // Singular aliases matching the nav registry slugs (showcase/src/components/nav.rs).
         "button" => rsx! { ButtonsPage {} },

@@ -1,0 +1,110 @@
+// Diagnostics overlay styles (issue #129). BEM sd-diag*.
+// Colors only via --sd-* tokens with fallbacks; no raw z-index values.
+
+@layer sd-components {
+  // Node wrapper that hosts the overlay: positioning anchor and the hover
+  // scope that reveals the tooltip (the overlay itself is pointer-events:
+  // none, so it can never be hovered directly - issue #129 non-blocking
+  // rule).
+  .sd-diag-host {
+    position: relative;
+  }
+
+  // Severity border styling on the guilty node (issue #129). The consumer
+  // derives the modifier from the pure helper `diagnostics::node_class`
+  // and the worst severity of the node's diagnostics.
+  .sd-diag-host--error > .sd-node {
+    border-color: var(--sd-error-default, #f87171);
+  }
+
+  .sd-diag-host--warning > .sd-node {
+    border-color: var(--sd-warning-default, #fbbf24);
+  }
+
+  // The overlay never intercepts pointers: node drag, click, context menu
+  // and marquee selection all pass through (issue #129 acceptance).
+  .sd-diag-overlay {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    pointer-events: none;
+  }
+
+  .sd-diag__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-full, 999px);
+    background-color: var(--sd-surface-primary, #101012);
+    padding: 0 6px;
+    font-size: var(--sd-font-size-xs, 11px);
+    line-height: 1.6;
+    color: var(--sd-text-secondary, #a1a1aa);
+  }
+
+  .sd-diag__badge.sd-diag--error {
+    border-color: var(--sd-error-default, #f87171);
+    color: var(--sd-error-default, #f87171);
+  }
+
+  .sd-diag__badge.sd-diag--warning {
+    border-color: var(--sd-warning-default, #fbbf24);
+    color: var(--sd-warning-default, #fbbf24);
+  }
+
+  .sd-diag__badge-glyph {
+    font-size: var(--sd-font-size-xs, 11px);
+  }
+
+  // Tooltip listing every diagnostic message of the node. Hidden until the
+  // host wrapper is hovered or keyboard-focused; stays pointer-events: none
+  // so it can never cover an interactive target.
+  .sd-diag__tooltip {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 180px;
+    max-width: 300px;
+    border: 1px solid var(--sd-border-default, #3f3f46);
+    border-radius: var(--sd-radius-sm, 4px);
+    background-color: var(--sd-surface-primary, #101012);
+    padding: var(--sd-spacing-sm, 8px);
+    font-size: var(--sd-font-size-xs, 11px);
+    color: var(--sd-text-secondary, #a1a1aa);
+    pointer-events: none;
+  }
+
+  .sd-diag-host:hover .sd-diag__tooltip,
+  .sd-diag-host:focus-within .sd-diag__tooltip {
+    display: block;
+  }
+
+  .sd-diag__item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .sd-diag__item + .sd-diag__item {
+    margin-top: 4px;
+  }
+
+  .sd-diag__item.sd-diag--error {
+    color: var(--sd-error-default, #f87171);
+  }
+
+  .sd-diag__item.sd-diag--warning {
+    color: var(--sd-warning-default, #fbbf24);
+  }
+
+  .sd-diag__item-code {
+    font-family: var(--sd-font-family-mono, monospace);
+    opacity: 0.8;
+  }
+
+  .sd-diag__item-message {
+    color: var(--sd-text-primary, #fafafa);
+  }
+}

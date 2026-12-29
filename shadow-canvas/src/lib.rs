@@ -6,9 +6,10 @@
 //! styled `ArcView` connectors, `CableView` time-region cables with
 //! conflict detection, reusable `EdgeLabelView` labels that ride arc or
 //! cable paths (issue #206), Unfold node cards (function, struct, enum,
-//! impl, call, match) with lifetime chips, and the Unfold closure block
+//! impl, call, match) with lifetime chips, the Unfold closure block
 //! (param/return ports, capture arcs, move indicator, kind chip —
-//! issue #138).
+//! issue #138), and the non-blocking diagnostics overlay that renders
+//! compiler diagnostics on nodes (issue #129).
 //!
 //! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`selection`],
 //! [`a11y`], [`minimap`]) and
@@ -35,6 +36,7 @@ pub mod call;
 pub mod cable;
 pub mod closure;
 pub mod canvas;
+pub mod diagnostics;
 pub mod edge_label;
 pub mod enum_card;
 pub mod hit;
@@ -64,6 +66,10 @@ pub mod prelude {
         call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
     };
     pub use crate::canvas::{Canvas, CanvasNode};
+    pub use crate::diagnostics::{
+        count_by_severity, diagnostics_for, node_class, worst_severity, Diagnostic, DiagnosticOverlay,
+        DiagnosticSeverity,
+    };
     pub use crate::edge_label::{
         edge_label_chip_rect, edge_label_position, EdgeLabelView, DEFAULT_FRACTION, DEFAULT_LIFT,
     };
