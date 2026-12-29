@@ -137,7 +137,7 @@ pub fn suggestion_to_arm(id: String, suggestion: &SuggestedArm) -> MatchArm {
 
 /// Pure data model of the match block widget: scrutinee input, arms, and
 /// compiler-required suggestions kept separate from real arms.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct MatchCard {
     /// Scrutinee input state; toggling is gated by [`Self::scrutinee_type`].
@@ -150,6 +150,21 @@ pub struct MatchCard {
     pub arms: Vec<MatchArm>,
     /// Compiler-required arm suggestions (dashed rows, explicit accept).
     pub suggested_arms: Vec<SuggestedArm>,
+}
+
+/// Manual `Default` because [`PortState`] deliberately does not implement
+/// `Default`: the widget's tested default is an open connection
+/// (`PortState::Connection`), which a derived impl could not express.
+impl Default for MatchCard {
+    fn default() -> Self {
+        Self {
+            scrutinee: PortState::Connection,
+            scrutinee_type: String::new(),
+            result_type: String::new(),
+            arms: Vec::new(),
+            suggested_arms: Vec::new(),
+        }
+    }
 }
 
 impl MatchCard {
@@ -235,9 +250,9 @@ pub fn MatchCardView(
     /// Fires with the new scrutinee state after a scrutinee toggle or edit.
     #[props(default)] on_scrutinee_changed: Option<Callback<PortState>>,
 ) -> Element {
-    let scrutinee_signal = use_signal(|| card.scrutinee.clone());
-    let arms_signal = use_signal(|| card.arms.clone());
-    let suggested_signal = use_signal(|| card.suggested_arms.clone());
+    let mut scrutinee_signal = use_signal(|| card.scrutinee.clone());
+    let mut arms_signal = use_signal(|| card.arms.clone());
+    let mut suggested_signal = use_signal(|| card.suggested_arms.clone());
 
     // Snapshot for rendering; reads subscribe this component to changes.
     let scrutinee_state = scrutinee_signal();
@@ -249,6 +264,11 @@ pub fn MatchCardView(
     // only capture these plus the row index.
     let scrutinee_type = card.scrutinee_type.clone();
     let result_type = card.result_type.clone();
+    // Clones for the callbacks below: the rsx body keeps its own copies of
+    // `scrutinee_type`/`result_type`, so moving these into the closures does
+    // not invalidate the later rsx reads.
+    let result_type_cb = result_type.clone();
+    let scrutinee_type_cb = scrutinee_type.clone();
     let on_arms_cb = on_arms_changed;
     let on_scrutinee_cb = on_scrutinee_changed;
 
@@ -283,7 +303,7 @@ pub fn MatchCardView(
     let on_toggle_result: Callback<usize> = use_callback(move |idx: usize| {
         let mut current = arms_signal();
         let changed = current.get_mut(idx).is_some_and(|arm| {
-            if let Some(next) = arm.result.toggled(&result_type) {
+            if let Some(next) = arm.result.toggled(&result_type_cb) {
                 arm.result = next;
                 true
             } else {
@@ -338,7 +358,7 @@ pub fn MatchCardView(
     });
 
     let on_scrutinee_toggle: Callback<()> = use_callback(move |()| {
-        let next = scrutinee_signal().toggled(&scrutinee_type);
+        let next = scrutinee_signal().toggled(&scrutinee_type_cb);
         if let Some(next) = next {
             *scrutinee_signal.write() = next.clone();
             if let Some(cb) = &on_scrutinee_cb {
