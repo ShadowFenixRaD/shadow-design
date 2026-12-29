@@ -323,6 +323,16 @@ mod scroll_lock_tests {
         rsx! { div {} }
     }
 
+    /// Root app for the detached signal host (round-3 finding N11, mirroring
+    /// the N9 detached-host pattern in `crate/src/theme/provider.rs`).
+    /// Renders nothing; it exists only to give the test's `Signal<bool>` a
+    /// runtime arena, because dioxus-signals 0.7.10 allocates every `Signal`
+    /// from the current runtime's scope arena and a bare `Signal::new`
+    /// panics outside a runtime (`Runtime::current()`).
+    fn detached_signal_host() -> Element {
+        rsx! { div {} }
+    }
+
     /// Single test fn on purpose: `SCROLL_LOCK_DEPTH` is process-global and
     /// cargo runs test fns in parallel threads. Drives the scroll-lock effect
     /// through a real Dioxus VirtualDom and asserts the Rust-side counter
@@ -340,7 +350,15 @@ mod scroll_lock_tests {
         assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), 0);
         let baseline = SCROLL_LOCK_DEPTH.load(Ordering::SeqCst);
 
-        let mut open = Signal::new(true);
+        // Allocate the test signal outside any runtime via the detached-host
+        // pattern (round-3 finding N11): a tiny leaked `VirtualDom` provides
+        // the root-scope arena that `Signal::new` requires. Reads and writes
+        // on the returned signal are plain generational-box operations, so it
+        // is fully usable as a prop of the real dom below.
+        let mut host = VirtualDom::new(detached_signal_host);
+        host.rebuild_in_place();
+        let mut open = host.in_scope(dioxus_core::ScopeId::ROOT, || Signal::new(true));
+        std::mem::forget(host);
         let mut dom = VirtualDom::new_with_props(scroll_lock_app, open);
         dom.rebuild_in_place();
         dom.process_events();
