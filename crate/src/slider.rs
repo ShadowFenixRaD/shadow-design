@@ -29,11 +29,13 @@ impl SliderMark {
 }
 
 /// Helper to compute the normalized percentage [0.0, 100.0] of a value between min and max.
-/// Non-finite inputs (`NaN`/`±inf` in `val`, `min`, or `max`) yield `0.0` instead of
-/// propagating `NaN` into `f64::clamp` (which panics).
+/// `NaN` in `val` or non-finite bounds yield `0.0` instead of propagating `NaN`.
+/// A `+inf`/`-inf` value with finite bounds falls through to `f64::clamp` and maps
+/// to `100.0`/`0.0` (prior zero-config behavior preserved; `f64` arithmetic
+/// overflows to `±inf` rather than panicking).
 #[must_use]
 pub fn calc_percentage(val: f64, min: f64, max: f64) -> f64 {
-    if !val.is_finite() || !min.is_finite() || !max.is_finite() {
+    if val.is_nan() || !min.is_finite() || !max.is_finite() {
         return 0.0;
     }
     if (max - min).abs() < 1e-9 {
@@ -427,7 +429,9 @@ mod tests {
         assert_eq!(calc_percentage(nan, 0.0, 100.0), 0.0);
         assert_eq!(calc_percentage(50.0, nan, 100.0), 0.0);
         assert_eq!(calc_percentage(50.0, 0.0, nan), 0.0);
-        assert_eq!(calc_percentage(f64::INFINITY, 0.0, 100.0), 0.0);
+        // +inf clamps to the upper bound, preserving prior zero-config behavior.
+        assert_eq!(calc_percentage(f64::INFINITY, 0.0, 100.0), 100.0);
+        assert_eq!(calc_percentage(f64::NEG_INFINITY, 0.0, 100.0), 0.0);
     }
 
     #[test]
