@@ -41,7 +41,7 @@ fn icon_pointer_style(is_custom: bool) -> &'static str {
 /// sibling components (`Textarea`, single/multi `Select`) all fire their
 /// change callback on clear, so parents tracking state through `on_change`
 /// (dirty-tracking, validation, server sync) stay in sync with the field.
-fn clear_input_value(value: &Signal<String>, on_change: &Option<EventHandler<String>>) {
+fn clear_input_value(value: &mut Signal<String>, on_change: &Option<EventHandler<String>>) {
     *value.write() = String::new();
     if let Some(h) = on_change {
         h.call(String::new());
@@ -201,7 +201,7 @@ pub fn TextInput(
                         class: "sd-input-icon sd-input-icon--right sd-input-icon--interactive",
                         onclick: move |e: MouseEvent| {
                             e.stop_propagation();
-                            clear_input_value(&value, &on_change);
+                            clear_input_value(&mut value, &on_change);
                         },
                     }
                 } else if let Some(ricon) = right_icon {
@@ -263,7 +263,7 @@ mod tests {
                     seen.write().push(v);
                 }));
 
-            clear_input_value(&value, &on_change);
+            clear_input_value(&mut value, &on_change);
 
             assert_eq!(value(), String::new(), "clear must empty the value");
             assert_eq!(
@@ -284,7 +284,7 @@ mod tests {
         let mut dom = VirtualDom::new(|| {
             let mut value = use_signal(|| "hello".to_string());
 
-            clear_input_value(&value, &None);
+            clear_input_value(&mut value, &None);
 
             assert_eq!(value(), String::new());
 
