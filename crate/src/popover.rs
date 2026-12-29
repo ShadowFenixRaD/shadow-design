@@ -192,7 +192,7 @@ pub fn PopoverTrigger(
                 *ctx.opened.write() = next;
             },
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Enter || e.key() == Key::Space {
+                if e.key() == Key::Enter || e.key() == Key::Character(" ".to_string()) {
                     e.prevent_default();
                     let next = !*ctx.opened.read();
                     *ctx.opened.write() = next;

@@ -71,7 +71,7 @@ fn nav_item_focus_script(item_id: &str, action: &str) -> String {
             if (items.length === 0) return;
             const idx = items.indexOf(el);
             let next;
-            switch ({action}) {{
+            switch ({action_js}) {{
                 case 'first': next = items[0]; break;
                 case 'last': next = items[items.length - 1]; break;
                 case 'prev': next = idx > 0 ? items[idx - 1] : items[items.length - 1]; break;

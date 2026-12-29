@@ -178,7 +178,7 @@ pub fn ContextMenuTrigger(
             // Disclosure semantics for the menu trigger (issue #107).
             "aria-haspopup": "menu",
             "aria-expanded": "{*ctx.is_open.read()}",
-            "aria-controls": "{}", ctx.menu_id(),
+            "aria-controls": "{(ctx.menu_id)()}",
             oncontextmenu: move |e| {
                 e.prevent_default();
                 let mouse_coords = e.client_coordinates();
@@ -231,7 +231,7 @@ pub fn ContextMenuContent(
     children: Element,
 ) -> Element {
     let mut ctx = use_context::<ContextMenuContext>();
-    let menu_id = ctx.menu_id();
+    let menu_id = (ctx.menu_id)();
     let is_open = *ctx.is_open.read();
 
     if !is_open {

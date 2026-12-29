@@ -152,7 +152,7 @@ pub fn HoverCardTrigger(
             onblur: move |_| {
                 ctx.is_over_trigger.set(false);
                 let close_delay = ctx.close_delay;
-                let card_id = ctx.card_id();
+                let card_id = (ctx.card_id)();
                 spawn(async move {
                     sleep_ms(close_delay as u64).await;
                     // Keep the card open when Tab moved focus into it.
@@ -228,7 +228,7 @@ pub fn HoverCardDropdown(
 
     rsx! {
         div {
-            id: "{ctx.card_id()}",
+            id: "{(ctx.card_id)()}",
             role: "dialog",
             class: "sd-hovercard-dropdown {pos_class} {glow_class} {base_override} {class}",
             style: "{style}",

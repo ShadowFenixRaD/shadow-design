@@ -81,7 +81,7 @@ fn content_focus_script(content_id: &str, action: &str) -> String {
             if (items.length === 0) return;
             const idx = items.indexOf(document.activeElement);
             let next;
-            switch ({action}) {{
+            switch ({action_js}) {{
                 case 'first': next = items[0]; break;
                 case 'last': next = items[items.length - 1]; break;
                 case 'prev': next = idx > 0 ? items[idx - 1] : items[items.length - 1]; break;
@@ -180,7 +180,7 @@ pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     let trigger_id_for_focus = trigger_id.clone();
     let on_focus = move |_| {
         if let Some(c) = roving_ctx {
-            let rid = c.root_id();
+            let rid = (c.root_id)();
             let tid = trigger_id_for_focus.clone();
             spawn(async move {
                 let _ = document::eval(&roving_set_script(&rid, &tid)).await;
@@ -225,7 +225,7 @@ pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
                     Key::ArrowRight | Key::ArrowLeft | Key::Home | Key::End => {
                         e.prevent_default();
                         if let Some(c) = menubar_ctx {
-                            let root_id = c.root_id();
+                            let root_id = (c.root_id)();
                             let action: &'static str = match e.key() {
                                 Key::ArrowRight => "next",
                                 Key::ArrowLeft => "prev",
@@ -296,7 +296,10 @@ pub fn MenubarContent(props: MenubarContentProps) -> Element {
                 // the first item; mouse open leaves focus untouched.
                 onmounted: move |_m| {
                     if let Some(mut c) = close_ctx {
-                        if c.focus_items_on_open.peek() {
+                        // Bind the read first: a guard temporary held in the
+                        // `if` condition would keep the signal borrowed.
+                        let should_focus = *c.focus_items_on_open.read();
+                        if should_focus {
                             c.focus_items_on_open.set(false);
                             let cid = content_id_mount.clone();
                             spawn(async move {

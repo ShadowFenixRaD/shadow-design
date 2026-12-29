@@ -30,8 +30,8 @@ pub fn LoadingOverlay(
     // it from tab order and interaction; `aria-hidden` hides it from AT.
     let content_attrs: Vec<Attribute> = if visible {
         vec![
-            Attribute::new("inert", "true"),
-            Attribute::new("aria-hidden", "true"),
+            Attribute::new("inert", "true", None, false),
+            Attribute::new("aria-hidden", "true", None, false),
         ]
     } else {
         Vec::new()
