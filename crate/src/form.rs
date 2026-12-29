@@ -197,7 +197,10 @@ impl<T: Clone + 'static> FormOptions<T> {
 }
 
 /// Primary reactive hook for form management.
-pub fn use_form<T: Clone + 'static>(
+///
+/// Requires `T: PartialEq` because [`UseForm`] compares values against the
+/// initial values to keep `is_dirty` accurate (set-and-revert clears the flag).
+pub fn use_form<T: Clone + PartialEq + 'static>(
     initial_values: T,
     validate: Option<impl Fn(&T) -> HashMap<String, String> + 'static>,
 ) -> UseForm<T> {
@@ -210,7 +213,9 @@ pub fn use_form<T: Clone + 'static>(
 /// Additive alternative to the positional [`use_form`] signature: useful when
 /// options are built conditionally or stored/passed around as a value.
 /// Behavior is identical to `use_form(options.initial_values, options.validate)`.
-pub fn use_form_with_options<T: Clone + 'static>(options: FormOptions<T>) -> UseForm<T> {
+pub fn use_form_with_options<T: Clone + PartialEq + 'static>(
+    options: FormOptions<T>,
+) -> UseForm<T> {
     UseForm::new(options.initial_values, options.validate)
 }
 
