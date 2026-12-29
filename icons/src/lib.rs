@@ -668,4 +668,53 @@ mod tests {
             assert!(!icon.name().is_empty());
         }
     }
+
+    /// Regression guard for issue #235 (showcase sidebar nav icons rendering as
+    /// identical fallback placeholders).
+    ///
+    /// The embedded fallback is indexed by `kind as usize`, so
+    /// `PHOSPHOR_SVG_BODY` must stay perfectly aligned with the `IconKind`
+    /// discriminant order and give every kind non-empty SVG markup. A shift or a
+    /// gap silently renders wrong or blank placeholder glyphs in every consumer
+    /// of `Icon`/`get_icon` — exactly the observable symptom of #235.
+    #[test]
+    fn test_phosphor_fallback_table_is_aligned_and_complete() {
+        // The generator emits one `// <IconKind> -> <PhosphorName>` comment per
+        // entry, in table order. Assert the documented sequence matches the enum.
+        let src = include_str!("phosphor_data.rs");
+        let documented: Vec<&str> = src
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("// "))
+            .filter_map(|rest| rest.split(" -> ").next())
+            .filter(|head| {
+                !head.is_empty() && head.chars().all(|c| c.is_ascii_alphanumeric())
+            })
+            .collect();
+        assert_eq!(
+            documented.len(),
+            IconKind::ALL.len(),
+            "PHOSPHOR_SVG_BODY must document exactly one entry per IconKind"
+        );
+        for (kind, name) in IconKind::ALL.iter().zip(documented) {
+            assert_eq!(
+                kind.name(),
+                name,
+                "PHOSPHOR_SVG_BODY entry out of alignment with IconKind order at {}",
+                kind.name()
+            );
+        }
+    }
+
+    #[test]
+    fn test_phosphor_fallback_bodies_are_non_empty_svg() {
+        assert_eq!(phosphor_data::PHOSPHOR_SVG_BODY.len(), IconKind::ALL.len());
+        for kind in IconKind::ALL {
+            let body = phosphor_data::PHOSPHOR_SVG_BODY[*kind as usize];
+            assert!(
+                body.starts_with('<') && body.ends_with('>'),
+                "empty or non-SVG fallback body for {} renders a placeholder glyph",
+                kind.name()
+            );
+        }
+    }
 }
