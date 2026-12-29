@@ -258,7 +258,7 @@ fn test_resizable_panel_clamping() {
         let muts = dom.rebuild_to_vec();
         rendered_text_attrs(&muts)
             .into_iter()
-            .find(|(name, _)| name == attr)
+            .find(|(name, _)| *name == attr)
             .map(|(_, value)| value)
             .unwrap_or_else(|| panic!("attribute {attr:?} not rendered"))
     };
@@ -330,7 +330,7 @@ fn test_resizable_rerender_on_click() {
     // platform mouse events, so instead of a mere comment we drive the exact
     // state change the button handler performs (`dir.set(Vertical)`) through
     // the captured signal, then assert the group actually re-renders.
-    let dir = CAPTURED_RESIZE_DIR.with(|cell| cell.borrow().expect("root scope rendered"));
+    let mut dir = CAPTURED_RESIZE_DIR.with(|cell| cell.borrow().expect("root scope rendered"));
     dir.set(ResizableDirection::Vertical);
     let rerender = dom.render_immediate_to_vec();
 

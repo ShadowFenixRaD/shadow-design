@@ -174,7 +174,7 @@ fn test_accordion_component_interaction() {
     // drive the exact state change the single-select accordion's handler
     // performs (the expanded set becomes exactly ["item-2"]) and assert the
     // whole component tree re-renders around the new state.
-    let active = CAPTURED_ACC_VALUE.with(|cell| cell.borrow().expect("root scope rendered"));
+    let mut active = CAPTURED_ACC_VALUE.with(|cell| cell.borrow().expect("root scope rendered"));
     active.set(vec!["item-2".to_string()]);
     let rerender = dom.render_immediate_to_vec();
 

@@ -57,7 +57,7 @@ thread_local! {
 }
 
 fn spoiler_toggle_app() -> Element {
-    let mut is_expanded = use_signal(|| false);
+    let is_expanded = use_signal(|| false);
     CAPTURED_SPOILER_EXPANDED.with(|cell| *cell.borrow_mut() = Some(is_expanded));
     rsx! {
         Spoiler {
@@ -119,7 +119,7 @@ fn test_spoiler_toggle_state() {
     // Expand through the same state change the toggle button's handler
     // performs (the headless runtime cannot dispatch platform mouse events),
     // then assert the component re-renders in the expanded state.
-    let expanded =
+    let mut expanded =
         CAPTURED_SPOILER_EXPANDED.with(|cell| cell.borrow().expect("root scope rendered"));
     expanded.set(true);
     let rerender = dom.render_immediate_to_vec();
