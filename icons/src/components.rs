@@ -1,8 +1,16 @@
-use dioxus::prelude::*;
-use crate::{IconPack, default_icon_pack};
+//! Convenience components, one per [`IconKind`].
+//!
+//! Every `*Icon` component delegates to [`crate::get_icon`], so all of them share
+//! the same pack dispatch (`IconPack` + Cargo features), styling props, and the
+//! embedded Phosphor SVG fallback as the generic [`crate::Icon`] component.
 
+use dioxus::prelude::*;
+use crate::{get_icon, IconKind, IconPack};
+
+/// Defines a convenience component that renders one [`IconKind`] through
+/// [`get_icon`], keeping pack dispatch and styling identical to `Icon`.
 macro_rules! define_icon {
-    ($fn_name:ident, $phosphor:expr, $icons_ty:ident, $dioxus_comp:ident) => {
+    ($fn_name:ident, $kind:ident) => {
         #[component]
         pub fn $fn_name(
             #[props(optional)] pack: Option<IconPack>,
@@ -14,174 +22,105 @@ macro_rules! define_icon {
             #[props(default)] class: String,
             #[props(default)] label: Option<String>,
         ) -> Element {
-            let active_pack = pack.unwrap_or_else(default_icon_pack);
-            let w = width.unwrap_or(size);
-            let h = height.unwrap_or(size);
-            let color_style = color.as_deref().map(|c| format!("color: {c};")).unwrap_or_default();
-
-            match active_pack {
-                IconPack::Phosphor => {
-                    #[cfg(feature = "pack-dioxus-icons-phosphor")]
-                    {
-                        let icon = $phosphor;
-                        return rsx! {
-                            span {
-                                class: "shrink-0 inline-flex items-center justify-center {class}",
-                                style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
-                                aria_hidden: if label.is_none() { "true" } else { "false" },
-                                role: if label.is_some() { "img" } else { "" },
-                                aria_label: label.unwrap_or_default(),
-                                ::dioxus_icon_component::Icon { icon }
-                            }
-                        };
-                    }
-                }
-                IconPack::Icons => {
-                    #[cfg(feature = "pack-icons")]
-                    {
-                        let icon_ty = ::icons::IconType::$icons_ty;
-                        return rsx! {
-                            span {
-                                class: "shrink-0 inline-flex items-center justify-center {class}",
-                                style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
-                                ::icons::DioxusIcon { icon: icon_ty }
-                            }
-                        };
-                    }
-                }
-                IconPack::DioxusIcons => {
-                    #[cfg(feature = "pack-dioxus-icons")]
-                    {
-                        return rsx! {
-                            span {
-                                class: "shrink-0 inline-flex items-center justify-center {class}",
-                                style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
-                                ::dioxus_icons::lucide::$dioxus_comp {}
-                            }
-                        };
-                    }
-                }
-                IconPack::DioxusIconComponent | IconPack::Shadows => {}
-            }
-
-            // 404 / fallback icon when pack is not enabled or Shadows
-            rsx! {
-                svg {
-                    xmlns: "http://www.w3.org/2000/svg",
-                    width: "{w}",
-                    height: "{h}",
-                    view_box: "0 0 24 24",
-                    fill: if filled { "currentColor" } else { "none" },
-                    stroke: "currentColor",
-                    stroke_width: "1.5",
-                    stroke_linecap: "round",
-                    stroke_linejoin: "round",
-                    class: "shrink-0 {class}",
-                    style: "{color_style}",
-                    circle { cx: "12", cy: "12", r: "10" }
-                    path { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" }
-                    line { x1: "12", y1: "17", x2: "12.01", y2: "17" }
-                }
-            }
+            get_icon(IconKind::$kind, pack, size, width, height, filled, color, class, label)
         }
     };
 }
-
-define_icon!(ChevronRightIcon, ::dioxus_icons_phosphor::regular::CaretRight, ChevronRight, ChevronRight);
-define_icon!(ChevronDownIcon, ::dioxus_icons_phosphor::regular::CaretDown, ChevronDown, ChevronDown);
-define_icon!(ChevronLeftIcon, ::dioxus_icons_phosphor::regular::CaretLeft, ChevronLeft, ChevronLeft);
-define_icon!(ChevronUpIcon, ::dioxus_icons_phosphor::regular::CaretUp, ChevronUp, ChevronUp);
-define_icon!(CheckIcon, ::dioxus_icons_phosphor::regular::Check, Check, Check);
-define_icon!(CopyIcon, ::dioxus_icons_phosphor::regular::Copy, Copy, Copy);
-define_icon!(XIcon, ::dioxus_icons_phosphor::regular::X, X, X);
-define_icon!(AlertTriangleIcon, ::dioxus_icons_phosphor::regular::Warning, TriangleAlert, TriangleAlert);
-define_icon!(AlertCircleIcon, ::dioxus_icons_phosphor::regular::WarningCircle, CircleAlert, CircleAlert);
-define_icon!(InfoIcon, ::dioxus_icons_phosphor::regular::Info, Info, Info);
-define_icon!(CheckCircleIcon, ::dioxus_icons_phosphor::regular::CheckCircle, CircleCheck, CircleCheck);
-define_icon!(XCircleIcon, ::dioxus_icons_phosphor::regular::XCircle, CircleX, CircleX);
-define_icon!(SearchIcon, ::dioxus_icons_phosphor::regular::MagnifyingGlass, Search, Search);
-define_icon!(SparklesIcon, ::dioxus_icons_phosphor::regular::Sparkle, Sparkles, Sparkles);
-define_icon!(SettingsIcon, ::dioxus_icons_phosphor::regular::Gear, Settings, Settings);
-define_icon!(CodeIcon, ::dioxus_icons_phosphor::regular::Code, Code, Code);
-define_icon!(LayersIcon, ::dioxus_icons_phosphor::regular::Stack, Layers, Layers);
-define_icon!(TerminalIcon, ::dioxus_icons_phosphor::regular::Terminal, Terminal, Terminal);
-define_icon!(PaletteIcon, ::dioxus_icons_phosphor::regular::Palette, Palette, Palette);
-define_icon!(EyeIcon, ::dioxus_icons_phosphor::regular::Eye, Eye, Eye);
-define_icon!(EyeOffIcon, ::dioxus_icons_phosphor::regular::EyeSlash, EyeOff, EyeOff);
-define_icon!(ExternalLinkIcon, ::dioxus_icons_phosphor::regular::ArrowSquareOut, ExternalLink, ExternalLink);
-define_icon!(SunIcon, ::dioxus_icons_phosphor::regular::Sun, Sun, Sun);
-define_icon!(MoonIcon, ::dioxus_icons_phosphor::regular::Moon, Moon, Moon);
-define_icon!(BoxIcon, ::dioxus_icons_phosphor::regular::Cube, Package, Box);
-define_icon!(MenuIcon, ::dioxus_icons_phosphor::regular::List, Menu, Menu);
-define_icon!(SpinnerIcon, ::dioxus_icons_phosphor::regular::Spinner, LoaderCircle, LoaderCircle);
-define_icon!(SendIcon, ::dioxus_icons_phosphor::regular::PaperPlaneTilt, Send, Send);
-define_icon!(MessageSquareIcon, ::dioxus_icons_phosphor::regular::Chat, MessageSquare, MessageSquare);
-define_icon!(PaperclipIcon, ::dioxus_icons_phosphor::regular::Paperclip, Paperclip, Paperclip);
-define_icon!(CheckCheckIcon, ::dioxus_icons_phosphor::regular::Checks, CheckCheck, CheckCheck);
-define_icon!(ClockIcon, ::dioxus_icons_phosphor::regular::Clock, Clock, Clock);
-define_icon!(LockIcon, ::dioxus_icons_phosphor::regular::Lock, Lock, Lock);
-define_icon!(UnlockIcon, ::dioxus_icons_phosphor::regular::LockOpen, LockOpen, LockOpen);
-define_icon!(ShieldIcon, ::dioxus_icons_phosphor::regular::Shield, Shield, Shield);
-define_icon!(ShieldCheckIcon, ::dioxus_icons_phosphor::regular::ShieldCheck, ShieldCheck, ShieldCheck);
-define_icon!(KeyIcon, ::dioxus_icons_phosphor::regular::Key, Key, Key);
-define_icon!(QrCodeIcon, ::dioxus_icons_phosphor::regular::QrCode, QrCode, QrCode);
-define_icon!(FingerprintIcon, ::dioxus_icons_phosphor::regular::Fingerprint, Fingerprint, FingerprintPattern);
-define_icon!(WifiIcon, ::dioxus_icons_phosphor::regular::WifiHigh, Wifi, Wifi);
-define_icon!(BluetoothIcon, ::dioxus_icons_phosphor::regular::Bluetooth, Bluetooth, Bluetooth);
-define_icon!(RadioIcon, ::dioxus_icons_phosphor::regular::Radio, Radio, Radio);
-define_icon!(SignalIcon, ::dioxus_icons_phosphor::regular::CellSignalFull, Signal, Signal);
-define_icon!(SignalHighIcon, ::dioxus_icons_phosphor::regular::CellSignalHigh, SignalHigh, SignalHigh);
-define_icon!(ServerIcon, ::dioxus_icons_phosphor::regular::HardDrives, Server, Server);
-define_icon!(Share2Icon, ::dioxus_icons_phosphor::regular::ShareNetwork, Share2, Share2);
-define_icon!(Trash2Icon, ::dioxus_icons_phosphor::regular::Trash, Trash2, Trash2);
-define_icon!(FlameIcon, ::dioxus_icons_phosphor::regular::Fire, Flame, Flame);
-define_icon!(DownloadIcon, ::dioxus_icons_phosphor::regular::DownloadSimple, Download, Download);
-define_icon!(UploadIcon, ::dioxus_icons_phosphor::regular::UploadSimple, Upload, Upload);
-define_icon!(PlusIcon, ::dioxus_icons_phosphor::regular::Plus, Plus, Plus);
-define_icon!(CalendarIcon, ::dioxus_icons_phosphor::regular::Calendar, Calendar, Calendar);
-define_icon!(GripVerticalIcon, ::dioxus_icons_phosphor::regular::DotsSixVertical, GripVertical, GripVertical);
-define_icon!(MoreHorizontalIcon, ::dioxus_icons_phosphor::regular::DotsThree, Ellipsis, Ellipsis);
-define_icon!(BoldIcon, ::dioxus_icons_phosphor::regular::TextB, Bold, Bold);
-define_icon!(ItalicIcon, ::dioxus_icons_phosphor::regular::TextItalic, Italic, Italic);
-define_icon!(UnderlineIcon, ::dioxus_icons_phosphor::regular::TextUnderline, Underline, Underline);
-define_icon!(StrikethroughIcon, ::dioxus_icons_phosphor::regular::TextStrikethrough, Strikethrough, Strikethrough);
-define_icon!(HighlighterIcon, ::dioxus_icons_phosphor::regular::Highlighter, Highlighter, Highlighter);
-define_icon!(Heading1Icon, ::dioxus_icons_phosphor::regular::TextHOne, Heading1, Heading1);
-define_icon!(Heading2Icon, ::dioxus_icons_phosphor::regular::TextHTwo, Heading2, Heading2);
-define_icon!(Heading3Icon, ::dioxus_icons_phosphor::regular::TextHThree, Heading3, Heading3);
-define_icon!(ListIcon, ::dioxus_icons_phosphor::regular::ListBullets, List, List);
-define_icon!(ListOrderedIcon, ::dioxus_icons_phosphor::regular::ListNumbers, ListOrdered, ListOrdered);
-define_icon!(QuoteIcon, ::dioxus_icons_phosphor::regular::Quotes, Quote, Quote);
-define_icon!(TableIcon, ::dioxus_icons_phosphor::regular::Table, Table, Table);
-define_icon!(LinkIcon, ::dioxus_icons_phosphor::regular::Link, Link, Link);
-define_icon!(ImageIcon, ::dioxus_icons_phosphor::regular::Image, Image, Image);
-define_icon!(RemoveFormattingIcon, ::dioxus_icons_phosphor::regular::TextTSlash, RemoveFormatting, RemoveFormatting);
-define_icon!(HomeIcon, ::dioxus_icons_phosphor::regular::House, House, House);
-define_icon!(UserIcon, ::dioxus_icons_phosphor::regular::User, User, User);
-define_icon!(UsersIcon, ::dioxus_icons_phosphor::regular::Users, Users, Users);
-define_icon!(BellIcon, ::dioxus_icons_phosphor::regular::Bell, Bell, Bell);
-define_icon!(BookmarkIcon, ::dioxus_icons_phosphor::regular::Bookmark, Bookmark, Bookmark);
-define_icon!(TagIcon, ::dioxus_icons_phosphor::regular::Tag, Tag, Tag);
-define_icon!(FolderIcon, ::dioxus_icons_phosphor::regular::Folder, Folder, Folder);
-define_icon!(FileIcon, ::dioxus_icons_phosphor::regular::File, File, File);
-define_icon!(FileTextIcon, ::dioxus_icons_phosphor::regular::FileText, FileText, FileText);
-define_icon!(EditIcon, ::dioxus_icons_phosphor::regular::PencilSimple, Pencil, Pencil);
-define_icon!(FilterIcon, ::dioxus_icons_phosphor::regular::Funnel, Filter, Funnel);
-define_icon!(SlidersIcon, ::dioxus_icons_phosphor::regular::Sliders, SlidersHorizontal, SlidersHorizontal);
-define_icon!(ToggleRightIcon, ::dioxus_icons_phosphor::regular::ToggleRight, ToggleRight, ToggleRight);
-define_icon!(SquareIcon, ::dioxus_icons_phosphor::regular::Square, Square, Square);
-define_icon!(GridIcon, ::dioxus_icons_phosphor::regular::SquaresFour, Grid2X2, Grid2x2);
-define_icon!(ColumnsIcon, ::dioxus_icons_phosphor::regular::Columns, Columns2, Columns2);
-define_icon!(LayoutIcon, ::dioxus_icons_phosphor::regular::Layout, LayoutDashboard, LayoutDashboard);
-define_icon!(Maximize2Icon, ::dioxus_icons_phosphor::regular::ArrowsOut, Maximize2, Maximize2);
-define_icon!(Minimize2Icon, ::dioxus_icons_phosphor::regular::ArrowsIn, Minimize2, Minimize2);
-define_icon!(ArrowUpIcon, ::dioxus_icons_phosphor::regular::ArrowUp, ArrowUp, ArrowUp);
-define_icon!(ArrowDownIcon, ::dioxus_icons_phosphor::regular::ArrowDown, ArrowDown, ArrowDown);
-define_icon!(ArrowLeftIcon, ::dioxus_icons_phosphor::regular::ArrowLeft, ArrowLeft, ArrowLeft);
-define_icon!(ArrowRightIcon, ::dioxus_icons_phosphor::regular::ArrowRight, ArrowRight, ArrowRight);
-define_icon!(RefreshCwIcon, ::dioxus_icons_phosphor::regular::ArrowsClockwise, RefreshCw, RefreshCw);
-define_icon!(ZapIcon, ::dioxus_icons_phosphor::regular::Lightning, Zap, Zap);
-define_icon!(StarIcon, ::dioxus_icons_phosphor::regular::Star, Star, Star);
-define_icon!(HeartIcon, ::dioxus_icons_phosphor::regular::Heart, Heart, Heart);
-define_icon!(AwardIcon, ::dioxus_icons_phosphor::regular::Medal, Award, Award);
-define_icon!(CompassIcon, ::dioxus_icons_phosphor::regular::Compass, Compass, Compass);
+define_icon!(ChevronRightIcon, ChevronRight);
+define_icon!(ChevronDownIcon, ChevronDown);
+define_icon!(ChevronLeftIcon, ChevronLeft);
+define_icon!(ChevronUpIcon, ChevronUp);
+define_icon!(CheckIcon, Check);
+define_icon!(CopyIcon, Copy);
+define_icon!(XIcon, X);
+define_icon!(AlertTriangleIcon, AlertTriangle);
+define_icon!(AlertCircleIcon, AlertCircle);
+define_icon!(InfoIcon, Info);
+define_icon!(CheckCircleIcon, CheckCircle);
+define_icon!(XCircleIcon, XCircle);
+define_icon!(SearchIcon, Search);
+define_icon!(SparklesIcon, Sparkles);
+define_icon!(SettingsIcon, Settings);
+define_icon!(CodeIcon, Code);
+define_icon!(LayersIcon, Layers);
+define_icon!(TerminalIcon, Terminal);
+define_icon!(PaletteIcon, Palette);
+define_icon!(EyeIcon, Eye);
+define_icon!(EyeOffIcon, EyeOff);
+define_icon!(ExternalLinkIcon, ExternalLink);
+define_icon!(SunIcon, Sun);
+define_icon!(MoonIcon, Moon);
+define_icon!(BoxIcon, Box);
+define_icon!(MenuIcon, Menu);
+define_icon!(SpinnerIcon, Spinner);
+define_icon!(SendIcon, Send);
+define_icon!(MessageSquareIcon, MessageSquare);
+define_icon!(PaperclipIcon, Paperclip);
+define_icon!(CheckCheckIcon, CheckCheck);
+define_icon!(ClockIcon, Clock);
+define_icon!(LockIcon, Lock);
+define_icon!(UnlockIcon, Unlock);
+define_icon!(ShieldIcon, Shield);
+define_icon!(ShieldCheckIcon, ShieldCheck);
+define_icon!(KeyIcon, Key);
+define_icon!(QrCodeIcon, QrCode);
+define_icon!(FingerprintIcon, Fingerprint);
+define_icon!(WifiIcon, Wifi);
+define_icon!(BluetoothIcon, Bluetooth);
+define_icon!(RadioIcon, Radio);
+define_icon!(SignalIcon, Signal);
+define_icon!(SignalHighIcon, SignalHigh);
+define_icon!(ServerIcon, Server);
+define_icon!(Share2Icon, Share2);
+define_icon!(Trash2Icon, Trash2);
+define_icon!(FlameIcon, Flame);
+define_icon!(DownloadIcon, Download);
+define_icon!(UploadIcon, Upload);
+define_icon!(PlusIcon, Plus);
+define_icon!(CalendarIcon, Calendar);
+define_icon!(GripVerticalIcon, GripVertical);
+define_icon!(MoreHorizontalIcon, MoreHorizontal);
+define_icon!(BoldIcon, Bold);
+define_icon!(ItalicIcon, Italic);
+define_icon!(UnderlineIcon, Underline);
+define_icon!(StrikethroughIcon, Strikethrough);
+define_icon!(HighlighterIcon, Highlighter);
+define_icon!(Heading1Icon, Heading1);
+define_icon!(Heading2Icon, Heading2);
+define_icon!(Heading3Icon, Heading3);
+define_icon!(ListIcon, List);
+define_icon!(ListOrderedIcon, ListOrdered);
+define_icon!(QuoteIcon, Quote);
+define_icon!(TableIcon, Table);
+define_icon!(LinkIcon, Link);
+define_icon!(ImageIcon, Image);
+define_icon!(RemoveFormattingIcon, RemoveFormatting);
+define_icon!(HomeIcon, Home);
+define_icon!(UserIcon, User);
+define_icon!(UsersIcon, Users);
+define_icon!(BellIcon, Bell);
+define_icon!(BookmarkIcon, Bookmark);
+define_icon!(TagIcon, Tag);
+define_icon!(FolderIcon, Folder);
+define_icon!(FileIcon, File);
+define_icon!(FileTextIcon, FileText);
+define_icon!(EditIcon, Edit);
+define_icon!(FilterIcon, Filter);
+define_icon!(SlidersIcon, Sliders);
+define_icon!(ToggleRightIcon, ToggleRight);
+define_icon!(SquareIcon, Square);
+define_icon!(GridIcon, Grid);
+define_icon!(ColumnsIcon, Columns);
+define_icon!(LayoutIcon, Layout);
+define_icon!(Maximize2Icon, Maximize2);
+define_icon!(Minimize2Icon, Minimize2);
+define_icon!(ArrowUpIcon, ArrowUp);
+define_icon!(ArrowDownIcon, ArrowDown);
+define_icon!(ArrowLeftIcon, ArrowLeft);
+define_icon!(ArrowRightIcon, ArrowRight);
+define_icon!(RefreshCwIcon, RefreshCw);
+define_icon!(ZapIcon, Zap);
+define_icon!(StarIcon, Star);
+define_icon!(HeartIcon, Heart);
+define_icon!(AwardIcon, Award);
+define_icon!(CompassIcon, Compass);

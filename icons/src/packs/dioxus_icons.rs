@@ -2,7 +2,11 @@ use dioxus::prelude::*;
 
 use crate::IconKind;
 
-/// Translates an `IconKind` into a `dioxus_icons` component element when available.
+/// Translates an `IconKind` into a `dioxus_icons` component element.
+///
+/// Covers the full `IconKind` set (all 98 kinds); the match is exhaustive so new
+/// kinds fail to compile here until a mapping is added instead of silently
+/// falling back to the embedded renderer.
 pub fn translate(kind: IconKind) -> Option<Element> {
     let elem = match kind {
         IconKind::ChevronRight => rsx! { ::dioxus_icons::lucide::ChevronRight {} },
@@ -49,7 +53,61 @@ pub fn translate(kind: IconKind) -> Option<Element> {
         IconKind::Wifi => rsx! { ::dioxus_icons::lucide::Wifi {} },
         IconKind::Bluetooth => rsx! { ::dioxus_icons::lucide::Bluetooth {} },
         IconKind::Radio => rsx! { ::dioxus_icons::lucide::Radio {} },
-        _ => return None,
+        IconKind::Signal => rsx! { ::dioxus_icons::lucide::Signal {} },
+        IconKind::SignalHigh => rsx! { ::dioxus_icons::lucide::SignalHigh {} },
+        IconKind::Server => rsx! { ::dioxus_icons::lucide::Server {} },
+        IconKind::Share2 => rsx! { ::dioxus_icons::lucide::Share2 {} },
+        IconKind::Flame => rsx! { ::dioxus_icons::lucide::Flame {} },
+        IconKind::GripVertical => rsx! { ::dioxus_icons::lucide::GripVertical {} },
+        IconKind::MoreHorizontal => rsx! { ::dioxus_icons::lucide::Ellipsis {} },
+        IconKind::Bold => rsx! { ::dioxus_icons::lucide::Bold {} },
+        IconKind::Italic => rsx! { ::dioxus_icons::lucide::Italic {} },
+        IconKind::Underline => rsx! { ::dioxus_icons::lucide::Underline {} },
+        IconKind::Strikethrough => rsx! { ::dioxus_icons::lucide::Strikethrough {} },
+        IconKind::Highlighter => rsx! { ::dioxus_icons::lucide::Highlighter {} },
+        IconKind::Heading1 => rsx! { ::dioxus_icons::lucide::Heading1 {} },
+        IconKind::Heading2 => rsx! { ::dioxus_icons::lucide::Heading2 {} },
+        IconKind::Heading3 => rsx! { ::dioxus_icons::lucide::Heading3 {} },
+        IconKind::List => rsx! { ::dioxus_icons::lucide::List {} },
+        IconKind::ListOrdered => rsx! { ::dioxus_icons::lucide::ListOrdered {} },
+        IconKind::Quote => rsx! { ::dioxus_icons::lucide::Quote {} },
+        IconKind::Link => rsx! { ::dioxus_icons::lucide::Link {} },
+        IconKind::Image => rsx! { ::dioxus_icons::lucide::Image {} },
+        IconKind::RemoveFormatting => rsx! { ::dioxus_icons::lucide::RemoveFormatting {} },
+        IconKind::Home => rsx! { ::dioxus_icons::lucide::House {} },
+        IconKind::User => rsx! { ::dioxus_icons::lucide::User {} },
+        IconKind::Users => rsx! { ::dioxus_icons::lucide::Users {} },
+        IconKind::Bell => rsx! { ::dioxus_icons::lucide::Bell {} },
+        IconKind::Bookmark => rsx! { ::dioxus_icons::lucide::Bookmark {} },
+        IconKind::Tag => rsx! { ::dioxus_icons::lucide::Tag {} },
+        IconKind::Folder => rsx! { ::dioxus_icons::lucide::Folder {} },
+        IconKind::File => rsx! { ::dioxus_icons::lucide::File {} },
+        IconKind::FileText => rsx! { ::dioxus_icons::lucide::FileText {} },
+        IconKind::Edit => rsx! { ::dioxus_icons::lucide::Pencil {} },
+        // lucide renamed `Filter` to `Funnel`; dioxus-icons 0.1.0 exposes only `Funnel`.
+        IconKind::Filter => rsx! { ::dioxus_icons::lucide::Funnel {} },
+        IconKind::Sliders => rsx! { ::dioxus_icons::lucide::SlidersHorizontal {} },
+        IconKind::ToggleRight => rsx! { ::dioxus_icons::lucide::ToggleRight {} },
+        IconKind::Square => rsx! { ::dioxus_icons::lucide::Square {} },
+        IconKind::Grid => rsx! { ::dioxus_icons::lucide::Grid2x2 {} },
+        IconKind::Columns => rsx! { ::dioxus_icons::lucide::Columns2 {} },
+        IconKind::Layout => rsx! { ::dioxus_icons::lucide::LayoutDashboard {} },
+        IconKind::Maximize2 => rsx! { ::dioxus_icons::lucide::Maximize2 {} },
+        IconKind::Minimize2 => rsx! { ::dioxus_icons::lucide::Minimize2 {} },
+        IconKind::ArrowUp => rsx! { ::dioxus_icons::lucide::ArrowUp {} },
+        IconKind::ArrowDown => rsx! { ::dioxus_icons::lucide::ArrowDown {} },
+        IconKind::ArrowLeft => rsx! { ::dioxus_icons::lucide::ArrowLeft {} },
+        IconKind::ArrowRight => rsx! { ::dioxus_icons::lucide::ArrowRight {} },
+        IconKind::RefreshCw => rsx! { ::dioxus_icons::lucide::RefreshCw {} },
+        IconKind::Zap => rsx! { ::dioxus_icons::lucide::Zap {} },
+        IconKind::Star => rsx! { ::dioxus_icons::lucide::Star {} },
+        IconKind::Heart => rsx! { ::dioxus_icons::lucide::Heart {} },
+        IconKind::Award => rsx! { ::dioxus_icons::lucide::Award {} },
+        IconKind::Compass => rsx! { ::dioxus_icons::lucide::Compass {} },
+        IconKind::Spinner => rsx! { ::dioxus_icons::lucide::LoaderCircle {} },
+        IconKind::Unlock => rsx! { ::dioxus_icons::lucide::LockOpen {} },
+        IconKind::QrCode => rsx! { ::dioxus_icons::lucide::QrCode {} },
+        IconKind::Fingerprint => rsx! { ::dioxus_icons::lucide::FingerprintPattern {} },
     };
     Some(elem)
 }

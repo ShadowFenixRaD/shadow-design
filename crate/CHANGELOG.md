@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - **Badge (`badge`)**: Renamed prop `label: String` → `content: String` (RS-25 API convention: content props use `content`). No deprecated alias; update usages to `content`.
 - **Tooltip (`tooltip`)**: `content` is now an optional `Option<String>` plain-text fallback for the bubble. `children` remains the trigger element (not bubble content); the bubble renders only non-empty `content`. Previously `content: String` was required.
 
+### Fixed
+- **`shadow-icons` dispatch (issue #105)**: `IconPack::Phosphor` is routed to the Phosphor pack translator again (it was merged into the `Shadows` arm, so the translator had no call-site); external-pack elements now always receive `size`/`width`/`height`/`color`/`label` (and the spinner animation) via a shared wrapper instead of being dropped; the `dioxus-icon-component` pack falls back to the built-in Phosphor shape mapping when no translator is registered, and `set_translator` now overwrites instead of silently discarding a second registration; the `icons` and `dioxus-icons` lookup tables cover all 98 `IconKind`s with exhaustive matches (previously 44/98 with a silent fallback); the 98 `*Icon` components delegate to `get_icon` instead of rendering an identical HelpCircle placeholder when the pack is `Shadows` or disabled.
+
 ---
 
 ## [0.7.0] — 2026-11-23

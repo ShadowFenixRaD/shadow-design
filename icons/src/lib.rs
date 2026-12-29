@@ -491,6 +491,13 @@ pub fn Icon(
 
 /// Resolves and renders an icon for the given `kind`, optional `pack` (falling back to
 /// `default_icon_pack()`), and styling props.
+///
+/// When the active pack resolves to an enabled external pack and can translate `kind`,
+/// the resulting element is wrapped so `size`/`width`/`height`, `color`, and `label`
+/// are always honored. If the pack is disabled at compile time, unavailable for the
+/// kind, or `IconPack::Shadows`, the embedded Phosphor SVG fallback renders instead.
+/// `filled` is only honored by the embedded fallback: external packs expose their
+/// own fill/style APIs that cannot be mapped generically.
 #[allow(clippy::too_many_arguments)]
 pub fn get_icon(
     kind: IconKind,
@@ -506,40 +513,36 @@ pub fn get_icon(
     let active_pack = pack.unwrap_or_else(default_icon_pack);
     let w = width.unwrap_or(size);
     let h = height.unwrap_or(size);
+    let color_style = color.as_deref().map(|c| format!("color: {c};")).unwrap_or_default();
 
     match active_pack {
         IconPack::Icons => {
             #[cfg(feature = "pack-icons")]
             if let Some(elem) = packs::icons::translate(kind, class.clone()) {
-                return elem;
+                return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
             }
         }
         IconPack::DioxusIcons => {
             #[cfg(feature = "pack-dioxus-icons")]
             if let Some(elem) = packs::dioxus_icons::translate(kind) {
-                return elem;
+                return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
             }
         }
         IconPack::DioxusIconComponent => {
             #[cfg(feature = "pack-dioxus-icon-component")]
             if let Some(elem) = packs::dioxus_icon_component::translate(kind) {
-                let color_style = color.map(|c| format!("color: {c};")).unwrap_or_default();
-                return rsx! {
-                    span {
-                        class: "shrink-0 inline-flex items-center justify-center {class}",
-                        style: "width: {w}px; height: {h}px; max-width: {w}px; max-height: {h}px; {color_style}",
-                        aria_hidden: if label.is_none() { "true" } else { "false" },
-                        role: if label.is_some() { "img" } else { "" },
-                        aria_label: label.unwrap_or_default(),
-                        {elem}
-                    }
-                };
+                return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
             }
         }
-        IconPack::Phosphor | IconPack::Shadows => {}
+        IconPack::Phosphor => {
+            #[cfg(feature = "pack-dioxus-icons-phosphor")]
+            if let Some(elem) = packs::phosphor::translate(kind) {
+                return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
+            }
+        }
+        IconPack::Shadows => {}
     }
 
-    let color_style = color.map(|c| format!("color: {c};")).unwrap_or_default();
     let spinner_class = if matches!(kind, IconKind::Spinner) { " animate-spin" } else { "" };
     let svg_body = phosphor_data::PHOSPHOR_SVG_BODY[kind as usize];
     let fill_attr = if filled { "currentColor" } else { "none" };
@@ -565,6 +568,42 @@ pub fn get_icon(
             class: "shrink-0 {class}{spinner_class}",
             style: "{color_style}",
             dangerous_inner_html: "{svg_body}",
+        }
+    }
+}
+
+/// Wraps a translated external-pack element in a consistent shell applying
+/// width/height, `color`, the spinner animation for `IconKind::Spinner`, and the
+/// accessibility attributes derived from `label`.
+///
+/// `filled` is intentionally not applied: external packs own their fill styling.
+// Only referenced from pack arms of `get_icon`; with default features (`[]`) none of
+// those arms are enabled, so gate the helper to avoid a dead_code warning. The
+// phosphor feature implies `pack-dioxus-icon-component`, so this gate covers every
+// call site.
+#[cfg(any(
+    feature = "pack-icons",
+    feature = "pack-dioxus-icons",
+    feature = "pack-dioxus-icon-component"
+))]
+fn wrap_pack_icon(
+    kind: IconKind,
+    elem: Element,
+    width: u32,
+    height: u32,
+    color_style: &str,
+    class: &str,
+    label: &Option<String>,
+) -> Element {
+    let spinner_class = if matches!(kind, IconKind::Spinner) { " animate-spin" } else { "" };
+    rsx! {
+        span {
+            class: "shrink-0 inline-flex items-center justify-center {class}{spinner_class}",
+            style: "width: {width}px; height: {height}px; max-width: {width}px; max-height: {height}px; {color_style}",
+            aria_hidden: if label.is_none() { "true" } else { "false" },
+            role: if label.is_some() { "img" } else { "" },
+            aria_label: label.clone().unwrap_or_default(),
+            {elem}
         }
     }
 }

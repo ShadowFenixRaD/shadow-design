@@ -2,7 +2,9 @@ use dioxus::prelude::Element;
 use dioxus_icons_phosphor::regular;
 use crate::{IconKind, SvgIcon};
 
-/// Translator function registered with `shadow_design::icon::dioxus_icon_component::set_translator`.
+/// Translates an `IconKind` into a `dioxus-icon-component` `Icon` element using the
+/// Phosphor shapes. Also usable as the default translator via
+/// [`super::dioxus_icon_component::set_translator`].
 pub fn translate(kind: IconKind) -> Option<Element> {
     match phosphor(kind) {
         SvgIcon::Custom(elem) => Some(elem),
