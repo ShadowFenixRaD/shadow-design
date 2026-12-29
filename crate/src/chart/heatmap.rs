@@ -1,3 +1,4 @@
+use crate::locale::use_locale;
 use dioxus::prelude::*;
 
 use super::primitives::{ChartAxisLabels, ChartAxisTick, ChartFrame, ChartTooltipData};
