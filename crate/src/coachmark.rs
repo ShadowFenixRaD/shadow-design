@@ -12,7 +12,29 @@ pub enum CoachmarkPosition {
     Right,
 }
 
+impl CoachmarkPosition {
+    /// CSS modifier class for this placement variant.
+    ///
+    /// `Bottom` is the default and maps to an empty string so zero-config
+    /// usage keeps the previous markup.
+    #[must_use]
+    pub fn class_name(&self) -> &'static str {
+        match self {
+            Self::Bottom => "",
+            Self::Top => "sd-coachmark--top",
+            Self::Left => "sd-coachmark--left",
+            Self::Right => "sd-coachmark--right",
+        }
+    }
+}
+
 /// Guided onboarding bubble with step-by-step progress and actions.
+///
+/// `position` adds a CSS modifier class ([`CoachmarkPosition::class_name`])
+/// used for placement styling, and `target_id` is exposed as a
+/// `data-target-id` attribute so consumers (or external scripts/styles) can
+/// anchor the bubble to the highlighted element. The component does not
+/// perform automatic anchoring itself.
 #[component]
 pub fn Coachmark(
     /// Current step number (1-indexed).
@@ -28,9 +50,10 @@ pub fn Coachmark(
     #[props(default)]
     headline: Option<String>,
     /// Optional target DOM element ID being highlighted.
+    /// Exposed on the root as `data-target-id` for external anchoring.
     #[props(default)]
     target_id: Option<String>,
-    /// Step position orientation. Defaults to Bottom.
+    /// Step position orientation. Defaults to Bottom (no extra modifier class).
     #[props(default)]
     position: CoachmarkPosition,
     /// Callback triggered when the next step button is pressed.
@@ -62,12 +85,16 @@ pub fn Coachmark(
         ""
     };
 
+    let position_class = position.class_name();
+    let target_attr = target_id.clone().unwrap_or_default();
+
     let (base_override, _) =
         crate::util::resolve_component_base_and_modifiers("coachmark", "");
 
     rsx! {
         div {
-            class: "sd-coachmark {glow_class} {base_override} {class}",
+            class: "sd-coachmark {position_class} {glow_class} {base_override} {class}",
+            "data-target-id": "{target_attr}",
             div { class: "sd-coachmark-header",
                 span { class: "sd-coachmark-step-badge",
                     "{locale.format_step_of(step, total_steps)}"
