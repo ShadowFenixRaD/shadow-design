@@ -55,7 +55,12 @@ pub fn Heatmap(
 
     let max_x = data.iter().map(|c| c.x).max().unwrap_or(0);
     let max_y = data.iter().map(|c| c.y).max().unwrap_or(0);
-    let max_val = data.iter().map(|c| c.value).fold(1.0f64, f64::max);
+    let max_val = data
+        .iter()
+        .map(|c| c.value)
+        .reduce(f64::max)
+        .filter(|&v| v > 0.0)
+        .unwrap_or(1.0);
 
     let default_palette = [
         "#18181b", // Zinc 900 (nearly off)

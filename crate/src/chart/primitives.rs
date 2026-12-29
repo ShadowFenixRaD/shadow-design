@@ -201,16 +201,57 @@ pub fn generate_svg_path(coords: &[(f64, f64)], curve: CurveType) -> String {
         CurveType::Monotone => {
             let mut d = format!("M {:.2} {:.2}", coords[0].0, coords[0].1);
             let n = coords.len();
+            if n == 2 {
+                d.push_str(&format!(" L {:.2} {:.2}", coords[1].0, coords[1].1));
+                return d;
+            }
+
+            // Fritsch-Carlson monotone cubic Hermite interpolation to prevent overshoot.
+            let mut dx = Vec::with_capacity(n - 1);
+            let mut slopes = Vec::with_capacity(n - 1);
             for i in 0..n - 1 {
-                let p0 = if i > 0 { coords[i - 1] } else { coords[i] };
+                let dxi = coords[i + 1].0 - coords[i].0;
+                let dyi = coords[i + 1].1 - coords[i].1;
+                dx.push(dxi);
+                slopes.push(if dxi.abs() > f64::EPSILON { dyi / dxi } else { 0.0 });
+            }
+
+            let mut tangents = vec![0.0f64; n];
+            tangents[0] = slopes[0];
+            tangents[n - 1] = slopes[n - 2];
+            for i in 1..n - 1 {
+                let m0 = slopes[i - 1];
+                let m1 = slopes[i];
+                if m0 * m1 > 0.0 {
+                    tangents[i] = 0.5 * (m0 + m1);
+                }
+            }
+
+            for i in 0..n - 1 {
+                let mi = slopes[i];
+                if mi.abs() <= f64::EPSILON {
+                    tangents[i] = 0.0;
+                    tangents[i + 1] = 0.0;
+                } else {
+                    let a = tangents[i] / mi;
+                    let b = tangents[i + 1] / mi;
+                    let s = a * a + b * b;
+                    if s > 9.0 {
+                        let tau = 3.0 / s.sqrt();
+                        tangents[i] = tau * a * mi;
+                        tangents[i + 1] = tau * b * mi;
+                    }
+                }
+            }
+
+            for i in 0..n - 1 {
                 let p1 = coords[i];
                 let p2 = coords[i + 1];
-                let p3 = if i + 2 < n { coords[i + 2] } else { p2 };
-
-                let cp1x = p1.0 + (p2.0 - p0.0) / 6.0;
-                let cp1y = p1.1 + (p2.1 - p0.1) / 6.0;
-                let cp2x = p2.0 - (p3.0 - p1.0) / 6.0;
-                let cp2y = p2.1 - (p3.1 - p1.1) / 6.0;
+                let dxi = dx[i];
+                let cp1x = p1.0 + dxi / 3.0;
+                let cp1y = p1.1 + tangents[i] * dxi / 3.0;
+                let cp2x = p2.0 - dxi / 3.0;
+                let cp2y = p2.1 - tangents[i + 1] * dxi / 3.0;
 
                 d.push_str(&format!(
                     " C {:.2} {:.2}, {:.2} {:.2}, {:.2} {:.2}",
@@ -277,7 +318,7 @@ pub fn safe_range(min: f64, max: f64) -> f64 {
 pub fn clamp_fraction(value: f64, min: f64, max: f64) -> (f64, f64) {
     let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
     let clamped = value.clamp(lo, hi);
-    let fraction = (clamped - min) / safe_range(min, max);
+    let fraction = (clamped - lo) / safe_range(lo, hi);
     (clamped, fraction)
 }
 
