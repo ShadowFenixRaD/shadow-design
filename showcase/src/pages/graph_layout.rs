@@ -1,11 +1,16 @@
 //! Showcase page for the shadow-graph crate: pure graph model, the
 //! deterministic layered layout, serde JSON round-trip, and the
-//! shadow-canvas bridge projection.
+//! shadow-canvas bridge projection. The "Canvas bridge: routed edges"
+//! demo is interactive (issue #239): nodes drag on the shared
+//! shadow-canvas `Canvas` and `project_edge` re-routes every touching
+//! edge live from the updated node rects.
 
 use dioxus::prelude::*;
 use shadow_canvas::arc::ArcStyle;
 use shadow_canvas::call::CallCardView;
+use shadow_canvas::canvas::{Canvas, CanvasNode};
 use shadow_canvas::enum_card::EnumCardView;
+use shadow_canvas::hit::Rect;
 use shadow_canvas::impl_card::ImplCardView;
 use shadow_canvas::node::FunctionCardView;
 use shadow_canvas::port::{PortKind, PortSide};
@@ -157,6 +162,26 @@ fn verify_layout(mut signal: Signal<Graph>, mut check: Signal<String>) {
     ));
 }
 
+/// Canvas node id string for a graph node (echoed back by `on_node_move`).
+fn canvas_node_id(node: NodeId) -> String {
+    format!("node-{}", node.0)
+}
+
+/// Inverse of [`canvas_node_id`].
+fn parse_canvas_node_id(id: &str) -> Option<NodeId> {
+    id.strip_prefix("node-")
+        .and_then(|n| n.parse().ok())
+        .map(NodeId)
+}
+
+/// Size of the routed-edge overlay svg inside the canvas world layer.
+/// Paths may extend past it; `overflow: visible` keeps them rendered.
+const OVERLAY_W: f64 = 2400.0;
+const OVERLAY_H: f64 = 1600.0;
+
+/// Height of the interactive routed-edge canvas surface in CSS pixels.
+const BRIDGE_CANVAS_H: f64 = 560.0;
+
 /// Stroke color for the polyline overlay, per arc style.
 fn arc_stroke(style: ArcStyle) -> &'static str {
     match style {
@@ -196,7 +221,9 @@ pub fn GraphLayoutPage() -> Element {
         .collect();
 
     // Routed edges plus a precomputed "x,y x,y ..." polyline points string
-    // (built in Rust code, not in the rsx template).
+    // (built in Rust code, not in the rsx template). Recomputed from the
+    // current node positions on every render, so dragging a node re-routes
+    // every touching edge live (issue #239).
     let routed: Vec<(shadow_graph::canvas_bridge::RoutedEdge, String)> = g
         .edges()
         .iter()
@@ -211,18 +238,6 @@ pub fn GraphLayoutPage() -> Element {
             (routed_edge, pts)
         })
         .collect();
-
-    // World bounds for the polyline overlay viewBox.
-    let max_x = g
-        .nodes()
-        .iter()
-        .map(|n| n.position.0 + n.size.0)
-        .fold(0.0f64, f64::max);
-    let max_y = g
-        .nodes()
-        .iter()
-        .map(|n| n.position.1 + n.size.1)
-        .fold(0.0f64, f64::max);
 
     // Pure selection resolution against the graph data, then rendering-data
     // extraction: everything the inspector panel renders comes from here.
@@ -259,22 +274,40 @@ pub fn GraphLayoutPage() -> Element {
         .map(|n| (n.id.0, n.title.clone()))
         .collect();
 
-    // Per-node rects for the clickable svg overlay (owned values so the
-    // click closures capture copies, not borrows of the graph).
-    let node_rows: Vec<(u32, String, f64, f64, f64, f64)> = g
+    // Canvas node descriptors for the interactive routed-edge canvas
+    // (issue #239): the Canvas component renders and drags the node rects;
+    // `on_node_move` writes the new position back into the graph model, and
+    // the routed edges recompute from the updated rects on the next render.
+    let canvas_nodes: Vec<CanvasNode> = g
+        .nodes()
+        .iter()
+        .enumerate()
+        .map(|(i, n)| CanvasNode {
+            id: canvas_node_id(n.id),
+            rect: Rect::new(n.position.0, n.position.1, n.size.0, n.size.1),
+            z: i as i32 + 1,
+        })
+        .collect();
+
+    // Node title labels for the world-layer overlay (owned values, positioned
+    // at the same spot the old static svg used: node top-left + 8/20 px).
+    let node_labels: Vec<(u32, String, f64, f64)> = g
         .nodes()
         .iter()
         .map(|n| {
             (
                 n.id.0,
                 n.title.clone(),
-                n.position.0,
-                n.position.1,
-                n.size.0,
-                n.size.1,
+                n.position.0 + 8.0,
+                n.position.1 + 20.0,
             )
         })
         .collect();
+
+    // Highlight the selected node on the canvas (controlled pattern: the
+    // selection is owned by this page, shared with the table and inspector).
+    let selected_canvas_ids: Vec<String> =
+        selected().map(|id| canvas_node_id(NodeId(id))).into_iter().collect();
 
     // Live adjacency readout for the selected node: connected_nodes() and
     // ports_of() results, precomputed into owned rows.
@@ -411,7 +444,7 @@ pub fn GraphLayoutPage() -> Element {
                 }
             }
 
-            DemoSection { title: "Cascade removal + adjacency queries", subtitle: "Click a node row or rect to select it; connected_nodes() and ports_of() results below update live. Remove cascades: the node, its ports, and every edge touching those ports disappear from the graph and the overlay", 
+            DemoSection { title: "Cascade removal + adjacency queries", subtitle: "Click a node row to select it; connected_nodes() and ports_of() results below update live and the selected node highlights on the routed-edge canvas. Remove cascades: the node, its ports, and every edge touching those ports disappear from the graph and the canvas", 
                 if has_selection {
                     div { class: "space-y-3",
                         div { class: "font-mono text-sm",
@@ -455,7 +488,7 @@ pub fn GraphLayoutPage() -> Element {
                     }
                 } else {
                     div { class: "text-xs text-zinc-500",
-                        "No node selected. Click a row in the table below or a node rect in the routed-edge overlay. Removing \"parse\" is the best cascade witness: 2 ports and 3 outgoing edges vanish with it."
+                        "No node selected. Click a row in the table below or a node button in the inspector section. Removing \"parse\" is the best cascade witness: 2 ports and 3 outgoing edges vanish with it."
                     }
                 }
             }
@@ -547,44 +580,50 @@ pub fn GraphLayoutPage() -> Element {
                 }
             }
 
-            DemoSection { title: "Canvas bridge: routed edges", subtitle: "project_edge routes each edge between its port points with all other nodes as obstacles; paths drawn below from RoutedEdge.points, strings listed under the svg",
-                div { class: "w-full rounded-lg border border-white/[0.08] bg-black/40",
-                    svg {
-                        view_box: "0 0 {max_x + 40.0} {max_y + 40.0}",
-                        class: "w-full",
-                        style: "height: {max_y + 40.0}px",
-                        for (nid, ntitle, nx, ny, nw, nh) in node_rows {
-                            rect {
-                                key: "node-{nid}",
-                                x: "{nx}",
-                                y: "{ny}",
-                                width: "{nw}",
-                                height: "{nh}",
-                                fill: "none",
-                                stroke: "#3f3f46",
-                                "stroke-dasharray": "4 4",
-                                rx: "8",
-                                class: "cursor-pointer",
-                                onclick: move |_| select_node(selected, nid),
+            DemoSection { title: "Canvas bridge: routed edges", subtitle: "project_edge routes each edge between its port points with all other nodes as obstacles. Drag a node to move it: every touching edge re-routes live around the updated rects; paths drawn below from RoutedEdge.points, strings listed under the canvas",
+                div {
+                    class: "w-full overflow-hidden rounded-lg border border-white/[0.08]",
+                    style: "height: {BRIDGE_CANVAS_H}px;",
+                    Canvas {
+                        nodes: canvas_nodes.clone(),
+                        selected: selected_canvas_ids,
+                        on_node_move: move |(id, pos): (String, (f64, f64))| {
+                            let Some(node) = parse_canvas_node_id(&id) else {
+                                return;
+                            };
+                            if let Some(gnode) = graph.write().node_mut(node) {
+                                gnode.position = pos;
                             }
-                            text {
-                                x: "{nx + 8.0}",
-                                y: "{ny + 20.0}",
-                                fill: "#a1a1aa",
-                                "font-size": "12",
-                                "{ntitle}"
+                        },
+                        // Routed-edge overlay inside the transformed world
+                        // layer: world coordinates, pointer-events none so
+                        // drags always hit the canvas node rects below.
+                        svg {
+                            style: "position: absolute; left: 0; top: 0; width: {OVERLAY_W}px; height: {OVERLAY_H}px; overflow: visible; pointer-events: none;",
+                            for (edge, pts) in routed.iter() {
+                                polyline {
+                                    key: "{edge.id}",
+                                    points: "{pts}",
+                                    fill: "none",
+                                    stroke: "{arc_stroke(edge.style)}",
+                                    "stroke-width": "2",
+                                }
                             }
-                        }
-                        for (edge, pts) in routed.iter() {
-                            polyline {
-                                key: "{edge.id}",
-                                points: "{pts}",
-                                fill: "none",
-                                stroke: "{arc_stroke(edge.style)}",
-                                "stroke-width": "2",
+                            for (nid, ntitle, tx, ty) in node_labels {
+                                text {
+                                    key: "label-{nid}",
+                                    x: "{tx}",
+                                    y: "{ty}",
+                                    fill: "#a1a1aa",
+                                    "font-size": "12",
+                                    "{ntitle}"
+                                }
                             }
                         }
                     }
+                }
+                div { class: "mt-3 text-xs text-zinc-500",
+                    "Drag a node to move it: project_edge re-routes every touching edge around the updated node rects on each render. Drag the empty surface to pan, scroll to zoom; the position table above tracks the dragged nodes live. Node selection stays with the table rows and the inspector buttons."
                 }
                 div { class: "mt-4 flex flex-col gap-2",
                     for (edge, _pts) in routed.iter() {
@@ -727,6 +766,47 @@ fn NodeInspectorPanel(
 
             {node_slot}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn canvas_node_ids_round_trip() {
+        let id = NodeId(7);
+        assert_eq!(canvas_node_id(id), "node-7");
+        assert_eq!(parse_canvas_node_id("node-7"), Some(id));
+        assert_eq!(parse_canvas_node_id("node-x"), None);
+        assert_eq!(parse_canvas_node_id("port-7"), None);
+    }
+
+    /// Issue #239 acceptance: moving a node must change the routed edge
+    /// paths, because the overlay recomputes project_edge from the node
+    /// rects on every render (the drag itself only writes the position).
+    #[test]
+    fn moving_a_node_changes_the_routed_edge_paths() {
+        let paths_of = |g: &Graph| -> Vec<String> {
+            g.edges()
+                .iter()
+                .filter_map(|e| project_edge(g, e))
+                .map(|r| r.path)
+                .collect()
+        };
+        let base = build_laid_out_graph();
+        let mut moved = build_laid_out_graph();
+        let node = base.nodes()[0].id;
+        {
+            let gnode = moved.node_mut(node).expect("demo node exists");
+            gnode.position = (gnode.position.0 + 90.0, gnode.position.1 + 70.0);
+        }
+        assert!(!paths_of(&base).is_empty(), "demo graph has routed edges");
+        assert_ne!(
+            paths_of(&base),
+            paths_of(&moved),
+            "dragging a node must re-route its edges"
+        );
     }
 }
 
