@@ -657,7 +657,7 @@ pub fn GraphLayoutPage() -> Element {
                 }
                 div { class: "mt-4 space-y-2 font-mono text-xs",
                     div { class: "text-zinc-300",
-                        span { class: "text-zinc-500", "guard node #{} · expression: ", gd_guard.node.0 }
+                        span { class: "text-zinc-500", "guard node #{gd_guard.node.0} · expression: " }
                         span { class: "sd-text-accent", "{gd_expression}" }
                     }
                     div {
