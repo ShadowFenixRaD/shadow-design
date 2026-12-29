@@ -104,6 +104,33 @@ pub struct Locale {
     pub collapse_path: String,
     // Notifications container landmark (#92)
     pub notifications: String,
+    // Chart tooltip labels (#114)
+    /// Pie/donut percentage row label.
+    pub chart_percentage: String,
+    /// Scatter point title template; supports the `{index}` placeholder
+    /// (1-based).
+    pub chart_point: String,
+    /// Scatter bubble z/weight row label.
+    pub chart_z_weight: String,
+    /// Heatmap cell title template; supports the `{x}` and `{y}` placeholders.
+    pub chart_cell: String,
+    /// Generic value row label (heatmap).
+    pub chart_value: String,
+    // Textarea character counter (#114)
+    /// Character count template; supports the `{count}` placeholder. Only
+    /// used when no `max_length` is set (the bounded form stays numeric).
+    pub char_count: String,
+    // Slider accessibility labels (#114)
+    /// Fallback aria-label for a bare slider without a visible label.
+    pub slider: String,
+    /// Fallback aria-label for the low bound of a range slider.
+    pub minimum: String,
+    /// Fallback aria-label for the high bound of a range slider.
+    pub maximum: String,
+    /// Range-slider low-bound aria-label template; supports `{label}`.
+    pub slider_min_label: String,
+    /// Range-slider high-bound aria-label template; supports `{label}`.
+    pub slider_max_label: String,
 }
 
 impl Default for Locale {
@@ -215,6 +242,17 @@ impl Locale {
             move_all_left: "Move all left".to_string(),
             collapse_path: "Collapse path".to_string(),
             notifications: "Notifications".to_string(),
+            chart_percentage: "Percentage".to_string(),
+            chart_point: "Point #{index}".to_string(),
+            chart_z_weight: "Z / Weight".to_string(),
+            chart_cell: "Cell ({x}, {y})".to_string(),
+            chart_value: "Value".to_string(),
+            char_count: "{count} characters".to_string(),
+            slider: "Slider".to_string(),
+            minimum: "Minimum".to_string(),
+            maximum: "Maximum".to_string(),
+            slider_min_label: "{label} (Min)".to_string(),
+            slider_max_label: "{label} (Max)".to_string(),
         }
     }
 
@@ -320,6 +358,17 @@ impl Locale {
             move_all_left: "Sposta tutto a sinistra".to_string(),
             collapse_path: "Comprimi percorso".to_string(),
             notifications: "Notifiche".to_string(),
+            chart_percentage: "Percentuale".to_string(),
+            chart_point: "Punto #{index}".to_string(),
+            chart_z_weight: "Z / Peso".to_string(),
+            chart_cell: "Cella ({x}, {y})".to_string(),
+            chart_value: "Valore".to_string(),
+            char_count: "{count} caratteri".to_string(),
+            slider: "Cursore".to_string(),
+            minimum: "Minimo".to_string(),
+            maximum: "Massimo".to_string(),
+            slider_min_label: "{label} (min)".to_string(),
+            slider_max_label: "{label} (max)".to_string(),
         }
     }
 
@@ -345,6 +394,46 @@ impl Locale {
     #[must_use]
     pub fn format_go_to_slide(&self, slide: usize) -> String {
         self.go_to_slide.replace("{slide}", &slide.to_string())
+    }
+
+    /// Fills the `{index}` placeholder of [`Locale::chart_point`] (1-based
+    /// point ordinal, as used by scatter tooltips).
+    #[must_use]
+    pub fn format_chart_point(&self, index: usize) -> String {
+        self.chart_point.replace("{index}", &index.to_string())
+    }
+
+    /// Fills the `{x}` and `{y}` placeholders of [`Locale::chart_cell`].
+    #[must_use]
+    pub fn format_chart_cell(&self, x: usize, y: usize) -> String {
+        self.chart_cell
+            .replace("{x}", &x.to_string())
+            .replace("{y}", &y.to_string())
+    }
+
+    /// Fills the `{count}` placeholder of [`Locale::char_count`].
+    #[must_use]
+    pub fn format_char_count(&self, count: usize) -> String {
+        self.char_count.replace("{count}", &count.to_string())
+    }
+
+    /// Builds the aria-label for a range-slider bound (#114).
+    ///
+    /// When the slider has a visible `label`, it is interpolated into the
+    /// [`Locale::slider_min_label`] / [`Locale::slider_max_label`] template;
+    /// otherwise the standalone [`Locale::minimum`] / [`Locale::maximum`]
+    /// fallback is used.
+    #[must_use]
+    pub fn format_slider_bound(&self, label: Option<&str>, is_max: bool) -> String {
+        match label {
+            Some(l) => {
+                let template = if is_max { &self.slider_max_label } else { &self.slider_min_label };
+                template.replace("{label}", l)
+            }
+            None => {
+                if is_max { self.maximum.clone() } else { self.minimum.clone() }
+            }
+        }
     }
 }
 

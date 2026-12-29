@@ -1,5 +1,6 @@
-use dioxus::prelude::*;
+use crate::locale::use_locale;
 use crate::tooltip::{Tooltip, TooltipPosition};
+use dioxus::prelude::*;
 
 /// Graduated tick or reference mark on a `Slider` or `RangeSlider`.
 #[derive(Clone, PartialEq, Debug)]
@@ -129,6 +130,7 @@ pub fn Slider(
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, || min);
+    let locale = use_locale();
     let slider_id = crate::a11y::use_unique_id("sd-slider", id);
     let mut is_hovered = use_signal(|| false);
 
@@ -174,7 +176,8 @@ pub fn Slider(
                     max: "{max}",
                     step: "{step}",
                     value: "{current_val}",
-                    "aria-label": label.as_deref().unwrap_or("Slider"),
+                    // Localized fallback aria-label (#114).
+                    "aria-label": "{locale.slider}",
                     "aria-valuemin": "{min}",
                     "aria-valuemax": "{max}",
                     "aria-valuenow": "{current_val}",
@@ -250,6 +253,7 @@ pub fn RangeSlider(
     #[props(default)] on_change: Option<EventHandler<(f64, f64)>>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, || (min, max));
+    let locale = use_locale();
     let slider_id = crate::a11y::use_unique_id("sd-range-slider", id);
     let mut is_hovered = use_signal(|| false);
 
@@ -308,7 +312,8 @@ pub fn RangeSlider(
                     max: "{max}",
                     step: "{step}",
                     value: "{val_min}",
-                    "aria-label": label.as_deref().map(|l| format!("{l} (Min)")).unwrap_or_else(|| "Minimum".to_string()),
+                    // Localized bound aria-labels (#114).
+                    "aria-label": "{locale.format_slider_bound(label.as_deref(), false)}",
                     "aria-valuemin": "{min}",
                     "aria-valuemax": "{max}",
                     "aria-valuenow": "{val_min}",
@@ -327,7 +332,7 @@ pub fn RangeSlider(
                     max: "{max}",
                     step: "{step}",
                     value: "{val_max}",
-                    "aria-label": label.as_deref().map(|l| format!("{l} (Max)")).unwrap_or_else(|| "Maximum".to_string()),
+                    "aria-label": "{locale.format_slider_bound(label.as_deref(), true)}",
                     "aria-valuemin": "{min}",
                     "aria-valuemax": "{max}",
                     "aria-valuenow": "{val_max}",

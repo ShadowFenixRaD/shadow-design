@@ -1,3 +1,4 @@
+use crate::locale::use_locale;
 use dioxus::prelude::*;
 use std::f64::consts::PI;
 
@@ -44,6 +45,7 @@ pub fn PieChart(
     #[props(default)] class: String,
 ) -> Element {
     let mut hover_index = use_signal(|| None::<usize>);
+    let locale = use_locale();
 
     let svg_w = 400.0;
     let svg_h = 300.0;
@@ -82,7 +84,11 @@ pub fn PieChart(
             let (_, ref name, val, frac, ref col, start_a, end_a) = *item;
             let entries = vec![
                 (name.clone(), format!("{val:.1}"), col.clone()),
-                ("Percentuale".to_string(), format!("{:.1}%", frac * 100.0), col.clone()),
+                (
+                    locale.chart_percentage.clone(),
+                    format!("{:.1}%", frac * 100.0),
+                    col.clone(),
+                ),
             ];
             let mid_a = (start_a + end_a) / 2.0;
             let r_mid = (inner_r + outer_radius) / 2.0;
