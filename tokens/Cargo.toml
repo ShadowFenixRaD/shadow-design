@@ -17,3 +17,6 @@ serde = { workspace = true, optional = true }
 # Forwarded from the `shadow-design` facade's `serde` feature so moved
 # `#[cfg_attr(feature = "serde", derive(...))]` items keep serializing.
 serde = ["dep:serde"]
+
+[dev-dependencies]
+serde_json = { workspace = true }
