@@ -198,7 +198,7 @@ const USAGE_SNIPPET: &str = "let mut graph = Graph::new();\nlet f = graph.add_no
 
 #[component]
 pub fn GraphLayoutPage() -> Element {
-    let graph = use_signal(build_laid_out_graph);
+    let mut graph = use_signal(build_laid_out_graph);
     let check = use_signal(String::new);
     // Consumer-owned selection: the inspector only ever reads it, it never
     // keeps its own copy of the graph state (issue #203).
@@ -306,8 +306,10 @@ pub fn GraphLayoutPage() -> Element {
 
     // Highlight the selected node on the canvas (controlled pattern: the
     // selection is owned by this page, shared with the table and inspector).
-    let selected_canvas_ids: Vec<String> =
-        selected().map(|id| canvas_node_id(NodeId(id))).into_iter().collect();
+    let selected_canvas_ids: Vec<String> = selected()
+        .map(|id| canvas_node_id(NodeId(id)))
+        .into_iter()
+        .collect();
 
     // Live adjacency readout for the selected node: connected_nodes() and
     // ports_of() results, precomputed into owned rows.
