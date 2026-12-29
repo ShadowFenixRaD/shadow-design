@@ -8,8 +8,9 @@ pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        let key_js = crate::a11y::js_string(&key_for_effect);
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\",ev=[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"];window._sd_idle=window._sd_idle||{{}};let id=false;if(window._sd_idle[k]){{if(window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k].handler)ev.forEach(e=>window.removeEventListener(e,window._sd_idle[k].handler));}}function rst(){{if(id){{id=false;dioxus.send(false);}}if(window._sd_idle[k]&&window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k])window._sd_idle[k].timer=setTimeout(()=>{{id=true;dioxus.send(true);}},{timeout_ms});}}window._sd_idle[k]={{handler:rst,timer:null}};ev.forEach(e=>window.addEventListener(e,rst,{{passive:true}}));rst();}})();"
+            "(function(){{const k={key_js},ev=[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"];window._sd_idle=window._sd_idle||{{}};let id=false;if(window._sd_idle[k]){{if(window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k].handler)ev.forEach(e=>window.removeEventListener(e,window._sd_idle[k].handler));}}function rst(){{if(id){{id=false;dioxus.send(false);}}if(window._sd_idle[k]&&window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k])window._sd_idle[k].timer=setTimeout(()=>{{id=true;dioxus.send(true);}},{timeout_ms});}}window._sd_idle[k]={{handler:rst,timer:null}};ev.forEach(e=>window.addEventListener(e,rst,{{passive:true}}));rst();}})();"
         );
 
         spawn(async move {
@@ -24,8 +25,9 @@ pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
 
     let key_for_drop = listener_key;
     use_drop(move || {
+        let key_js = crate::a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
-            "if(window._sd_idle&&window._sd_idle[\"{key_for_drop}\"]){{if(window._sd_idle[\"{key_for_drop}\"].timer)clearTimeout(window._sd_idle[\"{key_for_drop}\"].timer);[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"].forEach(e=>window.removeEventListener(e,window._sd_idle[\"{key_for_drop}\"].handler));delete window._sd_idle[\"{key_for_drop}\"];}}"
+            "if(window._sd_idle&&window._sd_idle[{key_js}]){{if(window._sd_idle[{key_js}].timer)clearTimeout(window._sd_idle[{key_js}].timer);[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"].forEach(e=>window.removeEventListener(e,window._sd_idle[{key_js}].handler));delete window._sd_idle[{key_js}];}}"
         ));
     });
 

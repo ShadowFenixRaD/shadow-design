@@ -33,8 +33,9 @@ pub fn use_window_scroll() -> UseWindowScroll {
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        let key_js = crate::a11y::js_string(&key_for_effect);
         let js = format!(
-            "(function(){{const k=\"{key_for_effect}\";window._sd_scroll=window._sd_scroll||{{}};if(window._sd_scroll[k])window.removeEventListener(\"scroll\",window._sd_scroll[k]);let tk=false,ly=-1,lx=-1;function up(){{const y=Math.round(window.scrollY||window.pageYOffset||0),x=Math.round(window.scrollX||window.pageXOffset||0);if(Math.abs(y-ly)>=2||Math.abs(x-lx)>=2){{ly=y;lx=x;dioxus.send([x,y]);}}}}function os(){{if(!tk){{window.requestAnimationFrame(()=>{{up();tk=false;}});tk=true;}}}}window._sd_scroll[k]=os;window.addEventListener(\"scroll\",os,{{passive:true}});up();}})();"
+            "(function(){{const k={key_js};window._sd_scroll=window._sd_scroll||{{}};if(window._sd_scroll[k])window.removeEventListener(\"scroll\",window._sd_scroll[k]);let tk=false,ly=-1,lx=-1;function up(){{const y=Math.round(window.scrollY||window.pageYOffset||0),x=Math.round(window.scrollX||window.pageXOffset||0);if(Math.abs(y-ly)>=2||Math.abs(x-lx)>=2){{ly=y;lx=x;dioxus.send([x,y]);}}}}function os(){{if(!tk){{window.requestAnimationFrame(()=>{{up();tk=false;}});tk=true;}}}}window._sd_scroll[k]=os;window.addEventListener(\"scroll\",os,{{passive:true}});up();}})();"
         );
 
         spawn(async move {
@@ -51,8 +52,9 @@ pub fn use_window_scroll() -> UseWindowScroll {
 
     let key_for_drop = listener_key;
     use_drop(move || {
+        let key_js = crate::a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
-            "if(window._sd_scroll&&window._sd_scroll[\"{key_for_drop}\"]){{window.removeEventListener(\"scroll\",window._sd_scroll[\"{key_for_drop}\"]);delete window._sd_scroll[\"{key_for_drop}\"];}}"
+            "if(window._sd_scroll&&window._sd_scroll[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_scroll[{key_js}]);delete window._sd_scroll[{key_js}];}}"
         ));
     });
 
