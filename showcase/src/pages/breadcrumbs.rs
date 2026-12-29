@@ -14,7 +14,7 @@ pub fn BreadcrumbsPage() -> Element {
     let items_data = vec![
         BreadcrumbData::new("Root")
             .with_href("#/dashboard")
-            .with_icon(SvgIcon::from(IconKind::Box)),
+            .with_icon(SvgIcon::from(IconKind::Home)),
         BreadcrumbData::new("Infrastructure")
             .with_href("#/infrastructure")
             .with_icon(SvgIcon::from(IconKind::Server)),

@@ -60,8 +60,8 @@ pub fn TabsPage() -> Element {
     let active_tab = use_signal(|| "account".to_string());
 
     let tabs = [
-        ("account", IconKind::Terminal, None, "Account", "User Profile Configuration", "Manage your credentials and interface preferences."),
-        ("security", IconKind::Eye, Some("2FA"), "Security", "Security & Access Parameters", "Two-factor authentication with a hardware security key is recommended."),
+        ("account", IconKind::User, None, "Account", "User Profile Configuration", "Manage your credentials and interface preferences."),
+        ("security", IconKind::ShieldCheck, Some("2FA"), "Security", "Security & Access Parameters", "Two-factor authentication with a hardware security key is recommended."),
         ("api", IconKind::Code, None, "API Keys", "Cluster Access Token", "Use this token in your CI/CD pipelines or from the command line."),
     ];
 

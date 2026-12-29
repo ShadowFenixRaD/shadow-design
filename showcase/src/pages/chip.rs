@@ -219,7 +219,7 @@ pub fn ChipPage() -> Element {
                                 title: "Size Scale & Standalone",
                                 div { class: "flex flex-wrap items-center gap-3 pt-2",
                                     for (checked, size, icon, label) in [
-                                        (Some(notify_chip), ControlSize::Sm, IconKind::Flame, "Notifications (Sm)"),
+                                        (Some(notify_chip), ControlSize::Sm, IconKind::Bell, "Notifications (Sm)"),
                                         (Some(dark_mode_chip), ControlSize::Md, IconKind::Moon, "Dark Mode (Md)"),
                                         (None, ControlSize::Lg, IconKind::Shield, "Protected (Lg)"),
                                     ] {

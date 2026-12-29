@@ -104,7 +104,7 @@ rsx! {
                                 label: "Username".to_string(),
                                 placeholder: "Enter username...".to_string(),
                                 clearable: true,
-                                left_icon: Some(IconKind::Terminal.into()),
+                                left_icon: Some(IconKind::User.into()),
                                 description: "Unique identifier for the account".to_string(),
                                 on_left_icon_click: move |_| email_touched.set(true),
                             }
