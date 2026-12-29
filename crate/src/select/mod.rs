@@ -109,7 +109,9 @@ mod tests {
         assert_eq!(next_active_index(&enabled, Some(0), 4, false), Some(2));
         assert_eq!(next_active_index(&enabled, Some(3), 4, true), Some(4));
         assert_eq!(prev_active_index(&enabled, None, 4, false), Some(3));
-        assert_eq!(prev_active_index(&enabled, Some(0), 4, true), Some(4));
+        // ArrowUp from the first enabled option wraps to the last one
+        // (symmetric wrap per issue #116) — no "create row" fallback.
+        assert_eq!(prev_active_index(&enabled, Some(0), 4, true), Some(3));
         assert_eq!(
             toggle_multi_value(&["a".to_string(), "b".to_string()], "a"),
             vec!["b".to_string()]

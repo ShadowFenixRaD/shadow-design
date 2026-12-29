@@ -139,6 +139,44 @@ pub fn ImageList(
 ) -> Element {
     let mut selected_index = use_signal(|| None::<usize>);
 
+    // Focus management for the lightbox (issue #116): when it opens, DOM focus
+    // moves onto the dialog container via `onmounted` below (modal.rs pattern),
+    // so Escape/arrows work immediately. The triggering element is remembered
+    // in the same `window.__sdFocusRestore` slot used by a11y::use_focus_restore
+    // and refocused when the lightbox closes. A single transition-keyed effect
+    // replaces the helper's open/close effect pair here: the helper re-snapshots
+    // activeElement on the close pass before restoring, which would clobber the
+    // opener whenever focus was inside the dialog; and arrow navigation between
+    // items must not overwrite the remembered opener either.
+    let lightbox_id = crate::a11y::use_unique_id("sd-masonry-lightbox", None);
+    let opener_slot = format!("masonry-lightbox-{lightbox_id}");
+    use_effect(move || {
+        let key_js = crate::a11y::js_string(&opener_slot);
+        if selected_index().is_some() {
+            // Remember the triggering element once per open session.
+            let _ = document::eval(&format!(
+                r#"
+                window.__sdFocusRestore = window.__sdFocusRestore || {{}};
+                if (!window.__sdFocusRestore[{key_js}]) {{
+                    window.__sdFocusRestore[{key_js}] = document.activeElement || null;
+                }}
+                "#
+            ));
+        } else {
+            // Return focus to the triggering element when the lightbox closes.
+            let _ = document::eval(&format!(
+                r#"
+                const map = window.__sdFocusRestore;
+                if (map) {{
+                    const el = map[{key_js}];
+                    if (el && el.focus) el.focus();
+                    delete map[{key_js}];
+                }}
+                "#
+            ));
+        }
+    });
+
     let total = items.len();
     let gap_px = gap.to_px();
 
@@ -215,10 +253,17 @@ pub fn ImageList(
 
                         rsx! {
                             div {
+                                id: "{lightbox_id}",
                                 class: "fixed inset-0 z-layer-modal bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 select-none",
                                 role: "dialog",
                                 aria_modal: "true",
                                 tabindex: -1,
+                                onmounted: move |m| {
+                                    let data = m.data();
+                                    spawn(async move {
+                                        let _ = data.set_focus(true).await;
+                                    });
+                                },
                                 onclick: move |_| selected_index.set(None),
                                 onkeydown: move |e| match e.key() {
                                     Key::Escape => {
