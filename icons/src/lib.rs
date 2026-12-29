@@ -649,7 +649,7 @@ mod tests {
         for (kind, name) in IconKind::ALL.iter().zip(documented) {
             assert_eq!(
                 kind.name(),
-                *name,
+                name,
                 "PHOSPHOR_SVG_BODY entry out of alignment with IconKind order at {}",
                 kind.name()
             );
