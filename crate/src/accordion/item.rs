@@ -1,11 +1,14 @@
 use dioxus::prelude::*;
 
-use super::{AccordionContext, AccordionItemContext};
+use super::{AccordionContext, AccordionItemContext, AccordionVariant};
 
 /// Individual collapsible item container within an [`super::Accordion`].
 ///
 /// Wraps an [`super::AccordionControl`] trigger and an [`super::AccordionPanel`] content region,
 /// exposing contextual state to both subcomponents.
+///
+/// Outside a parent [`super::Accordion`], the item renders in a degraded
+/// standalone state (collapsed, non-toggling) instead of panicking.
 #[component]
 pub fn AccordionItem(
     /// Unique identifier for this item within the parent [`super::Accordion`].
@@ -19,7 +22,16 @@ pub fn AccordionItem(
     /// Must contain [`super::AccordionControl`] and [`super::AccordionPanel`].
     children: Element,
 ) -> Element {
-    let acc_ctx = use_context::<AccordionContext>();
+    let fallback_multiple = use_signal(|| false);
+    let fallback_value = use_signal(Vec::<String>::new);
+    let fallback_base_id = crate::a11y::use_unique_id("accordion-item", None);
+    let owned_ctx = AccordionContext {
+        multiple: fallback_multiple,
+        value: fallback_value,
+        variant: AccordionVariant::Default,
+        base_id: fallback_base_id,
+    };
+    let acc_ctx = try_use_context::<AccordionContext>().unwrap_or(owned_ctx);
     let is_expanded = acc_ctx.is_expanded(&value);
 
     let val_slug = value.replace(' ', "-").to_lowercase();

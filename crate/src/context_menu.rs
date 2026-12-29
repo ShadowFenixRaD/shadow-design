@@ -54,11 +54,21 @@ impl From<ContextMenuContext> for ContextMenuHandle {
 
 /// Handle to the enclosing [`ContextMenu`].
 ///
-/// Must be called inside a [`ContextMenu`] subtree; panics like
-/// [`use_context`] when no context is provided.
+/// Inside a [`ContextMenu`] subtree, drives that menu. Outside any subtree,
+/// returns a detached handle backed by local state instead of panicking
+/// (driving it has no visible effect).
 #[must_use]
 pub fn use_context_menu() -> ContextMenuHandle {
-    use_context::<ContextMenuContext>().into()
+    let owned_ctx = ContextMenuContext {
+        is_open: use_signal(|| false),
+        coords: use_signal(|| (0.0f64, 0.0f64)),
+        // Mainline added menu_id to the context (issue #107); the detached
+        // handle never reads it, so an empty id is fine here.
+        menu_id: use_signal(String::new),
+    };
+    try_use_context::<ContextMenuContext>()
+        .unwrap_or(owned_ctx)
+        .into()
 }
 
 /// JS script run when the menu panel mounts: clamps the panel inside the
@@ -213,7 +223,14 @@ pub fn ContextMenuTrigger(
     /// Trigger content or interactive surface.
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<ContextMenuContext>();
+    let owned_ctx = ContextMenuContext {
+        is_open: use_signal(|| false),
+        coords: use_signal(|| (0.0f64, 0.0f64)),
+        // Mainline added menu_id to the context (issue #107); standalone has
+        // no parent content panel to point at, so an empty id is used.
+        menu_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<ContextMenuContext>().unwrap_or(owned_ctx);
     // Stable id so the keyboard shortcut can look the trigger up for its
     // bounding rect (keyboard events carry no coordinates).
     let trigger_id = crate::a11y::use_unique_id("sd-context-menu-trigger", None);
@@ -281,7 +298,14 @@ pub fn ContextMenuContent(
     /// Menu items, separators, and actions.
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<ContextMenuContext>();
+    let owned_ctx = ContextMenuContext {
+        is_open: use_signal(|| false),
+        coords: use_signal(|| (0.0f64, 0.0f64)),
+        // Mainline added menu_id to the context (issue #107); standalone has
+        // no parent panel id to reuse.
+        menu_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<ContextMenuContext>().unwrap_or(owned_ctx);
     let menu_id = (ctx.menu_id)();
     // Teardown for the scroll/resize listeners registered by the open panel
     // (issue #91). dioxus-html 0.7 has no `onunmounted` event, so cleanup
@@ -404,7 +428,14 @@ pub fn ContextMenuItem(
     #[props(default)]
     class: String,
 ) -> Element {
-    let mut ctx = use_context::<ContextMenuContext>();
+    let owned_ctx = ContextMenuContext {
+        is_open: use_signal(|| false),
+        coords: use_signal(|| (0.0f64, 0.0f64)),
+        // Mainline added menu_id to the context (issue #107); standalone has
+        // no parent panel id to reuse.
+        menu_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<ContextMenuContext>().unwrap_or(owned_ctx);
 
     let disabled_class = if disabled {
         "sd-context-menu-item--disabled"
@@ -469,7 +500,14 @@ pub fn ContextMenuCheckboxItem(
     #[props(default)]
     class: String,
 ) -> Element {
-    let mut ctx = use_context::<ContextMenuContext>();
+    let owned_ctx = ContextMenuContext {
+        is_open: use_signal(|| false),
+        coords: use_signal(|| (0.0f64, 0.0f64)),
+        // Mainline added menu_id to the context (issue #107); standalone has
+        // no parent panel id to reuse.
+        menu_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<ContextMenuContext>().unwrap_or(owned_ctx);
 
     rsx! {
         button {
