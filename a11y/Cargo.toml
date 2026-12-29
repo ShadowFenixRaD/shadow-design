@@ -1,0 +1,25 @@
+[package]
+name = "shadow-a11y"
+version = "0.1.0"
+edition = "2021"
+authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
+description = "Accessibility primitives for Shadow Design: unique IDs, focus ring helpers, control sizes and locale keys"
+license = "MIT OR Apache-2.0"
+repository = "https://source.shadowfenix.net/development/shadow-design"
+keywords = ["dioxus", "ui", "a11y"]
+categories = ["gui", "wasm", "web-programming"]
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib"] }
+serde = { workspace = true, optional = true }
+# Optional: the LocaleProvider rich-text bridge (issue #163) moved with this
+# crate and is forwarded from the facade's `rich_text` feature.
+shadow-editor = { path = "../editor", version = "0.1.0", optional = true }
+
+[features]
+# Forwarded from the `shadow-design` facade's `rich_text` feature so the
+# `Locale -> shadow_editor::RteLocale` context bridge keeps working.
+rich_text = ["dep:shadow-editor"]
+# Forwarded from the `shadow-design` facade's `serde` feature so moved
+# `#[cfg_attr(feature = "serde", derive(...))]` items keep serializing.
+serde = ["dep:serde"]

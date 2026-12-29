@@ -236,8 +236,22 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// the SCSS stylesheet automatically.
 pub const STYLES: Asset = asset!("/scss/main.scss");
 
-pub mod a11y;
-pub mod locale;
+/// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
+///
+/// The module contents moved to the `shadow-a11y` workspace crate; this shim
+/// keeps `shadow_design::a11y::*` (and internal `crate::a11y::*`) source-
+/// compatible. Public API is unchanged.
+pub mod a11y {
+    pub use shadow_a11y::a11y::*;
+}
+
+/// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
+///
+/// Keeps `shadow_design::locale::*` source-compatible.
+pub mod locale {
+    pub use shadow_a11y::locale::*;
+}
+
 pub(crate) mod roving;
 pub(crate) mod util;
 
