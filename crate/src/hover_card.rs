@@ -107,6 +107,9 @@ pub fn HoverCard(
 }
 
 /// Trigger element inside [`HoverCard`] activating the preview when hovered.
+///
+/// Outside a [`HoverCard`] subtree, renders standalone with local state
+/// instead of panicking.
 #[component]
 pub fn HoverCardTrigger(
     /// Class name for the trigger wrapper.
@@ -115,7 +118,19 @@ pub fn HoverCardTrigger(
     /// Trigger content.
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<HoverCardContext>();
+    let owned_ctx = HoverCardContext {
+        is_open: use_signal(|| false),
+        position: use_signal(HoverCardPosition::default),
+        width: use_signal(|| None),
+        is_over_trigger: use_signal(|| false),
+        is_over_dropdown: use_signal(|| false),
+        open_delay: 150,
+        close_delay: 200,
+        // Mainline added card_id to the context (issue #107); standalone has
+        // no parent panel id to reuse.
+        card_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<HoverCardContext>().unwrap_or(owned_ctx);
 
     rsx! {
         div {
@@ -192,6 +207,9 @@ pub fn HoverCardTrigger(
 }
 
 /// Dropdown panel rendered when [`HoverCard`] is hovered.
+///
+/// Outside a [`HoverCard`] subtree, renders nothing (always closed) instead
+/// of panicking.
 #[component]
 pub fn HoverCardDropdown(
     /// Additional CSS classes.
@@ -203,7 +221,19 @@ pub fn HoverCardDropdown(
     /// Dropdown contents.
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<HoverCardContext>();
+    let owned_ctx = HoverCardContext {
+        is_open: use_signal(|| false),
+        position: use_signal(HoverCardPosition::default),
+        width: use_signal(|| None),
+        is_over_trigger: use_signal(|| false),
+        is_over_dropdown: use_signal(|| false),
+        open_delay: 150,
+        close_delay: 200,
+        // Mainline added card_id to the context (issue #107); standalone has
+        // no parent panel id to reuse.
+        card_id: use_signal(String::new),
+    };
+    let mut ctx = try_use_context::<HoverCardContext>().unwrap_or(owned_ctx);
     let is_open = *ctx.is_open.read();
 
     if !is_open {

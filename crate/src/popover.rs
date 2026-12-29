@@ -164,6 +164,9 @@ pub fn Popover(
 }
 
 /// Trigger element inside [`Popover`] that toggles the popover visibility when clicked.
+///
+/// Outside a [`Popover`] subtree, renders standalone with local state
+/// instead of panicking.
 #[component]
 pub fn PopoverTrigger(
     /// Class name for the trigger wrapper.
@@ -172,8 +175,24 @@ pub fn PopoverTrigger(
     /// Trigger content (button, avatar, icon, etc.).
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<PopoverContext>();
-    let ids = use_context::<PopoverIds>();
+    let owned_ctx = PopoverContext {
+        opened: use_signal(|| false),
+        position: use_signal(PopoverPosition::default),
+        with_arrow: use_signal(|| false),
+        close_on_click_outside: true,
+        glow: None,
+    };
+    let mut ctx = try_use_context::<PopoverContext>().unwrap_or(owned_ctx);
+    // PopoverIds context was introduced on main (issue #107); outside a
+    // Popover subtree, fall back to locally generated ids instead of panicking.
+    let owned_ids = {
+        let uid = crate::a11y::use_unique_id("sd-popover", None);
+        PopoverIds {
+            trigger_id: format!("{uid}-trigger"),
+            dropdown_id: format!("{uid}-dropdown"),
+        }
+    };
+    let ids = try_use_context::<PopoverIds>().unwrap_or(owned_ids);
     let trigger_class = popover_trigger_class(&class);
 
     rsx! {
@@ -204,6 +223,9 @@ pub fn PopoverTrigger(
 }
 
 /// Floating content panel rendered when [`Popover`] is open.
+///
+/// Outside a [`Popover`] subtree, renders nothing (always closed) instead of
+/// panicking.
 #[component]
 pub fn PopoverDropdown(
     /// Additional CSS or SCSS classes for the dropdown panel.
@@ -215,8 +237,24 @@ pub fn PopoverDropdown(
     /// Contents of the popover dropdown.
     children: Element,
 ) -> Element {
-    let mut ctx = use_context::<PopoverContext>();
-    let ids = use_context::<PopoverIds>();
+    let owned_ctx = PopoverContext {
+        opened: use_signal(|| false),
+        position: use_signal(PopoverPosition::default),
+        with_arrow: use_signal(|| false),
+        close_on_click_outside: true,
+        glow: None,
+    };
+    let mut ctx = try_use_context::<PopoverContext>().unwrap_or(owned_ctx);
+    // PopoverIds context was introduced on main (issue #107); outside a
+    // Popover subtree, fall back to locally generated ids instead of panicking.
+    let owned_ids = {
+        let uid = crate::a11y::use_unique_id("sd-popover", None);
+        PopoverIds {
+            trigger_id: format!("{uid}-trigger"),
+            dropdown_id: format!("{uid}-dropdown"),
+        }
+    };
+    let ids = try_use_context::<PopoverIds>().unwrap_or(owned_ids);
     if !*ctx.opened.read() {
         return rsx! {};
     }

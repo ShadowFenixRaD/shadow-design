@@ -25,6 +25,20 @@
     &--glow {
       box-shadow: var(--sd-shadow-xl), 0 0 24px var(--sd-accent-glow);
     }
+
+    // Placement modifiers emitted from CoachmarkPosition::class_name().
+    // Bottom (default) emits no class, preserving the previous markup.
+    &--top {
+      margin-block-end: var(--sd-space-3);
+    }
+
+    &--left {
+      margin-inline-end: var(--sd-space-3);
+    }
+
+    &--right {
+      margin-inline-start: var(--sd-space-3);
+    }
   }
 
   .sd-coachmark-header {

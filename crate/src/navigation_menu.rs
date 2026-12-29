@@ -92,9 +92,15 @@ impl NavigationMenuItem {
 }
 
 /// Advanced mega-menu navigation bar for complex applications in the style of shadcn/ui.
+///
+/// Link items with `href: Some(..)` render as real `<a href>` anchors that
+/// navigate natively (closing the menu first); `on_select` is only invoked
+/// for items without `href`.
 #[component]
 pub fn NavigationMenu(
     #[props(default)] items: Vec<NavigationMenuItem>,
+    /// Invoked when a link item *without* `href` is activated. Items with an
+    /// `href` navigate natively and do not trigger this handler.
     #[props(default)] on_select: Option<EventHandler<NavigationLinkItem>>,
     #[props(default)] class: String,
 ) -> Element {
@@ -220,43 +226,66 @@ pub fn NavigationMenu(
                                                     let desc_opt = link.description.clone();
                                                     let badge_opt = link.badge.clone();
 
-                                                    rsx! {
-                                                        button {
-                                                            key: "{title}",
-                                                            r#type: "button",
-                                                            class: "flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.05] transition-colors text-left group cursor-pointer border border-transparent hover:border-white/[0.08]",
-                                                            onclick: {
-                                                                let item_clone = l_item.clone();
-                                                                move |_| {
-                                                                    if let Some(handler) = &on_select {
-                                                                        handler.call(item_clone.clone());
-                                                                    }
-                                                                    active_index.set(None);
-                                                                }
-                                                            },
+                                                    let link_class = "flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.05] transition-colors text-left group cursor-pointer border border-transparent hover:border-white/[0.08]";
 
-                                                            if let Some(ik) = icon_opt {
-                                                                span { class: "p-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-zinc-400 group-hover:text-purple-300 group-hover:bg-purple-950/40 transition-colors shrink-0",
-                                                                    Icon { kind: ik, size: 16 }
+                                                    let link_content = rsx! {
+                                                        if let Some(ik) = icon_opt {
+                                                            span { class: "p-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-zinc-400 group-hover:text-purple-300 group-hover:bg-purple-950/40 transition-colors shrink-0",
+                                                                Icon { kind: ik, size: 16 }
+                                                            }
+                                                        }
+
+                                                        div { class: "flex flex-col min-w-0 flex-1",
+                                                            div { class: "flex items-center gap-2",
+                                                                span { class: "text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors truncate",
+                                                                    "{title}"
+                                                                }
+                                                                if let Some(b) = &badge_opt {
+                                                                    span { class: "px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30",
+                                                                        "{b}"
+                                                                    }
                                                                 }
                                                             }
+                                                            if let Some(d) = &desc_opt {
+                                                                span { class: "text-xs text-zinc-400 line-clamp-1",
+                                                                    "{d}"
+                                                                }
+                                                            }
+                                                        }
+                                                    };
 
-                                                            div { class: "flex flex-col min-w-0 flex-1",
-                                                                div { class: "flex items-center gap-2",
-                                                                    span { class: "text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors truncate",
-                                                                        "{title}"
+                                                    if let Some(href) = l_item.href.clone() {
+                                                        // Real navigable anchor: href links leave the page,
+                                                        // so on_select is intentionally not invoked here.
+                                                        rsx! {
+                                                            a {
+                                                                key: "{title}",
+                                                                href: "{href}",
+                                                                class: "{link_class}",
+                                                                onclick: {
+                                                                    move |_| {
+                                                                        active_index.set(None);
                                                                     }
-                                                                    if let Some(b) = &badge_opt {
-                                                                        span { class: "px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30",
-                                                                            "{b}"
+                                                                },
+                                                                {link_content}
+                                                            }
+                                                        }
+                                                    } else {
+                                                        rsx! {
+                                                            button {
+                                                                key: "{title}",
+                                                                r#type: "button",
+                                                                class: "{link_class}",
+                                                                onclick: {
+                                                                    let item_clone = l_item.clone();
+                                                                    move |_| {
+                                                                        if let Some(handler) = &on_select {
+                                                                            handler.call(item_clone.clone());
                                                                         }
+                                                                        active_index.set(None);
                                                                     }
-                                                                }
-                                                                if let Some(d) = &desc_opt {
-                                                                    span { class: "text-xs text-zinc-400 line-clamp-1",
-                                                                        "{d}"
-                                                                    }
-                                                                }
+                                                                },
+                                                                {link_content}
                                                             }
                                                         }
                                                     }

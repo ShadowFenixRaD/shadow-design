@@ -6,6 +6,9 @@ use super::{AccordionContext, AccordionItemContext};
 ///
 /// Automatically connected via `id` and `aria-labelledby` with its companion [`super::AccordionControl`].
 /// Rendered when expanded with smooth optical height animation and internal padding.
+///
+/// Outside an [`super::AccordionItem`] subtree, the panel renders in a degraded
+/// collapsed standalone state instead of panicking.
 #[component]
 pub fn AccordionPanel(
     /// Additional CSS or SCSS classes.
@@ -15,7 +18,15 @@ pub fn AccordionPanel(
     children: Element,
 ) -> Element {
     let acc_ctx = try_use_context::<AccordionContext>();
-    let item_ctx = use_context::<AccordionItemContext>();
+    let fallback_base_id = crate::a11y::use_unique_id("accordion-panel", None);
+    let owned_item_ctx = AccordionItemContext {
+        value: String::new(),
+        disabled: false,
+        is_expanded: false,
+        control_id: format!("{fallback_base_id}-control"),
+        panel_id: format!("{fallback_base_id}-panel"),
+    };
+    let item_ctx = try_use_context::<AccordionItemContext>().unwrap_or(owned_item_ctx);
     let is_expanded = acc_ctx
         .as_ref()
         .map(|ctx| ctx.is_expanded(&item_ctx.value))

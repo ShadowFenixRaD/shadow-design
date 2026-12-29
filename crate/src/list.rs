@@ -209,6 +209,9 @@ pub fn List(
 }
 
 /// Single list item (`<li>`), supporting an individual custom icon or one inherited from the parent list.
+///
+/// Outside a parent [`List`], renders with default context values instead of
+/// panicking (no inherited icon/centering).
 #[component]
 pub fn ListItem(
     #[props(default)] icon: Option<Element>,

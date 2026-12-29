@@ -1,13 +1,16 @@
 use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
 
-use super::{AccordionContext, AccordionItemContext};
+use super::{AccordionContext, AccordionItemContext, AccordionVariant};
 
 /// Interactive header / toggle control for an [`super::AccordionItem`].
 ///
 /// Clicking this button expands or collapses the associated [`super::AccordionPanel`].
 /// Supports an optional leading icon, custom or default rotating chevron indicator,
 /// and complete WAI-ARIA accordion header keyboard accessibility.
+///
+/// Outside an [`super::AccordionItem`]/[`super::Accordion`] subtree, the control
+/// renders in a degraded standalone state instead of panicking.
 #[component]
 pub fn AccordionControl(
     /// Optional leading icon displayed before the header label.
@@ -25,8 +28,25 @@ pub fn AccordionControl(
     /// Content of the control header label.
     children: Element,
 ) -> Element {
-    let acc_ctx = use_context::<AccordionContext>();
-    let item_ctx = use_context::<AccordionItemContext>();
+    let fallback_multiple = use_signal(|| false);
+    let fallback_value = use_signal(Vec::<String>::new);
+    let fallback_base_id = crate::a11y::use_unique_id("accordion-control", None);
+    let owned_acc_ctx = AccordionContext {
+        multiple: fallback_multiple,
+        value: fallback_value,
+        variant: AccordionVariant::Default,
+        base_id: fallback_base_id.clone(),
+    };
+    let acc_ctx = try_use_context::<AccordionContext>().unwrap_or(owned_acc_ctx);
+
+    let owned_item_ctx = AccordionItemContext {
+        value: String::new(),
+        disabled: false,
+        is_expanded: false,
+        control_id: format!("{fallback_base_id}-control"),
+        panel_id: format!("{fallback_base_id}-panel"),
+    };
+    let item_ctx = try_use_context::<AccordionItemContext>().unwrap_or(owned_item_ctx);
 
     let is_disabled = disabled || item_ctx.disabled;
     let is_expanded = acc_ctx.is_expanded(&item_ctx.value);
