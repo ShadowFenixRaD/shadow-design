@@ -344,11 +344,12 @@ chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards
 # `rich_text` is a pass-through to the extracted `shadow-editor` crate (#163).
-# The Locale -> RteLocale context bridge lives in this facade's `locale`
-# module (issue #318): the facade sees both crates, so `shadow-a11y` keeps
-# zero upward dependencies. It also implies the `a11y` foundation feature so
-# the optional shadow-a11y dep is present whenever the bridge compiles
-# (issue #313).
+# The Locale -> RteLocale context bridge lives in shadow-editor itself
+# (`locale_bridge` module, issue #318) — the only crate where the From impl
+# is orphan-rule legal — so `shadow-a11y` keeps zero upward dependencies and
+# no feature forwarding is needed here. It still implies the `a11y`
+# foundation feature so the optional shadow-a11y dep is present whenever the
+# facade's bridged locale module compiles (issue #313).
 rich_text = ["dep:shadow-editor", "a11y"]
 rich-text = ["rich_text"]
 # Canonical name is `editor`; `rich_text` is kept as a deprecated alias

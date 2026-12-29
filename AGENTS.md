@@ -71,7 +71,7 @@ All styles live in `crate/scss/`, exported as `STYLES` from `crate/src/lib.rs`; 
 ## 5. Theme Engine, Locale & Controllable State
 
 - **Theme engine** (`tokens/src/theme/`, crate `shadow-tokens`): 6 presets (`Theme::shadow()` default, `obsidian`, `crimson`, `cyan`, `emerald`, `cartoon`); scales `PrimaryColor` (incl. `Custom`), `RadiusScale`, `ColorScheme`, `GlowMode`, `ElevationStyle`; builder + `ComponentOverride`; dynamic CSS vars via `to_css_variables()`. Every component must compile with `theme` on and off. See `docs/THEMING.md`.
-- **Localization** (`a11y/src/locale.rs`, crate `shadow-a11y`): all visible library strings come from `Locale` (English default), supplied by `LocaleProvider`, read via `use_locale()`; never hardcode visible UI strings. The `Locale → shadow_editor::RteLocale` context bridge lives in the **facade** (`crate/src/lib.rs` `locale` module, behind `rich_text`) — `shadow-a11y` has zero upward deps (issue #318).
+- **Localization** (`a11y/src/locale.rs`, crate `shadow-a11y`): all visible library strings come from `Locale` (English default), supplied by `LocaleProvider`, read via `use_locale()`; never hardcode visible UI strings. The `Locale → shadow_editor::RteLocale` context bridge lives in **shadow-editor** (`editor/src/locale_bridge.rs`, re-exported by the facade as `shadow_design::locale::LocaleProvider` behind `rich_text`) — `shadow-a11y` has zero upward deps and the editor→a11y edge is downward per policy #313 (issue #318).
 - **Optional props**: stateful components accept `#[props(optional)]` `Option<Signal<T>>` backed by `use_controllable_signal` (`hooks/src/util.rs`).
 
 ## 6. Showcase (`showcase/`)
