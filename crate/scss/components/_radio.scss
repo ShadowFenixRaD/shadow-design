@@ -1,6 +1,8 @@
 // ==============================================================================
 // Shadow Design — Radio & RadioGroup Styles
 // ==============================================================================
+@use '../mixins' as *;
+
 @layer sd-components {
   .sd-radio-group-wrapper {
     display: flex;
@@ -54,6 +56,12 @@
     cursor: pointer;
     user-select: none;
     transition: opacity var(--sd-duration-micro) var(--sd-ease-out);
+
+    // Keyboard focus indicator for the focusable radio label (issue #88).
+    &:focus-visible {
+      @include focus-ring;
+      border-radius: var(--sd-radius-sm, 8px);
+    }
 
     &--disabled {
       opacity: 0.5;

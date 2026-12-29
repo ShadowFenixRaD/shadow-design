@@ -238,6 +238,7 @@ pub const STYLES: Asset = asset!("/scss/main.scss");
 
 pub mod a11y;
 pub mod locale;
+pub(crate) mod roving;
 pub(crate) mod util;
 
 #[cfg(feature = "accordion")]

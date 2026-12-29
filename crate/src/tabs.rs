@@ -1,85 +1,12 @@
 use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
 
-/// One mounted tab as recorded in the [`TabListCtx`] registry.
-#[derive(Clone, PartialEq)]
-pub(crate) struct RegisteredTab {
-    value: String,
-    disabled: bool,
-}
-
-/// Keyboard navigation direction within a tablist (APG Tabs pattern).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum KeyboardDirection {
-    Next,
-    Prev,
-    Home,
-    End,
-}
-
-/// Resolves which tab should carry `tabindex=0` for the roving tabindex
-/// pattern (issue #93): the active tab when it is enabled, otherwise the
-/// first non-disabled tab so the tablist always has exactly one tab stop
-/// even if the active tab becomes disabled.
-fn roving_tabindex_target(tabs: &[RegisteredTab], active_value: &str) -> Option<String> {
-    if tabs.iter().any(|t| t.value == active_value && !t.disabled) {
-        Some(active_value.to_string())
-    } else {
-        tabs.iter().find(|t| !t.disabled).map(|t| t.value.clone())
-    }
-}
-
-/// Whether this tab carries the single roving-tabindex stop (`tabindex=0`).
-///
-/// Once the tab is present in the registry the answer is registry-driven
-/// (issue #93 rules, via [`roving_tabindex_target`]). Before the registration
-/// effect has run (the first render after mount, issue #212) the registry
-/// does not know about this tab yet, so fall back to this tab's own state
-/// only: an enabled active tab is the stop. That keeps the default
-/// configuration correct on the very first render pass; states that need
-/// sibling information on the first pass (e.g. a disabled active tab) keep
-/// the old value until the effects converge, which is one pass later than
-/// the removed render-time registration provided.
-fn roving_tabindex_stop(
-    tabs: &[RegisteredTab],
-    active_value: &str,
-    value: &str,
-    disabled: bool,
-    is_active: bool,
-) -> bool {
-    if !tabs.iter().any(|t| t.value == value) {
-        return is_active && !disabled;
-    }
-    let target = roving_tabindex_target(tabs, active_value);
-    !disabled && target.as_deref() == Some(value)
-}
-
-/// Computes the next tab value for keyboard navigation: skips disabled
-/// tabs and wraps around at the ends. Returns `None` when the current tab
-/// is unknown or every tab is disabled.
-fn keyboard_nav_target(
-    tabs: &[RegisteredTab],
-    current_value: &str,
-    direction: KeyboardDirection,
-) -> Option<String> {
-    let enabled: Vec<&RegisteredTab> = tabs.iter().filter(|t| !t.disabled).collect();
-    let pos = enabled.iter().position(|t| t.value == current_value)?;
-    match direction {
-        KeyboardDirection::Home => enabled.first().map(|t| t.value.clone()),
-        KeyboardDirection::End => enabled.last().map(|t| t.value.clone()),
-        KeyboardDirection::Next | KeyboardDirection::Prev => {
-            // `enabled` is non-empty here: `position` above just succeeded.
-            let len = enabled.len() as i32;
-            let delta = if direction == KeyboardDirection::Next {
-                1
-            } else {
-                -1
-            };
-            let idx = (pos as i32 + delta).rem_euclid(len) as usize;
-            enabled.get(idx).map(|t| t.value.clone())
-        }
-    }
-}
+// Shared roving-tabindex / keyboard-navigation rules, extracted to
+// `crate::roving` (issues #93/#212) so grouped option controls share one
+// implementation; the radiogroup keyboard support (issue #88) reuses them.
+use crate::roving::{
+    keyboard_nav_target, roving_tabindex_stop, KeyboardDirection, RegisteredOption,
+};
 
 /// Shared context providing base IDs and active state for coordinating `Tab` and `TabPanel` associations.
 #[derive(Clone, PartialEq)]
@@ -93,7 +20,7 @@ pub struct TabListCtx {
     /// Entries are inserted/refreshed by post-render effects (issue #212),
     /// never from a render body, and effects run in mount order so the
     /// registry order matches the render order.
-    pub(crate) tabs: Signal<Vec<RegisteredTab>>,
+    pub(crate) tabs: Signal<Vec<RegisteredOption>>,
     /// Value of the tab that should receive DOM focus next. The keyboard
     /// handler sets this; the matching `Tab` consumes it (resets to `None`)
     /// and moves focus to its own button.
@@ -293,7 +220,7 @@ pub fn Tab(
             match registry.iter_mut().find(|t| t.value == value) {
                 Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
                 Some(_) => {}
-                None => registry.push(RegisteredTab { value, disabled }),
+                None => registry.push(RegisteredOption { value, disabled }),
             }
         },
     ));
@@ -491,125 +418,5 @@ pub fn TabPanel(
             class: "sd-tab-panel {base_override} {class_modifiers} {class}",
             {children}
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn tab(value: &str, disabled: bool) -> RegisteredTab {
-        RegisteredTab {
-            value: value.to_string(),
-            disabled,
-        }
-    }
-
-    #[test]
-    fn test_roving_tabindex_prefers_enabled_active_tab() {
-        let tabs = vec![tab("a", false), tab("b", false), tab("c", false)];
-        assert_eq!(
-            roving_tabindex_target(&tabs, "b").as_deref(),
-            Some("b"),
-            "the enabled active tab keeps tabindex=0"
-        );
-    }
-
-    #[test]
-    fn test_roving_tabindex_falls_back_when_active_disabled() {
-        // Regression for issue #93: a disabled active tab must not leave the
-        // tablist without any tabindex=0 stop.
-        let tabs = vec![tab("a", true), tab("b", false), tab("c", false)];
-        assert_eq!(
-            roving_tabindex_target(&tabs, "a").as_deref(),
-            Some("b"),
-            "falls back to the first non-disabled tab"
-        );
-    }
-
-    #[test]
-    fn test_roving_tabindex_falls_back_when_active_unset() {
-        let tabs = vec![tab("a", false), tab("b", false)];
-        assert_eq!(
-            roving_tabindex_target(&tabs, "").as_deref(),
-            Some("a"),
-            "an unset active value falls back to the first tab"
-        );
-    }
-
-    #[test]
-    fn test_roving_tabindex_all_disabled_has_no_tab_stop() {
-        let tabs = vec![tab("a", true), tab("b", true)];
-        assert_eq!(roving_tabindex_target(&tabs, "a"), None);
-    }
-
-    #[test]
-    fn test_keyboard_nav_wraps_and_skips_disabled() {
-        let tabs = vec![tab("a", false), tab("b", true), tab("c", false)];
-        assert_eq!(
-            keyboard_nav_target(&tabs, "a", KeyboardDirection::Next).as_deref(),
-            Some("c"),
-            "ArrowRight skips the disabled tab and wraps"
-        );
-        assert_eq!(
-            keyboard_nav_target(&tabs, "c", KeyboardDirection::Prev).as_deref(),
-            Some("a"),
-            "ArrowLeft wraps backwards over the disabled tab"
-        );
-    }
-
-    #[test]
-    fn test_keyboard_nav_home_end() {
-        let tabs = vec![tab("a", false), tab("b", true), tab("c", false)];
-        assert_eq!(
-            keyboard_nav_target(&tabs, "c", KeyboardDirection::Home).as_deref(),
-            Some("a")
-        );
-        assert_eq!(
-            keyboard_nav_target(&tabs, "a", KeyboardDirection::End).as_deref(),
-            Some("c"),
-            "Home/End skip disabled tabs"
-        );
-    }
-
-    #[test]
-    fn test_roving_stop_registry_driven_when_registered() {
-        let tabs = vec![tab("a", false), tab("b", false), tab("c", false)];
-        // Enabled active tab keeps the stop (issue #93 rule).
-        assert!(roving_tabindex_stop(&tabs, "b", "b", false, true));
-        assert!(!roving_tabindex_stop(&tabs, "b", "a", false, false));
-        // Disabled active tab: the first non-disabled tab takes the stop.
-        // The registry entry for the disabled active tab mirrors its prop.
-        let disabled_first = vec![tab("a", true), tab("b", false), tab("c", false)];
-        assert!(!roving_tabindex_stop(&disabled_first, "a", "a", true, true));
-        assert!(roving_tabindex_stop(&disabled_first, "a", "b", false, false));
-        assert!(!roving_tabindex_stop(&disabled_first, "a", "c", false, false));
-    }
-
-    #[test]
-    fn test_roving_stop_unregistered_first_render_uses_local_state() {
-        // Issue #212: before the registration effect runs the registry is
-        // empty. An enabled active tab is already the single stop on the
-        // first pass, so the default configuration is correct immediately.
-        assert!(roving_tabindex_stop(&[], "a", "a", false, true));
-        // A disabled active tab or a foreign active value cannot be resolved
-        // from local state alone; nobody claims the stop until the effects
-        // have registered the list and one more pass converges.
-        assert!(!roving_tabindex_stop(&[], "a", "a", true, true));
-        assert!(!roving_tabindex_stop(&[], "b", "a", false, false));
-    }
-
-    #[test]
-    fn test_keyboard_nav_unknown_current_or_all_disabled() {
-        let tabs = vec![tab("a", false), tab("b", false)];
-        assert_eq!(
-            keyboard_nav_target(&tabs, "zzz", KeyboardDirection::Next),
-            None
-        );
-        let all_disabled = vec![tab("a", true)];
-        assert_eq!(
-            keyboard_nav_target(&all_disabled, "a", KeyboardDirection::Next),
-            None
-        );
     }
 }
