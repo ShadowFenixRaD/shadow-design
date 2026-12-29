@@ -279,7 +279,10 @@ mod tests {
         // A byte range may split a multi-byte char: the comparison is pure
         // bytes, so only exact byte matches pass.
         let doc = "a\u{e9}b";
-        assert!(verify_preserved_source("\u{e9}", SourceRange::new(1, 2), doc));
+        // full é occupies bytes 1..3 — exact byte match passes
+        assert!(verify_preserved_source("\u{e9}", SourceRange::new(1, 3), doc));
+        // a range that splits the multi-byte char does NOT match the full char source
+        assert!(!verify_preserved_source("\u{e9}", SourceRange::new(1, 2), doc));
         assert!(!verify_preserved_source("e", SourceRange::new(1, 2), doc));
     }
 
