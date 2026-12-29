@@ -126,6 +126,21 @@ fn tree_item_tabindex(is_tab_stop: bool, is_selected: bool, selection_active: bo
     }
 }
 
+/// Delegated DOM eval (same style as the ArrowUp/ArrowDown handlers): move
+/// focus from the current treeitem into its first child row. Used for APG
+/// "ArrowRight on an expanded parent descends to the first child" (issue
+/// #302). The first `[role=group]` descendant of a treeitem wrapper is its
+/// own children group, and the first `[role=treeitem]` inside that group is
+/// its first direct child (elements match before their descendants).
+const TREE_DESCEND_FIRST_CHILD_JS: &str = "var a=document.activeElement,t=a&&a.closest('[role=treeitem]');if(t){var g=t.querySelector('[role=group]');if(g){var c=g.querySelector('[role=treeitem]');if(c)c.focus();}}";
+
+/// Delegated DOM eval: move focus from the current treeitem to its nearest
+/// ancestor treeitem. Used for APG "ArrowLeft on a leaf jumps to its parent"
+/// (issue #302). Child rows nest inside their parent's `role=group`, so one
+/// `closest` hop from the parent element lands on the ancestor row; root
+/// rows have no ancestor treeitem and stay put.
+const TREE_FOCUS_PARENT_JS: &str = "var a=document.activeElement,t=a&&a.closest('[role=treeitem]');if(t){var p=t.parentElement&&t.parentElement.closest('[role=treeitem]');if(p)p.focus();}";
+
 /// Recursive component for rendering a tree node.
 #[component]
 fn TreeNodeRow(
@@ -158,13 +173,25 @@ fn TreeNodeRow(
             onkeydown: {
                 let id_key = node.id.clone();
                 move |evt: KeyboardEvent| match evt.key() {
-                    Key::ArrowRight if has_children && !is_expanded() => {
+                    Key::ArrowRight if has_children => {
                         evt.stop_propagation();
-                        is_expanded.set(true);
+                        if !is_expanded() {
+                            is_expanded.set(true);
+                        } else {
+                            // APG: ArrowRight on an expanded parent descends
+                            // focus to its first child (issue #302).
+                            let _ = document::eval(TREE_DESCEND_FIRST_CHILD_JS);
+                        }
                     }
                     Key::ArrowLeft if has_children && is_expanded() => {
                         evt.stop_propagation();
                         is_expanded.set(false);
+                    }
+                    Key::ArrowLeft => {
+                        // APG: ArrowLeft on a leaf (or collapsed parent) jumps
+                        // focus to the ancestor node (issue #302).
+                        evt.stop_propagation();
+                        let _ = document::eval(TREE_FOCUS_PARENT_JS);
                     }
                     Key::Enter => {
                         evt.prevent_default();
