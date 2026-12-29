@@ -139,7 +139,7 @@ pub fn CanvasPage() -> Element {
                             }
                             nodes.set(list);
                         },
-                        minimap: show_minimap().then(|| MinimapConfig::default()),
+                        minimap: show_minimap().then(MinimapConfig::default),
                         // children slot: extra content inside the transformed
                         // world layer (same slot the flow editor uses for its
                         // svg overlay and port dots).
