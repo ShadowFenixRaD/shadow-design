@@ -105,8 +105,6 @@ pub use ProgressBar as Progress;
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     /// Mirrors the component's internal clamping expression.
     fn clamped(value: f32) -> f32 {
         crate::util::clamp_f32(value, 0.0, 100.0)

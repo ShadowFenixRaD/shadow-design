@@ -50,13 +50,15 @@ impl Date {
     #[must_use]
     pub fn day_of_week(&self) -> u32 {
         let t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
-        let mut y = self.year;
+        // Compute in i64: with `y` near `i32::MIN`, `y + y / 4` overflows i32.
+        let mut y = self.year as i64;
         let m = self.month.clamp(1, 12);
         if m < 3 {
-            y = y.saturating_sub(1);
+            y -= 1;
         }
         let dow_sun_zero =
-            (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] + self.day as i32).rem_euclid(7);
+            (y + y / 4 - y / 100 + y / 400 + t[(m - 1) as usize] as i64 + self.day as i64)
+                .rem_euclid(7);
         // Convert from Sunday=0 to Monday=0 ... Sunday=6
         ((dow_sun_zero + 6).rem_euclid(7)) as u32
     }

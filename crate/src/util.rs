@@ -83,13 +83,14 @@ pub(crate) fn resolve_component_theme_with_variant(
 
 /// Panic-free clamp for `f64`: orders the bounds when inverted (`min > max` is
 /// treated as the swapped interval), collapses non-finite bounds to `0.0`, and
-/// maps a non-finite value (`NaN`/`±inf`) to the ordered lower bound. Valid
-/// inputs behave exactly like `f64::clamp`.
+/// maps only `NaN` values to the ordered lower bound. `±inf` values fall
+/// through to `f64::clamp`, which maps them to `hi`/`lo` respectively (prior
+/// zero-config behavior). Valid inputs behave exactly like `f64::clamp`.
 #[must_use]
 pub(crate) fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
     if min.is_finite() && max.is_finite() {
         let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
-        if !value.is_finite() {
+        if value.is_nan() {
             return lo;
         }
         value.clamp(lo, hi)
@@ -103,7 +104,7 @@ pub(crate) fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
 pub(crate) fn clamp_f32(value: f32, min: f32, max: f32) -> f32 {
     if min.is_finite() && max.is_finite() {
         let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
-        if !value.is_finite() {
+        if value.is_nan() {
             return lo;
         }
         value.clamp(lo, hi)
