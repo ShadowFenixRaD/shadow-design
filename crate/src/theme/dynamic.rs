@@ -90,14 +90,14 @@ pub struct DynamicTheme {
     /// Tokens explicitly set by the caller via [`DynamicTheme::set_token`]
     /// (directly or through [`set_surface_scale`]). [`set_color_scheme`]
     /// never overwrites these (issue #103).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "BTreeSet::is_empty"))]
     customized: BTreeSet<String>,
     /// When true, [`DynamicTheme::set_token`] and [`DynamicTheme::remove_token`]
     /// only accept names in the `--sd-*` namespace. Off by default so existing
     /// callers keep working (issue #103); enable via [`DynamicTheme::strict`],
     /// [`DynamicTheme::set_strict_namespace`] or
     /// [`DynamicThemeBuilder::strict_namespace`].
-    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "is_false"))]
     strict_namespace: bool,
 }
 
