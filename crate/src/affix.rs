@@ -48,11 +48,16 @@ pub fn Affix(
     let mut is_visible = use_signal(|| threshold_prop.read().is_none());
     let listener_key = crate::a11y::use_unique_id("sd-affix", None);
     let key_for_effect = listener_key.clone();
+    // Track the recv task so an effect re-run cancels the stale loop instead
+    // of leaking a task blocked on eval.recv() forever (#99).
+    let recv_task = crate::listener_task::RecvTaskSlot::new();
 
     // Unconditional effect with an internal guard for `threshold: None`: the
     // hook order stays stable when the prop toggles between None and Some,
     // which used to vary hook order via the conditional use_hook (#97).
     use_effect(move || {
+        // Cancel the previous run's recv task before re-installing (#99).
+        recv_task.cancel_stale();
         // Read the threshold inside the effect so it is tracked and the
         // listener is re-installed on prop changes (#97).
         let threshold = *threshold_prop.read();
@@ -73,11 +78,12 @@ pub fn Affix(
                 let mut eval = document::eval(&format!(
                     "(function(){{const k={key_js};window._sd_affix=window._sd_affix||{{}};if(window._sd_affix[k])window.removeEventListener(\"scroll\",window._sd_affix[k]);const c=()=>{{const s=window.scrollY||document.documentElement.scrollTop;dioxus.send(s>={th});}};window.addEventListener(\"scroll\",c,{{passive:true}});window._sd_affix[k]=c;c();}})();"
                 ));
-                spawn(async move {
+                let task = spawn(async move {
                     while let Ok(val) = eval.recv::<bool>().await {
                         is_visible.set(val);
                     }
                 });
+                recv_task.set(task);
             }
         }
     });

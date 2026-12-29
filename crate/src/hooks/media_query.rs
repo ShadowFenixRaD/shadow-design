@@ -12,9 +12,14 @@ pub fn use_media_query(query: impl Into<String>) -> Signal<bool> {
 fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
     let mut matches = use_signal(|| false);
     let listener_key = crate::a11y::use_unique_id("sd-mq", None);
+    // Track the recv task so an effect re-run cancels the stale loop instead
+    // of leaking a task blocked on eval.recv() forever (#99).
+    let recv_task = crate::listener_task::RecvTaskSlot::new();
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Cancel the previous run's recv task before re-installing (#99).
+        recv_task.cancel_stale();
         // Read the query inside the effect so it is tracked and the effect
         // re-runs (re-installing the listener) on prop changes (#97).
         let q_clone = query.read().clone();
@@ -24,7 +29,7 @@ fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
             "(function(){{const k={key_js};window._sd_mq=window._sd_mq||{{}};if(window._sd_mq[k])window._sd_mq[k].mql.removeEventListener(\"change\",window._sd_mq[k].handler);const m=window.matchMedia({q_js});dioxus.send(m.matches);function oc(e){{dioxus.send(e.matches);}}m.addEventListener(\"change\",oc);window._sd_mq[k]={{mql:m,handler:oc}};}})();"
         );
 
-        spawn(async move {
+        let task = spawn(async move {
             let mut eval = document::eval(&js);
             while let Ok(msg) = eval.recv::<serde_json::Value>().await {
                 if let Some(b) = msg.as_bool() {
@@ -32,6 +37,7 @@ fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
                 }
             }
         });
+        recv_task.set(task);
     });
 
     let key_for_drop = listener_key;
