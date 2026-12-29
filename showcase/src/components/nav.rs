@@ -147,6 +147,15 @@ pub const COMPONENTS: &[ComponentItem] = &[
         description: "Row-based match block widget: scrutinee input, per-row result ports with literal/connection swap, guard slots, compiler-required arm suggestions.",
     },
     ComponentItem {
+        name: "Diagnostics",
+        slug: "diagnostics",
+        class: "Canvas & Graph",
+        features: &["shadow_canvas"],
+        icon: IconKind::AlertTriangle,
+        keywords: "diagnostics overlay badge tooltip error warning rust-analyzer borrow node severity",
+        description: "Non-blocking diagnostics overlay on nodes: severity badge, tooltip, and border styling from compiler analysis.",
+    },
+    ComponentItem {
         name: "Graph Layout",
         slug: "graph-layout",
         class: "Canvas & Graph",
