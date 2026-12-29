@@ -37,26 +37,38 @@ pub fn CopyButton(
         e.stop_propagation();
         let text = val_to_copy.clone();
         spawn(async move {
-            let eval = document::eval(
+            // The script reports whether the clipboard write actually
+            // succeeded; previously any rejection was swallowed and the
+            // copied feedback was shown even on failure.
+            let mut eval = document::eval(
                 r#"
                 const text = await dioxus.recv();
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(text);
-                } else {
-                    const el = document.createElement("textarea");
-                    el.value = text;
-                    document.body.appendChild(el);
-                    el.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(el);
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                        dioxus.send(true);
+                    } else {
+                        const el = document.createElement("textarea");
+                        el.value = text;
+                        document.body.appendChild(el);
+                        el.select();
+                        const ok = document.execCommand("copy");
+                        document.body.removeChild(el);
+                        dioxus.send(ok);
+                    }
+                } catch (err) {
+                    dioxus.send(false);
                 }
                 "#,
             );
             let _ = eval.send(text);
+            let ok = eval.recv::<bool>().await.unwrap_or(false);
             let _ = eval.await;
-            is_copied.set(true);
-            sleep_ms(timeout_ms as u64).await;
-            is_copied.set(false);
+            if ok {
+                is_copied.set(true);
+                sleep_ms(timeout_ms as u64).await;
+                is_copied.set(false);
+            }
         });
     };
 
