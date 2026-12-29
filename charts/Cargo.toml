@@ -1,0 +1,65 @@
+[package]
+name = "shadow-charts"
+version = "1.0.0-alpha.1"
+edition = "2021"
+authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
+description = "Native SVG data-visualization chart suite for Dioxus 0.7: area, bar, line, pie, radar, scatter, sparkline, gauge and heatmap charts"
+license = "MIT OR Apache-2.0"
+repository = "https://source.shadowfenix.net/development/shadow-design"
+keywords = ["dioxus", "charts", "svg", "data-visualization", "wasm"]
+categories = ["gui", "wasm", "web-programming"]
+include = [
+    "src/**/*",
+    "scss/**/*",
+    "Cargo.toml",
+    "LICENSE*",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib"] }
+# Foundation crates extracted from the facade earlier (issue #81). The chart
+# suite reads localized strings via `shadow_a11y::locale::use_locale` and the
+# shared controllable-signal helper from `shadow_hooks::util`. Downward-only
+# dependency policy (issues #313/#314): this crate must NEVER depend on the
+# shadow-design facade itself.
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.1" }
+shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.1" }
+
+[features]
+# Feature names mirror the facade's historical in-crate chart features so the
+# shadow-design `chart_*` features can forward here one-to-one (issue #314).
+# The crate defaults to OFF: the facade controls granularity via forwarding,
+# and direct consumers opt in with `charts` or individual `chart_*` features.
+default = []
+# Umbrella feature enabling the complete SVG chart suite.
+charts = [
+    "chart_primitives",
+    "chart_area",
+    "chart_bar",
+    "chart_line",
+    "chart_pie",
+    "chart_radar",
+    "chart_scatter",
+    "chart_sparkline",
+    "chart_gauge",
+    "chart_heatmap",
+]
+chart_core = []
+chart_primitives = ["chart_core"]
+chart_area = ["chart_primitives"]
+chart_bar = ["chart_primitives"]
+chart_line = ["chart_primitives"]
+chart_pie = ["chart_primitives"]
+chart_radar = ["chart_primitives"]
+chart_scatter = ["chart_primitives"]
+chart_sparkline = ["chart_primitives"]
+chart_gauge = ["chart_primitives"]
+chart_heatmap = ["chart_primitives"]
+
+[lints.clippy]
+must_use_candidate = "warn"
+return_self_not_must_use = "warn"

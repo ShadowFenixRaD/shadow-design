@@ -9,6 +9,7 @@ members = [
     "editor",
     "shadow-canvas",
     "shadow-graph",
+    "charts",
     "showcase"
 ]
 

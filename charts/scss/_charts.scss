@@ -1,5 +1,6 @@
-// Shadow Design — Charts & Data Visualization Component Styles
-@use '../zindex' as *;
+// shadow-charts — Charts & Data Visualization Component Styles
+// (moved from crate/scss/components/_charts.scss, issue #314)
+@use 'zindex' as *;
 
 @layer sd-components {
   .sd-chart {

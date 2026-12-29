@@ -26,7 +26,7 @@ pub fn AreaChart(
 ) -> Element {
     let hidden_series = use_signal(BTreeSet::<String>::new);
     let mut hover_index = use_signal(|| None::<usize>);
-    let chart_uid = crate::a11y::use_unique_id("area-chart", None);
+    let chart_uid = shadow_a11y::a11y::use_unique_id("area-chart", None);
 
     let m = ChartPlotMetrics::cartesian();
     let active_series = filter_active_series(&series, &hidden_series());
