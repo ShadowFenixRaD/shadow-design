@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -54,7 +54,7 @@ pub fn CoachmarkPage() -> Element {
         },
     ];
 
-let step_info = match *current_step.read() {
+    let step_info = match *current_step.read() {
         1 => (
             "Modular Experience",
             "Welcome to Shadow Design",

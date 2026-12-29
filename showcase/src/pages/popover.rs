@@ -14,7 +14,8 @@ pub fn PopoverPage() -> Element {
             name: "opened",
             r#type: "Signal<bool>",
             default: "-",
-            description: "Reactive signal controlling the opening and closing of the floating panel",
+            description:
+                "Reactive signal controlling the opening and closing of the floating panel",
         },
         PropRow {
             name: "position",
@@ -42,7 +43,7 @@ pub fn PopoverPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Popover" }

@@ -61,13 +61,8 @@ pub fn ColorInput(props: ColorInputProps) -> Element {
     let input_id = use_unique_id("color-input", None);
 
     let extra_class = props.class.as_deref().unwrap_or("");
-    let resolved = crate::util::resolve_component_theme(
-        "color_input",
-        ControlSize::Md,
-        None,
-        extra_class,
-        "",
-    );
+    let resolved =
+        crate::util::resolve_component_theme("color_input", ControlSize::Md, None, extra_class, "");
 
     let current_str = value.read().clone();
     // Invalid values render a transparent swatch instead of silently

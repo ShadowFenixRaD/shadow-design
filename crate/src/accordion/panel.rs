@@ -35,7 +35,6 @@ pub fn AccordionPanel(
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("accordion-panel", &class);
 
-
     let state_class = if is_expanded {
         "sd-accordion__panel--expanded"
     } else {

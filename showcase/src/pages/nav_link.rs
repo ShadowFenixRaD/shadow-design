@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::demo::{DemoSection, VariantGrid};
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
@@ -80,11 +80,12 @@ pub fn NavLinkPage() -> Element {
             name: "children",
             r#type: "Option<Element>",
             default: "None",
-            description: "Collapsible nested submenus with rotating chevron and connective indentation",
+            description:
+                "Collapsible nested submenus with rotating chevron and connective indentation",
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-5xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "NavLink & SidebarMenu" }

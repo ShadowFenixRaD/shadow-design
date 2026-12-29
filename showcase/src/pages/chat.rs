@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -10,7 +10,9 @@ pub fn ChatPage() -> Element {
     let mut status = use_signal(|| DeliveryStatus::Delivered);
     let with_pq_badge = use_signal(|| true);
     let sender_name = use_signal(|| "TheMind Peer #104".to_string());
-    let mut message_text = use_signal(|| "Tunnel P2P cifrato stabilito con Kyber-1024 + Dilithium. Latenza stimata 18ms.".to_string());
+    let mut message_text = use_signal(|| {
+        "Tunnel P2P cifrato stabilito con Kyber-1024 + Dilithium. Latenza stimata 18ms.".to_string()
+    });
     let locale = use_locale();
 
     let props: &'static [PropRow] = &[
@@ -46,7 +48,7 @@ pub fn ChatPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Chat & MessageBubble" }

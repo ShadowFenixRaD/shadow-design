@@ -1,6 +1,6 @@
-use shadow_icons::{Icon, IconKind};
 use crate::util::sleep_ms;
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Standalone copy-to-clipboard button with visual confirmation feedback.
 #[component]
@@ -74,7 +74,11 @@ pub fn CopyButton(
 
     let copied = *is_copied.read();
     let copied_class = if copied { "sd-copy-btn--copied" } else { "" };
-    let icon_only_class = if icon_only { "sd-copy-btn--icon-only" } else { "" };
+    let icon_only_class = if icon_only {
+        "sd-copy-btn--icon-only"
+    } else {
+        ""
+    };
 
     rsx! {
         button {

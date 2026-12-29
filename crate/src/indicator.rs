@@ -99,8 +99,16 @@ pub fn Indicator(
     let pos_class = position.class_name();
     let col_class = color.class_name();
     let sz_class = size.class_name();
-    let with_label_class = if label.is_some() { "sd-indicator-badge--with-label" } else { "" };
-    let processing_class = if processing { "sd-indicator-badge--processing" } else { "" };
+    let with_label_class = if label.is_some() {
+        "sd-indicator-badge--with-label"
+    } else {
+        ""
+    };
+    let processing_class = if processing {
+        "sd-indicator-badge--processing"
+    } else {
+        ""
+    };
 
     let offset_style = if let Some(off) = offset {
         match position {

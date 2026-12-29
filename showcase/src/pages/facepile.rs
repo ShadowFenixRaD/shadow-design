@@ -9,13 +9,27 @@ pub fn FacepilePage() -> Element {
     let mut add_count = use_signal(|| 0);
 
     let sample_personas = vec![
-        PersonaProps::new("Christian").with_role("Lead").with_status(PresenceStatus::Online),
-        PersonaProps::new("Elena").with_role("Designer").with_status(PresenceStatus::DirectP2P),
-        PersonaProps::new("Marco").with_role("Dev").with_status(PresenceStatus::Busy),
-        PersonaProps::new("Giulia").with_role("DevOps").with_status(PresenceStatus::Offline),
-        PersonaProps::new("Luca").with_role("Security").with_status(PresenceStatus::Online),
-        PersonaProps::new("Sara").with_role("QA").with_status(PresenceStatus::Online),
-        PersonaProps::new("Davide").with_role("Research").with_status(PresenceStatus::Offline),
+        PersonaProps::new("Christian")
+            .with_role("Lead")
+            .with_status(PresenceStatus::Online),
+        PersonaProps::new("Elena")
+            .with_role("Designer")
+            .with_status(PresenceStatus::DirectP2P),
+        PersonaProps::new("Marco")
+            .with_role("Dev")
+            .with_status(PresenceStatus::Busy),
+        PersonaProps::new("Giulia")
+            .with_role("DevOps")
+            .with_status(PresenceStatus::Offline),
+        PersonaProps::new("Luca")
+            .with_role("Security")
+            .with_status(PresenceStatus::Online),
+        PersonaProps::new("Sara")
+            .with_role("QA")
+            .with_status(PresenceStatus::Online),
+        PersonaProps::new("Davide")
+            .with_role("Research")
+            .with_status(PresenceStatus::Offline),
     ];
 
     let props: &'static [PropRow] = &[
@@ -51,7 +65,7 @@ pub fn FacepilePage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Facepile" }

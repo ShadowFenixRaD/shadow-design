@@ -166,12 +166,7 @@ impl NotificationHandle {
         variant: NotificationVariant,
         duration: Option<std::time::Duration>,
     ) -> usize {
-        self.show_with_duration_inner(
-            Some(title.into()),
-            message.into(),
-            variant,
-            duration,
-        )
+        self.show_with_duration_inner(Some(title.into()), message.into(), variant, duration)
     }
 
     fn show_inner(
@@ -254,7 +249,9 @@ pub fn try_use_notification() -> Option<NotificationHandle> {
 }
 
 #[must_use]
-fn partition_notifications(items: &[NotificationItem]) -> (Vec<NotificationItem>, Vec<NotificationItem>) {
+fn partition_notifications(
+    items: &[NotificationItem],
+) -> (Vec<NotificationItem>, Vec<NotificationItem>) {
     let polite = items
         .iter()
         .filter(|i| i.variant != NotificationVariant::Danger)

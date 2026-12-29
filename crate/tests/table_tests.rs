@@ -13,8 +13,14 @@ fn test_table_align_classes() {
 #[test]
 fn test_sort_direction_classes_and_transitions() {
     assert_eq!(SortDirection::None.scss_class(), "sd-table-cell--sort-none");
-    assert_eq!(SortDirection::Ascending.scss_class(), "sd-table-cell--sort-asc");
-    assert_eq!(SortDirection::Descending.scss_class(), "sd-table-cell--sort-desc");
+    assert_eq!(
+        SortDirection::Ascending.scss_class(),
+        "sd-table-cell--sort-asc"
+    );
+    assert_eq!(
+        SortDirection::Descending.scss_class(),
+        "sd-table-cell--sort-desc"
+    );
 
     assert_eq!(SortDirection::None.next(), SortDirection::Ascending);
     assert_eq!(SortDirection::Ascending.next(), SortDirection::Descending);
@@ -55,8 +61,14 @@ fn test_data_table_column_comparators() {
         score: u32,
     }
 
-    let a = Item { name: "Beta", score: 40 };
-    let b = Item { name: "Alpha", score: 90 };
+    let a = Item {
+        name: "Beta",
+        score: 40,
+    };
+    let b = Item {
+        name: "Alpha",
+        score: 90,
+    };
 
     // text() generates an automatic string comparator
     let col_text = DataTableColumn::<Item>::text("name", "Name", |i| i.name.to_string());
@@ -73,4 +85,3 @@ fn test_data_table_column_comparators() {
     assert_eq!(cmp_score(&a, &b), std::cmp::Ordering::Less);
     assert_eq!(cmp_score(&b, &a), std::cmp::Ordering::Greater);
 }
-

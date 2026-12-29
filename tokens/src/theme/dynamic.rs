@@ -2,7 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::tokens::{contrast_fg, hex_to_rgb, is_valid_hex_color, ColorScheme, GlowLevel, RadiusPreset};
+use super::tokens::{
+    contrast_fg, hex_to_rgb, is_valid_hex_color, ColorScheme, GlowLevel, RadiusPreset,
+};
 
 /// `skip_serializing_if` helper for the `strict_namespace` flag.
 #[cfg(feature = "serde")]
@@ -38,7 +40,9 @@ const ACCENT_TOKENS: [&str; 13] = [
 pub fn is_valid_token_name(name: &str) -> bool {
     name.starts_with("--")
         && name.len() > 2
-        && name[2..].bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        && name[2..]
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 /// Returns true if `value` is safe to emit inside an inline `style` attribute:
@@ -47,7 +51,9 @@ pub fn is_valid_token_name(name: &str) -> bool {
 #[must_use]
 pub fn is_valid_token_value(value: &str) -> bool {
     !value.trim().is_empty()
-        && value.bytes().all(|b| !b";{}<>\"'".contains(&b) && !b.is_ascii_control())
+        && value
+            .bytes()
+            .all(|b| !b";{}<>\"'".contains(&b) && !b.is_ascii_control())
 }
 
 /// Stricter emit-time value check used by
@@ -90,7 +96,10 @@ pub struct DynamicTheme {
     /// Tokens explicitly set by the caller via [`DynamicTheme::set_token`]
     /// (directly or through [`set_surface_scale`]). [`set_color_scheme`]
     /// never overwrites these (issue #103).
-    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "BTreeSet::is_empty"))]
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "BTreeSet::is_empty")
+    )]
     customized: BTreeSet<String>,
     /// When true, [`DynamicTheme::set_token`] and [`DynamicTheme::remove_token`]
     /// only accept names in the `--sd-*` namespace. Off by default so existing
@@ -414,24 +423,10 @@ pub fn set_color_scheme(theme: &mut DynamicTheme, scheme: ColorScheme) {
     theme.color_scheme = scheme;
     let (s0, s1, s2, s3, text_primary, text_secondary, text_muted, text_inverse) = match scheme {
         ColorScheme::Light => (
-            "#f4f4f6",
-            "#ffffff",
-            "#f8f8fa",
-            "#ededf2",
-            "#09090b",
-            "#52525b",
-            "#63636e",
-            "#ffffff",
+            "#f4f4f6", "#ffffff", "#f8f8fa", "#ededf2", "#09090b", "#52525b", "#63636e", "#ffffff",
         ),
         ColorScheme::Dark => (
-            "#000000",
-            "#09090d",
-            "#111118",
-            "#181824",
-            "#f4f4f5",
-            "#a1a1aa",
-            "#71717a",
-            "#09090b",
+            "#000000", "#09090d", "#111118", "#181824", "#f4f4f5", "#a1a1aa", "#71717a", "#09090b",
         ),
     };
     // Same token mapping as `set_surface_scale`, but skipped for customized tokens.
@@ -602,7 +597,8 @@ mod tests {
         assert!(back.is_strict_namespace());
         assert_eq!(back.customized_tokens().len(), 1);
         // Old payloads without the new fields still deserialize.
-        let old: DynamicTheme = serde_json::from_str(r#"{"color_scheme":"Light","tokens":{}}"#).unwrap();
+        let old: DynamicTheme =
+            serde_json::from_str(r#"{"color_scheme":"Light","tokens":{}}"#).unwrap();
         assert!(!old.is_strict_namespace());
         assert!(old.customized_tokens().is_empty());
     }

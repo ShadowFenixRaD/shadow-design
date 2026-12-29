@@ -92,11 +92,22 @@ fn compute_initials(name: &str) -> String {
         0 => String::new(),
         1 => {
             let mut chars = words[0].chars();
-            chars.next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()
+            chars
+                .next()
+                .map(|c| c.to_uppercase().to_string())
+                .unwrap_or_default()
         }
         _ => {
-            let first = words[0].chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
-            let last = words[words.len() - 1].chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
+            let first = words[0]
+                .chars()
+                .next()
+                .map(|c| c.to_uppercase().to_string())
+                .unwrap_or_default();
+            let last = words[words.len() - 1]
+                .chars()
+                .next()
+                .map(|c| c.to_uppercase().to_string())
+                .unwrap_or_default();
             format!("{first}{last}")
         }
     }
@@ -125,10 +136,13 @@ pub fn Avatar(
     let size_class = size.scss_class();
     let locale = crate::locale::use_locale();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("avatar", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("avatar", &class);
 
     let initials = name.as_deref().map(compute_initials).unwrap_or_default();
-    let alt_text = alt.or_else(|| name.clone()).unwrap_or_else(|| "Avatar".to_string());
+    let alt_text = alt
+        .or_else(|| name.clone())
+        .unwrap_or_else(|| "Avatar".to_string());
 
     // Dynamic background style for initials when no image is provided
     let bg_style = if src.is_none() && !initials.is_empty() {
@@ -186,10 +200,7 @@ pub fn Avatar(
 
 /// Gruppo di avatar sovrapposti con spaziatura negativa.
 #[component]
-pub fn AvatarGroup(
-    children: Element,
-    #[props(default)] class: String,
-) -> Element {
+pub fn AvatarGroup(children: Element, #[props(default)] class: String) -> Element {
     rsx! {
         div {
             class: "sd-avatar-group {class}",

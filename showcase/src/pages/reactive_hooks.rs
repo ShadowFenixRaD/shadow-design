@@ -86,11 +86,33 @@ pub fn ReactiveHooksPage() -> Element {
     let scroll = use_window_scroll();
     let (scroll_x, scroll_y) = *scroll.position.read();
 
-    let layout_val = if is_wide() { "Desktop (>= 768px)" } else { "Mobile (< 768px)" }.to_string();
-    let layout_cls = if is_wide() { "text-emerald-300 font-bold" } else { "text-amber-300 font-bold" };
-    let idle_val = if is_user_idle() { "Idle (Inactive)" } else { "Active (Interacting)" }.to_string();
-    let idle_cls = if is_user_idle() { "text-amber-400 font-bold animate-pulse" } else { "text-emerald-300 font-bold" };
-    let copy_cls = if *clipboard.copied.read() { "w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold bg-emerald-950/80 text-emerald-200 border-emerald-500/50 shadow-sm" } else { "w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.08]" };
+    let layout_val = if is_wide() {
+        "Desktop (>= 768px)"
+    } else {
+        "Mobile (< 768px)"
+    }
+    .to_string();
+    let layout_cls = if is_wide() {
+        "text-emerald-300 font-bold"
+    } else {
+        "text-amber-300 font-bold"
+    };
+    let idle_val = if is_user_idle() {
+        "Idle (Inactive)"
+    } else {
+        "Active (Interacting)"
+    }
+    .to_string();
+    let idle_cls = if is_user_idle() {
+        "text-amber-400 font-bold animate-pulse"
+    } else {
+        "text-emerald-300 font-bold"
+    };
+    let copy_cls = if *clipboard.copied.read() {
+        "w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold bg-emerald-950/80 text-emerald-200 border-emerald-500/50 shadow-sm"
+    } else {
+        "w-full py-2 text-xs font-mono rounded-lg border transition-all cursor-pointer font-semibold bg-white/[0.04] text-zinc-300 border-white/[0.08] hover:bg-white/[0.08]"
+    };
     let props: &'static [PropRow] = &[
         PropRow {
             name: "use_hotkey",
@@ -136,7 +158,7 @@ pub fn ReactiveHooksPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Reactive Hooks & Utilities" }

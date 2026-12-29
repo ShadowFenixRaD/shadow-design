@@ -23,8 +23,17 @@ fn build_switch_root_classes(disabled: bool, class: &str) -> String {
 
 /// Builds the CSS class string for the `Switch` track button.
 #[must_use]
-fn build_switch_track_classes(is_checked: bool, glow: Option<bool>, size: ControlSize, class: &str) -> String {
-    let checked_class = if is_checked { "sd-switch__track--checked" } else { "" };
+fn build_switch_track_classes(
+    is_checked: bool,
+    glow: Option<bool>,
+    size: ControlSize,
+    class: &str,
+) -> String {
+    let checked_class = if is_checked {
+        "sd-switch__track--checked"
+    } else {
+        ""
+    };
     let effective_glow = if is_checked { glow } else { Some(false) };
     let resolved = crate::util::resolve_component_theme(
         "switch",

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -45,7 +45,8 @@ pub fn TimelinesPage() -> Element {
             name: "state",
             r#type: "Option<TimelineBulletState>",
             default: "None (Default)",
-            description: "State of an individual item: Default, Active, Completed, Pending, or Error",
+            description:
+                "State of an individual item: Default, Active, Completed, Pending, or Error",
         },
         PropRow {
             name: "bullet",
@@ -67,7 +68,7 @@ pub fn TimelinesPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Timeline & Event History" }

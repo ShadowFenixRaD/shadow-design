@@ -1,6 +1,6 @@
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Modal alert dialog for critical confirmations and destructive actions.
 #[component]
@@ -117,8 +117,7 @@ pub fn AlertDialog(
         }
     };
 
-    let (base_override, _) =
-        crate::util::resolve_component_base_and_modifiers("alert_dialog", "");
+    let (base_override, _) = crate::util::resolve_component_base_and_modifiers("alert_dialog", "");
 
     rsx! {
         div {

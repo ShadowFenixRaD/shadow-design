@@ -118,12 +118,26 @@ impl GuardNode {
             }
         }
         let input = graph
-            .add_port(node, PortSide::Left, options.in_label(), PortKind::Connection)
+            .add_port(
+                node,
+                PortSide::Left,
+                options.in_label(),
+                PortKind::Connection,
+            )
             .expect("node was just added");
         let output = graph
-            .add_port(node, PortSide::Right, options.out_label(), PortKind::Connection)
+            .add_port(
+                node,
+                PortSide::Right,
+                options.out_label(),
+                PortKind::Connection,
+            )
             .expect("node was just added");
-        Self { node, input, output }
+        Self {
+            node,
+            input,
+            output,
+        }
     }
 
     /// Adds one pattern-binding input port (left side) for a binding of
@@ -134,10 +148,21 @@ impl GuardNode {
     /// Connect the binding's source arc to the returned port like any
     /// other port (typically from the match arm port that introduced the
     /// binding), so the graph shows where the bound value comes from.
-    pub fn add_binding(&self, graph: &mut Graph, label: &str, port_type: Option<&str>) -> Option<PortId> {
+    pub fn add_binding(
+        &self,
+        graph: &mut Graph,
+        label: &str,
+        port_type: Option<&str>,
+    ) -> Option<PortId> {
         // `?` yields `None` when the guard node was removed.
         graph.node(self.node)?;
-        graph.add_typed_port(self.node, PortSide::Left, label, PortKind::Connection, port_type)
+        graph.add_typed_port(
+            self.node,
+            PortSide::Left,
+            label,
+            PortKind::Connection,
+            port_type,
+        )
     }
 
     /// All pattern-binding input ports of the widget: the left-side ports
@@ -185,11 +210,7 @@ impl GuardNode {
     /// and their edges are never touched; remove the node with
     /// [`Graph::remove_node`] for the full cascade.
     pub fn detach_from_arc(&self, graph: &mut Graph) -> bool {
-        let incoming = graph
-            .edges()
-            .iter()
-            .find(|e| e.to == self.input)
-            .copied();
+        let incoming = graph.edges().iter().find(|e| e.to == self.input).copied();
         let outgoing = graph
             .edges()
             .iter()
@@ -205,9 +226,7 @@ impl GuardNode {
         if let (Some(i), Some(o)) = (&incoming, &outgoing) {
             // Splice the original arc back together. The ports still exist
             // (edge removal never removes ports), so the splice re-adds.
-            removed |= graph
-                .add_edge(i.from, o.to, i.style)
-                .is_some();
+            removed |= graph.add_edge(i.from, o.to, i.style).is_some();
         }
         removed
     }
@@ -279,7 +298,12 @@ mod tests {
     /// Upstream node with a right-side out port, downstream node with a
     /// left-side in port, plus the direct arc between them. Positions are
     /// explicit so projections route forward without layout.
-    fn fixture() -> (Graph, crate::model::PortId, crate::model::PortId, crate::model::EdgeId) {
+    fn fixture() -> (
+        Graph,
+        crate::model::PortId,
+        crate::model::PortId,
+        crate::model::EdgeId,
+    ) {
         let mut graph = Graph::new();
         let up = graph.add_node(crate::model::NodeKind::MatchBlock, "match");
         let down = graph.add_node(crate::model::NodeKind::Call, "body");
@@ -343,7 +367,9 @@ mod tests {
         let x = guard
             .add_binding(&mut graph, "x", Some("i32"))
             .expect("binding accepted");
-        let y = guard.add_binding(&mut graph, "y", None).expect("binding accepted");
+        let y = guard
+            .add_binding(&mut graph, "y", None)
+            .expect("binding accepted");
         assert_eq!(guard.binding_ports(&graph), vec![x, y]);
         let port = graph.port(x).unwrap();
         assert_eq!(port.label, "x");
@@ -388,7 +414,9 @@ mod tests {
         let guard = GuardNode::add(&mut graph, GuardOptions::default());
         // Unknown edge: rejected, graph untouched.
         let before = graph.edges().len();
-        assert!(guard.attach_to_arc(&mut graph, crate::model::EdgeId(99)).is_none());
+        assert!(guard
+            .attach_to_arc(&mut graph, crate::model::EdgeId(99))
+            .is_none());
         assert_eq!(graph.edges().len(), before);
         // Removed guard node: rejected, graph untouched.
         assert!(graph.remove_node(guard.node));
@@ -425,7 +453,9 @@ mod tests {
         let (mut graph, up_out, down_in, _arc) = fixture();
         let guard = GuardNode::add(&mut graph, GuardOptions::default());
         // Only the incoming half exists (no outgoing edge yet).
-        let into = graph.add_edge(up_out, guard.input, EdgeStyle::Value).unwrap();
+        let into = graph
+            .add_edge(up_out, guard.input, EdgeStyle::Value)
+            .unwrap();
         assert!(guard.detach_from_arc(&mut graph));
         assert!(graph.edge(into).is_none());
         // No splice happens without an outgoing half, so the fixture's
@@ -507,12 +537,20 @@ mod tests {
         // Reuse by other constructs is structural: the widget node kind is
         // exactly what the if/else block's guard slot validates.
         let mut graph = Graph::new();
-        let mut block = crate::ifelse::add_ifelse(&mut graph, &crate::ifelse::IfElseOptions::default());
-        let guard = GuardNode::add(&mut graph, GuardOptions {
-            title: Some("ready".to_string()),
-            ..GuardOptions::default()
-        });
-        assert!(crate::ifelse::set_guard(&graph, &mut block, Some(guard.node)));
+        let mut block =
+            crate::ifelse::add_ifelse(&mut graph, &crate::ifelse::IfElseOptions::default());
+        let guard = GuardNode::add(
+            &mut graph,
+            GuardOptions {
+                title: Some("ready".to_string()),
+                ..GuardOptions::default()
+            },
+        );
+        assert!(crate::ifelse::set_guard(
+            &graph,
+            &mut block,
+            Some(guard.node)
+        ));
         assert_eq!(block.guard, Some(guard.node));
     }
 

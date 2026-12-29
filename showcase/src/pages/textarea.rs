@@ -5,12 +5,21 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn TextareaPage() -> Element {
-    let bio = use_signal(|| "Distributed systems engineer and zero-runtime architecture enthusiast.".to_string());
-    let auto_note = use_signal(|| "First note line...\nSecond line expanded automatically!".to_string());
+    let bio = use_signal(|| {
+        "Distributed systems engineer and zero-runtime architecture enthusiast.".to_string()
+    });
+    let auto_note =
+        use_signal(|| "First note line...\nSecond line expanded automatically!".to_string());
     let commit_msg = use_signal(|| "feat(core): implement zero-cost abstractions".to_string());
     let feedback = use_signal(String::new);
-    let resize_demo_text = use_signal(|| "Drag the bottom-right handle to resize this field freely in both width and height!".to_string());
-    let height_only_text = use_signal(|| "Drag the bottom-right corner: this field allows adjusting vertical height only.".to_string());
+    let resize_demo_text = use_signal(|| {
+        "Drag the bottom-right handle to resize this field freely in both width and height!"
+            .to_string()
+    });
+    let height_only_text = use_signal(|| {
+        "Drag the bottom-right corner: this field allows adjusting vertical height only."
+            .to_string()
+    });
     let readonly_text = use_signal(|| "This field is readonly and cannot be edited.".to_string());
     let disabled_text = use_signal(|| "Content locked by system.".to_string());
 
@@ -91,11 +100,12 @@ pub fn TextareaPage() -> Element {
             name: "description",
             r#type: "Option<String>",
             default: "None",
-            description: "Instruction or support note positioned below the field (legacy alias: help_text)",
+            description:
+                "Instruction or support note positioned below the field (legacy alias: help_text)",
         },
     ];
 
-let bio_chars = bio().chars().count();
+    let bio_chars = bio().chars().count();
     let auto_lines = auto_note().lines().count().max(1);
 
     rsx! {

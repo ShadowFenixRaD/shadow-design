@@ -76,9 +76,15 @@ fn issue114_templates_fill_placeholders() {
     assert_eq!(it.format_char_count(12), "12 caratteri");
 
     // Range-slider bound aria-labels.
-    assert_eq!(en.format_slider_bound(Some("Volume"), false), "Volume (Min)");
+    assert_eq!(
+        en.format_slider_bound(Some("Volume"), false),
+        "Volume (Min)"
+    );
     assert_eq!(en.format_slider_bound(Some("Volume"), true), "Volume (Max)");
-    assert_eq!(it.format_slider_bound(Some("Volume"), false), "Volume (min)");
+    assert_eq!(
+        it.format_slider_bound(Some("Volume"), false),
+        "Volume (min)"
+    );
     assert_eq!(it.format_slider_bound(Some("Volume"), true), "Volume (max)");
     assert_eq!(en.format_slider_bound(None, false), "Minimum");
     assert_eq!(en.format_slider_bound(None, true), "Maximum");

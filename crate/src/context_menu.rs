@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Shared context for [`ContextMenu`] and its subcomponents.
 #[derive(Clone, Copy, PartialEq)]
@@ -331,8 +331,7 @@ pub fn ContextMenuContent(
         ""
     };
 
-    let (base_override, _) =
-        crate::util::resolve_component_base_and_modifiers("context_menu", "");
+    let (base_override, _) = crate::util::resolve_component_base_and_modifiers("context_menu", "");
 
     rsx! {
         // Transparent backdrop to close menu on click outside

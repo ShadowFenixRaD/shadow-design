@@ -285,23 +285,20 @@ pub(crate) fn wysiwyg_read_state_script() -> String {
 /// with the format flags queried *after* the write and selection placement,
 /// so the toolbar's active states reflect the new selection.
 pub(crate) fn wysiwyg_apply_script() -> String {
-    format!(
-        "{}{}",
-        JS_ACTIVE_FORMATS_HELPER,
-        JS_PROJECTION_HELPER
-    ) + concat!(
-        "const[id,h,s,e]=await dioxus.recv(),el=document.getElementById(id);",
-        "if(!el)return[0,''];",
-        "el.innerHTML=h;",
-        "el.focus();",
-        "let ok=0;",
-        "const p=sdProj(el),p1=sdLocate(p,s),p2=sdLocate(p,e),sel=window.getSelection();",
-        "if(sel){const r=document.createRange();",
-        "if(p1&&p2){r.setStart(p1[0],p1[1]);r.setEnd(p2[0],p2[1]);ok=1;}",
-        "else{r.selectNodeContents(el);r.collapse(true);ok=1;}",
-        "sel.removeAllRanges();sel.addRange(r);}",
-        "return[ok,queryActiveFormats(el)];"
-    )
+    format!("{}{}", JS_ACTIVE_FORMATS_HELPER, JS_PROJECTION_HELPER)
+        + concat!(
+            "const[id,h,s,e]=await dioxus.recv(),el=document.getElementById(id);",
+            "if(!el)return[0,''];",
+            "el.innerHTML=h;",
+            "el.focus();",
+            "let ok=0;",
+            "const p=sdProj(el),p1=sdLocate(p,s),p2=sdLocate(p,e),sel=window.getSelection();",
+            "if(sel){const r=document.createRange();",
+            "if(p1&&p2){r.setStart(p1[0],p1[1]);r.setEnd(p2[0],p2[1]);ok=1;}",
+            "else{r.selectNodeContents(el);r.collapse(true);ok=1;}",
+            "sel.removeAllRanges();sel.addRange(r);}",
+            "return[ok,queryActiveFormats(el)];"
+        )
 }
 
 /// Asks the browser prompt for a command argument (link/image URL) and
@@ -315,7 +312,8 @@ pub(crate) fn wysiwyg_prompt_script() -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        wysiwyg_apply_script, wysiwyg_prompt_script, wysiwyg_read_state_script, JS_PROJECTION_HELPER,
+        wysiwyg_apply_script, wysiwyg_prompt_script, wysiwyg_read_state_script,
+        JS_PROJECTION_HELPER,
     };
 
     /// The DOM-read script must report the selection as projected offsets
@@ -341,10 +339,22 @@ mod tests {
     #[test]
     fn apply_script_writes_html_and_places_selection() {
         let script = wysiwyg_apply_script();
-        assert!(script.contains("el.innerHTML=h;"), "apply must write the html");
-        assert!(script.contains("sdLocate(p,s)"), "apply must place the selection start");
-        assert!(script.contains("sdLocate(p,e)"), "apply must place the selection end");
-        assert!(script.contains("sel.addRange(r);"), "apply must commit the DOM range");
+        assert!(
+            script.contains("el.innerHTML=h;"),
+            "apply must write the html"
+        );
+        assert!(
+            script.contains("sdLocate(p,s)"),
+            "apply must place the selection start"
+        );
+        assert!(
+            script.contains("sdLocate(p,e)"),
+            "apply must place the selection end"
+        );
+        assert!(
+            script.contains("sel.addRange(r);"),
+            "apply must commit the DOM range"
+        );
         // Empty-doc fallback: collapse into the element instead of failing.
         assert!(script.contains("r.selectNodeContents(el);r.collapse(true);"));
         assert!(
@@ -363,7 +373,10 @@ mod tests {
     fn prompt_script_collects_input_only() {
         let script = wysiwyg_prompt_script();
         assert!(script.contains("window.prompt(m)"));
-        assert!(script.contains("v==null?'':v"), "cancel maps to the empty string");
+        assert!(
+            script.contains("v==null?'':v"),
+            "cancel maps to the empty string"
+        );
         assert!(!script.contains("execCommand"));
     }
 
@@ -373,9 +386,18 @@ mod tests {
     /// `<pre>`, nothing for `<hr>`.
     #[test]
     fn projection_helper_mirrors_the_doc_text_rules() {
-        assert!(JS_PROJECTION_HELPER.contains("count+=3"), "cell separator ' | '");
-        assert!(JS_PROJECTION_HELPER.contains("count+=1"), "block separator '\\n'");
-        assert!(JS_PROJECTION_HELPER.contains("if(t==='BR')count+=1"), "<br> projects to '\\n'");
+        assert!(
+            JS_PROJECTION_HELPER.contains("count+=3"),
+            "cell separator ' | '"
+        );
+        assert!(
+            JS_PROJECTION_HELPER.contains("count+=1"),
+            "block separator '\\n'"
+        );
+        assert!(
+            JS_PROJECTION_HELPER.contains("if(t==='BR')count+=1"),
+            "<br> projects to '\\n'"
+        );
         assert!(
             JS_PROJECTION_HELPER.contains("(c.getAttribute('alt')||'').length"),
             "<img> projects to its alt text"
@@ -395,5 +417,4 @@ mod tests {
             "nested tables must not be double-counted by a subtree row query"
         );
     }
-
 }

@@ -99,7 +99,8 @@ pub fn Spoiler(
         format!("max-height: {}px;", max_height)
     };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("spoiler", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("spoiler", &class);
 
     let state_class = if is_expanded {
         "sd-spoiler--expanded"

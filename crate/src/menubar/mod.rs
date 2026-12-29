@@ -1,10 +1,13 @@
-pub mod shortcut;
 pub mod item;
 pub mod menu;
+pub mod shortcut;
 
-pub use shortcut::{MenubarShortcut, MenubarSeparator};
 pub use item::{MenubarItem, MenubarItemProps};
-pub use menu::{MenubarMenu, MenubarMenuProps, MenubarTrigger, MenubarTriggerProps, MenubarContent, MenubarContentProps};
+pub use menu::{
+    MenubarContent, MenubarContentProps, MenubarMenu, MenubarMenuProps, MenubarTrigger,
+    MenubarTriggerProps,
+};
+pub use shortcut::{MenubarSeparator, MenubarShortcut};
 
 use dioxus::prelude::*;
 
@@ -57,8 +60,11 @@ pub fn Menubar(props: MenubarProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("menubar", &props.class);
 
-
-    let border_class = if props.border { "sd-menubar--border" } else { "" };
+    let border_class = if props.border {
+        "sd-menubar--border"
+    } else {
+        ""
+    };
 
     let roving_root_id = root_id();
 

@@ -91,7 +91,9 @@ impl BranchLabels {
             BranchPort::Then => self.then.as_ref(),
             BranchPort::Else => self.else_.as_ref(),
         };
-        override_label.cloned().unwrap_or_else(|| port.name().to_string())
+        override_label
+            .cloned()
+            .unwrap_or_else(|| port.name().to_string())
     }
 }
 
@@ -176,13 +178,28 @@ pub fn add_ifelse(graph: &mut Graph, options: &IfElseOptions) -> IfElseBlock {
     }
     let condition_kind = options.condition_kind.unwrap_or(PortKind::Connection);
     let condition = graph
-        .add_port(node, BranchPort::Condition.side(), &options.labels.label(BranchPort::Condition), condition_kind)
+        .add_port(
+            node,
+            BranchPort::Condition.side(),
+            &options.labels.label(BranchPort::Condition),
+            condition_kind,
+        )
         .expect("node was just added");
     let then = graph
-        .add_port(node, BranchPort::Then.side(), &options.labels.label(BranchPort::Then), PortKind::Connection)
+        .add_port(
+            node,
+            BranchPort::Then.side(),
+            &options.labels.label(BranchPort::Then),
+            PortKind::Connection,
+        )
         .expect("node was just added");
     let else_ = graph
-        .add_port(node, BranchPort::Else.side(), &options.labels.label(BranchPort::Else), PortKind::Connection)
+        .add_port(
+            node,
+            BranchPort::Else.side(),
+            &options.labels.label(BranchPort::Else),
+            PortKind::Connection,
+        )
         .expect("node was just added");
     IfElseBlock {
         node,
@@ -356,7 +373,10 @@ mod tests {
         g.add_edge(ps, block.condition, EdgeStyle::Value).unwrap();
         g.add_edge(block.then, pt, EdgeStyle::Value).unwrap();
         g.add_edge(block.else_, pe, EdgeStyle::Relief).unwrap();
-        assert_eq!(g.connected_nodes(block.node), vec![src, then_body, else_body]);
+        assert_eq!(
+            g.connected_nodes(block.node),
+            vec![src, then_body, else_body]
+        );
         assert_eq!(g.edges().len(), 3);
         // Widget ports behave like ordinary ports for routing projection.
         for port in block.ports() {
@@ -371,7 +391,10 @@ mod tests {
             let to = g.node(to_node).unwrap();
             let fp = crate::canvas_bridge::port_point(from, g.port(edge.from).unwrap().side);
             let tp = crate::canvas_bridge::port_point(to, g.port(edge.to).unwrap().side);
-            assert!(crate::canvas_bridge::project_edge(&g, edge).is_some(), "{fp:?} -> {tp:?}");
+            assert!(
+                crate::canvas_bridge::project_edge(&g, edge).is_some(),
+                "{fp:?} -> {tp:?}"
+            );
         }
     }
 
@@ -389,11 +412,15 @@ mod tests {
         assert_eq!(block.guard, None);
         // Real guard node: accepted.
         let guard = g.add_node(NodeKind::Guard, "g");
-        let gp = g.add_port(guard, PortSide::Left, "guard", PortKind::Connection).unwrap();
+        let gp = g
+            .add_port(guard, PortSide::Left, "guard", PortKind::Connection)
+            .unwrap();
         assert!(set_guard(&g, &mut block, Some(guard)));
         assert_eq!(block.guard, Some(guard));
         // Guard ports connect like ordinary ports.
-        let pid = g.add_port(block.node, PortSide::Left, "cond2", PortKind::Connection).unwrap();
+        let pid = g
+            .add_port(block.node, PortSide::Left, "cond2", PortKind::Connection)
+            .unwrap();
         g.add_edge(gp, pid, EdgeStyle::Error).unwrap();
         // Clearing works.
         assert!(set_guard(&g, &mut block, None));
@@ -409,8 +436,10 @@ mod tests {
         // One right port only: not the widget shape.
         let mut g2 = Graph::new();
         let other = g2.add_node(NodeKind::Function, "f");
-        g2.add_port(other, PortSide::Left, "in", PortKind::Connection).unwrap();
-        g2.add_port(other, PortSide::Right, "out", PortKind::Connection).unwrap();
+        g2.add_port(other, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        g2.add_port(other, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
         assert!(!is_ifelse_shape(g2.node(other).unwrap()));
         // Wrong side arrangement: not the widget shape.
         g2.node_mut(other).unwrap().ports[0].side = PortSide::Right;

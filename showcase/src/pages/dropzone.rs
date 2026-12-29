@@ -1,7 +1,7 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::dropzone::FileMetadata;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -28,7 +28,8 @@ pub fn DropzonePage() -> Element {
             name: "on_drop",
             r#type: "Option<EventHandler<Vec<FileMetadata>>>",
             default: "None",
-            description: "Handler invoked when valid files are dropped or selected from the file dialog",
+            description:
+                "Handler invoked when valid files are dropped or selected from the file dialog",
         },
         PropRow {
             name: "accept",
@@ -56,7 +57,7 @@ pub fn DropzonePage() -> Element {
         },
     ];
 
-let mut last_selected_file = use_signal(|| None::<String>);
+    let mut last_selected_file = use_signal(|| None::<String>);
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

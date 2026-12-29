@@ -1,9 +1,9 @@
-use shadow_icons::*;
+use crate::components::clipboard::copy_text;
+use crate::components::props_table::PropRow;
+use crate::components::ShowcaseTabs;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
-use crate::components::clipboard::copy_text;
-use crate::components::ShowcaseTabs;
-use crate::components::props_table::PropRow;
+use shadow_icons::*;
 
 #[component]
 pub fn IconsPage() -> Element {
@@ -18,7 +18,7 @@ pub fn IconsPage() -> Element {
         .filter(|k| k.name().to_lowercase().contains(&search_term))
         .collect();
 
-let props_rows: &'static [PropRow] = &[
+    let props_rows: &'static [PropRow] = &[
         PropRow {
             name: "kind",
             r#type: "IconKind",

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -36,7 +36,8 @@ pub fn StepperPage() -> Element {
             name: "orientation",
             r#type: "Option<StepperOrientation>",
             default: "None (Horizontal)",
-            description: "Step layout: Horizontal (in a row with connector lines) or Vertical (procedural)",
+            description:
+                "Step layout: Horizontal (in a row with connector lines) or Vertical (procedural)",
         },
         PropRow {
             name: "allow_click_completed",
@@ -54,11 +55,12 @@ pub fn StepperPage() -> Element {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "List of StepperStep components and an optional final StepperCompleted block",
+            description:
+                "List of StepperStep components and an optional final StepperCompleted block",
         },
     ];
 
-let total_steps = 3usize;
+    let total_steps = 3usize;
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

@@ -70,8 +70,16 @@ fn build_segmented_control_classes(
 ) -> String {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("segmented_control", class);
-    let full_width_class = if full_width { "sd-segmented-control--full-width" } else { "" };
-    let disabled_class = if disabled { "sd-segmented-control--disabled" } else { "" };
+    let full_width_class = if full_width {
+        "sd-segmented-control--full-width"
+    } else {
+        ""
+    };
+    let disabled_class = if disabled {
+        "sd-segmented-control--disabled"
+    } else {
+        ""
+    };
     [
         "sd-segmented-control",
         size.scss_class(),
@@ -90,8 +98,16 @@ fn build_segmented_control_classes(
 /// Builds the CSS class string for a single `SegmentedControl` item button.
 #[must_use]
 fn build_segment_item_classes(is_active: bool, is_disabled: bool) -> String {
-    let active_class = if is_active { "sd-segmented-control__item--active" } else { "" };
-    let opt_disabled_class = if is_disabled { "sd-segmented-control__item--disabled" } else { "" };
+    let active_class = if is_active {
+        "sd-segmented-control__item--active"
+    } else {
+        ""
+    };
+    let opt_disabled_class = if is_disabled {
+        "sd-segmented-control__item--disabled"
+    } else {
+        ""
+    };
     [
         "sd-segmented-control__item",
         active_class,

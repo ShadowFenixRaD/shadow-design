@@ -125,17 +125,22 @@ pub fn edge_label_chip_rect(content: &str, pos: (f64, f64)) -> (f64, f64, f64, f
 #[component]
 pub fn EdgeLabelView(
     /// Label text; `None` (default) or empty renders nothing.
-    #[props(default)] content: Option<String>,
+    #[props(default)]
+    content: Option<String>,
     /// Polyline waypoints of the edge (arc waypoints or a modeled cable
     /// span); default empty renders nothing.
-    #[props(default)] points: Vec<(f64, f64)>,
+    #[props(default)]
+    points: Vec<(f64, f64)>,
     /// Fraction (0.0..=1.0) along the path; default midpoint.
-    #[props(default = 0.5)] fraction: f64,
+    #[props(default = 0.5)]
+    fraction: f64,
     /// Upward lift in pixels above the on-path point; matches the built-in
     /// ArcView label (#184).
-    #[props(default = 8.0)] lift: f64,
+    #[props(default = 8.0)]
+    lift: f64,
     /// Draw a background chip rectangle behind the text for legibility.
-    #[props(default)] chip: bool,
+    #[props(default)]
+    chip: bool,
 ) -> Element {
     let Some(text) = content.as_deref().filter(|c| !c.is_empty()) else {
         return rsx! {};
@@ -211,18 +216,39 @@ mod tests {
         // Straight route, then the same endpoints re-routed around an
         // obstacle detour: the label must follow the NEW waypoints, proving
         // placement is derived (not cached) from the current points.
-        let straight = crate::routing::route((0.0, 100.0), crate::routing::Dir::Right, (300.0, 100.0), crate::routing::Dir::Left, &[]);
+        let straight = crate::routing::route(
+            (0.0, 100.0),
+            crate::routing::Dir::Right,
+            (300.0, 100.0),
+            crate::routing::Dir::Left,
+            &[],
+        );
         let obstacle = [crate::hit::Rect::new(120.0, 60.0, 60.0, 80.0)];
-        let detour = crate::routing::route((0.0, 100.0), crate::routing::Dir::Right, (300.0, 100.0), crate::routing::Dir::Left, &obstacle);
-        assert!(straight != detour, "test premise: the reroute changes the waypoints");
+        let detour = crate::routing::route(
+            (0.0, 100.0),
+            crate::routing::Dir::Right,
+            (300.0, 100.0),
+            crate::routing::Dir::Left,
+            &obstacle,
+        );
+        assert!(
+            straight != detour,
+            "test premise: the reroute changes the waypoints"
+        );
 
         let before = edge_label_position(&straight, DEFAULT_FRACTION, 0.0).unwrap();
         let after = edge_label_position(&detour, DEFAULT_FRACTION, 0.0).unwrap();
         assert_ne!(before, after);
         // Stability: repeated placement from the same current points is
         // identical (deterministic, no hidden state).
-        assert_eq!(edge_label_position(&detour, DEFAULT_FRACTION, 0.0), Some(after));
-        assert_eq!(edge_label_position(&straight, DEFAULT_FRACTION, 0.0), Some(before));
+        assert_eq!(
+            edge_label_position(&detour, DEFAULT_FRACTION, 0.0),
+            Some(after)
+        );
+        assert_eq!(
+            edge_label_position(&straight, DEFAULT_FRACTION, 0.0),
+            Some(before)
+        );
         // Both placements sit exactly on their respective paths.
         for (pts, pos) in [(&straight, before), (&detour, after)] {
             let on = point_along_path(pts, DEFAULT_FRACTION).unwrap();

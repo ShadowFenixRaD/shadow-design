@@ -8,8 +8,7 @@ use shadow_design::prelude::*;
 /// Collect `(name, value)` pairs of text-valued attributes set during a render
 /// pass; dynamic rsx attributes are emitted as `SetAttribute` mutations.
 fn rendered_text_attrs(muts: &dioxus::core::Mutations) -> Vec<(&'static str, String)> {
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::SetAttribute {
@@ -37,8 +36,7 @@ fn element_ids_with_attr(
     muts: &dioxus::core::Mutations,
     name: &str,
 ) -> Vec<dioxus::core::ElementId> {
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::SetAttribute {
@@ -59,8 +57,7 @@ fn element_ids_with_attr(
 /// emissions — e.g. the shadow-icons chevron SVG inside each control.
 fn panel_attr_values(muts: &dioxus::core::Mutations, name: &str) -> Vec<String> {
     let panel_ids = element_ids_with_attr(muts, "aria-labelledby");
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::SetAttribute {
@@ -115,8 +112,14 @@ fn accordion_interaction_app() -> Element {
 #[test]
 fn test_accordion_variant_classes() {
     assert_eq!(AccordionVariant::Default.as_str(), "sd-accordion--default");
-    assert_eq!(AccordionVariant::Contained.as_str(), "sd-accordion--contained");
-    assert_eq!(AccordionVariant::Separated.as_str(), "sd-accordion--separated");
+    assert_eq!(
+        AccordionVariant::Contained.as_str(),
+        "sd-accordion--contained"
+    );
+    assert_eq!(
+        AccordionVariant::Separated.as_str(),
+        "sd-accordion--separated"
+    );
 }
 
 #[test]
@@ -203,7 +206,10 @@ fn test_accordion_component_interaction() {
         2,
         "expected exactly two accordion panels"
     );
-    assert_eq!(panel_attr_values(&initial, "aria-hidden"), ["false", "true"]);
+    assert_eq!(
+        panel_attr_values(&initial, "aria-hidden"),
+        ["false", "true"]
+    );
 
     let classes = attr_values(&initial, "class");
     assert_eq!(

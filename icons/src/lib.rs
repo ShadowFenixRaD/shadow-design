@@ -405,7 +405,6 @@ impl IconKind {
             IconKind::Heading5 => "Heading5",
             IconKind::Heading6 => "Heading6",
             IconKind::FileSearch => "FileSearch",
-
         }
     }
 }
@@ -462,8 +461,6 @@ impl SvgIcon {
         Self::from(icon)
     }
 }
-
-
 
 #[cfg(feature = "pack-dioxus-icons")]
 impl SvgIcon {
@@ -562,16 +559,21 @@ pub fn get_icon(
     let active_pack = pack.unwrap_or_else(default_icon_pack);
     let w = width.unwrap_or(size);
     let h = height.unwrap_or(size);
-    let color_style = color.as_deref().map(|c| format!("color: {c};")).unwrap_or_default();
+    let color_style = color
+        .as_deref()
+        .map(|c| format!("color: {c};"))
+        .unwrap_or_default();
 
     match active_pack {
-        IconPack::Icons => {
+        IconPack::Icons =>
+        {
             #[cfg(feature = "pack-icons")]
             if let Some(elem) = packs::icons::translate(kind, class.clone()) {
                 return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
             }
         }
-        IconPack::DioxusIcons => {
+        IconPack::DioxusIcons =>
+        {
             #[cfg(feature = "pack-dioxus-icons")]
             if let Some(elem) = packs::dioxus_icons::translate(kind) {
                 return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
@@ -583,7 +585,8 @@ pub fn get_icon(
                 return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
             }
         }
-        IconPack::Phosphor => {
+        IconPack::Phosphor =>
+        {
             #[cfg(feature = "pack-dioxus-icons-phosphor")]
             if let Some(elem) = packs::phosphor::translate(kind) {
                 return wrap_pack_icon(kind, elem, w, h, &color_style, &class, &label);
@@ -592,7 +595,11 @@ pub fn get_icon(
         IconPack::Shadows => {}
     }
 
-    let spinner_class = if matches!(kind, IconKind::Spinner) { " animate-spin" } else { "" };
+    let spinner_class = if matches!(kind, IconKind::Spinner) {
+        " animate-spin"
+    } else {
+        ""
+    };
     let svg_body = phosphor_data::PHOSPHOR_SVG_BODY[kind as usize];
     let fill_attr = if filled { "currentColor" } else { "none" };
     let aria_hidden = if label.is_none() { "true" } else { "false" };
@@ -644,7 +651,11 @@ fn wrap_pack_icon(
     class: &str,
     label: &Option<String>,
 ) -> Element {
-    let spinner_class = if matches!(kind, IconKind::Spinner) { " animate-spin" } else { "" };
+    let spinner_class = if matches!(kind, IconKind::Spinner) {
+        " animate-spin"
+    } else {
+        ""
+    };
     rsx! {
         span {
             class: "shrink-0 inline-flex items-center justify-center {class}{spinner_class}",
@@ -686,9 +697,7 @@ mod tests {
             .lines()
             .filter_map(|line| line.trim().strip_prefix("// "))
             .filter_map(|rest| rest.split(" -> ").next())
-            .filter(|head| {
-                !head.is_empty() && head.chars().all(|c| c.is_ascii_alphanumeric())
-            })
+            .filter(|head| !head.is_empty() && head.chars().all(|c| c.is_ascii_alphanumeric()))
             .collect();
         assert_eq!(
             documented.len(),

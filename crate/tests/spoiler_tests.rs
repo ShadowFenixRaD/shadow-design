@@ -8,8 +8,7 @@ use shadow_design::prelude::*;
 /// Collect text-node values emitted by a render pass (`CreateTextNode` and
 /// `SetText` mutations).
 fn rendered_text(muts: &dioxus::core::Mutations) -> Vec<String> {
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::CreateTextNode { value, .. } => Some(value.clone()),
@@ -22,8 +21,7 @@ fn rendered_text(muts: &dioxus::core::Mutations) -> Vec<String> {
 /// Collect `(name, value)` pairs of text-valued attributes set during a render
 /// pass; dynamic rsx attributes are emitted as `SetAttribute` mutations.
 fn rendered_text_attrs(muts: &dioxus::core::Mutations) -> Vec<(&'static str, String)> {
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::SetAttribute {

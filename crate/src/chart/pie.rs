@@ -63,13 +63,25 @@ pub fn PieChart(
     let mut legend_series = Vec::with_capacity(data.len());
 
     for (i, seg) in data.iter().enumerate() {
-        let fraction = if total > 0.0 { seg.value.max(0.0) / total } else { 0.0 };
+        let fraction = if total > 0.0 {
+            seg.value.max(0.0) / total
+        } else {
+            0.0
+        };
         let start_angle = current_angle;
         let end_angle = current_angle + fraction * 2.0 * PI;
         current_angle = end_angle;
 
         let color = get_series_color(i, seg.color.as_deref());
-        slices.push((i, seg.name.clone(), seg.value, fraction, color, start_angle, end_angle));
+        slices.push((
+            i,
+            seg.name.clone(),
+            seg.value,
+            fraction,
+            color,
+            start_angle,
+            end_angle,
+        ));
         legend_series.push(ChartSeries {
             name: seg.name.clone(),
             label: None,
@@ -94,7 +106,15 @@ pub fn PieChart(
             let r_mid = (inner_r + outer_radius) / 2.0;
             let cx = center_x + r_mid * mid_a.cos();
             let cy = center_y + r_mid * mid_a.sin();
-            Some(ChartTooltipData::from_svg(name.clone(), entries, cx, cy, svg_w, svg_h, 50.0))
+            Some(ChartTooltipData::from_svg(
+                name.clone(),
+                entries,
+                cx,
+                cy,
+                svg_w,
+                svg_h,
+                50.0,
+            ))
         })
     } else {
         None
@@ -103,7 +123,11 @@ pub fn PieChart(
     let mut center_ticks = Vec::new();
     if inner_r > 30.0 {
         if let Some(lbl) = &center_label {
-            let y = if center_sublabel.is_some() { center_y - 4.0 } else { center_y + 6.0 };
+            let y = if center_sublabel.is_some() {
+                center_y - 4.0
+            } else {
+                center_y + 6.0
+            };
             center_ticks.push(
                 ChartAxisTick::new(center_x, y, lbl.clone())
                     .with_fill("#ffffff")

@@ -46,9 +46,9 @@ pub fn PortsPage() -> Element {
     let escaped_expected = js_string(&escape_raw());
     let readback = escape_readback();
     let readback_matches = readback.as_deref() == Some(escaped_expected.as_str());
-    let readback_display = readback.clone().unwrap_or_else(|| {
-        "(not read yet — click the button)".to_string()
-    });
+    let readback_display = readback
+        .clone()
+        .unwrap_or_else(|| "(not read yet — click the button)".to_string());
     let status_class = if readback.is_none() {
         "text-zinc-500"
     } else if readback_matches {

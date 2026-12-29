@@ -25,7 +25,11 @@ pub(crate) fn picker_container_class(
         ControlSize::Md => "sd-color-picker--md",
         ControlSize::Lg => "sd-color-picker--lg",
     };
-    let disabled_modifier = if disabled { "sd-color-picker--disabled" } else { "" };
+    let disabled_modifier = if disabled {
+        "sd-color-picker--disabled"
+    } else {
+        ""
+    };
     join_classes(&[
         "sd-color-picker",
         size_modifier,
@@ -45,8 +49,16 @@ pub(crate) fn input_wrapper_class(
     class_modifiers: &str,
     extra: &str,
 ) -> String {
-    let error_modifier = if has_error { "sd-color-input--error" } else { "" };
-    let disabled_modifier = if disabled { "sd-color-input--disabled" } else { "" };
+    let error_modifier = if has_error {
+        "sd-color-input--error"
+    } else {
+        ""
+    };
+    let disabled_modifier = if disabled {
+        "sd-color-input--disabled"
+    } else {
+        ""
+    };
     join_classes(&[
         "sd-color-input",
         error_modifier,
@@ -60,7 +72,11 @@ pub(crate) fn input_wrapper_class(
 /// Builds the CSS class list for the `ColorInput` text field.
 #[must_use]
 pub(crate) fn input_field_class(has_error: bool) -> String {
-    let error_cls = if has_error { "sd-color-input__field--error" } else { "" };
+    let error_cls = if has_error {
+        "sd-color-input__field--error"
+    } else {
+        ""
+    };
     join_classes(&["sd-color-input__field", error_cls])
 }
 

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -13,7 +13,8 @@ pub fn AffixPage() -> Element {
             name: "position",
             r#type: "AffixPosition",
             default: "AffixPosition::BottomRight",
-            description: "Fixed viewport anchor corner (BottomRight, BottomLeft, TopRight, TopLeft)",
+            description:
+                "Fixed viewport anchor corner (BottomRight, BottomLeft, TopRight, TopLeft)",
         },
         PropRow {
             name: "scroll_threshold",
@@ -35,7 +36,7 @@ pub fn AffixPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Affix & BackToTop" }

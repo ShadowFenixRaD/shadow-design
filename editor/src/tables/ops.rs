@@ -432,7 +432,12 @@ fn cells_span_len(cells: &[Cell]) -> usize {
 
 /// Emit per-cell `StepMap` triples for two rows of differing text at
 /// document offset `row_start`.
-fn diff_row_cells(row_start: usize, old_cells: &[Cell], new_cells: &[Cell], out: &mut Vec<[usize; 3]>) {
+fn diff_row_cells(
+    row_start: usize,
+    old_cells: &[Cell],
+    new_cells: &[Cell],
+    out: &mut Vec<[usize; 3]>,
+) {
     if old_cells.len() == new_cells.len() {
         let mut pos = row_start;
         for (i, (oc, nc)) in old_cells.iter().zip(new_cells).enumerate() {

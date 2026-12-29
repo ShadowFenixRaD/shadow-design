@@ -1,7 +1,7 @@
+use crate::util::sleep_ms;
 use dioxus::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use crate::util::sleep_ms;
 
 /// Returns a debounced clone of `source` signal that only updates after `delay_ms` of inactivity.
 #[must_use]

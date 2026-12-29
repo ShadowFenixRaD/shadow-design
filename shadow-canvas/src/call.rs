@@ -127,13 +127,17 @@ pub fn ErrorStyleSelector(
     /// Currently selected style.
     selected: ErrorStyle,
     /// Label for the `?` segment.
-    #[props(default = String::new())] question_mark_label: String,
+    #[props(default = String::new())]
+    question_mark_label: String,
     /// Label for the explicit `match` segment.
-    #[props(default = String::new())] explicit_match_label: String,
+    #[props(default = String::new())]
+    explicit_match_label: String,
     /// Label for the `unwrap`/`expect` segment.
-    #[props(default = String::new())] unwrap_family_label: String,
+    #[props(default = String::new())]
+    unwrap_family_label: String,
     /// Label for the `unwrap_or` family segment.
-    #[props(default = String::new())] fallback_family_label: String,
+    #[props(default = String::new())]
+    fallback_family_label: String,
     /// Fires with the newly selected style; the caller owns regeneration.
     on_select: Callback<ErrorStyle>,
 ) -> Element {
@@ -147,7 +151,12 @@ pub fn ErrorStyleSelector(
                 ErrorStyle::FallbackFamily => fallback_family_label.clone(),
             };
             let active = style == selected;
-            (style, label, js_string(&format!("sd-call-option-{}", style.name())), active)
+            (
+                style,
+                label,
+                js_string(&format!("sd-call-option-{}", style.name())),
+                active,
+            )
         })
         .collect();
     rsx! {
@@ -178,15 +187,20 @@ pub fn CallCardView(
     /// The call card model.
     card: CallCard,
     /// Label for the `?` segment (see [`ErrorStyleSelector`]).
-    #[props(default = String::new())] question_mark_label: String,
+    #[props(default = String::new())]
+    question_mark_label: String,
     /// Label for the explicit `match` segment.
-    #[props(default = String::new())] explicit_match_label: String,
+    #[props(default = String::new())]
+    explicit_match_label: String,
     /// Label for the `unwrap`/`expect` segment.
-    #[props(default = String::new())] unwrap_family_label: String,
+    #[props(default = String::new())]
+    unwrap_family_label: String,
     /// Label for the `unwrap_or` family segment.
-    #[props(default = String::new())] fallback_family_label: String,
+    #[props(default = String::new())]
+    fallback_family_label: String,
     /// Fires with the newly selected style; the caller owns source regen.
-    #[props(default)] on_style_change: Option<Callback<ErrorStyle>>,
+    #[props(default)]
+    on_style_change: Option<Callback<ErrorStyle>>,
 ) -> Element {
     let topology = call_arc_topology(card.style);
     rsx! {
@@ -269,9 +283,15 @@ mod tests {
     fn topology_flags_are_mutually_exclusive_for_all_styles() {
         for style in ErrorStyle::ALL {
             let t = call_arc_topology(style);
-            let flags =
-                usize::from(t.error_arc) + usize::from(t.panic_marker) + usize::from(t.fallback_merge);
-            assert_eq!(flags, 1, "{} must set exactly one topology flag", style.name());
+            let flags = usize::from(t.error_arc)
+                + usize::from(t.panic_marker)
+                + usize::from(t.fallback_merge);
+            assert_eq!(
+                flags,
+                1,
+                "{} must set exactly one topology flag",
+                style.name()
+            );
         }
     }
 
@@ -279,12 +299,15 @@ mod tests {
     fn all_styles_are_distinct_and_ordered() {
         assert_eq!(ErrorStyle::ALL.len(), 4);
         let names: Vec<&str> = ErrorStyle::ALL.iter().map(|s| s.name()).collect();
-        assert_eq!(names, vec![
-            "question-mark",
-            "explicit-match",
-            "unwrap-family",
-            "fallback-family"
-        ]);
+        assert_eq!(
+            names,
+            vec![
+                "question-mark",
+                "explicit-match",
+                "unwrap-family",
+                "fallback-family"
+            ]
+        );
     }
 
     #[test]

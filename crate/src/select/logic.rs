@@ -4,7 +4,11 @@ use super::types::SelectItem;
 
 /// Helper to determine the display label and placeholder state for a selected value.
 #[must_use]
-pub fn display_label(data: &[SelectItem], value: Option<&str>, placeholder: &str) -> (String, bool) {
+pub fn display_label(
+    data: &[SelectItem],
+    value: Option<&str>,
+    placeholder: &str,
+) -> (String, bool) {
     match value {
         Some(val) => {
             if let Some(item) = data.iter().find(|i| i.value == val) {
@@ -96,8 +100,7 @@ pub(crate) fn collect_groups(items: &[SelectItem]) -> Vec<Option<String>> {
 pub(crate) fn has_exact_match(all_data: &[SelectItem], normalized_query: &str) -> bool {
     !normalized_query.is_empty()
         && all_data.iter().any(|i| {
-            i.label.to_lowercase() == normalized_query
-                || i.value.to_lowercase() == normalized_query
+            i.label.to_lowercase() == normalized_query || i.value.to_lowercase() == normalized_query
         })
 }
 
@@ -247,8 +250,16 @@ pub(crate) fn select_trigger_class(
         ControlSize::Lg => "sd-select-trigger--lg",
     };
     let open_cls = if open { "sd-select-trigger--open" } else { "" };
-    let err_cls = if has_error { "sd-select-trigger--error" } else { "" };
-    let dis_cls = if disabled { "sd-select-trigger--disabled" } else { "" };
+    let err_cls = if has_error {
+        "sd-select-trigger--error"
+    } else {
+        ""
+    };
+    let dis_cls = if disabled {
+        "sd-select-trigger--disabled"
+    } else {
+        ""
+    };
     join_classes(&[
         "sd-select-trigger",
         size_class,
@@ -263,18 +274,22 @@ pub(crate) fn select_trigger_class(
 
 #[must_use]
 pub(crate) fn select_option_class(selected: bool, disabled: bool, active: bool) -> String {
-    let sel_cls = if selected { "sd-select-item--selected" } else { "" };
-    let dis_cls = if disabled { "sd-select-item--disabled" } else { "" };
+    let sel_cls = if selected {
+        "sd-select-item--selected"
+    } else {
+        ""
+    };
+    let dis_cls = if disabled {
+        "sd-select-item--disabled"
+    } else {
+        ""
+    };
     let act_cls = if active { "sd-select-item--active" } else { "" };
     join_classes(&["sd-select-item", sel_cls, dis_cls, act_cls])
 }
 
 #[must_use]
-pub(crate) fn select_menu_class(
-    anim_class: &str,
-    radius_class: &str,
-    glow_active: bool,
-) -> String {
+pub(crate) fn select_menu_class(anim_class: &str, radius_class: &str, glow_active: bool) -> String {
     let glow_cls = if glow_active {
         "sd-select-menu--glow"
     } else {

@@ -69,7 +69,11 @@ pub enum SelectionMode {
 /// Pure and order-stable: untouched entries keep their relative order, and
 /// newly added entries appear in hit order after the kept ones.
 #[must_use]
-pub fn apply_selection_mode(current: &[String], hits: &[String], mode: SelectionMode) -> Vec<String> {
+pub fn apply_selection_mode(
+    current: &[String],
+    hits: &[String],
+    mode: SelectionMode,
+) -> Vec<String> {
     match mode {
         SelectionMode::Replace => hits.to_vec(),
         SelectionMode::Add => {
@@ -87,8 +91,7 @@ pub fn apply_selection_mode(current: &[String], hits: &[String], mode: Selection
             // Hits already selected are removed; hits not yet selected are
             // added. Untouched entries keep their relative order, then the
             // newly added hits append in hit order.
-            let mut out: Vec<String> =
-                Vec::with_capacity(current.len() + hits.len());
+            let mut out: Vec<String> = Vec::with_capacity(current.len() + hits.len());
             for id in current {
                 if !hits.iter().any(|h| h == id) {
                     out.push(id.clone());
@@ -107,8 +110,7 @@ pub fn apply_selection_mode(current: &[String], hits: &[String], mode: Selection
 #[cfg(test)]
 mod tests {
     use super::{
-        apply_selection_mode, marquee_select, marquee_world_rect, rects_intersect,
-        SelectionMode,
+        apply_selection_mode, marquee_select, marquee_world_rect, rects_intersect, SelectionMode,
     };
     use crate::hit::Rect;
     use crate::viewport::ViewTransform;
@@ -117,7 +119,10 @@ mod tests {
 
     fn assert_rect_eq(a: &Rect, x: f64, y: f64, w: f64, h: f64) {
         assert!(
-            (a.x - x).abs() < EPS && (a.y - y).abs() < EPS && (a.w - w).abs() < EPS && (a.h - h).abs() < EPS,
+            (a.x - x).abs() < EPS
+                && (a.y - y).abs() < EPS
+                && (a.w - w).abs() < EPS
+                && (a.h - h).abs() < EPS,
             "expected rect ({x}, {y}, {w}, {h}), got {a:?}"
         );
     }
@@ -193,17 +198,35 @@ mod tests {
     fn intersection_full_containment_and_edge_touch() {
         let marquee = Rect::new(0.0, 0.0, 100.0, 100.0);
         // Fully inside.
-        assert!(rects_intersect(&Rect::new(20.0, 20.0, 10.0, 10.0), &marquee));
+        assert!(rects_intersect(
+            &Rect::new(20.0, 20.0, 10.0, 10.0),
+            &marquee
+        ));
         // Marquee fully inside the node (partial intersection, other side).
-        assert!(rects_intersect(&Rect::new(-50.0, -50.0, 500.0, 500.0), &marquee));
+        assert!(rects_intersect(
+            &Rect::new(-50.0, -50.0, 500.0, 500.0),
+            &marquee
+        ));
         // Edge-touching counts as intersection (closed bounds).
-        assert!(rects_intersect(&Rect::new(100.0, 0.0, 10.0, 10.0), &marquee));
+        assert!(rects_intersect(
+            &Rect::new(100.0, 0.0, 10.0, 10.0),
+            &marquee
+        ));
         // Corner-touching counts.
-        assert!(rects_intersect(&Rect::new(100.0, 100.0, 5.0, 5.0), &marquee));
+        assert!(rects_intersect(
+            &Rect::new(100.0, 100.0, 5.0, 5.0),
+            &marquee
+        ));
         // Disjoint with a gap.
-        assert!(!rects_intersect(&Rect::new(100.1, 0.0, 10.0, 10.0), &marquee));
+        assert!(!rects_intersect(
+            &Rect::new(100.1, 0.0, 10.0, 10.0),
+            &marquee
+        ));
         // Diagonally disjoint.
-        assert!(!rects_intersect(&Rect::new(150.0, 150.0, 10.0, 10.0), &marquee));
+        assert!(!rects_intersect(
+            &Rect::new(150.0, 150.0, 10.0, 10.0),
+            &marquee
+        ));
     }
 
     #[test]
@@ -218,7 +241,7 @@ mod tests {
     #[test]
     fn marquee_select_picks_intersecting_nodes_in_input_order() {
         let nodes = [
-            ("a".to_string(), Rect::new(0.0, 0.0, 50.0, 50.0)),   // hit
+            ("a".to_string(), Rect::new(0.0, 0.0, 50.0, 50.0)), // hit
             ("b".to_string(), Rect::new(500.0, 500.0, 10.0, 10.0)), // miss
             ("c".to_string(), Rect::new(40.0, 40.0, 200.0, 200.0)), // partial hit
             ("d".to_string(), Rect::new(-100.0, -100.0, 90.0, 90.0)), // miss (edge at -10 < 0? x+w = -10 < 0)

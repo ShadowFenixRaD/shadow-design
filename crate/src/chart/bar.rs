@@ -57,7 +57,11 @@ pub fn BarChart(
             }
             let lo = min_sum.unwrap_or(0.0).min(0.0);
             let hi = max_sum.unwrap_or(0.0).max(0.0);
-            if (hi - lo).abs() < f64::EPSILON { (lo, lo + 1.0) } else { (lo, hi) }
+            if (hi - lo).abs() < f64::EPSILON {
+                (lo, lo + 1.0)
+            } else {
+                (lo, hi)
+            }
         }
         BarChartType::Default => {
             let mut min_v: Option<f64> = None;
@@ -72,7 +76,11 @@ pub fn BarChart(
             }
             let lo = min_v.unwrap_or(0.0).min(0.0);
             let hi = max_v.unwrap_or(0.0).max(0.0);
-            if (hi - lo).abs() < f64::EPSILON { (lo, lo + 1.0) } else { (lo, hi) }
+            if (hi - lo).abs() < f64::EPSILON {
+                (lo, lo + 1.0)
+            } else {
+                (lo, hi)
+            }
         }
     };
     let range = max_val - min_val;
@@ -98,9 +106,15 @@ pub fn BarChart(
         hover_index().and_then(|idx| {
             let pt = data.get(idx)?;
             let (cx, cy) = if is_horizontal {
-                (m.svg_w * 0.5, m.pad_top + idx as f64 * group_h + group_h / 2.0)
+                (
+                    m.svg_w * 0.5,
+                    m.pad_top + idx as f64 * group_h + group_h / 2.0,
+                )
             } else {
-                (m.pad_left + idx as f64 * group_w + group_w / 2.0, m.svg_h * 0.35)
+                (
+                    m.pad_left + idx as f64 * group_w + group_w / 2.0,
+                    m.svg_h * 0.35,
+                )
             };
             Some(ChartTooltipData::from_series_point(
                 pt,

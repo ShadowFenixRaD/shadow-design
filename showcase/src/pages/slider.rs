@@ -17,7 +17,8 @@ pub fn SliderPage() -> Element {
             name: "value",
             r#type: "Signal<f64> | Signal<(f64, f64)>",
             default: "-",
-            description: "Reactive signal bound to the value (single or min/max tuple for RangeSlider)",
+            description:
+                "Reactive signal bound to the value (single or min/max tuple for RangeSlider)",
         },
         PropRow {
             name: "min",
@@ -57,7 +58,7 @@ pub fn SliderPage() -> Element {
         },
     ];
 
-let marks = vec![
+    let marks = vec![
         SliderMark::new(0.0, "0%"),
         SliderMark::new(25.0, "25%"),
         SliderMark::new(50.0, "50%"),

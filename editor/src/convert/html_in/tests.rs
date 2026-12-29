@@ -475,7 +475,10 @@ fn hostile_deep_nesting_is_capped_before_parsing() {
 
 #[test]
 fn oversized_input_is_truncated_and_reported() {
-    let limits = HtmlImportLimits { max_input_bytes: 64, max_depth: 256 };
+    let limits = HtmlImportLimits {
+        max_input_bytes: 64,
+        max_depth: 256,
+    };
     let input = format!("<p>{}</p>", "x".repeat(200));
     let (doc, capped) = html_to_doc_with_limits(&input, &limits);
     assert_eq!(capped, Some(ImportCapped::InputTooLarge));
@@ -486,7 +489,10 @@ fn oversized_input_is_truncated_and_reported() {
 
 #[test]
 fn size_cap_truncates_on_char_boundary() {
-    let limits = HtmlImportLimits { max_input_bytes: 5, max_depth: 256 };
+    let limits = HtmlImportLimits {
+        max_input_bytes: 5,
+        max_depth: 256,
+    };
     // Six 2-byte chars (12 bytes): a cut at byte 5 would land mid-character;
     // the truncation must fall back to the previous boundary ("\u{e9}\u{e9}").
     let (doc, capped) = html_to_doc_with_limits(&"\u{e9}".repeat(6), &limits);

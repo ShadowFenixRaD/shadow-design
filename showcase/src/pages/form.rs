@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 use std::collections::HashMap;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
@@ -59,22 +59,35 @@ pub fn FormValidationPage() -> Element {
             username: String::new(),
             email: "operator@shadowfenix.net".to_string(),
             role: "Developer".to_string(),
-            bio: "Dioxus developer specializing in Rust and high-performance UI architectures.".to_string(),
+            bio: "Dioxus developer specializing in Rust and high-performance UI architectures."
+                .to_string(),
         },
         Some(|vals: &UserRegistrationModel| {
             let mut errors = HashMap::new();
             let uname = vals.username.trim();
             if uname.is_empty() {
-                errors.insert("username".to_string(), "Username is required (at least 3 characters)".to_string());
+                errors.insert(
+                    "username".to_string(),
+                    "Username is required (at least 3 characters)".to_string(),
+                );
             } else if uname.len() < 3 {
-                errors.insert("username".to_string(), "Username must contain at least 3 characters".to_string());
+                errors.insert(
+                    "username".to_string(),
+                    "Username must contain at least 3 characters".to_string(),
+                );
             }
 
             let email = vals.email.trim();
             if email.is_empty() {
-                errors.insert("email".to_string(), "Email address cannot be empty".to_string());
+                errors.insert(
+                    "email".to_string(),
+                    "Email address cannot be empty".to_string(),
+                );
             } else if !email.contains('@') || !email.contains('.') {
-                errors.insert("email".to_string(), "Enter a valid email address (e.g. user@domain.com)".to_string());
+                errors.insert(
+                    "email".to_string(),
+                    "Enter a valid email address (e.g. user@domain.com)".to_string(),
+                );
             }
 
             errors
@@ -88,8 +101,22 @@ pub fn FormValidationPage() -> Element {
     let current_values = form.read();
 
     let fields = [
-        ("username", "Username *", "text", "e.g. shadow_operator", current_values.username.as_str(), form.get_error("username")),
-        ("email", "Work Email *", "email", "e.g. user@shadowfenix.net", current_values.email.as_str(), form.get_error("email")),
+        (
+            "username",
+            "Username *",
+            "text",
+            "e.g. shadow_operator",
+            current_values.username.as_str(),
+            form.get_error("username"),
+        ),
+        (
+            "email",
+            "Work Email *",
+            "email",
+            "e.g. user@shadowfenix.net",
+            current_values.email.as_str(),
+            form.get_error("email"),
+        ),
     ];
 
     let actions = [

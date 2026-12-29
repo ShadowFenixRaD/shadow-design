@@ -119,10 +119,12 @@ pub fn TypeAnnotationChip(
     /// Opt-in expansion view: when `true` and the annotation is
     /// [`TypeAnnotation::Desugared`], also renders the desugared form with
     /// `desugared_label`. Defaults to `false`.
-    #[props(default)] show_desugared: bool,
+    #[props(default)]
+    show_desugared: bool,
     /// Label shown before the desugared text in the expansion view;
     /// user-visible text should come from the caller.
-    #[props(default = "// desugars to".to_string())] desugared_label: String,
+    #[props(default = "// desugars to".to_string())]
+    desugared_label: String,
 ) -> Element {
     let text = annotation.written_text();
     let class = annotation.scss_class().to_string();

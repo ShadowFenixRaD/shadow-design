@@ -13,10 +13,8 @@ pub fn Navbar(
     /// Accessible label for the mobile toggle button.
     #[props(default)]
     toggle_aria_label: Option<String>,
-    #[props(default)]
-    class: String,
-    #[props(default)]
-    children: Element,
+    #[props(default)] class: String,
+    #[props(default)] children: Element,
     /// Extra native/global attributes (aria-*, data-*, style, ...) spread onto the root `<nav>`.
     /// Custom CSS classes should be passed via the `class` prop instead.
     #[props(extends = GlobalAttributes)]
@@ -29,8 +27,16 @@ pub fn Navbar(
     let actions_id = format!("{nav_id}-actions");
     let toggle_id = format!("{nav_id}-toggle");
 
-    let collapsible_class = if collapsible { "sd-navbar--collapsible" } else { "" };
-    let open_class = if collapsible && *is_open.read() { "sd-navbar--open" } else { "" };
+    let collapsible_class = if collapsible {
+        "sd-navbar--collapsible"
+    } else {
+        ""
+    };
+    let open_class = if collapsible && *is_open.read() {
+        "sd-navbar--open"
+    } else {
+        ""
+    };
 
     let nav_aria_label = aria_label.unwrap_or_else(|| locale.navbar_landmark.clone());
     let effective_toggle_aria = toggle_aria_label.unwrap_or_else(|| {
@@ -41,7 +47,8 @@ pub fn Navbar(
         }
     });
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("navbar", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("navbar", &class);
 
     let toggle_icon = {
         if *is_open.read() {

@@ -101,7 +101,8 @@ fn build_badge_classes(
 #[component]
 pub fn Badge(
     /// Text displayed inside the badge.
-    #[props(default)] content: String,
+    #[props(default)]
+    content: String,
     #[props(default)] variant: BadgeVariant,
     #[props(default)] pill: bool,
     #[props(default)] dot: bool,

@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Direction in which the secondary actions fan out.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

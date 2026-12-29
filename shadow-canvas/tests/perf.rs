@@ -14,14 +14,7 @@ fn hit_test_and_routing_over_500_nodes_stay_fast() {
         })
         .collect();
     let obstacles: Vec<Rect> = (0..50)
-        .map(|i| {
-            Rect::new(
-                (i % 10) as f64 * 300.0,
-                (i / 10) as f64 * 400.0,
-                80.0,
-                80.0,
-            )
-        })
+        .map(|i| Rect::new((i % 10) as f64 * 300.0, (i / 10) as f64 * 400.0, 80.0, 80.0))
         .collect();
 
     let start = Instant::now();

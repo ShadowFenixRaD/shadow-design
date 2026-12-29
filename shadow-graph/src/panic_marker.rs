@@ -39,11 +39,7 @@ pub enum PanicState {
 
 impl PanicState {
     /// All states in declaration order; used for exhaustive iteration.
-    pub const ALL: [PanicState; 3] = [
-        PanicState::Off,
-        PanicState::Panics,
-        PanicState::Unreachable,
-    ];
+    pub const ALL: [PanicState; 3] = [PanicState::Off, PanicState::Panics, PanicState::Unreachable];
 
     /// Stable lowercase identifier for this state (used for keys and class
     /// names by renderers).

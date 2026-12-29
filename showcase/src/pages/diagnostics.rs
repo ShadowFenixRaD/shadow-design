@@ -71,7 +71,11 @@ pub fn DiagnosticsPage() -> Element {
     // diagnostics on the node.
     let mut analysis_applied = use_signal(|| true);
     let diags = mock_diagnostics();
-    let applied: Vec<Diagnostic> = if analysis_applied() { diags } else { Vec::new() };
+    let applied: Vec<Diagnostic> = if analysis_applied() {
+        diags
+    } else {
+        Vec::new()
+    };
 
     let parse_items: Vec<Diagnostic> = diagnostics_for(&applied, "node-parse")
         .into_iter()

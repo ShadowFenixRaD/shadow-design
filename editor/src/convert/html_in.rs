@@ -745,10 +745,7 @@ fn extract_text(html: &str, out: &mut String) {
             // Open tag: skip the name, then the attributes, to `>`.
             let name_start = after;
             let mut j = name_start;
-            while j < len
-                && bytes[j] != b'>'
-                && bytes[j] != b'/'
-                && !bytes[j].is_ascii_whitespace()
+            while j < len && bytes[j] != b'>' && bytes[j] != b'/' && !bytes[j].is_ascii_whitespace()
             {
                 j += 1;
             }

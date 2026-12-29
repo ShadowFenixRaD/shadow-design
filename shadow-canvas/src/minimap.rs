@@ -253,18 +253,17 @@ mod tests {
             Rect::new(0.0, 0.0, -10.0, 10.0),
         ] {
             let p = fit_projection(world, (100.0, 80.0), 10.0);
-            assert!((p.scale - 0.0).abs() < EPS, "expected collapse for {world:?}");
+            assert!(
+                (p.scale - 0.0).abs() < EPS,
+                "expected collapse for {world:?}"
+            );
             assert!(approx(p.offset, (50.0, 40.0)));
         }
         // Minimap too small for the padding.
         let p = fit_projection(Rect::new(0.0, 0.0, 100.0, 50.0), (20.0, 20.0), 10.0);
         assert!((p.scale - 0.0).abs() < EPS);
         // Non-finite inputs.
-        let p = fit_projection(
-            Rect::new(f64::NAN, 0.0, 100.0, 50.0),
-            (100.0, 80.0),
-            10.0,
-        );
+        let p = fit_projection(Rect::new(f64::NAN, 0.0, 100.0, 50.0), (100.0, 80.0), 10.0);
         assert!((p.scale - 0.0).abs() < EPS);
     }
 
@@ -272,12 +271,7 @@ mod tests {
     fn world_minimap_round_trip() {
         let p = fit_projection(Rect::new(-80.0, 30.0, 640.0, 480.0), (176.0, 120.0), 12.0);
         assert!(p.scale > 0.0);
-        for w in [
-            (-80.0, 30.0),
-            (0.0, 0.0),
-            (240.0, 270.0),
-            (560.0, 510.0),
-        ] {
+        for w in [(-80.0, 30.0), (0.0, 0.0), (240.0, 270.0), (560.0, 510.0)] {
             let back = p.minimap_to_world(p.world_to_minimap(w));
             assert!((back.0 - w.0).abs() < 1e-6 && (back.1 - w.1).abs() < 1e-6);
         }

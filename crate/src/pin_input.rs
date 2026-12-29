@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::a11y::{use_unique_id, ControlSize};
+use dioxus::prelude::*;
 
 /// Visual size of individual PIN/OTP input cells.
 pub type PinInputSize = ControlSize;
@@ -115,7 +115,11 @@ fn build_pin_container_classes(
         ControlSize::Lg => "sd-pin-input--lg",
     };
     let error_modifier = if error { "sd-pin-input--error" } else { "" };
-    let disabled_modifier = if disabled { "sd-pin-input--disabled" } else { "" };
+    let disabled_modifier = if disabled {
+        "sd-pin-input--disabled"
+    } else {
+        ""
+    };
     [
         "sd-pin-input",
         size_modifier,
@@ -189,7 +193,10 @@ fn apply_pin_input(
             }
         }
         let target_focus = (start + in_chars.len()).min(length.saturating_sub(1));
-        (new_chars.into_iter().take(length).collect(), Some(target_focus))
+        (
+            new_chars.into_iter().take(length).collect(),
+            Some(target_focus),
+        )
     }
 }
 
@@ -428,11 +435,20 @@ mod tests {
         // (OTP convention). Issue #102 never demands shift-insertion: each cell is a
         // fixed position holding at most one char, so overwriting the focused cell's
         // char keeps positions stable and gaps-free.
-        assert_eq!(apply_pin_input(&['1', '3'], 1, "2", 4), ("12".to_string(), Some(2)));
+        assert_eq!(
+            apply_pin_input(&['1', '3'], 1, "2", 4),
+            ("12".to_string(), Some(2))
+        );
         // Empty insertion at an occupied index removes that char.
-        assert_eq!(apply_pin_input(&['1', '2'], 0, "", 4), ("2".to_string(), None));
+        assert_eq!(
+            apply_pin_input(&['1', '2'], 0, "", 4),
+            ("2".to_string(), None)
+        );
         // Oversized paste is truncated to the cell count.
-        assert_eq!(apply_pin_input(&[], 0, "12345", 4), ("1234".to_string(), Some(3)));
+        assert_eq!(
+            apply_pin_input(&[], 0, "12345", 4),
+            ("1234".to_string(), Some(3))
+        );
     }
 
     #[test]
@@ -460,4 +476,3 @@ mod tests {
         assert_eq!(ControlSize::Lg.class_modifier(), "--lg");
     }
 }
-

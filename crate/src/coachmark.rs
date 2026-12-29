@@ -1,6 +1,6 @@
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Position of the coachmark relative to the target element.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -88,8 +88,7 @@ pub fn Coachmark(
     let position_class = position.class_name();
     let target_attr = target_id.clone().unwrap_or_default();
 
-    let (base_override, _) =
-        crate::util::resolve_component_base_and_modifiers("coachmark", "");
+    let (base_override, _) = crate::util::resolve_component_base_and_modifiers("coachmark", "");
 
     rsx! {
         div {

@@ -75,7 +75,10 @@ mod tests {
     #[test]
     fn default_is_identity() {
         assert_eq!(ViewTransform::default(), ViewTransform::DEFAULT);
-        assert_eq!(ViewTransform::DEFAULT.world_to_screen((3.0, 4.0)), (3.0, 4.0));
+        assert_eq!(
+            ViewTransform::DEFAULT.world_to_screen((3.0, 4.0)),
+            (3.0, 4.0)
+        );
     }
 
     #[test]

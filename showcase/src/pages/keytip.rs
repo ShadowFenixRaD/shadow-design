@@ -12,13 +12,15 @@ pub fn KeytipPage() -> Element {
             name: "key_sequence",
             r#type: "String",
             default: "-",
-            description: "Key sequence or combination displayed in the badge (e.g. 'Alt+F', 'Ctrl+S')",
+            description:
+                "Key sequence or combination displayed in the badge (e.g. 'Alt+F', 'Ctrl+S')",
         },
         PropRow {
             name: "visible",
             r#type: "Option<bool>",
             default: "None",
-            description: "Explicit keytip visibility control (None = always visible unless disabled)",
+            description:
+                "Explicit keytip visibility control (None = always visible unless disabled)",
         },
         PropRow {
             name: "disabled",
@@ -34,7 +36,7 @@ pub fn KeytipPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Keytip" }

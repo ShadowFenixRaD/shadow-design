@@ -51,9 +51,12 @@ pub fn is_simple_pattern(pattern: &str) -> bool {
         bytes[0].is_ascii_digit()
     };
     if digits_start {
-        return p
-            .chars()
-            .all(|c| c.is_ascii_digit() || c == '.' || c == '_' || matches!(c, 'e' | 'E' | 'i' | 'u' | 'f' | 'x' | 'a'..'f' | 'A'..'F' | '-' | '+'));
+        return p.chars().all(|c| {
+            c.is_ascii_digit()
+                || c == '.'
+                || c == '_'
+                || matches!(c, 'e' | 'E' | 'i' | 'u' | 'f' | 'x' | 'a'..'f' | 'A'..'F' | '-' | '+')
+        });
     }
     // String literal.
     if bytes[0] == b'"' && bytes.last() == Some(&b'"') && bytes.len() >= 2 {
@@ -177,10 +180,12 @@ pub fn DestructuringBlockView(
     /// The destructuring block model.
     card: DestructuringBlock,
     /// Label for the matched-value input port; defaults to `value`.
-    #[props(default = String::new())] value_label: String,
+    #[props(default = String::new())]
+    value_label: String,
     /// Type of the matched value; empty means the consumer does not carry
     /// a type for the input.
-    #[props(default = String::new())] value_type: String,
+    #[props(default = String::new())]
+    value_type: String,
 ) -> Element {
     let value_label = if value_label.is_empty() {
         "value".to_string()
@@ -237,8 +242,7 @@ pub fn DestructuringBlockView(
 #[cfg(test)]
 mod tests {
     use super::{
-        destructuring_topology, is_simple_pattern, needs_outside_block, Binding,
-        DestructuringBlock,
+        destructuring_topology, is_simple_pattern, needs_outside_block, Binding, DestructuringBlock,
     };
 
     fn ok_some_x() -> DestructuringBlock {

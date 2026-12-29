@@ -347,80 +347,80 @@ pub mod textarea;
 pub mod theme {
     pub use shadow_tokens::theme::*;
 }
+#[cfg(feature = "affix")]
+pub mod affix;
+#[cfg(feature = "alert_dialog")]
+pub mod alert_dialog;
+#[cfg(feature = "bottom_navigation")]
+pub mod bottom_navigation;
+#[cfg(feature = "breadcrumbs")]
+pub mod breadcrumbs;
+#[cfg(feature = "burger")]
+pub mod burger;
+#[cfg(feature = "chip")]
+pub mod chip;
+#[cfg(feature = "close_button")]
+pub mod close_button;
+#[cfg(feature = "coachmark")]
+pub mod coachmark;
+#[cfg(feature = "color_picker")]
+pub mod color_picker;
+#[cfg(feature = "context_menu")]
+pub mod context_menu;
+#[cfg(feature = "copy_button")]
+pub mod copy_button;
+#[cfg(feature = "fieldset")]
+pub mod fieldset;
+#[cfg(feature = "form")]
+pub mod form;
+#[cfg(feature = "highlight")]
+pub mod highlight;
+#[cfg(feature = "hover_card")]
+pub mod hover_card;
+#[cfg(feature = "indicator")]
+pub mod indicator;
+#[cfg(feature = "keytip")]
+pub mod keytip;
+#[cfg(feature = "loading_overlay")]
+pub mod loading_overlay;
+#[cfg(feature = "marquee_selection")]
+pub mod marquee_selection;
+#[cfg(feature = "menubar")]
+pub mod menubar;
+#[cfg(feature = "nav_link")]
+pub mod nav_link;
+#[cfg(feature = "number_input")]
+pub mod number_input;
+#[cfg(feature = "pagination")]
+pub mod pagination;
+#[cfg(feature = "pin_input")]
+pub mod pin_input;
+#[cfg(feature = "popover")]
+pub mod popover;
+#[cfg(feature = "radio")]
+pub mod radio;
+#[cfg(feature = "rating")]
+pub mod rating;
+#[cfg(feature = "scroll_area")]
+pub mod scroll_area;
+#[cfg(feature = "slider")]
+pub mod slider;
+#[cfg(feature = "speed_dial")]
+pub mod speed_dial;
+#[cfg(feature = "spoiler")]
+pub mod spoiler;
+#[cfg(feature = "stepper")]
+pub mod stepper;
+#[cfg(feature = "table")]
+pub mod table;
+#[cfg(feature = "timeline")]
+pub mod timeline;
 #[cfg(feature = "tooltip")]
 pub mod tooltip;
 #[cfg(feature = "tree")]
 pub mod tree;
 #[cfg(feature = "typography")]
 pub mod typography;
-#[cfg(feature = "number_input")]
-pub mod number_input;
-#[cfg(feature = "radio")]
-pub mod radio;
-#[cfg(feature = "slider")]
-pub mod slider;
-#[cfg(feature = "rating")]
-pub mod rating;
-#[cfg(feature = "pin_input")]
-pub mod pin_input;
-#[cfg(feature = "color_picker")]
-pub mod color_picker;
-#[cfg(feature = "chip")]
-pub mod chip;
-#[cfg(feature = "spoiler")]
-pub mod spoiler;
-#[cfg(feature = "timeline")]
-pub mod timeline;
-#[cfg(feature = "table")]
-pub mod table;
-#[cfg(feature = "scroll_area")]
-pub mod scroll_area;
-#[cfg(feature = "breadcrumbs")]
-pub mod breadcrumbs;
-#[cfg(feature = "pagination")]
-pub mod pagination;
-#[cfg(feature = "nav_link")]
-pub mod nav_link;
-#[cfg(feature = "bottom_navigation")]
-pub mod bottom_navigation;
-#[cfg(feature = "stepper")]
-pub mod stepper;
-#[cfg(feature = "menubar")]
-pub mod menubar;
-#[cfg(feature = "popover")]
-pub mod popover;
-#[cfg(feature = "hover_card")]
-pub mod hover_card;
-#[cfg(feature = "context_menu")]
-pub mod context_menu;
-#[cfg(feature = "alert_dialog")]
-pub mod alert_dialog;
-#[cfg(feature = "coachmark")]
-pub mod coachmark;
-#[cfg(feature = "speed_dial")]
-pub mod speed_dial;
-#[cfg(feature = "affix")]
-pub mod affix;
-#[cfg(feature = "burger")]
-pub mod burger;
-#[cfg(feature = "close_button")]
-pub mod close_button;
-#[cfg(feature = "copy_button")]
-pub mod copy_button;
-#[cfg(feature = "indicator")]
-pub mod indicator;
-#[cfg(feature = "highlight")]
-pub mod highlight;
-#[cfg(feature = "loading_overlay")]
-pub mod loading_overlay;
-#[cfg(feature = "fieldset")]
-pub mod fieldset;
-#[cfg(feature = "marquee_selection")]
-pub mod marquee_selection;
-#[cfg(feature = "keytip")]
-pub mod keytip;
-#[cfg(feature = "form")]
-pub mod form;
 /// Re-export shim for the extracted `shadow-hooks` crate (issue #81).
 ///
 /// The module contents moved to the `shadow-hooks` workspace crate; this
@@ -437,6 +437,12 @@ pub mod hooks {
 mod listener_task {
     pub(crate) use shadow_hooks::listener_task::*;
 }
+#[cfg(feature = "carousel")]
+pub mod carousel;
+#[cfg(feature = "chart_core")]
+pub mod chart;
+#[cfg(feature = "code_highlight")]
+pub mod code_highlight;
 #[cfg(feature = "command_palette")]
 pub mod command_palette;
 #[cfg(feature = "date_picker")]
@@ -445,14 +451,8 @@ pub mod date_picker;
 pub mod dropzone;
 #[cfg(feature = "resizable")]
 pub mod resizable;
-#[cfg(feature = "carousel")]
-pub mod carousel;
 #[cfg(feature = "virtual_list")]
 pub mod virtual_list;
-#[cfg(feature = "code_highlight")]
-pub mod code_highlight;
-#[cfg(feature = "chart_core")]
-pub mod chart;
 #[cfg(feature = "rich_text")]
 pub mod rich_text {
     //! Re-export shim for the extracted `shadow-editor` crate (issue #163).
@@ -466,8 +466,12 @@ pub mod rich_text {
         RichTextControlsGroup, RichTextEditor, RichTextMode, RichTextToolbar,
     };
 }
+#[cfg(feature = "activity_feed")]
+pub mod activity_feed;
 #[cfg(feature = "document_card")]
 pub mod document_card;
+#[cfg(feature = "facepile")]
+pub mod facepile;
 #[cfg(feature = "masonry")]
 pub mod masonry;
 #[cfg(feature = "media_card")]
@@ -478,21 +482,9 @@ pub mod navigation_menu;
 pub mod overflow_set;
 #[cfg(feature = "transfer_list")]
 pub mod transfer_list;
-#[cfg(feature = "facepile")]
-pub mod facepile;
-#[cfg(feature = "activity_feed")]
-pub mod activity_feed;
 
 pub mod prelude {
-    pub use crate::a11y::{AriaHeading, ControlSize, use_unique_id};
-    #[cfg(feature = "theme")]
-    pub use crate::theme::{
-        apply_accent_color, apply_dynamic_overrides, contrast_fg, hex_to_rgb,
-        is_emit_safe_token_value, is_valid_hex_color, set_color_scheme, set_glow_level,
-        set_radius_preset, set_surface_scale, use_theme, ColorScheme, DynamicTheme,
-        DynamicThemeBuilder, GlowLevel, RadiusPreset, ThemeKind, ThemeManager, ThemeProvider,
-        ThemeState,
-    };
+    pub use crate::a11y::{use_unique_id, AriaHeading, ControlSize};
     #[cfg(feature = "accordion")]
     pub use crate::accordion::*;
     #[cfg(feature = "alert")]
@@ -531,146 +523,154 @@ pub mod prelude {
     pub use crate::grid::*;
     #[cfg(feature = "group")]
     pub use crate::group::*;
+    #[cfg(feature = "theme")]
+    pub use crate::theme::{
+        apply_accent_color, apply_dynamic_overrides, contrast_fg, hex_to_rgb,
+        is_emit_safe_token_value, is_valid_hex_color, set_color_scheme, set_glow_level,
+        set_radius_preset, set_surface_scale, use_theme, ColorScheme, DynamicTheme,
+        DynamicThemeBuilder, GlowLevel, RadiusPreset, ThemeKind, ThemeManager, ThemeProvider,
+        ThemeState,
+    };
 
+    #[cfg(feature = "activity_feed")]
+    pub use crate::activity_feed::*;
+    #[cfg(feature = "affix")]
+    pub use crate::affix::*;
+    #[cfg(feature = "alert_dialog")]
+    pub use crate::alert_dialog::*;
+    #[cfg(feature = "bottom_navigation")]
+    pub use crate::bottom_navigation::*;
+    #[cfg(feature = "breadcrumbs")]
+    pub use crate::breadcrumbs::*;
+    #[cfg(feature = "burger")]
+    pub use crate::burger::*;
+    #[cfg(feature = "carousel")]
+    pub use crate::carousel::*;
+    #[cfg(feature = "chart_core")]
+    pub use crate::chart::*;
+    #[cfg(feature = "chip")]
+    pub use crate::chip::*;
+    #[cfg(feature = "close_button")]
+    pub use crate::close_button::*;
+    #[cfg(feature = "coachmark")]
+    pub use crate::coachmark::*;
+    #[cfg(feature = "code_highlight")]
+    pub use crate::code_highlight::*;
+    #[cfg(feature = "color_picker")]
+    pub use crate::color_picker::*;
+    #[cfg(feature = "command_palette")]
+    pub use crate::command_palette::*;
+    #[cfg(feature = "context_menu")]
+    pub use crate::context_menu::*;
+    #[cfg(feature = "copy_button")]
+    pub use crate::copy_button::*;
+    #[cfg(feature = "date_picker")]
+    pub use crate::date_picker::*;
+    #[cfg(feature = "document_card")]
+    pub use crate::document_card::*;
+    #[cfg(feature = "dropzone")]
+    pub use crate::dropzone::*;
+    #[cfg(feature = "facepile")]
+    pub use crate::facepile::*;
+    #[cfg(feature = "fieldset")]
+    pub use crate::fieldset::*;
+    #[cfg(feature = "form")]
+    pub use crate::form::*;
+    #[cfg(feature = "highlight")]
+    pub use crate::highlight::*;
+    #[cfg(feature = "hooks")]
+    pub use crate::hooks::*;
+    #[cfg(feature = "hover_card")]
+    pub use crate::hover_card::*;
+    #[cfg(feature = "indicator")]
+    pub use crate::indicator::*;
     #[cfg(feature = "input")]
     pub use crate::input::*;
+    #[cfg(feature = "keytip")]
+    pub use crate::keytip::*;
     #[cfg(feature = "list")]
     pub use crate::list::*;
+    #[cfg(feature = "loading_overlay")]
+    pub use crate::loading_overlay::*;
     pub use crate::locale::*;
+    #[cfg(feature = "marquee_selection")]
+    pub use crate::marquee_selection::*;
+    #[cfg(feature = "masonry")]
+    pub use crate::masonry::*;
+    #[cfg(feature = "media_card")]
+    pub use crate::media_card::*;
+    #[cfg(feature = "menubar")]
+    pub use crate::menubar::*;
     #[cfg(feature = "modal")]
     pub use crate::modal::*;
+    #[cfg(feature = "nav_link")]
+    pub use crate::nav_link::*;
     #[cfg(feature = "navbar")]
     pub use crate::navbar::*;
+    #[cfg(feature = "navigation_menu")]
+    pub use crate::navigation_menu::*;
     #[cfg(feature = "notification")]
     pub use crate::notification::*;
+    #[cfg(feature = "number_input")]
+    pub use crate::number_input::*;
+    #[cfg(feature = "overflow_set")]
+    pub use crate::overflow_set::*;
+    #[cfg(feature = "pagination")]
+    pub use crate::pagination::*;
+    #[cfg(feature = "pin_input")]
+    pub use crate::pin_input::*;
+    #[cfg(feature = "popover")]
+    pub use crate::popover::*;
     #[cfg(feature = "progress")]
     pub use crate::progress::*;
+    #[cfg(feature = "radio")]
+    pub use crate::radio::*;
+    #[cfg(feature = "rating")]
+    pub use crate::rating::*;
+    #[cfg(feature = "resizable")]
+    pub use crate::resizable::*;
+    #[cfg(feature = "rich_text")]
+    pub use crate::rich_text::*;
+    #[cfg(feature = "scroll_area")]
+    pub use crate::scroll_area::*;
     #[cfg(feature = "segmented_control")]
     pub use crate::segmented_control::*;
     #[cfg(feature = "select")]
     pub use crate::select::*;
     #[cfg(feature = "skeleton")]
     pub use crate::skeleton::*;
+    #[cfg(feature = "slider")]
+    pub use crate::slider::*;
+    #[cfg(feature = "speed_dial")]
+    pub use crate::speed_dial::*;
+    #[cfg(feature = "spoiler")]
+    pub use crate::spoiler::*;
     #[cfg(feature = "stack")]
     pub use crate::stack::*;
+    #[cfg(feature = "stepper")]
+    pub use crate::stepper::*;
     #[cfg(feature = "switch")]
     pub use crate::switch::*;
+    #[cfg(feature = "table")]
+    pub use crate::table::*;
     #[cfg(feature = "tabs")]
     pub use crate::tabs::*;
     #[cfg(feature = "textarea")]
     pub use crate::textarea::*;
     #[cfg(feature = "theme")]
     pub use crate::theme::*;
+    #[cfg(feature = "timeline")]
+    pub use crate::timeline::*;
     #[cfg(feature = "tooltip")]
     pub use crate::tooltip::*;
+    #[cfg(feature = "transfer_list")]
+    pub use crate::transfer_list::*;
     #[cfg(feature = "tree")]
     pub use crate::tree::*;
     #[cfg(feature = "typography")]
     pub use crate::typography::*;
-    #[cfg(feature = "number_input")]
-    pub use crate::number_input::*;
-    #[cfg(feature = "radio")]
-    pub use crate::radio::*;
-    #[cfg(feature = "slider")]
-    pub use crate::slider::*;
-    #[cfg(feature = "rating")]
-    pub use crate::rating::*;
-    #[cfg(feature = "pin_input")]
-    pub use crate::pin_input::*;
-    #[cfg(feature = "color_picker")]
-    pub use crate::color_picker::*;
-    #[cfg(feature = "chip")]
-    pub use crate::chip::*;
-    #[cfg(feature = "spoiler")]
-    pub use crate::spoiler::*;
-    #[cfg(feature = "timeline")]
-    pub use crate::timeline::*;
-    #[cfg(feature = "table")]
-    pub use crate::table::*;
-    #[cfg(feature = "scroll_area")]
-    pub use crate::scroll_area::*;
-    #[cfg(feature = "breadcrumbs")]
-    pub use crate::breadcrumbs::*;
-    #[cfg(feature = "pagination")]
-    pub use crate::pagination::*;
-    #[cfg(feature = "nav_link")]
-    pub use crate::nav_link::*;
-    #[cfg(feature = "bottom_navigation")]
-    pub use crate::bottom_navigation::*;
-    #[cfg(feature = "stepper")]
-    pub use crate::stepper::*;
-    #[cfg(feature = "menubar")]
-    pub use crate::menubar::*;
-    #[cfg(feature = "popover")]
-    pub use crate::popover::*;
-    #[cfg(feature = "hover_card")]
-    pub use crate::hover_card::*;
-    #[cfg(feature = "context_menu")]
-    pub use crate::context_menu::*;
-    #[cfg(feature = "alert_dialog")]
-    pub use crate::alert_dialog::*;
-    #[cfg(feature = "coachmark")]
-    pub use crate::coachmark::*;
-    #[cfg(feature = "speed_dial")]
-    pub use crate::speed_dial::*;
-    #[cfg(feature = "affix")]
-    pub use crate::affix::*;
-    #[cfg(feature = "burger")]
-    pub use crate::burger::*;
-    #[cfg(feature = "close_button")]
-    pub use crate::close_button::*;
-    #[cfg(feature = "copy_button")]
-    pub use crate::copy_button::*;
-    #[cfg(feature = "indicator")]
-    pub use crate::indicator::*;
-    #[cfg(feature = "highlight")]
-    pub use crate::highlight::*;
-    #[cfg(feature = "loading_overlay")]
-    pub use crate::loading_overlay::*;
-    #[cfg(feature = "fieldset")]
-    pub use crate::fieldset::*;
-    #[cfg(feature = "marquee_selection")]
-    pub use crate::marquee_selection::*;
-    #[cfg(feature = "keytip")]
-    pub use crate::keytip::*;
-    #[cfg(feature = "form")]
-    pub use crate::form::*;
-    #[cfg(feature = "hooks")]
-    pub use crate::hooks::*;
-    #[cfg(feature = "command_palette")]
-    pub use crate::command_palette::*;
-    #[cfg(feature = "date_picker")]
-    pub use crate::date_picker::*;
-    #[cfg(feature = "dropzone")]
-    pub use crate::dropzone::*;
-    #[cfg(feature = "resizable")]
-    pub use crate::resizable::*;
-    #[cfg(feature = "carousel")]
-    pub use crate::carousel::*;
     #[cfg(feature = "virtual_list")]
     pub use crate::virtual_list::*;
-    #[cfg(feature = "code_highlight")]
-    pub use crate::code_highlight::*;
-    #[cfg(feature = "chart_core")]
-    pub use crate::chart::*;
-    #[cfg(feature = "rich_text")]
-    pub use crate::rich_text::*;
-    #[cfg(feature = "document_card")]
-    pub use crate::document_card::*;
-    #[cfg(feature = "masonry")]
-    pub use crate::masonry::*;
-    #[cfg(feature = "media_card")]
-    pub use crate::media_card::*;
-    #[cfg(feature = "navigation_menu")]
-    pub use crate::navigation_menu::*;
-    #[cfg(feature = "overflow_set")]
-    pub use crate::overflow_set::*;
-    #[cfg(feature = "transfer_list")]
-    pub use crate::transfer_list::*;
-    #[cfg(feature = "facepile")]
-    pub use crate::facepile::*;
-    #[cfg(feature = "activity_feed")]
-    pub use crate::activity_feed::*;
     pub use crate::STYLES;
     pub use crate::VERSION;
 }

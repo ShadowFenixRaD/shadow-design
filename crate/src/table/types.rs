@@ -178,6 +178,8 @@ impl<T: 'static> DataTableColumn<T> {
         K: Ord + 'static,
         F: Fn(&T) -> K + Send + Sync + 'static,
     {
-        self.with_comparator_inner(Arc::new(move |a, b| key_extractor(a).cmp(&key_extractor(b))))
+        self.with_comparator_inner(Arc::new(move |a, b| {
+            key_extractor(a).cmp(&key_extractor(b))
+        }))
     }
 }

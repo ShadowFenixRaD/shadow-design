@@ -117,8 +117,16 @@ fn build_radio_circle_classes(is_selected: bool) -> &'static str {
 /// Builds the CSS class string for `RadioCard`.
 #[must_use]
 fn build_radio_card_classes(is_selected: bool, disabled: bool, class: &str) -> String {
-    let selected_class = if is_selected { "sd-radio-card--selected" } else { "" };
-    let disabled_class = if disabled { "sd-radio-card--disabled" } else { "" };
+    let selected_class = if is_selected {
+        "sd-radio-card--selected"
+    } else {
+        ""
+    };
+    let disabled_class = if disabled {
+        "sd-radio-card--disabled"
+    } else {
+        ""
+    };
     ["sd-radio-card", selected_class, disabled_class, class]
         .into_iter()
         .filter(|s| !s.is_empty())
@@ -613,8 +621,14 @@ mod tests {
 
     #[test]
     fn test_radio_orientation_classes() {
-        assert_eq!(RadioOrientation::Vertical.scss_class(), "sd-radio-group--vertical");
-        assert_eq!(RadioOrientation::Horizontal.scss_class(), "sd-radio-group--horizontal");
+        assert_eq!(
+            RadioOrientation::Vertical.scss_class(),
+            "sd-radio-group--vertical"
+        );
+        assert_eq!(
+            RadioOrientation::Horizontal.scss_class(),
+            "sd-radio-group--horizontal"
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
+use crate::{IconKind, SvgIcon};
 use dioxus::prelude::Element;
 use dioxus_icons_phosphor::regular;
-use crate::{IconKind, SvgIcon};
 
 /// Translates an `IconKind` into a `dioxus-icon-component` `Icon` element using the
 /// Phosphor shapes. Also usable as the default translator via

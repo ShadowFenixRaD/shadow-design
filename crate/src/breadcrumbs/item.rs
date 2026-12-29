@@ -1,5 +1,5 @@
-use shadow_icons::{RenderSvgIcon, SvgIcon};
 use dioxus::prelude::*;
+use shadow_icons::{RenderSvgIcon, SvgIcon};
 
 /// Single navigation item inside [`Breadcrumbs`].
 #[derive(Props, Clone, PartialEq)]

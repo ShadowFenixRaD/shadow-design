@@ -145,7 +145,11 @@ pub fn RadialBar(
     let size = (radius * 2.0 + thickness as f64 * 2.0 + 20.0).max(120.0);
     let center = size / 2.0;
 
-    let pct_y = if label.is_some() { center - 2.0 } else { center + 5.0 };
+    let pct_y = if label.is_some() {
+        center - 2.0
+    } else {
+        center + 5.0
+    };
     let mut ticks = vec![
         ChartAxisTick::new(center, pct_y, format!("{:.0}%", fraction * 100.0))
             .with_fill("#ffffff")
@@ -153,9 +157,7 @@ pub fn RadialBar(
             .with_bold(true),
     ];
     if let Some(lbl) = label {
-        ticks.push(
-            ChartAxisTick::new(center, center + 14.0, lbl).with_font_size("10.5"),
-        );
+        ticks.push(ChartAxisTick::new(center, center + 14.0, lbl).with_font_size("10.5"));
     }
 
     rsx! {

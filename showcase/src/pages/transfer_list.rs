@@ -5,18 +5,28 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
 #[component]
 pub fn TransferListPage() -> Element {
-    let source_items = use_signal(|| vec![
-        TransferItem::new("1", "Dioxus 0.7 Engine").with_description("Framework reattivo Rust"),
-        TransferItem::new("2", "Tailwind Preflight Reset").with_description("Normalizzazione browser"),
-        TransferItem::new("3", "Pure SCSS Theme Pipeline").with_description("Zero-tooling bundling asset"),
-        TransferItem::new("4", "SVG Data Visualization").with_description("Native JS-free charts"),
-        TransferItem::new("5", "WAI-ARIA Accessibility").with_description("Focus trapping e ruoli APG"),
-    ]);
+    let source_items = use_signal(|| {
+        vec![
+            TransferItem::new("1", "Dioxus 0.7 Engine").with_description("Framework reattivo Rust"),
+            TransferItem::new("2", "Tailwind Preflight Reset")
+                .with_description("Normalizzazione browser"),
+            TransferItem::new("3", "Pure SCSS Theme Pipeline")
+                .with_description("Zero-tooling bundling asset"),
+            TransferItem::new("4", "SVG Data Visualization")
+                .with_description("Native JS-free charts"),
+            TransferItem::new("5", "WAI-ARIA Accessibility")
+                .with_description("Focus trapping e ruoli APG"),
+        ]
+    });
 
-    let target_items = use_signal(|| vec![
-        TransferItem::new("6", "Zero Bloat Feature Flags").with_description("Extreme Cargo modularity"),
-        TransferItem::new("7", "Geist Typography Hierarchy").with_description("Font stack nitido dark"),
-    ]);
+    let target_items = use_signal(|| {
+        vec![
+            TransferItem::new("6", "Zero Bloat Feature Flags")
+                .with_description("Extreme Cargo modularity"),
+            TransferItem::new("7", "Geist Typography Hierarchy")
+                .with_description("Font stack nitido dark"),
+        ]
+    });
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -51,7 +61,7 @@ pub fn TransferListPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "TransferList" }

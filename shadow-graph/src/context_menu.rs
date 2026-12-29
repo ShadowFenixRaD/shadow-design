@@ -182,10 +182,7 @@ pub fn place_menu(
 ) -> (f64, f64) {
     let max_x = (viewport_size.0 - menu_size.0).max(0.0);
     let max_y = (viewport_size.1 - menu_size.1).max(0.0);
-    (
-        anchor.0.clamp(0.0, max_x),
-        anchor.1.clamp(0.0, max_y),
-    )
+    (anchor.0.clamp(0.0, max_x), anchor.1.clamp(0.0, max_y))
 }
 
 #[cfg(test)]
@@ -275,10 +272,7 @@ mod tests {
 
     #[test]
     fn activate_only_returns_enabled_entries() {
-        let list = vec![
-            MenuEntry::disabled("a", "A"),
-            MenuEntry::new("b", "B"),
-        ];
+        let list = vec![MenuEntry::disabled("a", "A"), MenuEntry::new("b", "B")];
         let mut nav = MenuNav::open(&list).expect("opens");
         assert_eq!(nav.activate().map(|e| e.id.as_str()), Some("b"));
         // Force focus onto the disabled entry (e.g. a consumer restoring

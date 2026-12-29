@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
 use super::primitives::{
-    generate_svg_area_path, generate_svg_path, ChartContainer, ChartGradient,
-    ChartGradientDefs, ChartTooltip, CurveType,
+    generate_svg_area_path, generate_svg_path, ChartContainer, ChartGradient, ChartGradientDefs,
+    ChartTooltip, CurveType,
 };
 
 /// Trend direction for automatic coloring.
@@ -86,7 +86,8 @@ pub fn Sparkline(
 
     let line_path = generate_svg_path(&coords, curve_type);
     let area_path = generate_svg_area_path(&coords, h, curve_type);
-    let active_point = hover_index().and_then(|idx| Some((idx, coords.get(idx).copied()?, *data.get(idx)?)));
+    let active_point =
+        hover_index().and_then(|idx| Some((idx, coords.get(idx).copied()?, *data.get(idx)?)));
 
     rsx! {
         ChartContainer {

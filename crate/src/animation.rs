@@ -41,7 +41,9 @@ impl AnimationVariant {
             AnimationVariant::DrawerSlideLeft => "animate-drawer-slide-left",
             AnimationVariant::DrawerSlideRight => "animate-drawer-slide-right",
             AnimationVariant::PulseGlow => "animate-pulse-glow",
-            AnimationVariant::TactilePress => "animate-tactile-press tactile-press select-none cursor-pointer",
+            AnimationVariant::TactilePress => {
+                "animate-tactile-press tactile-press select-none cursor-pointer"
+            }
             AnimationVariant::Spin => "animate-spin",
             AnimationVariant::Indeterminate => "animate-indeterminate",
         }

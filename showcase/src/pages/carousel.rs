@@ -36,7 +36,8 @@ pub fn CarouselPage() -> Element {
             name: "padded",
             r#type: "bool",
             default: "false",
-            description: "Applies protected inner spacing between slide content and carousel edges/controls",
+            description:
+                "Applies protected inner spacing between slide content and carousel edges/controls",
         },
         PropRow {
             name: "CarouselSlide",
@@ -46,7 +47,7 @@ pub fn CarouselPage() -> Element {
         },
     ];
 
-let image_slide = use_signal(|| 0usize);
+    let image_slide = use_signal(|| 0usize);
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

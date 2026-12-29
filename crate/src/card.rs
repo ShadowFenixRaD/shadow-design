@@ -69,8 +69,16 @@ fn build_card_classes(
     overflow_hidden: bool,
     class: &str,
 ) -> String {
-    let actionable_class = if is_actionable { "sd-card--actionable" } else { "" };
-    let overflow_class = if overflow_hidden { "sd-card--overflow-hidden" } else { "" };
+    let actionable_class = if is_actionable {
+        "sd-card--actionable"
+    } else {
+        ""
+    };
+    let overflow_class = if overflow_hidden {
+        "sd-card--overflow-hidden"
+    } else {
+        ""
+    };
 
     let resolved = crate::util::resolve_component_theme(
         "card",
@@ -79,7 +87,8 @@ fn build_card_classes(
         class,
         "sd-card--glow",
     );
-    let hover_glow_class = if glow.is_none() && (hover_glow || variant == CardVariant::Interactive) {
+    let hover_glow_class = if glow.is_none() && (hover_glow || variant == CardVariant::Interactive)
+    {
         "sd-card--hover-glow"
     } else {
         ""
@@ -120,7 +129,8 @@ pub fn Card(
     #[props(default)] title: Option<String>,
     #[props(default)] subtitle: Option<String>,
     /// Semantic heading level for the title (1-6, clamped). Default: 3.
-    #[props(default)] heading_level: Option<u8>,
+    #[props(default)]
+    heading_level: Option<u8>,
     #[props(default)] avatar: Option<Element>,
     #[props(default)] variant: CardVariant,
     #[props(default)] shadow: CardShadow,
@@ -138,8 +148,7 @@ pub fn Card(
     #[props(default)] href: Option<String>,
     #[props(default)] footer: Option<Element>,
     #[props(default)] children: Element,
-    #[props(extends = GlobalAttributes)]
-    attributes: Vec<Attribute>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let card_id = crate::a11y::use_unique_id("card", id);
     let title_id = format!("{card_id}-title");
@@ -191,7 +200,10 @@ pub fn Card(
     let handle_keydown = move |evt: KeyboardEvent| {
         if is_button && (evt.key() == Key::Enter || evt.key() == Key::Character(" ".to_string())) {
             evt.prevent_default();
-            let script = format!("document.getElementById({})?.click();", crate::a11y::js_string(&card_id_kd));
+            let script = format!(
+                "document.getElementById({})?.click();",
+                crate::a11y::js_string(&card_id_kd)
+            );
             let _ = document::eval(&script);
         }
     };

@@ -4,8 +4,8 @@ pub use control::{
 };
 
 use crate::a11y::ControlSize;
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Props for the [`Pagination`] component.
 #[derive(Props, Clone, PartialEq)]
@@ -69,7 +69,6 @@ pub fn Pagination(props: PaginationProps) -> Element {
 
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("pagination", &props.class);
-
 
     let size_class = match props.size {
         ControlSize::Sm => "sd-pagination--sm",

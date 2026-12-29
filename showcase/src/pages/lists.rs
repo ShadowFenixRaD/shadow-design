@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::demo::VariantGrid;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
@@ -44,7 +44,8 @@ pub fn ListsPage() -> Element {
             name: "marker",
             r#type: "Option<ListMarker>",
             default: "None (Disc for <ul>, Decimal for <ol>)",
-            description: "Marker style: Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, None, Custom",
+            description:
+                "Marker style: Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, None, Custom",
         },
         PropRow {
             name: "spacing",
@@ -84,7 +85,7 @@ pub fn ListsPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "List & ListItem" }

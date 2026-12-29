@@ -9,9 +9,7 @@
 use std::cell::RefCell;
 
 use dioxus::prelude::*;
-use shadow_design::hooks::local_storage::{
-    decide_save, reconcile_initial_load, SaveDecision,
-};
+use shadow_design::hooks::local_storage::{decide_save, reconcile_initial_load, SaveDecision};
 use shadow_design::prelude::*;
 
 /// Describes the race window at the logic level: with no user edit the stored
@@ -41,7 +39,10 @@ fn test_save_effect_gates_and_marks_edit_during_load_window() {
     // Before load, untouched value: nothing to persist.
     assert_eq!(decide_save(false, "def", "def"), SaveDecision::Skip);
     // Before load, user already typed: mark the edit, persist nothing yet.
-    assert_eq!(decide_save(false, "typed", "def"), SaveDecision::UserEditBeforeLoad);
+    assert_eq!(
+        decide_save(false, "typed", "def"),
+        SaveDecision::UserEditBeforeLoad
+    );
     // After load, value differs from the snapshot: persist it.
     assert_eq!(
         decide_save(true, "typed", "def"),
@@ -73,7 +74,10 @@ fn test_load_window_sequence_end_to_end_logic() {
     if let Some(applied) = reconcile_initial_load(edited, Some("old-stored".to_string())) {
         value = applied;
     }
-    assert_eq!(value, "user-typed", "user edit must survive the load callback");
+    assert_eq!(
+        value, "user-typed",
+        "user edit must survive the load callback"
+    );
 
     // 3. Loading finishes; the save effect now persists the user's value.
     is_loaded = true;
@@ -93,7 +97,10 @@ fn test_load_window_sequence_end_to_end_logic() {
         value = applied;
     }
     assert_eq!(value, "stored");
-    assert_eq!(decide_save(true, &value, &last_saved), SaveDecision::Save("stored".to_string()));
+    assert_eq!(
+        decide_save(true, &value, &last_saved),
+        SaveDecision::Save("stored".to_string())
+    );
 }
 
 thread_local! {
@@ -125,8 +132,7 @@ fn test_user_write_during_unloaded_window_keeps_value() {
     dom.process_events();
 
     // Simulate the user editing during the load window.
-    let mut sig = CAPTURED_ISSUE162_VALUE
-        .with(|cell| cell.borrow().expect("root scope rendered"));
+    let mut sig = CAPTURED_ISSUE162_VALUE.with(|cell| cell.borrow().expect("root scope rendered"));
     sig.set("user-typed".to_string());
     dom.mark_dirty(ScopeId::ROOT);
     dom.render_immediate(&mut dioxus::core::NoOpMutations);

@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::stepper::StepperCtx;
+use dioxus::prelude::*;
 
 /// Props for the [`StepperCompleted`] completion component.
 #[derive(Props, Clone, PartialEq)]

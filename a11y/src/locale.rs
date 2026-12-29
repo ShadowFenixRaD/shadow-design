@@ -437,11 +437,19 @@ impl Locale {
     pub fn format_slider_bound(&self, label: Option<&str>, is_max: bool) -> String {
         match label {
             Some(l) => {
-                let template = if is_max { &self.slider_max_label } else { &self.slider_min_label };
+                let template = if is_max {
+                    &self.slider_max_label
+                } else {
+                    &self.slider_min_label
+                };
                 template.replace("{label}", l)
             }
             None => {
-                if is_max { self.maximum.clone() } else { self.minimum.clone() }
+                if is_max {
+                    self.maximum.clone()
+                } else {
+                    self.minimum.clone()
+                }
             }
         }
     }

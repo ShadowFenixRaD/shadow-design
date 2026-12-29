@@ -2,9 +2,7 @@ use dioxus::prelude::*;
 
 use crate::locale::use_locale;
 
-use super::logic::{
-    active_option_id, filter_items, non_disabled_indices, resolve_item_label,
-};
+use super::logic::{active_option_id, filter_items, non_disabled_indices, resolve_item_label};
 use super::shared::{
     handle_select_nav_key, reset_dropdown_state, resolve_select_chrome, toggle_dropdown_open,
     DropdownKeyAction, SelectDropdownShell, SelectFieldError, SelectFieldHeader, SelectOptionRows,

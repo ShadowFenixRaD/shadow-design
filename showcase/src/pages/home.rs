@@ -1,10 +1,9 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
-use crate::components::CodeBlock;
 use crate::components::nav::all_cargo_features;
-
+use crate::components::CodeBlock;
 
 #[component]
 pub fn Home() -> Element {

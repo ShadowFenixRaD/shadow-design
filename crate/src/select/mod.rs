@@ -68,8 +68,7 @@ mod tests {
         assert_eq!(lbl, "Label 1");
         assert!(!is_placeholder);
 
-        let (lbl, is_placeholder) =
-            display_label(&data, Some("custom_val"), "Select an option...");
+        let (lbl, is_placeholder) = display_label(&data, Some("custom_val"), "Select an option...");
         assert_eq!(lbl, "custom_val");
         assert!(!is_placeholder);
 

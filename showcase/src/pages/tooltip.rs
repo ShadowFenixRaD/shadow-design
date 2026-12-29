@@ -26,12 +26,11 @@ pub fn TooltipPage() -> Element {
             name: "content",
             r#type: "Option<String>",
             default: "None",
-            description:
-                "Testo semplice visualizzato nel bubble (children resta il trigger)",
+            description: "Testo semplice visualizzato nel bubble (children resta il trigger)",
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Tooltip" }

@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
+use dioxus::prelude::*;
 use shadow_icons::{IconKind, RenderSvgIcon, SvgIcon};
 
 /// Props for a single item or destination in [`BottomNavItem`].
@@ -40,9 +40,16 @@ pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("bottom_nav_item", &props.class);
 
-
-    let active_class = if props.active { "sd-bottom-nav-item--active" } else { "" };
-    let disabled_class = if props.disabled { "sd-bottom-nav-item--disabled" } else { "" };
+    let active_class = if props.active {
+        "sd-bottom-nav-item--active"
+    } else {
+        ""
+    };
+    let disabled_class = if props.disabled {
+        "sd-bottom-nav-item--disabled"
+    } else {
+        ""
+    };
 
     let badge_el = if let Some(ref b) = props.badge {
         let variant = props.badge_variant.unwrap_or(BadgeVariant::Default);
@@ -69,7 +76,11 @@ pub fn BottomNavItem(props: BottomNavItemProps) -> Element {
     };
 
     if let Some(ref href) = props.href {
-        let href_attr = if props.disabled { None } else { Some(href.as_str()) };
+        let href_attr = if props.disabled {
+            None
+        } else {
+            Some(href.as_str())
+        };
         let aria_disabled = if props.disabled { Some("true") } else { None };
         let tabindex_attr = if props.disabled { Some("-1") } else { None };
         rsx! {

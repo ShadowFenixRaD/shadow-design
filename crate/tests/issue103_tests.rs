@@ -38,10 +38,7 @@ fn alloc_detached<T>(alloc: impl FnOnce() -> T) -> T {
 /// and hands the signal itself back through `holder` so the test can mutate
 /// it imperatively (the way consumers would).
 #[component]
-fn ThemeProbe(
-    seen: Signal<ThemeState>,
-    holder: Signal<Option<Signal<ThemeState>>>,
-) -> Element {
+fn ThemeProbe(seen: Signal<ThemeState>, holder: Signal<Option<Signal<ThemeState>>>) -> Element {
     // Shadow the props as `mut`: `Signal::write` takes `&mut self` (round-2
     // findings N2/N4), and the effect closure below needs mutable access to
     // its captured copies.
@@ -64,11 +61,7 @@ fn ThemeProbe(
 /// `VirtualDom::new_with_props` (tuple props).
 #[allow(clippy::type_complexity)]
 fn provider_probe_app(
-    (
-        prop,
-        seen,
-        holder,
-    ): (
+    (prop, seen, holder): (
         Signal<ThemeState>,
         Signal<ThemeState>,
         Signal<Option<Signal<ThemeState>>>,
@@ -129,8 +122,7 @@ fn theme_provider_applies_initial_theme_prop_at_mount() {
             Signal::new(None),
         )
     });
-    let mut dom =
-        VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
+    let mut dom = VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
     dom.rebuild_in_place();
     dom.process_events();
     // The probe mirrors the context signal through an effect; after the
@@ -167,8 +159,7 @@ fn theme_provider_preserves_imperative_context_edits_on_shared_signal() {
             Signal::new(None),
         )
     });
-    let mut dom =
-        VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
+    let mut dom = VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
     dom.rebuild_in_place();
     dom.process_events();
 
@@ -196,7 +187,11 @@ fn theme_provider_preserves_imperative_context_edits_on_shared_signal() {
     let after_write: ThemeState = (*sig.read()).clone();
     assert_eq!(after_write.kind, ThemeKind::Dynamic);
     assert_eq!(
-        after_write.dynamic.tokens.get("--sd-accent").map(String::as_str),
+        after_write
+            .dynamic
+            .tokens
+            .get("--sd-accent")
+            .map(String::as_str),
         Some("#123456")
     );
 
@@ -213,7 +208,11 @@ fn theme_provider_preserves_imperative_context_edits_on_shared_signal() {
     let after_rebuilds: ThemeState = (*sig.read()).clone();
     assert_eq!(after_rebuilds.kind, ThemeKind::Dynamic);
     assert_eq!(
-        after_rebuilds.dynamic.tokens.get("--sd-accent").map(String::as_str),
+        after_rebuilds
+            .dynamic
+            .tokens
+            .get("--sd-accent")
+            .map(String::as_str),
         Some("#123456")
     );
     // The accent edit persisted through the re-render passes on the shared

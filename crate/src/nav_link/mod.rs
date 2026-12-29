@@ -1,8 +1,8 @@
 pub mod group;
 pub use group::{SidebarMenu, SidebarMenuProps};
 
-use dioxus::prelude::*;
 use crate::badge::{Badge, BadgeVariant};
+use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Props for the [`NavLink`] component.
@@ -106,9 +106,16 @@ pub fn NavLink(props: NavLinkProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("nav_link", &props.class);
 
-
-    let active_class = if props.active { "sd-nav-link--active" } else { "" };
-    let disabled_class = if props.disabled { "sd-nav-link--disabled" } else { "" };
+    let active_class = if props.active {
+        "sd-nav-link--active"
+    } else {
+        ""
+    };
+    let disabled_class = if props.disabled {
+        "sd-nav-link--disabled"
+    } else {
+        ""
+    };
     let open_class = if is_open { "sd-nav-link--open" } else { "" };
 
     let icon_el = if let Some(ref ic) = props.icon {
@@ -206,7 +213,11 @@ pub fn NavLink(props: NavLinkProps) -> Element {
     };
 
     let interactive_item = if let Some(ref href) = props.href {
-        let href_attr = if props.disabled { None } else { Some(href.as_str()) };
+        let href_attr = if props.disabled {
+            None
+        } else {
+            Some(href.as_str())
+        };
         let aria_disabled = if props.disabled { Some("true") } else { None };
         let tabindex_attr = if props.disabled { Some("-1") } else { None };
         // The link navigates only; submenu toggling lives on the chevron

@@ -84,7 +84,11 @@ pub fn RadarChart(
             (0..num_axes)
                 .map(|i| {
                     let angle = -PI / 2.0 + i as f64 * angle_step;
-                    format!("{:.2},{:.2}", center_x + r * angle.cos(), center_y + r * angle.sin())
+                    format!(
+                        "{:.2},{:.2}",
+                        center_x + r * angle.cos(),
+                        center_y + r * angle.sin()
+                    )
                 })
                 .collect::<Vec<_>>()
                 .join(" ")
@@ -109,7 +113,11 @@ pub fn RadarChart(
             )
             .with_baseline("middle")
             .with_font_size("10.5")
-            .with_fill(if is_h { "#ffffff" } else { "rgba(255, 255, 255, 0.55)" })
+            .with_fill(if is_h {
+                "#ffffff"
+            } else {
+                "rgba(255, 255, 255, 0.55)"
+            })
             .with_bold(is_h)
             .with_hover_index(i),
         );
@@ -167,12 +175,15 @@ pub fn RadarChart(
         series_polygons
             .iter()
             .flat_map(|(_, color, _, coords)| {
-                coords.iter().enumerate().map(|(pt_idx, &(cx, cy))| ChartDot {
-                    x: cx,
-                    y: cy,
-                    color: color.clone(),
-                    index: pt_idx,
-                })
+                coords
+                    .iter()
+                    .enumerate()
+                    .map(|(pt_idx, &(cx, cy))| ChartDot {
+                        x: cx,
+                        y: cy,
+                        color: color.clone(),
+                        index: pt_idx,
+                    })
             })
             .collect()
     } else {

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// Persists and synchronizes a reactive `Signal<String>` with browser `localStorage`.
 pub fn use_local_storage(
@@ -172,7 +172,8 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
                 let js_call = format!(
                     "window.localStorage.setItem({k},{json_val});",
                     k = shadow_a11y::js_string(&key_save.read().clone()),
-                    json_val = serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
+                    json_val =
+                        serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
                 );
                 spawn(async move {
                     let eval = document::eval(&format!(

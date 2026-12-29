@@ -117,9 +117,15 @@ pub fn ScatterChart(
     let min_z = min_z.unwrap_or(0.0);
     let mut max_z = max_z.unwrap_or(min_z + 1.0);
 
-    if (max_x - min_x).abs() < f64::EPSILON { max_x = min_x + 1.0; }
-    if (max_y - min_y).abs() < f64::EPSILON { max_y = min_y + 1.0; }
-    if (max_z - min_z).abs() < f64::EPSILON { max_z = min_z + 1.0; }
+    if (max_x - min_x).abs() < f64::EPSILON {
+        max_x = min_x + 1.0;
+    }
+    if (max_y - min_y).abs() < f64::EPSILON {
+        max_y = min_y + 1.0;
+    }
+    if (max_z - min_z).abs() < f64::EPSILON {
+        max_z = min_z + 1.0;
+    }
 
     let mut series_order: Vec<&str> = Vec::new();
     for pt in &data {
@@ -139,10 +145,9 @@ pub fn ScatterChart(
             let cx = m.pad_left + norm_x * m.plot_w;
             let cy = m.pad_top + m.plot_h - norm_y * m.plot_h;
 
-            let radius = pt
-                .z
-                .map(|z| (4.0 + ((z - min_z) / (max_z - min_z)) * 18.0).clamp(4.0, 22.0))
-                .unwrap_or(5.0);
+            let radius =
+                pt.z.map(|z| (4.0 + ((z - min_z) / (max_z - min_z)) * 18.0).clamp(4.0, 22.0))
+                    .unwrap_or(5.0);
             let color = pt.color.clone().unwrap_or_else(|| {
                 let color_idx = pt
                     .series
@@ -168,9 +173,15 @@ pub fn ScatterChart(
                 ("Y".to_string(), format!("{:.1}", pt.y), col.clone()),
             ];
             if let Some(z) = pt.z {
-                entries.push((locale.chart_z_weight.clone(), format!("{z:.1}"), col.clone()));
+                entries.push((
+                    locale.chart_z_weight.clone(),
+                    format!("{z:.1}"),
+                    col.clone(),
+                ));
             }
-            Some(ChartTooltipData::from_svg(title, entries, cx, cy, m.svg_w, m.svg_h, 60.0))
+            Some(ChartTooltipData::from_svg(
+                title, entries, cx, cy, m.svg_w, m.svg_h, 60.0,
+            ))
         })
     } else {
         None
@@ -181,9 +192,13 @@ pub fn ScatterChart(
             ChartAxisTick::new(m.pad_left, m.baseline_y + 18.0, format!("{min_x:.1}"))
                 .with_anchor("start")
                 .with_font_size("10.5"),
-            ChartAxisTick::new(m.pad_left + m.plot_w, m.baseline_y + 18.0, format!("{max_x:.1}"))
-                .with_anchor("end")
-                .with_font_size("10.5"),
+            ChartAxisTick::new(
+                m.pad_left + m.plot_w,
+                m.baseline_y + 18.0,
+                format!("{max_x:.1}"),
+            )
+            .with_anchor("end")
+            .with_font_size("10.5"),
             ChartAxisTick::new(m.pad_left - 8.0, m.baseline_y, format!("{min_y:.1}"))
                 .with_anchor("end")
                 .with_baseline("middle")
@@ -195,8 +210,12 @@ pub fn ScatterChart(
         ];
         if let Some(lbl) = &x_label {
             t.push(
-                ChartAxisTick::new(m.pad_left + m.plot_w / 2.0, m.baseline_y + 34.0, lbl.clone())
-                    .with_font_size("11"),
+                ChartAxisTick::new(
+                    m.pad_left + m.plot_w / 2.0,
+                    m.baseline_y + 34.0,
+                    lbl.clone(),
+                )
+                .with_font_size("11"),
             );
         }
         if let Some(lbl) = &y_label {

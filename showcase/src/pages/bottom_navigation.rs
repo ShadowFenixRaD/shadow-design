@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -12,11 +12,36 @@ struct NavDest {
 }
 
 const DESTINATIONS: &[NavDest] = &[
-    NavDest { id: "home", label: "Home", icon: IconKind::Box, badge: None },
-    NavDest { id: "radio", label: "Radio", icon: IconKind::Radio, badge: None },
-    NavDest { id: "chat", label: "Chat", icon: IconKind::MessageSquare, badge: Some(("3", BadgeVariant::Danger)) },
-    NavDest { id: "vault", label: "Vault", icon: IconKind::Lock, badge: Some(("•", BadgeVariant::Success)) },
-    NavDest { id: "setup", label: "Setup", icon: IconKind::Settings, badge: None },
+    NavDest {
+        id: "home",
+        label: "Home",
+        icon: IconKind::Box,
+        badge: None,
+    },
+    NavDest {
+        id: "radio",
+        label: "Radio",
+        icon: IconKind::Radio,
+        badge: None,
+    },
+    NavDest {
+        id: "chat",
+        label: "Chat",
+        icon: IconKind::MessageSquare,
+        badge: Some(("3", BadgeVariant::Danger)),
+    },
+    NavDest {
+        id: "vault",
+        label: "Vault",
+        icon: IconKind::Lock,
+        badge: Some(("•", BadgeVariant::Success)),
+    },
+    NavDest {
+        id: "setup",
+        label: "Setup",
+        icon: IconKind::Settings,
+        badge: None,
+    },
 ];
 
 fn tab_btn_class(active: bool, extra: &'static str) -> String {
@@ -71,7 +96,7 @@ pub fn BottomNavigationPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "BottomNavigation & BottomNavItem" }

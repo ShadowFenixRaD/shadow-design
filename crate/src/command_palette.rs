@@ -323,10 +323,7 @@ pub fn CommandPalette(
                     "enter" => {
                         // Resolve against the same clamped index the UI shows.
                         let cur = clamp_active_index(*active_index.read(), len);
-                        let act = filtered
-                            .lock()
-                            .ok()
-                            .and_then(|g| g.get(cur).cloned());
+                        let act = filtered.lock().ok().and_then(|g| g.get(cur).cloned());
                         if let Some(act) = act {
                             handle_sel(act);
                         }

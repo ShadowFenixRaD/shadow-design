@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::menubar::MenubarCtx;
+use dioxus::prelude::*;
 
 /// JS expression listing the enabled trigger buttons of the menubar rooted
 /// at `root_id`, in DOM order (issue #107).
@@ -144,11 +144,25 @@ pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     let single_ctx = try_use_context::<SingleMenuCtx>();
 
     let menu_id = single_ctx.map(|c| c.menu_id).unwrap_or_default();
-    let is_open = menubar_ctx.as_ref().and_then(|c| (c.active_menu)().as_ref().map(|id| id == &menu_id)).unwrap_or(false);
-    let is_any_open = menubar_ctx.as_ref().map(|c| (c.active_menu)().is_some()).unwrap_or(false);
+    let is_open = menubar_ctx
+        .as_ref()
+        .and_then(|c| (c.active_menu)().as_ref().map(|id| id == &menu_id))
+        .unwrap_or(false);
+    let is_any_open = menubar_ctx
+        .as_ref()
+        .map(|c| (c.active_menu)().is_some())
+        .unwrap_or(false);
 
-    let active_class = if is_open { "sd-menubar__trigger--active" } else { "" };
-    let disabled_class = if props.disabled { "sd-menubar__trigger--disabled" } else { "" };
+    let active_class = if is_open {
+        "sd-menubar__trigger--active"
+    } else {
+        ""
+    };
+    let disabled_class = if props.disabled {
+        "sd-menubar__trigger--disabled"
+    } else {
+        ""
+    };
 
     let menu_id_toggle = menu_id.clone();
     let on_click = move |_| {
@@ -267,7 +281,10 @@ pub fn MenubarContent(props: MenubarContentProps) -> Element {
     let single_ctx = try_use_context::<SingleMenuCtx>();
 
     let menu_id = single_ctx.map(|c| c.menu_id).unwrap_or_default();
-    let is_open = menubar_ctx.as_ref().and_then(|c| (c.active_menu)().as_ref().map(|id| id == &menu_id)).unwrap_or(false);
+    let is_open = menubar_ctx
+        .as_ref()
+        .and_then(|c| (c.active_menu)().as_ref().map(|id| id == &menu_id))
+        .unwrap_or(false);
 
     if is_open {
         let close_ctx = menubar_ctx;

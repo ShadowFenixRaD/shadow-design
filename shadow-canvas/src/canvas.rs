@@ -139,22 +139,29 @@ pub(crate) fn pinch_step(
 #[component]
 pub fn Canvas(
     /// Optional externally controlled viewport transform.
-    #[props(default)] viewport: Option<Signal<ViewTransform>>,
+    #[props(default)]
+    viewport: Option<Signal<ViewTransform>>,
     /// Fires with the new transform on every pan or zoom change.
-    #[props(default)] on_viewport: Option<Callback<ViewTransform>>,
+    #[props(default)]
+    on_viewport: Option<Callback<ViewTransform>>,
     /// Nodes rendered and dragged by the canvas.
-    #[props(default)] nodes: Vec<CanvasNode>,
+    #[props(default)]
+    nodes: Vec<CanvasNode>,
     /// Minimum zoom scale.
-    #[props(default = 0.2)] min_scale: f64,
+    #[props(default = 0.2)]
+    min_scale: f64,
     /// Maximum zoom scale.
-    #[props(default = 4.0)] max_scale: f64,
+    #[props(default = 4.0)]
+    max_scale: f64,
     /// Fires while dragging a node with its id and new world position.
-    #[props(default)] on_node_move: Option<Callback<(String, (f64, f64))>>,
+    #[props(default)]
+    on_node_move: Option<Callback<(String, (f64, f64))>>,
     /// Fires with the node id and the event's client coordinates when a
     /// node is right-clicked: the node-targeting hook for context menus
     /// (issue #204). Without this callback, nodes keep the browser default
     /// context menu and zero-config behavior is unchanged.
-    #[props(default)] on_node_context_menu: Option<Callback<(String, (f64, f64))>>,
+    #[props(default)]
+    on_node_context_menu: Option<Callback<(String, (f64, f64))>>,
     /// Enables the marquee selection tool (issue #205). Default `false`:
     /// the canvas has no selection behavior at all, exactly as before.
     #[props(default = false)]
@@ -173,7 +180,8 @@ pub fn Canvas(
     /// shows the node bounding boxes scaled to fit and the current viewport
     /// rectangle; clicking or dragging inside it centers the viewport on the
     /// clicked world point. When `None` (the default) nothing is rendered.
-    #[props(default)] minimap: Option<MinimapConfig>,
+    #[props(default)]
+    minimap: Option<MinimapConfig>,
     /// Extra content rendered inside the transformed world layer.
     children: Element,
 ) -> Element {
@@ -304,8 +312,7 @@ pub fn Canvas(
     // Node rects snapshot for the marquee selection, captured by value into
     // the single-use pointerup handler below (the shared release handler
     // must stay `Copy` because it is attached to three events).
-    let node_rects: Vec<(String, Rect)> =
-        nodes.iter().map(|n| (n.id.clone(), n.rect)).collect();
+    let node_rects: Vec<(String, Rect)> = nodes.iter().map(|n| (n.id.clone(), n.rect)).collect();
 
     let mut sorted = nodes.clone();
     sorted.sort_by_key(|n| n.z);
@@ -323,7 +330,14 @@ pub fn Canvas(
                 node.rect.x, node.rect.y, node.rect.w, node.rect.h
             );
             let is_selected = selected.contains(&node.id);
-            (node.id.clone(), style, node.rect.x, node.rect.y, is_selected, node.id)
+            (
+                node.id.clone(),
+                style,
+                node.rect.x,
+                node.rect.y,
+                is_selected,
+                node.id,
+            )
         })
         .collect();
 
@@ -334,11 +348,8 @@ pub fn Canvas(
     let on_surface_up = move |_ev: PointerEvent| {
         if *marquee_active.read() {
             *marquee_active.write() = false;
-            let world = marquee_world_rect(
-                *marquee_start.read(),
-                *marquee_end.read(),
-                &view.read(),
-            );
+            let world =
+                marquee_world_rect(*marquee_start.read(), *marquee_end.read(), &view.read());
             let hits = marquee_select(&node_rects, &world);
             let next = apply_selection_mode(&selected, &hits, selection_mode);
             if let Some(cb) = &on_selection_change {
@@ -498,7 +509,9 @@ pub fn Canvas(
     // surface the point lands at the surface top-left; the degenerate
     // collapsed projection (scale 0) is skipped.
     let mm_navigate = move |local: (f64, f64)| {
-        let Some(proj) = mm_proj else { return; };
+        let Some(proj) = mm_proj else {
+            return;
+        };
         if proj.scale <= 0.0 {
             return;
         }

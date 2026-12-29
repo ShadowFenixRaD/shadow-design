@@ -36,8 +36,8 @@ use shadow_canvas::port::{PortKind, PortSide};
 use shadow_canvas::routing::{route_aware, Dir};
 use shadow_canvas::viewport::ViewTransform;
 use shadow_design::prelude::*;
-use shadow_graph::context_menu::{place_menu, resolve_menu, MenuEntry};
 use shadow_graph::constraint::{ConnectionError, ConnectionPolicy};
+use shadow_graph::context_menu::{place_menu, resolve_menu, MenuEntry};
 use shadow_graph::edge::EdgeStyle;
 use shadow_graph::model::{EdgeId, Graph, GraphNode, NodeId, NodeKind, PortId};
 use shadow_icons::IconKind;
@@ -270,7 +270,10 @@ impl FlowDemo {
 
     /// Display label of a port from the graph.
     fn label_of(&self, port: PortId) -> &str {
-        self.graph.port(port).map(|p| p.label.as_str()).unwrap_or("?")
+        self.graph
+            .port(port)
+            .map(|p| p.label.as_str())
+            .unwrap_or("?")
     }
 
     /// Node title owning a port.
@@ -442,11 +445,7 @@ fn title_of_node(d: &FlowDemo, canvas: &str) -> String {
 /// round 2): keyboard events carry no coordinates, so the anchor is
 /// derived from the node rect and the current viewport transform.
 #[must_use]
-fn node_center_client(
-    surface_origin: (f64, f64),
-    view: &ViewTransform,
-    rect: &Rect,
-) -> (f64, f64) {
+fn node_center_client(surface_origin: (f64, f64), view: &ViewTransform, rect: &Rect) -> (f64, f64) {
     (
         surface_origin.0 + view.offset.0 + (rect.x + rect.w / 2.0) * view.scale,
         surface_origin.1 + view.offset.1 + (rect.y + rect.h / 2.0) * view.scale,
@@ -624,17 +623,19 @@ fn FlowEditorSurface() -> Element {
         }
     }
     let point_of = |id: PortId| -> Option<(f64, f64)> {
-        port_points.iter().find(|(p, _)| *p == id).map(|(_, pt)| *pt)
+        port_points
+            .iter()
+            .find(|(p, _)| *p == id)
+            .map(|(_, pt)| *pt)
     };
 
     // Precompute routed connection paths so dragging a node re-routes its
     // connections on the next render.
     let mut paths: Vec<(u32, String, &'static str)> = Vec::new();
     for edge in d.graph.edges() {
-        let (Some(from_node), Some(to_node)) = (
-            d.graph.port_node(edge.from),
-            d.graph.port_node(edge.to),
-        ) else {
+        let (Some(from_node), Some(to_node)) =
+            (d.graph.port_node(edge.from), d.graph.port_node(edge.to))
+        else {
             continue;
         };
         let (Some(from_pt), Some(to_pt)) = (point_of(edge.from), point_of(edge.to)) else {
@@ -661,8 +662,14 @@ fn FlowEditorSurface() -> Element {
         ) else {
             continue;
         };
-        let points =
-            route_aware(from_pt, Dir::Right, to_pt, Dir::Left, &obstacles, [from_rect, to_rect]);
+        let points = route_aware(
+            from_pt,
+            Dir::Right,
+            to_pt,
+            Dir::Left,
+            &obstacles,
+            [from_rect, to_rect],
+        );
         paths.push((edge.id.0, arc_path(&points), edge_stroke(edge.style)));
     }
 
@@ -1176,7 +1183,7 @@ mod tests {
         assert_eq!(d.type_of(PortId(0)), "i32"); // Source.count
         assert_eq!(d.type_of(PortId(4)), "bool"); // Process.flag
         assert_eq!(d.type_of(PortId(6)), "string"); // Sink.text
-        // Value inputs are exactly the single-cable ports.
+                                                    // Value inputs are exactly the single-cable ports.
         assert_eq!(
             d.value_inputs,
             vec![d.port_of("Process", "value"), d.port_of("Sink", "text")]
@@ -1206,20 +1213,9 @@ mod tests {
     fn merge_input_accepts_many_cables() {
         let mut d = demo();
         let sum = d.port_of("Merge", "sum");
-        assert!(d
-            .try_connect(d.port_of("Source", "count"), sum)
-            .is_ok());
-        assert!(d
-            .try_connect(d.port_of("Source", "index"), sum)
-            .is_ok());
-        assert_eq!(
-            d.graph
-                .edges()
-                .iter()
-                .filter(|e| e.to == sum)
-                .count(),
-            2
-        );
+        assert!(d.try_connect(d.port_of("Source", "count"), sum).is_ok());
+        assert!(d.try_connect(d.port_of("Source", "index"), sum).is_ok());
+        assert_eq!(d.graph.edges().iter().filter(|e| e.to == sum).count(), 2);
     }
 
     #[test]
@@ -1257,7 +1253,10 @@ mod tests {
         // The seeded pair cannot be re-wired, even via try_connect.
         let mut d2 = demo();
         let err = d2
-            .try_connect(d2.port_of("Source", "count"), d2.port_of("Process", "value"))
+            .try_connect(
+                d2.port_of("Source", "count"),
+                d2.port_of("Process", "value"),
+            )
             .unwrap_err();
         assert!(matches!(err, ConnectionError::DuplicateEdge { .. }));
         assert_eq!(d2.graph.edges().len(), 1);
@@ -1323,12 +1322,8 @@ mod tests {
         let mut d = demo();
         let moved = NodeId(2);
         d.graph.node_mut(moved).unwrap().position = (999.0, 42.0);
-        let positions: Vec<(NodeId, (f64, f64))> = d
-            .graph
-            .nodes()
-            .iter()
-            .map(|n| (n.id, n.position))
-            .collect();
+        let positions: Vec<(NodeId, (f64, f64))> =
+            d.graph.nodes().iter().map(|n| (n.id, n.position)).collect();
         let rebuilt = build_demo(Some(&positions));
         assert_eq!(rebuilt.graph.node(moved).unwrap().position, (999.0, 42.0));
         // Ids are deterministic across builds, so the seed is restored.
@@ -1418,7 +1413,10 @@ mod tests {
             scale: 2.0,
         };
         let rect = Rect::new(100.0, 50.0, 170.0, 80.0);
-        assert_eq!(node_center_client((12.0, 30.0), &view, &rect), (392.0, 205.0));
+        assert_eq!(
+            node_center_client((12.0, 30.0), &view, &rect),
+            (392.0, 205.0)
+        );
     }
 
     #[test]

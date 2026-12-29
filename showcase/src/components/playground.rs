@@ -58,10 +58,7 @@ where
 /// Renders the given code through the library `CodeBlock` (syntax
 /// highlighting + built-in copy button) inside a titled panel.
 #[component]
-pub fn RsxPreview(
-    code: String,
-    #[props(default)] title: &'static str,
-) -> Element {
+pub fn RsxPreview(code: String, #[props(default)] title: &'static str) -> Element {
     rsx! {
         div { class: "space-y-2",
             if !title.is_empty() {

@@ -1,8 +1,8 @@
-use shadow_icons::*;
+use crate::components::props_table::PropRow;
+use crate::components::ShowcaseTabs;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
-use crate::components::ShowcaseTabs;
-use crate::components::props_table::PropRow;
+use shadow_icons::*;
 
 #[component]
 pub fn AnimationsPage() -> Element {
@@ -45,7 +45,8 @@ pub fn AnimationsPage() -> Element {
             name: "variant",
             r#type: "AnimationVariant",
             default: "FadeIn",
-            description: "Tipologia di micro-animazione o transizione (Fade, Slide, Scale, Pulse, Spin).",
+            description:
+                "Tipologia di micro-animazione o transizione (Fade, Slide, Scale, Pulse, Spin).",
         },
         PropRow {
             name: "class",

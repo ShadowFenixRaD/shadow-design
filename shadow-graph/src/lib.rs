@@ -34,17 +34,17 @@ pub mod constraint;
 pub mod container;
 pub mod context_menu;
 pub mod edge;
+pub mod fnexit;
 pub mod guard;
 pub mod ifelse;
-pub mod fnexit;
 pub mod inspector;
 pub mod layout;
 pub mod let_node;
 pub mod loop_widget;
 pub mod model;
+pub mod panic_marker;
 pub mod project_view;
 pub mod widgets;
-pub mod panic_marker;
 
 /// Re-exports of the shadow-canvas types needed for basic use, so callers
 /// do not need both crates for the basics.
@@ -61,21 +61,37 @@ pub mod prelude {
         default_type_compatible, primitive_family, ConnectionError, ConnectionPolicy,
         PrimitiveFamily, TypeCompatFn,
     };
-    pub use crate::container::{add_child_node, children_of, collapse, container_of, descendants_of, expand, is_collapsed, set_collapsed, set_container, visible_nodes};
+    pub use crate::container::{
+        add_child_node, children_of, collapse, container_of, descendants_of, expand, is_collapsed,
+        set_collapsed, set_container, visible_nodes,
+    };
     pub use crate::context_menu::{place_menu, resolve_menu, MenuEntry, MenuNav};
     pub use crate::edge::{EdgeStyle, GraphEdge};
-    pub use crate::guard::{GuardNode, GuardOptions, is_guard_shape};
-    pub use crate::ifelse::{add_ifelse, set_guard, BranchLabels, BranchPort, IfElseBlock, IfElseOptions};
-    pub use crate::fnexit::{can_target_marker, exit_marker_anchor, marker_edges, project_edge_to_marker, project_exit_marker, ExitMarker, EXIT_MARKER_CLASS};
+    pub use crate::fnexit::{
+        can_target_marker, exit_marker_anchor, marker_edges, project_edge_to_marker,
+        project_exit_marker, ExitMarker, EXIT_MARKER_CLASS,
+    };
+    pub use crate::guard::{is_guard_shape, GuardNode, GuardOptions};
+    pub use crate::ifelse::{
+        add_ifelse, set_guard, BranchLabels, BranchPort, IfElseBlock, IfElseOptions,
+    };
     pub use crate::layout::{layout, COLUMN_PITCH, ROW_PITCH};
-    pub use crate::let_node::{add_let_node, can_toggle_written_as, connect_binding, is_let_shape, toggle_written_as, written_as, LetNode, LetNodeOptions, DEFAULT_TITLE, DEFAULT_VALUE_LABEL};
-    pub use crate::loop_widget::{add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort, LoopState, StateChannel};
+    pub use crate::let_node::{
+        add_let_node, can_toggle_written_as, connect_binding, is_let_shape, toggle_written_as,
+        written_as, LetNode, LetNodeOptions, DEFAULT_TITLE, DEFAULT_VALUE_LABEL,
+    };
+    pub use crate::loop_widget::{
+        add_loop, attach_body, is_loop_shape, wire_body, LoopBlock, LoopOptions, LoopPort,
+        LoopState, StateChannel,
+    };
     pub use crate::model::{
         EdgeId, Graph, GraphNode, GraphPort, NodeId, NodeKind, PortId, DEFAULT_SIZE,
     };
-    pub use crate::project_view::{FlatRow, ProjectNode, ProjectView, ProjectViewPanel, TreeItemId};
-    pub use crate::widgets::merge_point::{MergePoint, MergePointOptions};
     pub use crate::panic_marker::{project_card_widget, PanicMarker, PanicState, ProjectedCard};
+    pub use crate::project_view::{
+        FlatRow, ProjectNode, ProjectView, ProjectViewPanel, TreeItemId,
+    };
+    pub use crate::widgets::merge_point::{MergePoint, MergePointOptions};
     pub use crate::{ArcStyle, PortKind, PortSide, Rect};
 }
 

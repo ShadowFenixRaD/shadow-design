@@ -105,7 +105,12 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
     let current_str = value.read().clone();
     // Invalid values fall back to a transparent placeholder for the picker
     // state; the default color is no longer silently substituted for bad input.
-    let rgba = parse_color(&current_str).unwrap_or(Rgba { r: 0, g: 0, b: 0, a: 0.0 });
+    let rgba = parse_color(&current_str).unwrap_or(Rgba {
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 0.0,
+    });
     let hsla = rgba_to_hsl(&rgba);
     let (hsv_h, hsv_s, hsv_v) = rgba_to_hsv(&rgba);
 
@@ -125,13 +130,8 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
     };
 
     let extra_class = props.class.as_deref().unwrap_or("");
-    let resolved = crate::util::resolve_component_theme(
-        "color_picker",
-        props.size,
-        None,
-        extra_class,
-        "",
-    );
+    let resolved =
+        crate::util::resolve_component_theme("color_picker", props.size, None, extra_class, "");
     let container_class = picker_container_class(
         props.size,
         props.disabled,
@@ -147,13 +147,46 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
     let fmt_now = *active_format.read();
 
     let rgb_channels = [
-        (0u8, "R", "sd-color-picker__range--red", "Red slider (0-255)", "Red value", rgba.r),
-        (1u8, "G", "sd-color-picker__range--green", "Green slider (0-255)", "Green value", rgba.g),
-        (2u8, "B", "sd-color-picker__range--blue", "Blue slider (0-255)", "Blue value", rgba.b),
+        (
+            0u8,
+            "R",
+            "sd-color-picker__range--red",
+            "Red slider (0-255)",
+            "Red value",
+            rgba.r,
+        ),
+        (
+            1u8,
+            "G",
+            "sd-color-picker__range--green",
+            "Green slider (0-255)",
+            "Green value",
+            rgba.g,
+        ),
+        (
+            2u8,
+            "B",
+            "sd-color-picker__range--blue",
+            "Blue slider (0-255)",
+            "Blue value",
+            rgba.b,
+        ),
     ];
     let hsl_channels = [
-        (false, "S", "sd-color-picker__range--sat", "Saturation slider in percent", hsla.s),
-        (true, "L", "sd-color-picker__range--light", "Lightness slider in percent", hsla.l),
+        (
+            false,
+            "S",
+            "sd-color-picker__range--sat",
+            "Saturation slider in percent",
+            hsla.s,
+        ),
+        (
+            true,
+            "L",
+            "sd-color-picker__range--light",
+            "Lightness slider in percent",
+            hsla.l,
+        ),
     ];
 
     rsx! {

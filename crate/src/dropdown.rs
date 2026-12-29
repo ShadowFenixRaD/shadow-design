@@ -42,7 +42,11 @@ pub struct DropdownCtx {
 
 #[must_use]
 fn dropdown_container_class(open: bool, class_modifiers: &str, extra_class: &str) -> String {
-    let open_class = if open { "sd-dropdown-container--open" } else { "" };
+    let open_class = if open {
+        "sd-dropdown-container--open"
+    } else {
+        ""
+    };
     format!("sd-dropdown-container {open_class} {class_modifiers} {extra_class}")
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -71,8 +75,16 @@ fn dropdown_item_class(
     class_modifiers: &str,
     extra_class: &str,
 ) -> String {
-    let danger_class = if danger { "sd-dropdown-item--danger" } else { "" };
-    let disabled_class = if disabled { "sd-dropdown-item--disabled" } else { "" };
+    let danger_class = if danger {
+        "sd-dropdown-item--danger"
+    } else {
+        ""
+    };
+    let disabled_class = if disabled {
+        "sd-dropdown-item--disabled"
+    } else {
+        ""
+    };
     format!(
         "sd-dropdown-item {base_override} {danger_class} {disabled_class} {class_modifiers} {extra_class}"
     )
@@ -193,7 +205,10 @@ pub fn Dropdown(
         }
     });
 
-    use_context_provider(|| DropdownCtx { is_open, close_on_click });
+    use_context_provider(|| DropdownCtx {
+        is_open,
+        close_on_click,
+    });
 
     let resolved = crate::util::resolve_component_theme(
         "dropdown",
@@ -353,7 +368,8 @@ pub fn DropdownItem(
     let ctx = try_use_context::<DropdownCtx>();
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("dropdown-item", &class);
-    let item_class = dropdown_item_class(&base_override, danger, disabled, &class_modifiers, &class);
+    let item_class =
+        dropdown_item_class(&base_override, danger, disabled, &class_modifiers, &class);
 
     rsx! {
         button {

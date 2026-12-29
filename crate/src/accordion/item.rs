@@ -50,7 +50,6 @@ pub fn AccordionItem(
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("accordion-item", &class);
 
-
     let expanded_class = if is_expanded {
         "sd-accordion__item--expanded"
     } else {

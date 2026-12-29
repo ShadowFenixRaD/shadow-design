@@ -4,8 +4,8 @@
 //! the same pack dispatch (`IconPack` + Cargo features), styling props, and the
 //! embedded Phosphor SVG fallback as the generic [`crate::Icon`] component.
 
-use dioxus::prelude::*;
 use crate::{get_icon, IconKind, IconPack};
+use dioxus::prelude::*;
 
 /// Defines a convenience component that renders one [`IconKind`] through
 /// [`get_icon`], keeping pack dispatch and styling identical to `Icon`.
@@ -22,7 +22,17 @@ macro_rules! define_icon {
             #[props(default)] class: String,
             #[props(default)] label: Option<String>,
         ) -> Element {
-            get_icon(IconKind::$kind, pack, size, width, height, filled, color, class, label)
+            get_icon(
+                IconKind::$kind,
+                pack,
+                size,
+                width,
+                height,
+                filled,
+                color,
+                class,
+                label,
+            )
         }
     };
 }

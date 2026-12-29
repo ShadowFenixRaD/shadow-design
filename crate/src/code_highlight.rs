@@ -39,19 +39,46 @@ pub struct SyntaxToken {
 }
 
 const RUST_KEYWORDS: &[&str] = &[
-    "pub", "fn", "let", "mut", "const", "static", "struct", "enum", "impl", "trait", "type",
-    "match", "if", "else", "for", "in", "while", "loop", "return", "use", "mod", "as", "async",
-    "await", "move", "where", "self", "Self", "rsx", "component",
+    "pub",
+    "fn",
+    "let",
+    "mut",
+    "const",
+    "static",
+    "struct",
+    "enum",
+    "impl",
+    "trait",
+    "type",
+    "match",
+    "if",
+    "else",
+    "for",
+    "in",
+    "while",
+    "loop",
+    "return",
+    "use",
+    "mod",
+    "as",
+    "async",
+    "await",
+    "move",
+    "where",
+    "self",
+    "Self",
+    "rsx",
+    "component",
 ];
 
 const JS_KEYWORDS: &[&str] = &[
-    "const", "let", "var", "function", "return", "if", "else", "for", "while", "import",
-    "export", "from", "default", "class", "async", "await", "new", "this", "typeof",
+    "const", "let", "var", "function", "return", "if", "else", "for", "while", "import", "export",
+    "from", "default", "class", "async", "await", "new", "this", "typeof",
 ];
 
 const PY_KEYWORDS: &[&str] = &[
-    "def", "class", "return", "if", "elif", "else", "for", "while", "import", "from", "as",
-    "try", "except", "with", "async", "await", "self",
+    "def", "class", "return", "if", "elif", "else", "for", "while", "import", "from", "as", "try",
+    "except", "with", "async", "await", "self",
 ];
 
 fn is_keyword_for_lang(word: &str, lower_lang: &str) -> bool {
@@ -69,9 +96,34 @@ fn is_keyword_for_lang(word: &str, lower_lang: &str) -> bool {
 /// Il confronto è fatto per uguaglianza esatta (minuscolo) per evitare
 /// falsi positivi da controlli a substring (es. `"r"` matcherebbe `"rust"`).
 const HASH_COMMENT_LANGS: &[&str] = &[
-    "python", "py", "python3", "ruby", "rb", "bash", "sh", "shell", "zsh", "fish",
-    "yaml", "yml", "toml", "ini", "perl", "julia", "elixir", "dockerfile", "r", "make",
-    "makefile", "nim", "tcl", "cmake", "properties", "apache", "nginx", "gitconfig",
+    "python",
+    "py",
+    "python3",
+    "ruby",
+    "rb",
+    "bash",
+    "sh",
+    "shell",
+    "zsh",
+    "fish",
+    "yaml",
+    "yml",
+    "toml",
+    "ini",
+    "perl",
+    "julia",
+    "elixir",
+    "dockerfile",
+    "r",
+    "make",
+    "makefile",
+    "nim",
+    "tcl",
+    "cmake",
+    "properties",
+    "apache",
+    "nginx",
+    "gitconfig",
 ];
 
 /// Ritorna `true` se le righe che iniziano con `#` sono commenti nel dato

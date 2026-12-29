@@ -95,7 +95,6 @@ pub fn ScrollArea(props: ScrollAreaProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("scroll_area", &props.class);
 
-
     let mut inline_styles = Vec::new();
     if let Some(ref h) = props.height {
         inline_styles.push(format!("height: {h};"));

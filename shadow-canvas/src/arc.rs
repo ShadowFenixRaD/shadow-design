@@ -157,7 +157,9 @@ pub fn merge_marker_position(style: ArcStyle, points: &[(f64, f64)]) -> Option<(
 pub fn ArcView(arc: Arc) -> Element {
     let d = arc_path(&arc.points);
     let marker_id = format!("sd-arc-arrow-{}", js_string(&arc.id));
-    let dasharray = if arc.dashed { "6 4" } else {
+    let dasharray = if arc.dashed {
+        "6 4"
+    } else {
         arc.style.dash().unwrap_or("none")
     };
     // Label sits at the midpoint ALONG the path, nudged above the line
@@ -265,7 +267,13 @@ mod tests {
         // Route through a routed polyline and check the path keeps the
         // orthogonality of the waypoints (shared x or y per segment).
         let obstacles = [crate::hit::Rect::new(120.0, 60.0, 60.0, 80.0)];
-        let pts = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
+        let pts = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+        );
         for w in pts.windows(2) {
             assert!(
                 (w[0].0 - w[1].0).abs() < 1e-9 || (w[0].1 - w[1].1).abs() < 1e-9,
@@ -305,11 +313,17 @@ mod tests {
         // Total length 140; halfway is 30 into the 100-long horizontal run:
         // the marker sits ON the path, not at the bounding-box midpoint
         // (50, 20) which fell off the path (issue #185).
-        assert_eq!(merge_marker_position(ArcStyle::Fallback, &pts), Some((30.0, 40.0)));
+        assert_eq!(
+            merge_marker_position(ArcStyle::Fallback, &pts),
+            Some((30.0, 40.0))
+        );
         assert_eq!(merge_marker_position(ArcStyle::Value, &pts), None);
         assert_eq!(merge_marker_position(ArcStyle::Error, &pts), None);
         assert_eq!(merge_marker_position(ArcStyle::Relief, &pts), None);
-        assert_eq!(merge_marker_position(ArcStyle::Fallback, &[(1.0, 2.0)]), None);
+        assert_eq!(
+            merge_marker_position(ArcStyle::Fallback, &[(1.0, 2.0)]),
+            None
+        );
         assert_eq!(merge_marker_position(ArcStyle::Fallback, &[]), None);
     }
 

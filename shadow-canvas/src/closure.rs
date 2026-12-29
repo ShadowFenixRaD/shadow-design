@@ -220,7 +220,8 @@ pub fn MoveIndicator(
     /// Written-as state of the `move` keyword.
     move_state: MoveState,
     /// Text shown for the inferred state; defaults to `inferred`.
-    #[props(default = "inferred".to_string())] inferred_label: String,
+    #[props(default = "inferred".to_string())]
+    inferred_label: String,
 ) -> Element {
     let (text, class) = match &move_state {
         MoveState::Written => ("move".to_string(), MoveState::Written.scss_class()),
@@ -305,9 +306,7 @@ pub fn ClosureCardView(card: ClosureCard) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        Capture, CaptureRules, ClosureCard, ClosureKind, MoveState,
-    };
+    use super::{Capture, CaptureRules, ClosureCard, ClosureKind, MoveState};
     use crate::node::Param;
 
     fn param(name: &str, ty: &str) -> Param {
@@ -350,14 +349,8 @@ mod tests {
         // Inferred capture shape: dashed arcs like the NLL cables.
         assert!(MoveState::Inferred.capture_arcs_dashed());
         assert!(MoveState::default() == MoveState::Inferred);
-        assert_eq!(
-            MoveState::Written.scss_class(),
-            "sd-node--move-written"
-        );
-        assert_eq!(
-            MoveState::Inferred.scss_class(),
-            "sd-node--move-inferred"
-        );
+        assert_eq!(MoveState::Written.scss_class(), "sd-node--move-written");
+        assert_eq!(MoveState::Inferred.scss_class(), "sd-node--move-inferred");
     }
 
     #[test]

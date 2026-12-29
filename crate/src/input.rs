@@ -1,7 +1,7 @@
-use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
-use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use crate::a11y::ControlSize;
+use crate::close_button::{CloseButton, CloseButtonSize, CloseButtonVariant};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Combines optional help and error IDs for `aria-describedby`.
 #[must_use]
@@ -69,7 +69,8 @@ fn build_input_classes(
     glow: Option<bool>,
     class: &str,
 ) -> String {
-    let resolved = crate::util::resolve_component_theme("input", size, glow, class, "sd-input--glow");
+    let resolved =
+        crate::util::resolve_component_theme("input", size, glow, class, "sd-input--glow");
     let error_class = if has_error { "sd-input--error" } else { "" };
     let size_class = format!("sd-input{}", size.class_modifier());
     [
@@ -95,7 +96,8 @@ pub fn TextInput(
     #[props(default)] placeholder: Option<String>,
     #[props(default)] description: Option<String>,
     /// Legacy alias for `description`; ignored when `description` is set.
-    #[props(default)] help_text: Option<String>,
+    #[props(default)]
+    help_text: Option<String>,
     #[props(default)] error: Option<String>,
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
@@ -109,11 +111,11 @@ pub fn TextInput(
     #[props(default)] right_icon_label: Option<String>,
     #[props(default)] input_type: Option<String>,
     /// Callback fired on every input change with the current text value.
-    #[props(default)] on_change: Option<EventHandler<String>>,
+    #[props(default)]
+    on_change: Option<EventHandler<String>>,
     #[props(default)] id: Option<String>,
     #[props(default)] class: String,
-    #[props(extends = GlobalAttributes)]
-    attributes: Vec<Attribute>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let mut value = crate::util::use_controllable_signal(value, String::new);
     let description = description.or(help_text);

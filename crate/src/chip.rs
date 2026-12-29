@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::a11y::ControlSize;
+use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
 
 /// Visual variant styles for [`Chip`].
@@ -237,7 +237,9 @@ pub fn ChipGroup(props: ChipGroupProps) -> Element {
         variant: props.variant,
         on_change: props.on_change,
     });
-    provide_context(ChipGroupShared { config: shared_config });
+    provide_context(ChipGroupShared {
+        config: shared_config,
+    });
 
     let container_class = build_chip_group_classes(props.class.as_deref());
 
@@ -278,8 +280,7 @@ pub fn Chip(props: ChipProps) -> Element {
     };
 
     // Resync uncontrolled checked state when the default_checked prop changes.
-    let uncontrolled =
-        props.checked.is_none() && !(group_ctx.is_some() && props.value.is_some());
+    let uncontrolled = props.checked.is_none() && !(group_ctx.is_some() && props.value.is_some());
     if uncontrolled && props.default_checked != seen_default() {
         seen_default.set(props.default_checked);
         local_checked.set(props.default_checked);
@@ -342,7 +343,11 @@ pub fn Chip(props: ChipProps) -> Element {
     };
 
     let role = if group_ctx.is_some() {
-        if group_multiple { "checkbox" } else { "radio" }
+        if group_multiple {
+            "checkbox"
+        } else {
+            "radio"
+        }
     } else {
         "checkbox"
     };
@@ -451,4 +456,3 @@ mod tests {
         assert_eq!(single_selected, vec!["c".to_string()]);
     }
 }
-

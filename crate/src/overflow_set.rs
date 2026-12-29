@@ -58,9 +58,7 @@ impl ToolbarAction {
 /// zero-config actions render exactly the previous DOM (no title attribute).
 #[must_use]
 fn toolbar_item_title(label: &str, shortcut: &Option<String>) -> Option<String> {
-    shortcut
-        .as_ref()
-        .map(|s| format!("{label} ({s})"))
+    shortcut.as_ref().map(|s| format!("{label} ({s})"))
 }
 
 /// Responsive toolbar that automatically moves excess actions into a dropdown.
@@ -73,18 +71,22 @@ pub fn OverflowSet(
     /// Actions shown inline as buttons. When there are more than
     /// `max_visible` items, the items beyond the limit move into the overflow
     /// menu; otherwise all items render inline and no menu is shown for them.
-    #[props(default)] items: Vec<ToolbarAction>,
+    #[props(default)]
+    items: Vec<ToolbarAction>,
     /// Actions that **always** go into the overflow menu, even when `items`
     /// alone would not overflow (issue #94: this was undocumented, and they
     /// never rendered inline). Use this for a permanent secondary menu; use
     /// `items` + `max_visible` for responsive overflow instead.
-    #[props(default)] overflow_items: Vec<ToolbarAction>,
+    #[props(default)]
+    overflow_items: Vec<ToolbarAction>,
     /// How many `items` render inline before the rest move into the overflow
     /// menu. Defaults to `4`.
-    #[props(default)] max_visible: Option<usize>,
+    #[props(default)]
+    max_visible: Option<usize>,
     /// `title` tooltip of the overflow trigger button. Defaults to
     /// "More actions".
-    #[props(default = "More actions".to_string())] overflow_button_label: String,
+    #[props(default = "More actions".to_string())]
+    overflow_button_label: String,
     #[props(default)] on_action: Option<EventHandler<String>>,
     #[props(default)] class: String,
 ) -> Element {

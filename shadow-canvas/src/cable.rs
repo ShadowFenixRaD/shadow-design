@@ -140,21 +140,26 @@ pub fn find_cable_conflicts(cables: &[Cable]) -> Vec<(String, String)> {
 #[component]
 pub fn CableView(
     /// Optional stable identifier.
-    #[props(default)] id: Option<String>,
+    #[props(default)]
+    id: Option<String>,
     /// Borrow shape; drives glyph and class.
     kind: CableKind,
     /// Rendered length in pixels.
-    #[props(default = 120.0)] width: f64,
+    #[props(default = 120.0)]
+    width: f64,
     /// True when auto-generated (dashed rendering).
-    #[props(default)] auto: bool,
+    #[props(default)]
+    auto: bool,
     /// True when conflict-flagged by the caller.
-    #[props(default)] conflict: bool,
+    #[props(default)]
+    conflict: bool,
     /// Optional text label. Rendered inside the bar when it fits
     /// ([`cable_label_fits`]), otherwise beside the bar so it never collides
     /// with or overlaps the leading glyph; `title` keeps the full text
     /// available as a tooltip. `None` (default) renders glyph-only,
     /// reproducing the previous behavior.
-    #[props(default)] label: Option<String>,
+    #[props(default)]
+    label: Option<String>,
 ) -> Element {
     let auto_class = if auto { "sd-cable--auto" } else { "" };
     let conflict_class = if conflict { "sd-cable--conflict" } else { "" };
@@ -235,7 +240,10 @@ mod tests {
             cable("a", CableKind::Shared, 0.0, 20.0),
             cable("b", CableKind::Mutable, 15.0, 30.0),
         ];
-        assert_eq!(find_cable_conflicts(&cables), vec![("a".to_string(), "b".to_string())]);
+        assert_eq!(
+            find_cable_conflicts(&cables),
+            vec![("a".to_string(), "b".to_string())]
+        );
     }
 
     #[test]
@@ -244,7 +252,10 @@ mod tests {
             cable("m1", CableKind::Mutable, 0.0, 12.0),
             cable("m2", CableKind::Mutable, 6.0, 18.0),
         ];
-        assert_eq!(find_cable_conflicts(&cables), vec![("m1".to_string(), "m2".to_string())]);
+        assert_eq!(
+            find_cable_conflicts(&cables),
+            vec![("m1".to_string(), "m2".to_string())]
+        );
     }
 
     #[test]

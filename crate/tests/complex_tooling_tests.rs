@@ -7,17 +7,16 @@ use shadow_design::code_highlight::{tokenize_line, SyntaxTokenKind};
 use shadow_design::command_palette::CommandAction;
 use shadow_design::date_picker::Date;
 use shadow_design::dropzone::FileMetadata;
-use shadow_icons::IconKind;
 use shadow_design::resizable::{
     ResizableDirection, ResizableHandle, ResizablePanel, ResizablePanelGroup,
 };
+use shadow_icons::IconKind;
 
 /// Collect `(name, value)` pairs of text-valued attributes set during a render
 /// pass; dynamic rsx attributes (`data-*`, `class`, `style`, ...) are emitted
 /// as `SetAttribute` mutations when elements mount or change.
 fn rendered_text_attrs(muts: &dioxus::core::Mutations) -> Vec<(&'static str, String)> {
-    muts
-        .edits
+    muts.edits
         .iter()
         .filter_map(|m| match m {
             dioxus::core::Mutation::SetAttribute {
@@ -163,7 +162,10 @@ fn test_date_prev_and_next_month_transitions() {
     let feb_prev = Date::new(2026, 3, 31).prev_month();
     assert_eq!((feb_prev.year, feb_prev.month, feb_prev.day), (2026, 2, 1));
     let feb_prev_leap = Date::new(2024, 3, 31).prev_month();
-    assert_eq!((feb_prev_leap.year, feb_prev_leap.month, feb_prev_leap.day), (2024, 2, 1));
+    assert_eq!(
+        (feb_prev_leap.year, feb_prev_leap.month, feb_prev_leap.day),
+        (2024, 2, 1)
+    );
     // Year wrap from January.
     let dec_prev = Date::new(2026, 1, 31).prev_month();
     assert_eq!((dec_prev.year, dec_prev.month, dec_prev.day), (2025, 12, 1));
@@ -197,7 +199,10 @@ fn test_command_action_builder() {
 
     assert_eq!(action.id, "settings");
     assert_eq!(action.title, "Impostazioni di Sistema");
-    assert_eq!(action.description.as_deref(), Some("Configura parametri utente e workspace"));
+    assert_eq!(
+        action.description.as_deref(),
+        Some("Configura parametri utente e workspace")
+    );
     assert_eq!(action.category.as_deref(), Some("Sistema"));
     assert_eq!(action.shortcut.as_deref(), Some("Ctrl+,"));
     assert_eq!(action.icon, Some(IconKind::Settings));
@@ -242,7 +247,10 @@ fn test_code_highlight_tokenizer() {
 
 #[test]
 fn test_resizable_direction_default() {
-    assert_eq!(ResizableDirection::default(), ResizableDirection::Horizontal);
+    assert_eq!(
+        ResizableDirection::default(),
+        ResizableDirection::Horizontal
+    );
     assert_ne!(ResizableDirection::Horizontal, ResizableDirection::Vertical);
 }
 
@@ -290,7 +298,7 @@ fn test_resizable_panel_clamping() {
 #[test]
 fn test_resizable_component_render() {
     use dioxus::prelude::*;
-    use shadow_design::resizable::{ResizablePanelGroup, ResizablePanel, ResizableHandle};
+    use shadow_design::resizable::{ResizableHandle, ResizablePanel, ResizablePanelGroup};
     let mut dom = VirtualDom::new(|| {
         rsx! {
             ResizablePanelGroup {
@@ -320,9 +328,10 @@ fn test_resizable_rerender_on_click() {
         "initial data-direction not rendered; attrs: {attrs:?}"
     );
     assert!(
-        attrs.iter().any(
-            |(name, value)| *name == "class" && value.contains("sd-resizable-group--horizontal")
-        ),
+        attrs
+            .iter()
+            .any(|(name, value)| *name == "class"
+                && value.contains("sd-resizable-group--horizontal")),
         "initial horizontal class not rendered; attrs: {attrs:?}"
     );
 

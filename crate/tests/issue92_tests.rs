@@ -120,13 +120,19 @@ fn locale_templates_fill_placeholders() {
     let it = Locale::italian();
 
     let en_step = en.format_step_of(2, 5);
-    assert!(en_step.contains('2') && en_step.contains('5'), "got {en_step}");
+    assert!(
+        en_step.contains('2') && en_step.contains('5'),
+        "got {en_step}"
+    );
     assert!(
         !en_step.contains("{step}") && !en_step.contains("{total}"),
         "placeholders left unfilled: {en_step}"
     );
     let it_step = it.format_step_of(2, 5);
-    assert!(it_step.contains('2') && it_step.contains('5'), "got {it_step}");
+    assert!(
+        it_step.contains('2') && it_step.contains('5'),
+        "got {it_step}"
+    );
     assert_ne!(en_step, it_step, "presets must not share template text");
 
     let en_slide = en.format_go_to_slide(3);

@@ -122,11 +122,7 @@ fn mime_matches(pattern: &str, mime: &str) -> bool {
 /// accepts any file; files without a known MIME type can still match
 /// extension entries.
 #[must_use]
-fn file_is_acceptable(
-    meta: &FileMetadata,
-    accept: &[String],
-    max_size_bytes: Option<u64>,
-) -> bool {
+fn file_is_acceptable(meta: &FileMetadata, accept: &[String], max_size_bytes: Option<u64>) -> bool {
     if let Some(max_bytes) = max_size_bytes {
         if meta.size_bytes > max_bytes {
             return false;
@@ -258,33 +254,38 @@ pub fn Dropzone(
 
     let accept_for_js = accept.clone();
     let accept_for_form = accept.clone();
-    use_effect(use_reactive((&dropzone_id, &disabled, &loading), move |(zid, dis, load)| {
-        if dis || load {
-            return;
-        }
+    use_effect(use_reactive(
+        (&dropzone_id, &disabled, &loading),
+        move |(zid, dis, load)| {
+            if dis || load {
+                return;
+            }
 
-        let on_drop_handler = on_drop;
-        let accept = accept_for_js.clone();
-        spawn(async move {
-            let mut eval = document::eval(&dropzone_init_script(&zid));
+            let on_drop_handler = on_drop;
+            let accept = accept_for_js.clone();
+            spawn(async move {
+                let mut eval = document::eval(&dropzone_init_script(&zid));
 
-            while let Ok(serde_json::Value::Array(items)) = eval.recv::<serde_json::Value>().await {
-                let files = parse_dropped_files_json(items);
-                if files.is_empty() {
-                    continue;
-                }
-                let (valid, rejected) = partition_files(files, &accept, max_size_bytes);
-                if !rejected.is_empty() {
-                    flag_rejected(is_rejected);
-                }
-                if !valid.is_empty() {
-                    if let Some(ref handler) = on_drop_handler {
-                        handler.call(valid);
+                while let Ok(serde_json::Value::Array(items)) =
+                    eval.recv::<serde_json::Value>().await
+                {
+                    let files = parse_dropped_files_json(items);
+                    if files.is_empty() {
+                        continue;
+                    }
+                    let (valid, rejected) = partition_files(files, &accept, max_size_bytes);
+                    if !rejected.is_empty() {
+                        flag_rejected(is_rejected);
+                    }
+                    if !valid.is_empty() {
+                        if let Some(ref handler) = on_drop_handler {
+                            handler.call(valid);
+                        }
                     }
                 }
-            }
-        });
-    }));
+            });
+        },
+    ));
 
     let root_class = build_dropzone_class(
         *is_dragging.read(),
@@ -410,38 +411,86 @@ mod tests {
     #[test]
     fn accepts_anything_without_constraints() {
         assert!(file_is_acceptable(&meta("a.pdf", 10, None), &[], None));
-        assert!(file_is_acceptable(&meta("a.pdf", u64::MAX, None), &[], None));
+        assert!(file_is_acceptable(
+            &meta("a.pdf", u64::MAX, None),
+            &[],
+            None
+        ));
     }
 
     #[test]
     fn extension_filter_is_case_insensitive() {
         let accept = vec![".png".to_string(), ".JPG".to_string()];
-        assert!(file_is_acceptable(&meta("photo.png", 10, Some("image/png")), &accept, None));
-        assert!(file_is_acceptable(&meta("photo.PNG", 10, None), &accept, None));
-        assert!(file_is_acceptable(&meta("holiday.JPG", 10, None), &accept, None));
-        assert!(!file_is_acceptable(&meta("doc.pdf", 10, Some("application/pdf")), &accept, None));
+        assert!(file_is_acceptable(
+            &meta("photo.png", 10, Some("image/png")),
+            &accept,
+            None
+        ));
+        assert!(file_is_acceptable(
+            &meta("photo.PNG", 10, None),
+            &accept,
+            None
+        ));
+        assert!(file_is_acceptable(
+            &meta("holiday.JPG", 10, None),
+            &accept,
+            None
+        ));
+        assert!(!file_is_acceptable(
+            &meta("doc.pdf", 10, Some("application/pdf")),
+            &accept,
+            None
+        ));
         // A known MIME type does not satisfy an extension-only filter.
-        assert!(!file_is_acceptable(&meta("noext", 10, Some("image/png")), &accept, None));
+        assert!(!file_is_acceptable(
+            &meta("noext", 10, Some("image/png")),
+            &accept,
+            None
+        ));
     }
 
     #[test]
     fn mime_filter_supports_wildcards() {
         let accept = vec!["image/*".to_string()];
-        assert!(file_is_acceptable(&meta("x", 10, Some("image/png")), &accept, None));
-        assert!(!file_is_acceptable(&meta("x", 10, Some("text/plain")), &accept, None));
+        assert!(file_is_acceptable(
+            &meta("x", 10, Some("image/png")),
+            &accept,
+            None
+        ));
+        assert!(!file_is_acceptable(
+            &meta("x", 10, Some("text/plain")),
+            &accept,
+            None
+        ));
         // No MIME type known: cannot match a MIME filter.
         assert!(!file_is_acceptable(&meta("x.png", 10, None), &accept, None));
 
         let exact = vec!["application/pdf".to_string()];
-        assert!(file_is_acceptable(&meta("x", 10, Some("application/pdf")), &exact, None));
-        assert!(!file_is_acceptable(&meta("x", 10, Some("application/postscript")), &exact, None));
+        assert!(file_is_acceptable(
+            &meta("x", 10, Some("application/pdf")),
+            &exact,
+            None
+        ));
+        assert!(!file_is_acceptable(
+            &meta("x", 10, Some("application/postscript")),
+            &exact,
+            None
+        ));
     }
 
     #[test]
     fn size_limit_is_enforced() {
         let accept: Vec<String> = vec![];
-        assert!(file_is_acceptable(&meta("a.bin", 1024, None), &accept, Some(1024)));
-        assert!(!file_is_acceptable(&meta("a.bin", 1025, None), &accept, Some(1024)));
+        assert!(file_is_acceptable(
+            &meta("a.bin", 1024, None),
+            &accept,
+            Some(1024)
+        ));
+        assert!(!file_is_acceptable(
+            &meta("a.bin", 1025, None),
+            &accept,
+            Some(1024)
+        ));
     }
 
     #[test]

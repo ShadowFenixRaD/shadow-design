@@ -141,7 +141,13 @@ pub fn project_edge_to_marker(graph: &Graph, edge: &GraphEdge) -> Option<RoutedE
         .filter(|n| n.id != from_node && n.id != to_node.id)
         .map(|n| shadow_canvas::hit::Rect::new(n.position.0, n.position.1, n.size.0, n.size.1))
         .collect();
-    let points = route(from_point, port_dir(from_side), anchor, Dir::Down, &obstacles);
+    let points = route(
+        from_point,
+        port_dir(from_side),
+        anchor,
+        Dir::Down,
+        &obstacles,
+    );
     let path = arc_path(&points);
     Some(RoutedEdge {
         id: format!("edge-{}", edge.id.0),
@@ -229,9 +235,13 @@ mod tests {
         // Relief edge into the function: targetable.
         let e2 = g.add_edge(ps, pd, EdgeStyle::Relief).unwrap();
         // Error edge OUT of the function: targets another node, excluded.
-        let pd2 = g.add_port(dst, PortSide::Right, "out", PortKind::Connection).unwrap();
+        let pd2 = g
+            .add_port(dst, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
         let other = g.add_node(NodeKind::Struct, "other");
-        let po = g.add_port(other, PortSide::Left, "in", PortKind::Connection).unwrap();
+        let po = g
+            .add_port(other, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
         let e3 = g.add_edge(pd2, po, EdgeStyle::Error).unwrap();
         assert_eq!(marker_edges(&g, dst), vec![e1, e2]);
         assert!(!marker_edges(&g, dst).contains(&e0));
@@ -329,5 +339,4 @@ mod tests {
         edge.to = ghost;
         assert!(project_edge_to_marker(&g, &edge).is_none());
     }
-
 }

@@ -7,7 +7,11 @@ fn compute_prev_index(idx: usize, count: usize, wrap: bool) -> usize {
         return 0;
     }
     if idx == 0 {
-        if wrap { count - 1 } else { 0 }
+        if wrap {
+            count - 1
+        } else {
+            0
+        }
     } else {
         idx - 1
     }
@@ -19,7 +23,11 @@ fn compute_next_index(idx: usize, count: usize, wrap: bool) -> usize {
         return 0;
     }
     if idx >= count - 1 {
-        if wrap { 0 } else { count - 1 }
+        if wrap {
+            0
+        } else {
+            count - 1
+        }
     } else {
         idx + 1
     }
@@ -28,12 +36,18 @@ fn compute_next_index(idx: usize, count: usize, wrap: bool) -> usize {
 #[must_use]
 fn carousel_root_class(padded: bool, extra_class: &str) -> String {
     let pad_class = if padded { "sd-carousel--padded" } else { "" };
-    format!("sd-carousel {pad_class} {extra_class}").trim().to_string()
+    format!("sd-carousel {pad_class} {extra_class}")
+        .trim()
+        .to_string()
 }
 
 #[must_use]
 fn carousel_control_class(direction_mod: &str, enabled: bool) -> String {
-    let disabled_mod = if enabled { "" } else { "sd-carousel-control--disabled" };
+    let disabled_mod = if enabled {
+        ""
+    } else {
+        "sd-carousel-control--disabled"
+    };
     format!("sd-carousel-control {direction_mod} {disabled_mod}")
         .trim()
         .to_string()

@@ -13,7 +13,11 @@ pub struct ActivityComment {
 
 impl ActivityComment {
     #[must_use]
-    pub fn new(author: PersonaProps, text: impl Into<String>, timestamp: impl Into<String>) -> Self {
+    pub fn new(
+        author: PersonaProps,
+        text: impl Into<String>,
+        timestamp: impl Into<String>,
+    ) -> Self {
         Self {
             author,
             text: text.into(),

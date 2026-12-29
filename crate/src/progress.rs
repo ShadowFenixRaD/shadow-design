@@ -57,9 +57,14 @@ pub fn ProgressBar(
     let clamped_val = crate::util::clamp_f32(value, 0.0, 100.0);
     let size_class = size.scss_class();
     let variant_class = variant.scss_class();
-    let indeterminate_class = if indeterminate { "sd-progress--indeterminate" } else { "" };
+    let indeterminate_class = if indeterminate {
+        "sd-progress--indeterminate"
+    } else {
+        ""
+    };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("progress", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("progress", &class);
 
     let display_label = if let Some(lbl) = label {
         lbl

@@ -10,7 +10,8 @@ pub fn Center(
 ) -> Element {
     let inline_class = if inline { "sd-center--inline" } else { "" };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("center", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("center", &class);
 
     rsx! {
         div {
@@ -26,7 +27,17 @@ mod tests {
     fn test_center_inline_flag() {
         let inline_true = true;
         let inline_false = false;
-        assert_eq!(if inline_true { "sd-center--inline" } else { "" }, "sd-center--inline");
-        assert_eq!(if inline_false { "sd-center--inline" } else { "" }, "");
+        assert_eq!(
+            if inline_true { "sd-center--inline" } else { "" },
+            "sd-center--inline"
+        );
+        assert_eq!(
+            if inline_false {
+                "sd-center--inline"
+            } else {
+                ""
+            },
+            ""
+        );
     }
 }

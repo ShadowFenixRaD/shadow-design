@@ -119,7 +119,8 @@ pub fn Accordion(
     };
     provide_context(ctx);
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("accordion", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("accordion", &class);
 
     let variant_class = variant.as_str();
 
@@ -152,7 +153,6 @@ pub fn Collapsible(
 
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("collapsible", &class);
-
 
     let state_class = if is_open {
         "sd-collapsible--open"

@@ -98,12 +98,14 @@ fn rating_star_appearance(
 pub fn Rating(
     #[props(optional)] value: Option<Signal<f64>>,
     /// Number of rating items (stars by default). Defaults to `5`.
-    #[props(default = 5)] count: usize,
+    #[props(default = 5)]
+    count: usize,
     /// Rating granularity: `1` = whole steps, `2` = half steps (0.5).
     /// Only these two values are meaningful; any other value behaves like `1`
     /// (issue #94: previously undocumented and silently accepted).
     /// Defaults to `1`.
-    #[props(default = 1)] fractions: usize,
+    #[props(default = 1)]
+    fractions: usize,
     #[props(default)] readonly: bool,
     #[props(default)] disabled: bool,
     #[props(default)] icon: Option<IconKind>,

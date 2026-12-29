@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -33,7 +33,8 @@ pub fn IndicatorPage() -> Element {
             name: "processing",
             r#type: "bool",
             default: "false",
-            description: "Attiva l'animazione di onda radar a impulsi indicando elaborazione attiva",
+            description:
+                "Attiva l'animazione di onda radar a impulsi indicando elaborazione attiva",
         },
         PropRow {
             name: "label",
@@ -43,7 +44,7 @@ pub fn IndicatorPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Indicator" }

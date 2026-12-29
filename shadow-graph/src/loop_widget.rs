@@ -213,11 +213,9 @@ impl LoopBlock {
         self.states
             .iter()
             .filter(|s| {
-                [s.in_port, s.out_port].iter().all(|p| {
-                    graph
-                        .port(*p)
-                        .is_some_and(|port| port.node == self.node)
-                })
+                [s.in_port, s.out_port]
+                    .iter()
+                    .all(|p| graph.port(*p).is_some_and(|port| port.node == self.node))
             })
             .collect()
     }
@@ -388,11 +386,11 @@ pub fn wire_body(graph: &mut Graph, block: &LoopBlock, style: EdgeStyle) -> usiz
 pub fn is_loop_shape(node: &GraphNode) -> bool {
     let sides: Vec<PortSide> = node.ports.iter().map(|p| p.side).collect();
     // Left ports (state-ins) must all precede the right ports.
-    sides.iter().rposition(|s| *s == PortSide::Left).is_none_or(|last| {
-        sides[..=last]
-            .iter()
-            .all(|s| *s == PortSide::Left)
-    }) && sides.len() >= 2
+    sides
+        .iter()
+        .rposition(|s| *s == PortSide::Left)
+        .is_none_or(|last| sides[..=last].iter().all(|s| *s == PortSide::Left))
+        && sides.len() >= 2
 }
 
 #[cfg(all(test, feature = "serde"))]
@@ -460,12 +458,22 @@ mod tests {
         let body = graph.add_node(NodeKind::Call, "body");
         for i in 0..ins {
             graph
-                .add_port(body, PortSide::Left, &format!("in{i}"), PortKind::Connection)
+                .add_port(
+                    body,
+                    PortSide::Left,
+                    &format!("in{i}"),
+                    PortKind::Connection,
+                )
                 .expect("node exists");
         }
         for i in 0..outs {
             graph
-                .add_port(body, PortSide::Right, &format!("out{i}"), PortKind::Connection)
+                .add_port(
+                    body,
+                    PortSide::Right,
+                    &format!("out{i}"),
+                    PortKind::Connection,
+                )
                 .expect("node exists");
         }
         body
@@ -536,7 +544,10 @@ mod tests {
             },
         );
         // Canonical exit-port order and marker identity.
-        assert_eq!(block.exit_ports(), [block.break_marker, block.continue_marker]);
+        assert_eq!(
+            block.exit_ports(),
+            [block.break_marker, block.continue_marker]
+        );
         for port in block.exit_ports() {
             let p = g.port(port).expect("marker port exists");
             assert_eq!(p.side, PortSide::Right);
@@ -556,8 +567,7 @@ mod tests {
         // The continue marker takes edges too; both markers coexist.
         let stmt2 = body_node(&mut g2, 0, 1);
         let stmt2_out = g2.ports_of(stmt2)[0].id;
-        g2
-            .connect(stmt2_out, block2.continue_marker, EdgeStyle::Relief, None)
+        g2.connect(stmt2_out, block2.continue_marker, EdgeStyle::Relief, None)
             .expect("continue edge accepted");
         assert_eq!(g2.edges().len(), 2);
     }
@@ -587,11 +597,8 @@ mod tests {
         let body_ports = g.ports_of(body);
         let body_in = body_ports[0].id;
         let body_out = body_ports[1].id;
-        let edges: Vec<(crate::model::PortId, crate::model::PortId)> = g
-            .edges()
-            .iter()
-            .map(|e| (e.from, e.to))
-            .collect();
+        let edges: Vec<(crate::model::PortId, crate::model::PortId)> =
+            g.edges().iter().map(|e| (e.from, e.to)).collect();
         assert!(edges.contains(&(channel.in_port, body_in)));
         assert!(edges.contains(&(body_out, channel.out_port)));
         assert!(g.edges().iter().all(|e| e.style == EdgeStyle::Value));

@@ -426,10 +426,22 @@ mod tests {
         // check, leaving the graph unchanged.
         let other = g.add_node(NodeKind::Opaque, "other");
         let flag_port = g
-            .add_typed_port(other, PortSide::Left, "flag", PortKind::Connection, Some("bool"))
+            .add_typed_port(
+                other,
+                PortSide::Left,
+                "flag",
+                PortKind::Connection,
+                Some("bool"),
+            )
             .unwrap();
-        let err = connect_binding(&mut g, &let_node, flag_port, EdgeStyle::Value, Some(&policy))
-            .unwrap_err();
+        let err = connect_binding(
+            &mut g,
+            &let_node,
+            flag_port,
+            EdgeStyle::Value,
+            Some(&policy),
+        )
+        .unwrap_err();
         assert!(matches!(err, ConnectionError::IncompatibleTypes { .. }));
         assert_eq!(g.edges().len(), 1);
     }

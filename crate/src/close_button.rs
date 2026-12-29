@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Predefined sizes for [`CloseButton`].
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

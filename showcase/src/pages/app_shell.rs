@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::demo::VariantGrid;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
@@ -68,8 +68,18 @@ pub fn AppShellPage() -> Element {
     let mut aside_collapsed = use_signal(|| false);
 
     let panel_toggles = [
-        (nav_collapsed, IconKind::Menu, "Espandi Navbar", "Comprimi Navbar"),
-        (aside_collapsed, IconKind::Settings, "Espandi Aside", "Comprimi Aside"),
+        (
+            nav_collapsed,
+            IconKind::Menu,
+            "Espandi Navbar",
+            "Comprimi Navbar",
+        ),
+        (
+            aside_collapsed,
+            IconKind::Settings,
+            "Espandi Aside",
+            "Comprimi Aside",
+        ),
     ];
 
     let nav_items = [
@@ -85,8 +95,20 @@ pub fn AppShellPage() -> Element {
     ];
 
     let kpi_cards = [
-        ("Rete Peer-to-Peer", IconKind::Server, "128 Nodi", "text-emerald-400", "+14% rispetto a ieri"),
-        ("Throughput Rete", IconKind::Wifi, "1.42 GB/s", "sd-text-accent", "Latenza media: 4.8ms"),
+        (
+            "Rete Peer-to-Peer",
+            IconKind::Server,
+            "128 Nodi",
+            "text-emerald-400",
+            "+14% rispetto a ieri",
+        ),
+        (
+            "Throughput Rete",
+            IconKind::Wifi,
+            "1.42 GB/s",
+            "sd-text-accent",
+            "Latenza media: 4.8ms",
+        ),
     ];
 
     rsx! {
