@@ -50,6 +50,10 @@ tokio = { version = "1", features = ["time", "rt"] }
 [dev-dependencies]
 serde_json = { workspace = true }
 shadow-icons = { path = "../icons", version = "1.0.0-alpha.2" }
+# Test-only: `spoiler_tests` injects a probe `dioxus::document::Document` whose
+# evaluator is boxed into a dioxus `Eval`, which requires a `generational_box`
+# Owner (the same crate/version dioxus-core and dioxus-document already use).
+generational-box = "0.7"
 
 [features]
 default = ["all"]
