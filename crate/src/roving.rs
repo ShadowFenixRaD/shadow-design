@@ -16,11 +16,13 @@
 //! by every grouped option control so all of them track dynamic `value`
 //! prop changes identically (issue #301).
 
-use dioxus::prelude::{Signal, use_drop, use_effect, use_hook, use_reactive};
+// Glob import matches the crate convention (tabs/radio/etc.) and brings
+// `WritableExt` into scope for the signal writes in this module.
+use dioxus::prelude::*;
 
 /// One mounted option (tab, radio, radio card, ...) as recorded in a group
 /// registry, in mount order.
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct RegisteredOption {
     pub(crate) value: String,
     pub(crate) disabled: bool,
@@ -42,14 +44,33 @@ pub(crate) fn register_option(
     value: &str,
     disabled: bool,
 ) {
-    let stale = registered
-        .as_deref()
-        .filter(|previous| previous.as_str() != value)
-        .and_then(|previous| entries.iter_mut().find(|o| o.value == previous));
-    if let Some(entry) = stale {
-        entry.value = value.to_string();
-        entry.disabled = disabled;
-        *registered = Some(value.to_string());
+    let stale_index = registered.as_deref().and_then(|previous| {
+        if previous == value {
+            None
+        } else {
+            entries.iter().position(|o| o.value == previous)
+        }
+    });
+    if let Some(index) = stale_index {
+        // Pathological value collision: another entry already holds the
+        // incoming `value` (e.g. a sibling registered it while this scope's
+        // stale cleanup had not run yet). Replacing our stale entry in place
+        // would duplicate the value in the registry, so drop our stale entry
+        // instead and claim no entry — ownership of `value` stays with its
+        // current owner, and deregistration below stays a no-op for us.
+        let collision = entries
+            .iter()
+            .enumerate()
+            .any(|(i, o)| i != index && o.value == value);
+        if collision {
+            entries.remove(index);
+            *registered = None;
+        } else {
+            let entry = &mut entries[index];
+            entry.value = value.to_string();
+            entry.disabled = disabled;
+            *registered = Some(value.to_string());
+        }
         return;
     }
     // First run for this scope, unchanged `value` (e.g. a `disabled` prop
@@ -381,6 +402,21 @@ mod tests {
         register_option(&mut entries, &mut registered, "z", false);
         assert_eq!(registered.as_deref(), Some("z"));
         assert_eq!(entries, vec![option("y", false), option("z", false)]);
+    }
+
+    #[test]
+    fn test_register_option_value_collision_drops_stale_without_duplicate() {
+        // Pathological collision guard: another entry already owns the
+        // incoming value, so replacing our stale entry in place would
+        // duplicate it — drop our stale entry and claim nothing instead.
+        let mut entries = vec![option("x", false), option("z", false)];
+        let mut registered = Some("x".to_string());
+        register_option(&mut entries, &mut registered, "z", true);
+        assert_eq!(registered.as_deref(), None);
+        assert_eq!(entries, vec![option("z", false)]);
+        // Deregistration is a no-op: the remaining "z" belongs to its owner.
+        deregister_option(&mut entries, &mut registered);
+        assert_eq!(entries, vec![option("z", false)]);
     }
 
     #[test]
