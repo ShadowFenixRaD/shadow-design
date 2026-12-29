@@ -31,6 +31,49 @@ fn attr_values(muts: &dioxus::core::Mutations, name: &str) -> Vec<String> {
         .collect()
 }
 
+/// Element ids that received a text-valued attribute of the given name during a
+/// render pass, in mutation order.
+fn element_ids_with_attr(
+    muts: &dioxus::core::Mutations,
+    name: &str,
+) -> Vec<dioxus::core::ElementId> {
+    muts
+        .edits
+        .iter()
+        .filter_map(|m| match m {
+            dioxus::core::Mutation::SetAttribute {
+                id,
+                name: attr,
+                value: dioxus::core::AttributeValue::Text(_),
+                ..
+            } if *attr == name => Some(*id),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Values of a given attribute restricted to the elements that received an
+/// `aria-labelledby` attribute in the same render pass. Only `AccordionPanel`
+/// emits `aria-labelledby` (panel.rs), so this scopes assertions to panel
+/// elements and filters out unrelated decorative `aria-hidden="true"`
+/// emissions — e.g. the shadow-icons chevron SVG inside each control.
+fn panel_attr_values(muts: &dioxus::core::Mutations, name: &str) -> Vec<String> {
+    let panel_ids = element_ids_with_attr(muts, "aria-labelledby");
+    muts
+        .edits
+        .iter()
+        .filter_map(|m| match m {
+            dioxus::core::Mutation::SetAttribute {
+                id,
+                name: attr,
+                value: dioxus::core::AttributeValue::Text(value),
+                ..
+            } if *attr == name && panel_ids.contains(id) => Some(value.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
 /// Number of `click` event listeners registered by a render pass; proves the
 /// controls are actually wired to handlers instead of only being rendered.
 fn click_listener_count(muts: &dioxus::core::Mutations) -> usize {
@@ -149,7 +192,18 @@ fn test_accordion_component_interaction() {
     // Accordion -> item -> control/panel context wiring turns these red.
     assert_eq!(attr_values(&initial, "data-expanded"), ["true", "false"]);
     assert_eq!(attr_values(&initial, "aria-expanded"), ["true", "false"]);
-    assert_eq!(attr_values(&initial, "aria-hidden"), ["false", "true"]);
+    // `aria-hidden` is also emitted by the decorative chevron icons inside each
+    // control (shadow-icons sets `aria-hidden="true"` on their SVGs), so the raw
+    // positional list contains icon emissions. Correlate mutations by element id
+    // instead: panels are the only elements that receive `aria-labelledby`, so
+    // scope the assertion to those two elements and check the exact expanded (A:
+    // hidden=false) / collapsed (B: hidden=true) pairing.
+    assert_eq!(
+        element_ids_with_attr(&initial, "aria-labelledby").len(),
+        2,
+        "expected exactly two accordion panels"
+    );
+    assert_eq!(panel_attr_values(&initial, "aria-hidden"), ["false", "true"]);
 
     let classes = attr_values(&initial, "class");
     assert_eq!(
