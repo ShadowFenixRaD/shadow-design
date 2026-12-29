@@ -577,6 +577,15 @@ pub fn get_icon(
 /// accessibility attributes derived from `label`.
 ///
 /// `filled` is intentionally not applied: external packs own their fill styling.
+// Only referenced from pack arms of `get_icon`; with default features (`[]`) none of
+// those arms are enabled, so gate the helper to avoid a dead_code warning. The
+// phosphor feature implies `pack-dioxus-icon-component`, so this gate covers every
+// call site.
+#[cfg(any(
+    feature = "pack-icons",
+    feature = "pack-dioxus-icons",
+    feature = "pack-dioxus-icon-component"
+))]
 fn wrap_pack_icon(
     kind: IconKind,
     elem: Element,

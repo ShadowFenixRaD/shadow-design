@@ -84,7 +84,8 @@ pub fn translate(kind: IconKind) -> Option<Element> {
         IconKind::File => rsx! { ::dioxus_icons::lucide::File {} },
         IconKind::FileText => rsx! { ::dioxus_icons::lucide::FileText {} },
         IconKind::Edit => rsx! { ::dioxus_icons::lucide::Pencil {} },
-        IconKind::Filter => rsx! { ::dioxus_icons::lucide::Filter {} },
+        // lucide renamed `Filter` to `Funnel`; dioxus-icons 0.1.0 exposes only `Funnel`.
+        IconKind::Filter => rsx! { ::dioxus_icons::lucide::Funnel {} },
         IconKind::Sliders => rsx! { ::dioxus_icons::lucide::SlidersHorizontal {} },
         IconKind::ToggleRight => rsx! { ::dioxus_icons::lucide::ToggleRight {} },
         IconKind::Square => rsx! { ::dioxus_icons::lucide::Square {} },
