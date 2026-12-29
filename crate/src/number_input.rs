@@ -154,7 +154,7 @@ pub fn NumberInput(
     };
 
     // Commit the raw field text with clamping (used on blur and Enter).
-    let commit_raw_text = move || {
+    let mut commit_raw_text = move || {
         let text = raw_text();
         if let Ok(parsed) = text.trim().parse::<f64>() {
             do_update(parsed);
