@@ -62,6 +62,22 @@
 //!   to plain text: the conversion recursion is depth-capped, so a crafted
 //!   clipboard paste can never overflow the stack, and the text content past
 //!   the cap is preserved (issue #167 review E1).
+//!
+//! # Untrusted-input caps (issue #176)
+//!
+//! html5ever's tree builder is super-linear in input nesting depth (every
+//! end tag walks the open-element stack), so a hostile paste of deeply
+//! nested markup can pin the CPU for minutes even though the conversion
+//! depth cap above keeps the stack safe — the cost lives inside the parse
+//! phase, before any crate code runs. [`html_to_doc`] therefore applies a
+//! size cap ([`DEFAULT_MAX_INPUT_BYTES`]) and a source-level depth cap
+//! ([`DEFAULT_MAX_PARSE_DEPTH`]) **before** parsing: past-cap input is
+//! truncated (the depth cap preserves the tail's text content, matching the
+//! degrade-to-text philosophy above). Both limits are OPTIONAL config —
+//! [`html_to_doc_with_limits`] takes an [`HtmlImportLimits`] and reports an
+//! [`ImportCapped`] reason so a UI layer can surface a user-visible notice.
+//! Legitimate clipboard payloads (far below the caps) are untouched: the
+//! zero-config behaviour for real documents is identical to before.
 
 use html5ever::interface::{ElemName, NodeOrText, TreeSink};
 use html5ever::tendril::{StrTendril, TendrilSink};
@@ -81,8 +97,72 @@ use crate::doc::{Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Table};
 /// hostile markup degrades, it never panics), and the conversion applies
 /// the allowlist sanitizer as part of the pipeline. The inverse operation
 /// is [`doc_to_html`](crate::doc_to_html).
+///
+/// Untrusted input is capped before parsing (issue #176): inputs beyond
+/// [`DEFAULT_MAX_INPUT_BYTES`] or [`DEFAULT_MAX_PARSE_DEPTH`] source-level
+/// nesting are truncated (see the module docs). Use
+/// [`html_to_doc_with_limits`] to tune the caps or learn whether the input
+/// was capped.
 #[must_use]
 pub fn html_to_doc(html: &str) -> Doc {
+    // Default caps (issue #176); the cap reason is only observable through
+    // `html_to_doc_with_limits` — the historical signature keeps returning
+    // just the doc.
+    apply_caps_and_convert(html, &HtmlImportLimits::default()).0
+}
+
+/// Convert an HTML fragment with explicit untrusted-input caps, reporting
+/// whether (and why) the input was capped before parsing (issue #176).
+///
+/// `limits` is OPTIONAL configuration: `&HtmlImportLimits::default()`
+/// reproduces the [`html_to_doc`] behaviour exactly. The returned
+/// [`ImportCapped`] reason lets a UI layer show a user-visible notice that
+/// the paste was truncated — the library itself has no UI, so it only
+/// reports.
+#[must_use]
+pub fn html_to_doc_with_limits(
+    html: &str,
+    limits: &HtmlImportLimits,
+) -> (Doc, Option<ImportCapped>) {
+    apply_caps_and_convert(html, limits)
+}
+
+/// Applies the untrusted-input caps, then runs the parse + convert pipeline.
+fn apply_caps_and_convert(html: &str, limits: &HtmlImportLimits) -> (Doc, Option<ImportCapped>) {
+    // Issue #176: cap the input BEFORE html5ever sees it. The tree builder's
+    // cost is super-linear in nesting depth and (mildly) linear in input
+    // size, so capping here bounds both; the conversion depth cap alone
+    // cannot help because the hostile cost is inside the parse phase.
+    let mut capped = None;
+    let mut input = html;
+    if input.len() > limits.max_input_bytes {
+        // Truncate on a character boundary so the prefix stays valid UTF-8.
+        let mut end = limits.max_input_bytes;
+        while end > 0 && !input.is_char_boundary(end) {
+            end -= 1;
+        }
+        input = &input[..end];
+        capped = Some(ImportCapped::InputTooLarge);
+    }
+    // Depth cap: cut at the offending open tag and preserve the tail's text
+    // content (graceful degradation, consistent with the conversion cap's
+    // degrade-to-text behaviour). The extraction is bounded: the size cap
+    // above already applied, so the tail is at most `max_input_bytes`.
+    let mut tail_text = String::new();
+    if let Some(cut) = scan_open_tag_overflow(input, limits.max_depth) {
+        extract_text(&input[cut..], &mut tail_text);
+        input = &input[..cut];
+        capped = Some(ImportCapped::TooDeep);
+    }
+    let mut doc = convert_fragment(input);
+    if tail_text.chars().any(|c| !c.is_whitespace()) {
+        doc.push(Block::paragraph(vec![Inline::text(tail_text)]));
+    }
+    (doc, capped)
+}
+
+/// The parse + convert pipeline (formerly the body of `html_to_doc`).
+fn convert_fragment(html: &str) -> Doc {
     let nodes = parse_to_nodes(html);
     // html5ever's fragment algorithm appends the parsed content under the
     // synthetic `html` root element it creates for the fragment (the
@@ -407,6 +487,297 @@ fn parse_to_nodes(html: &str) -> Vec<MiniNode> {
     // `one` feeds the whole input and finishes the parse; html5ever's
     // tree builder is error-tolerant, so this cannot panic on hostile input.
     parser.one(StrTendril::from(html))
+}
+
+// ---------------------------------------------------------------------------
+// Untrusted-input caps (issue #176)
+// ---------------------------------------------------------------------------
+
+/// Default cap on the untrusted HTML import input size, in bytes (issue
+/// #176). A few hundred KB is already far beyond any realistic clipboard
+/// payload (rich-text copies from word processors or web pages); anything
+/// larger is treated as hostile and truncated before it reaches html5ever.
+pub const DEFAULT_MAX_INPUT_BYTES: usize = 512 * 1024;
+
+/// Default cap on source-level open-tag nesting depth for untrusted HTML
+/// imports (issue #176). html5ever's tree builder is super-linear in this
+/// depth (measured: ~84 s for 20000 nested `<div>`s), and the crate-side
+/// conversion already degrades to plain text past the internal
+/// `MAX_NESTING_DEPTH` (128), so parsing deeper than twice that only buys
+/// hostile cost. The
+/// scan is deliberately conservative (see [`scan_open_tag_overflow`]).
+pub const DEFAULT_MAX_PARSE_DEPTH: usize = 256;
+
+/// OPTIONAL-configurable caps for untrusted HTML imports (issue #176).
+///
+/// [`Default`] gives the safe defaults ([`DEFAULT_MAX_INPUT_BYTES`] /
+/// [`DEFAULT_MAX_PARSE_DEPTH`]) that keep zero-config behaviour for
+/// legitimate payloads identical to before; larger or smaller values are
+/// the caller's choice (e.g. `usize::MAX` effectively disables one cap).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HtmlImportLimits {
+    /// Maximum accepted input size in bytes; input beyond it is truncated
+    /// on a character boundary ([`ImportCapped::InputTooLarge`]).
+    pub max_input_bytes: usize,
+    /// Maximum source-level open-tag nesting depth; parsing stops at the
+    /// first open tag beyond it, and the tail's text content is preserved
+    /// as plain text ([`ImportCapped::TooDeep`]).
+    pub max_depth: usize,
+}
+
+impl Default for HtmlImportLimits {
+    fn default() -> Self {
+        Self {
+            max_input_bytes: DEFAULT_MAX_INPUT_BYTES,
+            max_depth: DEFAULT_MAX_PARSE_DEPTH,
+        }
+    }
+}
+
+/// Why untrusted input was capped before parsing (issue #176). Surfaces
+/// through [`html_to_doc_with_limits`] so a UI layer can show a
+/// user-visible notice about the truncation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImportCapped {
+    /// The input exceeded `max_input_bytes`; everything past the cap was
+    /// dropped (structure and text alike).
+    InputTooLarge,
+    /// The nesting exceeded `max_depth`; the structure past the cap was
+    /// dropped, but its text content was preserved as a plain-text block.
+    TooDeep,
+}
+
+/// HTML void elements: they never open a parser stack frame, so the depth
+/// scan must not count them.
+const VOID_ELEMENTS: [&str; 14] = [
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
+    "track", "wbr",
+];
+
+fn is_void_element(name: &[u8]) -> bool {
+    VOID_ELEMENTS
+        .iter()
+        .any(|void| name.eq_ignore_ascii_case(void.as_bytes()))
+}
+
+/// For raw-text elements, the byte needle of their closing tag. The parser
+/// treats their content as text, so the depth scan must skip it instead of
+/// counting `<` occurrences inside pasted code.
+fn raw_text_close(name: &[u8]) -> Option<&'static [u8]> {
+    if name.eq_ignore_ascii_case(b"script") {
+        Some(b"</script")
+    } else if name.eq_ignore_ascii_case(b"style") {
+        Some(b"</style")
+    } else {
+        None
+    }
+}
+
+/// Index of the first `needle` byte at or after `from`.
+fn find_byte(hay: &[u8], from: usize, needle: u8) -> Option<usize> {
+    hay[from..]
+        .iter()
+        .position(|&b| b == needle)
+        .map(|rel| from + rel)
+}
+
+/// Index of the first occurrence of `needle` in `hay`.
+fn find_bytes(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.len() > hay.len() {
+        return None;
+    }
+    (0..=hay.len() - needle.len()).find(|&start| &hay[start..start + needle.len()] == needle)
+}
+
+/// Like [`find_bytes`], but ASCII-case-insensitive.
+fn find_bytes_ignore_ascii_case(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.len() > hay.len() {
+        return None;
+    }
+    (0..=hay.len() - needle.len())
+        .find(|&start| hay[start..start + needle.len()].eq_ignore_ascii_case(needle))
+}
+
+/// Scans untrusted markup for source-level open-tag nesting beyond
+/// `max_depth` and returns the byte offset of the offending open tag — the
+/// point where parsing must stop (issue #176).
+///
+/// The count is deliberately CONSERVATIVE: it counts source open tags
+/// (skipping comments, doctypes/PIs, closing tags, void elements and
+/// raw-text element content), so it can over-count relative to html5ever's
+/// real element stack — the parser implicitly closes tags (e.g. nested
+/// `<p>`), making the parsed tree shallower than the source, and the HTML
+/// spec only honours the self-closing slash for foreign elements, so
+/// `<div/>` still opens an element here. Over-counting only truncates
+/// earlier than strictly necessary; it never lets deeper input through.
+/// Single linear pass, no allocation.
+fn scan_open_tag_overflow(html: &str, max_depth: usize) -> Option<usize> {
+    let bytes = html.as_bytes();
+    let len = bytes.len();
+    let mut depth = 0usize;
+    let mut i = 0usize;
+    while i < len {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let tag_start = i;
+        let after = i + 1;
+        if after >= len {
+            break;
+        }
+        // Comment: skip through `-->` (an unterminated comment swallows the
+        // rest of the input, exactly like the parser does).
+        if bytes[after..].starts_with(b"!--") {
+            let body = bytes.get(after + 3..).unwrap_or(&[]);
+            i = match find_bytes(body, b"-->") {
+                Some(rel) => after + 3 + rel + 3,
+                None => len,
+            };
+            continue;
+        }
+        // Doctype, bogus comment or processing instruction: skip to `>`.
+        if bytes[after] == b'!' || bytes[after] == b'?' {
+            i = match find_byte(bytes, after, b'>') {
+                Some(end) => end + 1,
+                None => len,
+            };
+            continue;
+        }
+        // Closing tag: pop one level, never below zero.
+        if bytes[after] == b'/' {
+            i = match find_byte(bytes, after + 1, b'>') {
+                Some(end) => {
+                    depth = depth.saturating_sub(1);
+                    end + 1
+                }
+                None => len,
+            };
+            continue;
+        }
+        // `<` followed by anything other than an ASCII letter is text
+        // (e.g. `a < b`): no depth effect.
+        if !bytes[after].is_ascii_alphabetic() {
+            i = after;
+            continue;
+        }
+        // Open tag: read the (ASCII) tag name, then skip attributes to `>`.
+        let name_start = after;
+        let mut j = name_start;
+        while j < len && bytes[j] != b'>' && bytes[j] != b'/' && !bytes[j].is_ascii_whitespace() {
+            j += 1;
+        }
+        if j >= len {
+            break; // Unterminated tag: nothing after it can parse.
+        }
+        let name = &bytes[name_start..j];
+        i = match find_byte(bytes, j, b'>') {
+            Some(end) => end + 1,
+            None => len,
+        };
+        if is_void_element(name) {
+            continue;
+        }
+        depth += 1;
+        if depth > max_depth {
+            return Some(tag_start);
+        }
+        // Raw-text elements: the parser treats their content as text — skip
+        // to the matching close tag so `<` inside pasted code does not
+        // inflate the depth count.
+        if let Some(needle) = raw_text_close(name) {
+            i = match find_bytes_ignore_ascii_case(&bytes[i..], needle) {
+                Some(rel) => match find_byte(bytes, i + rel, b'>') {
+                    Some(end) => end + 1,
+                    None => len,
+                },
+                // Unterminated raw-text element: the parser swallows the rest.
+                None => len,
+            };
+        }
+    }
+    None
+}
+
+/// Extracts text content from markup, dropping tags, comments, doctypes and
+/// raw-text element content (`script`, `style`). Deliberately naive and
+/// only used for the tail past the depth cap (issue #176), where bounded,
+/// approximately-correct text beats re-parsing hostile markup; entity
+/// references are NOT decoded here. Single linear pass.
+fn extract_text(html: &str, out: &mut String) {
+    let bytes = html.as_bytes();
+    let len = bytes.len();
+    let mut text_start = 0usize;
+    let mut i = 0usize;
+    while i < len {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let after = i + 1;
+        if after >= len {
+            break;
+        }
+        let is_markup = bytes[after..].starts_with(b"!--")
+            || bytes[after] == b'!'
+            || bytes[after] == b'?'
+            || bytes[after] == b'/'
+            || bytes[after].is_ascii_alphabetic();
+        if !is_markup {
+            // Stray `<` (e.g. `a < b`): stays part of the pending text run.
+            i = after;
+            continue;
+        }
+        // Real markup construct: everything before it was text.
+        out.push_str(&html[text_start..i]);
+        if bytes[after..].starts_with(b"!--") {
+            let body = bytes.get(after + 3..).unwrap_or(&[]);
+            i = match find_bytes(body, b"-->") {
+                Some(rel) => after + 3 + rel + 3,
+                None => len,
+            };
+        } else if bytes[after] == b'!' || bytes[after] == b'?' || bytes[after] == b'/' {
+            i = match find_byte(bytes, after, b'>') {
+                Some(end) => end + 1,
+                None => len,
+            };
+        } else {
+            // Open tag: skip the name, then the attributes, to `>`.
+            let name_start = after;
+            let mut j = name_start;
+            while j < len
+                && bytes[j] != b'>'
+                && bytes[j] != b'/'
+                && !bytes[j].is_ascii_whitespace()
+            {
+                j += 1;
+            }
+            if j >= len {
+                return; // Unterminated tag: no further content.
+            }
+            let name = &bytes[name_start..j];
+            i = match find_byte(bytes, j, b'>') {
+                Some(end) => end + 1,
+                None => len,
+            };
+            // `script`/`style` content is dropped with the element (matching
+            // the sanitizer); everything else (including `textarea`) keeps
+            // its content as text.
+            if let Some(needle) = raw_text_close(name) {
+                i = match find_bytes_ignore_ascii_case(&bytes[i..], needle) {
+                    Some(rel) => match find_byte(bytes, i + rel, b'>') {
+                        Some(end) => end + 1,
+                        None => len,
+                    },
+                    None => len,
+                };
+            }
+        }
+        text_start = i;
+    }
+    if text_start < len {
+        out.push_str(&html[text_start..]);
+    }
 }
 
 // ---------------------------------------------------------------------------

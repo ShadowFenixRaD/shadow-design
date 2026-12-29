@@ -33,7 +33,10 @@ mod html_prop;
 #[cfg(test)]
 mod roundtrip_prop;
 
-pub use html_in::html_to_doc;
+pub use html_in::{
+    html_to_doc, html_to_doc_with_limits, HtmlImportLimits, ImportCapped, DEFAULT_MAX_INPUT_BYTES,
+    DEFAULT_MAX_PARSE_DEPTH,
+};
 pub use html_out::doc_to_html;
 pub use markdown_in::markdown_to_doc;
 pub use markdown_out::doc_to_markdown;
