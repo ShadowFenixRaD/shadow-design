@@ -32,13 +32,34 @@ pub struct ChipGroupContext {
     pub on_change: Option<EventHandler<Vec<String>>>,
 }
 
+/// Reactive subset of the group configuration shared with child chips.
+///
+/// Internal detail: [`ChipGroup`] keeps this in sync with its props on every
+/// render, so child [`Chip`]s observe changes to `multiple`/`size`/`variant`/
+/// `on_change` instead of the one-time snapshot stored in the legacy
+/// [`ChipGroupContext`] (kept unchanged for backward compatibility).
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct ChipGroupConfig {
+    multiple: bool,
+    size: Option<ControlSize>,
+    variant: Option<ChipVariant>,
+    on_change: Option<EventHandler<Vec<String>>>,
+}
+
+/// Context carrier for the reactive [`ChipGroupConfig`].
+#[derive(Clone, Copy)]
+pub(crate) struct ChipGroupShared {
+    config: Signal<ChipGroupConfig>,
+}
+
 /// Properties for configuring an individual [`Chip`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ChipProps {
     /// Reactive boolean signal binding the checked state of a standalone chip.
     #[props(default)]
     pub checked: Option<Signal<bool>>,
-    /// Default checked state if no reactive signal is provided.
+    /// Default checked state if no reactive signal is provided. Changing
+    /// this prop resyncs the uncontrolled internal checked state.
     #[props(default = false)]
     pub default_checked: bool,
     /// String identifier for this chip when used within a [`ChipGroup`].
@@ -183,6 +204,27 @@ fn toggle_chip_selection(current: &[String], val: &str, multiple: bool) -> Vec<S
 #[component]
 pub fn ChipGroup(props: ChipGroupProps) -> Element {
     let values = crate::util::use_controllable_signal(props.value, Vec::new);
+    let shared_config = use_signal(|| ChipGroupConfig {
+        multiple: props.multiple,
+        size: props.size,
+        variant: props.variant,
+        on_change: props.on_change,
+    });
+    // Render-time sync: keep the shared config aligned with the latest group
+    // props *before* children render, so changes to multiple/size/variant/
+    // on_change propagate reactively to child chips. The equality guard makes
+    // the write converge after one pass (no render loop when props are stable).
+    let next_config = ChipGroupConfig {
+        multiple: props.multiple,
+        size: props.size,
+        variant: props.variant,
+        on_change: props.on_change,
+    };
+    if shared_config() != next_config {
+        shared_config.set(next_config);
+    }
+    // Legacy context: kept as the original one-time snapshot for any external
+    // consumer reading ChipGroupContext directly (backward compatible).
     use_context_provider(|| ChipGroupContext {
         values,
         multiple: props.multiple,
@@ -190,6 +232,7 @@ pub fn ChipGroup(props: ChipGroupProps) -> Element {
         variant: props.variant,
         on_change: props.on_change,
     });
+    provide_context(ChipGroupShared { config: shared_config });
 
     let container_class = build_chip_group_classes(props.class.as_deref());
 
@@ -207,15 +250,39 @@ pub fn ChipGroup(props: ChipGroupProps) -> Element {
 #[component]
 pub fn Chip(props: ChipProps) -> Element {
     let group_ctx = try_use_context::<ChipGroupContext>();
+    let shared = try_use_context::<ChipGroupShared>();
     let mut local_checked = use_signal(|| props.default_checked);
+    // Tracks the last-seen `default_checked` prop so external changes resync
+    // the uncontrolled state; user toggles are never overwritten because the
+    // write only happens when the prop value itself changes.
+    let mut seen_default = use_signal(|| props.default_checked);
 
-    let effective_size = group_ctx
-        .and_then(|c| c.size)
-        .unwrap_or(props.size);
+    // Reactive group config: prefer the live shared config (updated on every
+    // group render), fall back to the legacy one-time context snapshot.
+    let (group_multiple, group_size, group_variant, group_on_change) = match shared {
+        Some(sh) => {
+            let cfg = sh.config();
+            (cfg.multiple, cfg.size, cfg.variant, cfg.on_change)
+        }
+        None => (
+            group_ctx.map_or(false, |c| c.multiple),
+            group_ctx.and_then(|c| c.size),
+            group_ctx.and_then(|c| c.variant),
+            group_ctx.and_then(|c| c.on_change),
+        ),
+    };
 
-    let effective_variant = group_ctx
-        .and_then(|c| c.variant)
-        .unwrap_or(props.variant);
+    // Resync uncontrolled checked state when the default_checked prop changes.
+    let uncontrolled =
+        props.checked.is_none() && !(group_ctx.is_some() && props.value.is_some());
+    if uncontrolled && props.default_checked != seen_default() {
+        seen_default.set(props.default_checked);
+        local_checked.set(props.default_checked);
+    }
+
+    let effective_size = group_size.unwrap_or(props.size);
+
+    let effective_variant = group_variant.unwrap_or(props.variant);
 
     let is_checked = if let (Some(ctx), Some(val)) = (group_ctx, &props.value) {
         ctx.values.read().contains(val)
@@ -249,9 +316,9 @@ pub fn Chip(props: ChipProps) -> Element {
         }
 
         if let (Some(mut ctx), Some(val)) = (group_ctx, &val_opt) {
-            let list = toggle_chip_selection(&ctx.values.read(), val, ctx.multiple);
+            let list = toggle_chip_selection(&ctx.values.read(), val, group_multiple);
             ctx.values.set(list.clone());
-            if let Some(handler) = ctx.on_change.as_ref() {
+            if let Some(handler) = group_on_change.as_ref() {
                 handler.call(list);
             }
         } else if let Some(mut sig) = checked_sig {
@@ -269,8 +336,8 @@ pub fn Chip(props: ChipProps) -> Element {
         }
     };
 
-    let role = if let Some(ctx) = group_ctx {
-        if ctx.multiple { "checkbox" } else { "radio" }
+    let role = if group_ctx.is_some() {
+        if group_multiple { "checkbox" } else { "radio" }
     } else {
         "checkbox"
     };
@@ -317,6 +384,31 @@ mod tests {
         assert_eq!(ControlSize::Sm.class_modifier(), "--sm");
         assert_eq!(ControlSize::Md.class_modifier(), "--md");
         assert_eq!(ControlSize::Lg.class_modifier(), "--lg");
+    }
+
+    #[test]
+    fn test_chip_group_config_equality_guards_sync() {
+        // The render-time sync in ChipGroup only writes when the config
+        // actually changed; identical configs must compare equal so the
+        // write converges instead of looping.
+        let a = ChipGroupConfig {
+            multiple: true,
+            size: Some(ControlSize::Sm),
+            variant: Some(ChipVariant::Outline),
+            on_change: None,
+        };
+        let b = ChipGroupConfig {
+            multiple: true,
+            size: Some(ControlSize::Sm),
+            variant: Some(ChipVariant::Outline),
+            on_change: None,
+        };
+        assert_eq!(a, b);
+        let c = ChipGroupConfig {
+            multiple: false,
+            ..a
+        };
+        assert_ne!(a, c);
     }
 
     #[test]
