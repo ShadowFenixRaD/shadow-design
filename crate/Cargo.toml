@@ -30,6 +30,11 @@ serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 shadow-icons = { path = "../icons", version = "1.0.0-alpha.2", optional = true }
 shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true }
+# Chart suite extracted into its own crate (issue #314). Optional and gated
+# behind the `chart*` features below; deliberately NOT part of `default`/`all`
+# (multi-crate integration policy, issue #313): consumers opt in with the
+# `charts` umbrella or individual `chart_*` features.
+shadow-charts = { path = "../charts", version = "1.0.0-alpha.1", optional = true }
 # Foundation crates extracted from this package (issue #81). Optional since
 # issue #313: each is pulled in by its default-on facade feature (`a11y`,
 # `hooks`, `tokens`), and every component feature forwards the foundations it
@@ -148,7 +153,6 @@ all = [
     "carousel",
     "virtual_list",
     "code_highlight",
-    "charts",
     "rich_text",
     "document_card",
     "masonry",
@@ -297,7 +301,12 @@ code_highlight = ["icon", "copy_button"]
 code-highlight = ["code_highlight"]
 
 
-# Epic #10: Charts & Data Visualization
+# Epic #10: Charts & Data Visualization — extracted into the `shadow-charts`
+# crate (issue #314). The facade keeps its historical feature names and the
+# `shadow_design::chart::*` module path as forwarding shims onto
+# `shadow-charts`. These features are intentionally NOT part of
+# `default = ["all"]`: enabling any of them pulls in the optional
+# `shadow-charts` dependency.
 charts = [
     "chart_primitives",
     "chart_area",
@@ -310,27 +319,27 @@ charts = [
     "chart_gauge",
     "chart_heatmap",
 ]
-chart_core = []
+chart_core = ["dep:shadow-charts", "shadow-charts/chart_core"]
 chart-core = ["chart_core"]
-chart_primitives = ["chart_core", "hooks"]
+chart_primitives = ["chart_core", "shadow-charts/chart_primitives"]
 chart-primitives = ["chart_primitives"]
-chart_area = ["chart_primitives", "a11y"]
+chart_area = ["chart_primitives", "shadow-charts/chart_area"]
 chart-area = ["chart_area"]
-chart_bar = ["chart_primitives"]
+chart_bar = ["chart_primitives", "shadow-charts/chart_bar"]
 chart-bar = ["chart_bar"]
-chart_line = ["chart_primitives"]
+chart_line = ["chart_primitives", "shadow-charts/chart_line"]
 chart-line = ["chart_line"]
-chart_pie = ["chart_primitives", "a11y"]
+chart_pie = ["chart_primitives", "shadow-charts/chart_pie"]
 chart-pie = ["chart_pie"]
-chart_radar = ["chart_primitives"]
+chart_radar = ["chart_primitives", "shadow-charts/chart_radar"]
 chart-radar = ["chart_radar"]
-chart_scatter = ["chart_primitives", "a11y"]
+chart_scatter = ["chart_primitives", "shadow-charts/chart_scatter"]
 chart-scatter = ["chart_scatter"]
-chart_sparkline = ["chart_primitives", "a11y"]
+chart_sparkline = ["chart_primitives", "shadow-charts/chart_sparkline"]
 chart-sparkline = ["chart_sparkline"]
-chart_gauge = ["chart_primitives"]
+chart_gauge = ["chart_primitives", "shadow-charts/chart_gauge"]
 chart-gauge = ["chart_gauge"]
-chart_heatmap = ["chart_primitives", "a11y"]
+chart_heatmap = ["chart_primitives", "shadow-charts/chart_heatmap"]
 chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards

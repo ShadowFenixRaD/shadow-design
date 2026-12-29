@@ -10,9 +10,14 @@
 
 use shadow_design::locale::Locale;
 
-/// Reads a crate source file relative to the crate manifest directory.
+/// Reads a component source file relative to the crate manifest directory.
+/// Modules extracted into sibling workspace crates resolve there instead
+/// (issue #314 moved `chart/` into the `shadow-charts` crate at `../charts`).
 fn src(rel: &str) -> String {
-    let path = format!("{}/src/{rel}", env!("CARGO_MANIFEST_DIR"));
+    let path = match rel.strip_prefix("chart/") {
+        Some(file) => format!("{}/../charts/src/{file}", env!("CARGO_MANIFEST_DIR")),
+        None => format!("{}/src/{rel}", env!("CARGO_MANIFEST_DIR")),
+    };
     std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("cannot read {path} for issue #114 guard: {e}"))
 }

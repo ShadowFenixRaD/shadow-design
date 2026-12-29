@@ -458,8 +458,25 @@ mod listener_task {
 }
 #[cfg(feature = "carousel")]
 pub mod carousel;
+/// Re-export shim for the extracted `shadow-charts` crate (issue #314).
+///
+/// Keeps `shadow_design::chart::*` (and the prelude re-exports) source-
+/// compatible with the old in-crate module: submodule and item gating is
+/// mirrored one-to-one by the feature names forwarded to `shadow-charts`
+/// (`chart_core`, `chart_primitives`, `chart_area`, …). The chart features are
+/// NOT part of `default`/`all`; enabling any of them pulls in this optional
+/// dependency (multi-crate integration policy, issue #313).
 #[cfg(feature = "chart_core")]
-pub mod chart;
+pub mod chart {
+    pub use shadow_charts::*;
+}
+/// Compiled chart stylesheet, re-exported from `shadow-charts` (issue #314).
+///
+/// Available whenever any chart feature is enabled. Consumers that render
+/// charts should load this asset next to [`STYLES`] (the chart styles moved
+/// out of the facade's bundled SCSS with the crate extraction).
+#[cfg(feature = "chart_core")]
+pub const CHART_STYLES: Asset = shadow_charts::STYLES;
 #[cfg(feature = "code_highlight")]
 pub mod code_highlight;
 #[cfg(feature = "command_palette")]
