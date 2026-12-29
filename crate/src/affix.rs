@@ -62,7 +62,7 @@ pub fn Affix(
                 // No threshold: always visible, and remove any stale scroll
                 // listener left over from a previous Some(...) value.
                 is_visible.set(true);
-                let _ = document::eval(format!(
+                let _ = document::eval(&format!(
                     "if(window._sd_affix&&window._sd_affix[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_affix[{key_js}]);delete window._sd_affix[{key_js}];}}"
                 ));
             }
@@ -70,7 +70,7 @@ pub fn Affix(
                 // Idempotent install: a listener registered under the same
                 // key (previous threshold value) is removed first, so no
                 // orphan listener survives prop changes or remounts (#97).
-                let mut eval = document::eval(format!(
+                let mut eval = document::eval(&format!(
                     "(function(){{const k={key_js};window._sd_affix=window._sd_affix||{{}};if(window._sd_affix[k])window.removeEventListener(\"scroll\",window._sd_affix[k]);const c=()=>{{const s=window.scrollY||document.documentElement.scrollTop;dioxus.send(s>={th});}};window.addEventListener(\"scroll\",c,{{passive:true}});window._sd_affix[k]=c;c();}})();"
                 ));
                 spawn(async move {
@@ -85,7 +85,7 @@ pub fn Affix(
     let key_for_drop = listener_key;
     use_drop(move || {
         let key_js = crate::a11y::js_string(&key_for_drop);
-        let _ = document::eval(format!(
+        let _ = document::eval(&format!(
             "if(window._sd_affix&&window._sd_affix[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_affix[{key_js}]);delete window._sd_affix[{key_js}];}}"
         ));
     });
