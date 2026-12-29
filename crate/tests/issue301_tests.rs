@@ -63,7 +63,7 @@ fn test_tabs_dynamic_value_change_updates_registry() {
     dom.rebuild_in_place();
     converge(&mut dom, 20);
 
-    let value_b = CAPTURED_TABS_VALUE_B.with(|cell| cell.borrow().expect("root scope rendered"));
+    let mut value_b = CAPTURED_TABS_VALUE_B.with(|cell| cell.borrow().expect("root scope rendered"));
     value_b.set("b2".to_string());
     dom.rebuild_in_place();
     converge(&mut dom, 20);
@@ -94,7 +94,7 @@ fn test_tabs_unmount_after_dynamic_value_change_cleans_up_registry() {
     dom.rebuild_in_place();
     converge(&mut dom, 20);
 
-    let (value_b, show_group) =
+    let (mut value_b, mut show_group) =
         CAPTURED_TABS_UNMOUNT.with(|cell| cell.borrow().expect("root scope rendered"));
     value_b.set("b2".to_string());
     dom.rebuild_in_place();
@@ -129,7 +129,7 @@ fn test_radio_dynamic_value_change_updates_registry() {
     dom.rebuild_in_place();
     converge(&mut dom, 20);
 
-    let value_b = CAPTURED_RADIO_VALUE_B.with(|cell| cell.borrow().expect("root scope rendered"));
+    let mut value_b = CAPTURED_RADIO_VALUE_B.with(|cell| cell.borrow().expect("root scope rendered"));
     value_b.set("b2".to_string());
     dom.rebuild_in_place();
     converge(&mut dom, 20);
@@ -158,7 +158,7 @@ fn test_radio_unmount_after_dynamic_value_change_cleans_up_registry() {
     dom.rebuild_in_place();
     converge(&mut dom, 20);
 
-    let (value_b, show_group) =
+    let (mut value_b, mut show_group) =
         CAPTURED_RADIO_UNMOUNT.with(|cell| cell.borrow().expect("root scope rendered"));
     value_b.set("b2".to_string());
     dom.rebuild_in_place();
