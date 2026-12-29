@@ -1,11 +1,85 @@
 #![cfg(feature = "all")]
 
+use std::cell::RefCell;
+
+use dioxus::prelude::*;
 use shadow_design::code_highlight::{tokenize_line, SyntaxTokenKind};
 use shadow_design::command_palette::CommandAction;
 use shadow_design::date_picker::Date;
 use shadow_design::dropzone::FileMetadata;
 use shadow_icons::IconKind;
-use shadow_design::resizable::ResizableDirection;
+use shadow_design::resizable::{
+    ResizableDirection, ResizableHandle, ResizablePanel, ResizablePanelGroup,
+};
+
+/// Collect `(name, value)` pairs of text-valued attributes set during a render
+/// pass; dynamic rsx attributes (`data-*`, `class`, `style`, ...) are emitted
+/// as `SetAttribute` mutations when elements mount or change.
+fn rendered_text_attrs(muts: &dioxus::core::Mutations) -> Vec<(&'static str, String)> {
+    muts
+        .edits
+        .iter()
+        .filter_map(|m| match m {
+            dioxus::core::Mutation::SetAttribute {
+                name,
+                value: dioxus::core::AttributeValue::Text(value),
+                ..
+            } => Some((*name, value.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Number of `click` event listeners registered by a render pass. Proves that
+/// interactive elements are actually wired to handlers, not just rendered.
+fn click_listener_count(muts: &dioxus::core::Mutations) -> usize {
+    muts
+        .edits
+        .iter()
+        .filter(|m| {
+            matches!(m, dioxus::core::Mutation::NewEventListener { name, .. } if name == "click")
+        })
+        .count()
+}
+
+thread_local! {
+    /// Parameters `(default, min, max)` for the clamping probe panel, set
+    /// before each render. (`VirtualDom::new` requires a plain `fn`, so the
+    /// parameters cannot be captured by a closure.)
+    static PANEL_CLAMP_PARAMS: RefCell<(f64, f64, f64)> = const { RefCell::new((50.0, 10.0, 90.0)) };
+    /// Handle to the toggle app's direction signal, captured on first render.
+    static CAPTURED_RESIZE_DIR: RefCell<Option<Signal<ResizableDirection>>> =
+        const { RefCell::new(None) };
+}
+
+fn clamp_probe_panel() -> Element {
+    let (default_size, min_size, max_size) = PANEL_CLAMP_PARAMS.with(|p| *p.borrow());
+    rsx! {
+        ResizablePanel {
+            default_size: default_size,
+            min_size: min_size,
+            max_size: max_size,
+            "Panel"
+        }
+    }
+}
+
+fn resizable_toggle_app() -> Element {
+    let mut dir = use_signal(|| ResizableDirection::Horizontal);
+    CAPTURED_RESIZE_DIR.with(|cell| *cell.borrow_mut() = Some(dir));
+    rsx! {
+        button {
+            onclick: move |_| dir.set(ResizableDirection::Vertical),
+            "Toggle"
+        }
+        ResizablePanelGroup {
+            direction: dir(),
+            ResizablePanel { "P1" }
+            ResizableHandle {}
+            ResizablePanel { "P2" }
+        }
+    }
+}
 
 #[test]
 fn test_date_leap_year_calculation() {
@@ -64,6 +138,52 @@ fn test_date_prev_and_next_month_transitions() {
     let next = dec.next_month();
     assert_eq!(next.year, 2026);
     assert_eq!(next.month, 1);
+
+    // Month-length edges: transitions starting from the longest valid day of a
+    // month (29/30/31) must land on the first of the target month, so no
+    // implementation can carry an overflowing day into a shorter month
+    // (e.g. an invalid "February 31").
+    // 31 -> February, non-leap year.
+    let feb = Date::new(2026, 1, 31).next_month();
+    assert_eq!((feb.year, feb.month, feb.day), (2026, 2, 1));
+    // 31 -> February, leap year.
+    let feb_leap = Date::new(2024, 1, 31).next_month();
+    assert_eq!((feb_leap.year, feb_leap.month, feb_leap.day), (2024, 2, 1));
+    // 31 -> 30 (March -> April, October -> November).
+    let apr = Date::new(2026, 3, 31).next_month();
+    assert_eq!((apr.year, apr.month, apr.day), (2026, 4, 1));
+    let nov = Date::new(2026, 10, 31).next_month();
+    assert_eq!((nov.year, nov.month, nov.day), (2026, 11, 1));
+    // Same edges in the previous-month direction (July -> June, May -> April).
+    let jun_prev = Date::new(2026, 7, 31).prev_month();
+    assert_eq!((jun_prev.year, jun_prev.month, jun_prev.day), (2026, 6, 1));
+    let apr_prev = Date::new(2026, 5, 31).prev_month();
+    assert_eq!((apr_prev.year, apr_prev.month, apr_prev.day), (2026, 4, 1));
+    // 31 -> February backwards (non-leap and leap year).
+    let feb_prev = Date::new(2026, 3, 31).prev_month();
+    assert_eq!((feb_prev.year, feb_prev.month, feb_prev.day), (2026, 2, 1));
+    let feb_prev_leap = Date::new(2024, 3, 31).prev_month();
+    assert_eq!((feb_prev_leap.year, feb_prev_leap.month, feb_prev_leap.day), (2024, 2, 1));
+    // Year wrap from January.
+    let dec_prev = Date::new(2026, 1, 31).prev_month();
+    assert_eq!((dec_prev.year, dec_prev.month, dec_prev.day), (2025, 12, 1));
+
+    // Systematic invariant over every month of a leap and a non-leap year:
+    // both transitions produce a valid date of the neighbouring month, always
+    // landing on day 1 (a day-preserving implementation would fail this).
+    for year in [2024, 2026] {
+        for month in 1..=12 {
+            let d = Date::new(year, month, 31); // clamped to the month length
+            assert!(d.day <= Date::days_in_month(year, month));
+            for t in [d.next_month(), d.prev_month()] {
+                assert!(
+                    t.day <= Date::days_in_month(t.year, t.month),
+                    "invalid transition date {t:?} from {d:?}"
+                );
+                assert_eq!(t.day, 1, "transition must land on the first of the month");
+            }
+        }
+    }
 }
 
 #[test]
@@ -128,15 +248,43 @@ fn test_resizable_direction_default() {
 
 #[test]
 fn test_resizable_panel_clamping() {
-    let min: f64 = 20.0;
-    let max: f64 = 70.0;
-    let size: f64 = 10.0;
-    let clamped = size.clamp(min, max);
-    assert_eq!(clamped, 20.0);
+    // Probe the real `ResizablePanel` clamping through its rendered output:
+    // the clamped size is published as `data-default-size` and mirrored in the
+    // panel's inline style. (The private `clamp_panel_size` helper is exercised
+    // indirectly through the component's observable rendering.)
+    let render_panel = |default_size: f64, min_size: f64, max_size: f64, attr: &str| -> String {
+        PANEL_CLAMP_PARAMS.with(|p| *p.borrow_mut() = (default_size, min_size, max_size));
+        let mut dom = VirtualDom::new(clamp_probe_panel);
+        let muts = dom.rebuild_to_vec();
+        rendered_text_attrs(&muts)
+            .into_iter()
+            .find(|(name, _)| *name == attr)
+            .map(|(_, value)| value)
+            .unwrap_or_else(|| panic!("attribute {attr:?} not rendered"))
+    };
 
-    let over: f64 = 85.0;
-    let clamped_over = over.clamp(min, max);
-    assert_eq!(clamped_over, 70.0);
+    // Below min: clamped up to the minimum.
+    assert_eq!(render_panel(10.0, 20.0, 70.0, "data-default-size"), "20.00");
+    // Above max: clamped down to the maximum.
+    assert_eq!(render_panel(85.0, 20.0, 70.0, "data-default-size"), "70.00");
+    // In range and exactly at the bounds: unchanged.
+    assert_eq!(render_panel(45.0, 20.0, 70.0, "data-default-size"), "45.00");
+    assert_eq!(render_panel(20.0, 20.0, 70.0, "data-default-size"), "20.00");
+    assert_eq!(render_panel(70.0, 20.0, 70.0, "data-default-size"), "70.00");
+    // Swapped bounds are normalized: min > max behaves as the sorted interval.
+    assert_eq!(render_panel(45.0, 70.0, 20.0, "data-default-size"), "45.00");
+    assert_eq!(render_panel(10.0, 70.0, 20.0, "data-default-size"), "20.00");
+
+    // The raw bounds are exposed unclamped for the resize script.
+    assert_eq!(render_panel(10.0, 20.0, 70.0, "data-min-size"), "20");
+    assert_eq!(render_panel(10.0, 20.0, 70.0, "data-max-size"), "70");
+
+    // The clamped value also drives the inline style percentage.
+    let style = render_panel(10.0, 20.0, 70.0, "style");
+    assert!(
+        style.starts_with("flex: 0 1 20.00%;"),
+        "unexpected style for clamped panel: {style:?}"
+    );
 }
 
 #[test]
@@ -157,27 +305,48 @@ fn test_resizable_component_render() {
 
 #[test]
 fn test_resizable_rerender_on_click() {
-    use dioxus::prelude::*;
-    use shadow_design::resizable::{ResizablePanelGroup, ResizablePanel, ResizableHandle, ResizableDirection};
-    let mut dom = VirtualDom::new(|| {
-        let mut dir = use_signal(|| ResizableDirection::Horizontal);
-        rsx! {
-            button {
-                onclick: move |_| dir.set(ResizableDirection::Vertical),
-                "Toggle"
-            }
-            ResizablePanelGroup {
-                direction: dir(),
-                ResizablePanel { "P1" }
-                ResizableHandle {}
-                ResizablePanel { "P2" }
-            }
-        }
-    });
-    dom.rebuild_in_place();
-    // Simulate clicking and re-rendering!
-    dom.mark_dirty(ScopeId::ROOT);
-    dom.render_immediate(&mut dioxus::core::NoOpMutations);
+    let mut dom = VirtualDom::new(resizable_toggle_app);
+    let initial = dom.rebuild_to_vec();
+
+    // The toggle button is actually wired to a click handler.
+    assert_eq!(click_listener_count(&initial), 1);
+
+    // The initial render lays the group out horizontally.
+    let attrs = rendered_text_attrs(&initial);
+    assert!(
+        attrs
+            .iter()
+            .any(|(name, value)| *name == "data-direction" && value == "true"),
+        "initial data-direction not rendered; attrs: {attrs:?}"
+    );
+    assert!(
+        attrs.iter().any(
+            |(name, value)| *name == "class" && value.contains("sd-resizable-group--horizontal")
+        ),
+        "initial horizontal class not rendered; attrs: {attrs:?}"
+    );
+
+    // Simulate the click. The headless test runtime cannot synthesize real
+    // platform mouse events, so instead of a mere comment we drive the exact
+    // state change the button handler performs (`dir.set(Vertical)`) through
+    // the captured signal, then assert the group actually re-renders.
+    let mut dir = CAPTURED_RESIZE_DIR.with(|cell| cell.borrow().expect("root scope rendered"));
+    dir.set(ResizableDirection::Vertical);
+    let rerender = dom.render_immediate_to_vec();
+
+    let attrs = rendered_text_attrs(&rerender);
+    assert!(
+        attrs
+            .iter()
+            .any(|(name, value)| *name == "data-direction" && value == "false"),
+        "data-direction did not update after click; attrs: {attrs:?}"
+    );
+    assert!(
+        attrs.iter().any(
+            |(name, value)| *name == "class" && value.contains("sd-resizable-group--vertical")
+        ),
+        "group class did not update to vertical after click; attrs: {attrs:?}"
+    );
 }
 
 #[test]

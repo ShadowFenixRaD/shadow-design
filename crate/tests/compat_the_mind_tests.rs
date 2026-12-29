@@ -3,6 +3,39 @@
 use shadow_design::prelude::*;
 use shadow_icons::{IconKind, SvgIcon};
 
+/// Collect text-node values emitted by a render pass (`CreateTextNode` and
+/// `SetText` mutations). Empty unless the lazy root closure was actually run
+/// and produced mounted content.
+fn rendered_text(muts: &dioxus::core::Mutations) -> Vec<String> {
+    muts
+        .edits
+        .iter()
+        .filter_map(|m| match m {
+            dioxus::core::Mutation::CreateTextNode { value, .. } => Some(value.clone()),
+            dioxus::core::Mutation::SetText { value, .. } => Some(value.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Collect `(name, value)` pairs of text-valued attributes set during a render
+/// pass. Dynamic rsx attributes (`class: "{...}"`, `src: "{...}"`, ...) are
+/// emitted as `SetAttribute` mutations when the element is mounted.
+fn rendered_text_attrs(muts: &dioxus::core::Mutations) -> Vec<(&'static str, String)> {
+    muts
+        .edits
+        .iter()
+        .filter_map(|m| match m {
+            dioxus::core::Mutation::SetAttribute {
+                name,
+                value: dioxus::core::AttributeValue::Text(value),
+                ..
+            } => Some((*name, value.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
 #[test]
 fn test_avatar_sizes_and_presence() {
     assert_eq!(AvatarSize::Xs.scss_class(), "sd-avatar--xs");
@@ -143,7 +176,7 @@ fn test_card_shadows_and_variants() {
 fn test_contact_and_attachment_cards() {
     use dioxus::prelude::*;
 
-    let _vdom = VirtualDom::new(|| {
+    let mut dom = VirtualDom::new(|| {
         rsx! {
             ContactCard {
                 name: "Doctor Satoshi".to_string(),
@@ -158,6 +191,51 @@ fn test_contact_and_attachment_cards() {
             }
         }
     });
+    // Rebuilding runs the lazy closure and emits the mutations for everything
+    // actually mounted; the assertions below fail if the cards do not render.
+    let muts = dom.rebuild_to_vec();
+
+    // Titles, subtitles and descriptions become dynamic text nodes through the
+    // Card engine, so they must appear in the emitted output.
+    let texts = rendered_text(&muts);
+    for expected in [
+        "Doctor Satoshi",
+        "Creator Node",
+        "Mesh operator",
+        "ledger.bin",
+        "14.2 MB • Encrypted",
+    ] {
+        assert!(
+            texts.iter().any(|t| t == expected),
+            "missing rendered text {expected:?}; rendered: {texts:?}"
+        );
+    }
+
+    // Both cards mount with their specific variant classes.
+    let attrs = rendered_text_attrs(&muts);
+    let classes: Vec<&str> = attrs
+        .iter()
+        .filter(|(name, _)| *name == "class")
+        .map(|(_, value)| value.as_str())
+        .collect();
+    assert!(
+        classes.iter().any(|c| c.contains("sd-contact-card")),
+        "ContactCard class not rendered; classes: {classes:?}"
+    );
+    assert!(
+        classes
+            .iter()
+            .any(|c| c.contains("sd-attachment-card-unified")),
+        "AttachmentCard class not rendered; classes: {classes:?}"
+    );
+
+    // The attachment preview image mounts with its src.
+    assert!(
+        attrs
+            .iter()
+            .any(|(name, value)| *name == "src" && value == "https://example.com/cover.png"),
+        "attachment image src not rendered; attrs: {attrs:?}"
+    );
 }
 
 
