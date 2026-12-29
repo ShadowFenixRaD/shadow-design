@@ -105,12 +105,11 @@ pub fn Accordion(
     let fallback_signal = use_signal(|| default_value.unwrap_or_default());
     let active_value = value.unwrap_or(fallback_signal);
 
-    let mut multiple_sig = use_signal(|| multiple);
-    use_effect(move || {
-        if *multiple_sig.peek() != multiple {
-            *multiple_sig.write() = multiple;
-        }
-    });
+    // Sync the `multiple` prop into a signal on every render (issue #98).
+    // The previous `use_effect` + `peek()` captured `multiple` once at mount
+    // and never re-ran (no tracked dependencies), so flipping the prop at
+    // runtime left `AccordionContext::toggle` stuck in the old mode.
+    let multiple_sig = crate::util::use_prop_signal(multiple);
 
     let ctx = AccordionContext {
         multiple: multiple_sig,

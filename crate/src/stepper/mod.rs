@@ -84,17 +84,21 @@ pub fn Stepper(props: StepperProps) -> Element {
         on_change: props.on_change,
     }));
 
+    // Re-sync the context signal from props on every render (issue #98).
+    // The previous `use_effect` + `peek()` had no tracked dependencies and
+    // only captured prop values at mount, so `active`, `orientation`,
+    // `allow_click_completed` and `on_change` were never propagated after
+    // the first render (guided wizards did not update). The equality guard
+    // keeps steady-state renders free of writes.
     let current = StepperCtx {
         active: props.active,
         orientation,
         allow_click_completed: props.allow_click_completed,
         on_change: props.on_change,
     };
-    use_effect(move || {
-        if *ctx.peek() != current {
-            *ctx.write() = current.clone();
-        }
-    });
+    if *ctx.peek() != current {
+        ctx.set(current);
+    }
 
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("stepper", &props.class);
