@@ -12,8 +12,11 @@ target filename:
 | `geist-500.woff2`         | `https://cdn.jsdelivr.net/fontsource/fonts/geist@latest/latin-500-normal.woff2`     | 500    |
 | `geist-600.woff2`         | `https://cdn.jsdelivr.net/fontsource/fonts/geist@latest/latin-600-normal.woff2`     | 600    |
 | `geist-700.woff2`         | `https://cdn.jsdelivr.net/fontsource/fonts/geist@latest/latin-700-normal.woff2`     | 700    |
+| `geist-800.woff2`         | `https://cdn.jsdelivr.net/fontsource/fonts/geist@latest/latin-800-normal.woff2`     | 800    |
 | `geist-mono-400.woff2`    | `https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/latin-400-normal.woff2` | 400    |
 | `geist-mono-500.woff2`    | `https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/latin-500-normal.woff2` | 500    |
+| `geist-mono-600.woff2`    | `https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/latin-600-normal.woff2` | 600    |
+| `geist-mono-700.woff2`    | `https://cdn.jsdelivr.net/fontsource/fonts/geist-mono@latest/latin-700-normal.woff2` | 700    |
 
 One-liner (run from this directory):
 
@@ -23,8 +26,11 @@ curl -fLO "$base/geist@latest/latin-400-normal.woff2" && mv latin-400-normal.wof
 curl -fLO "$base/geist@latest/latin-500-normal.woff2" && mv latin-500-normal.woff2 geist-500.woff2
 curl -fLO "$base/geist@latest/latin-600-normal.woff2" && mv latin-600-normal.woff2 geist-600.woff2
 curl -fLO "$base/geist@latest/latin-700-normal.woff2" && mv latin-700-normal.woff2 geist-700.woff2
+curl -fLO "$base/geist@latest/latin-800-normal.woff2" && mv latin-800-normal.woff2 geist-800.woff2
 curl -fLO "$base/geist-mono@latest/latin-400-normal.woff2" && mv latin-400-normal.woff2 geist-mono-400.woff2
 curl -fLO "$base/geist-mono@latest/latin-500-normal.woff2" && mv latin-500-normal.woff2 geist-mono-500.woff2
+curl -fLO "$base/geist-mono@latest/latin-600-normal.woff2" && mv latin-600-normal.woff2 geist-mono-600.woff2
+curl -fLO "$base/geist-mono@latest/latin-700-normal.woff2" && mv latin-700-normal.woff2 geist-mono-700.woff2
 ```
 
 Source project: Geist and Geist Mono are OFL-licensed from

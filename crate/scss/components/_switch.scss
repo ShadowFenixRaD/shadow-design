@@ -34,7 +34,7 @@
         background-color var(--sd-duration-overlay) var(--sd-ease-out),
         border-color var(--sd-duration-overlay) var(--sd-ease-out),
         box-shadow var(--sd-duration-overlay) var(--sd-ease-out),
-        transform var(--sd-duration-fast) var(--sd-ease-out);
+        transform var(--sd-duration-micro) var(--sd-ease-out);
 
       &:active:not(:disabled):not([disabled]) {
         @media (prefers-reduced-motion: no-preference) {
@@ -104,7 +104,8 @@
 
       &--checked {
         background-color: var(--sd-accent-fg);
-        transform: translateX(23px);
+        // md track: 44px - thumb 16px - 3px inset = 25px (sm/lg use the same math)
+        transform: translateX(25px);
       }
     }
 
