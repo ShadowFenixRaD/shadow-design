@@ -118,7 +118,7 @@ pub fn Coachmark(
                             variant: ButtonVariant::Primary,
                             size: ButtonSize::Sm,
                             onclick: move |_| next_handler.call(()),
-                            if is_last { locale.finish.as_str() } else { locale.next.as_str() }
+                            {if is_last { locale.finish.as_str() } else { locale.next.as_str() }}
                         }
                     }
                 }

@@ -64,11 +64,10 @@ impl NotificationVariant {
         }
     }
 
-    #[must_use]
     /// Localized category label for this variant (#92), resolved from the
     /// active [`crate::locale::Locale`] instead of hardcoded English strings.
     #[must_use]
-    pub fn localized_title(&self, locale: &crate::locale::Locale) -> &str {
+    pub fn localized_title<'a>(&self, locale: &'a crate::locale::Locale) -> &'a str {
         match self {
             NotificationVariant::Info => &locale.info,
             NotificationVariant::Success => &locale.success,
