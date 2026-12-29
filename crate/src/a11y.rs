@@ -200,7 +200,19 @@ fn release_scroll_lock() {
         })
         .unwrap_or(0);
     if depth == 0 {
-        let _ = document::eval(r#"document.body.style.overflow = ""; "#);
+        // `document::eval` routes through `Runtime::with_current_scope`, which
+        // panics outside a Dioxus runtime. This runs from `use_drop`
+        // cleanups, which can fire while the owning VirtualDom is being
+        // dropped without a runtime guard active (round-2 finding N8), so the
+        // DOM write is skipped outside a runtime instead of panicking. Inside
+        // a running app the guard is always present, so behavior is unchanged
+        // there.
+        let in_scope = dioxus_core::Runtime::try_current()
+            .and_then(|rt| rt.try_current_scope_id())
+            .is_some();
+        if in_scope {
+            let _ = document::eval(r#"document.body.style.overflow = ""; "#);
+        }
     }
 }
 
@@ -318,14 +330,17 @@ mod scroll_lock_tests {
     /// at zero instead of wrapping (issue #103).
     #[test]
     fn scroll_lock_counter_balanced_and_clamped() {
-        // Over-release beyond zero must clamp at 0, not wrap around.
+        // Over-release beyond zero must clamp at 0, not wrap around. This runs
+        // outside any runtime on purpose: `release_scroll_lock` guards its
+        // `document::eval` behind a runtime check (round-2 finding N8), so the
+        // counter logic is exercised without a DOM.
         for _ in 0..4 {
             release_scroll_lock();
         }
         assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), 0);
         let baseline = SCROLL_LOCK_DEPTH.load(Ordering::SeqCst);
 
-        let open = Signal::new(true);
+        let mut open = Signal::new(true);
         let mut dom = VirtualDom::new_with_props(scroll_lock_app, open);
         dom.rebuild_in_place();
         dom.process_events();
