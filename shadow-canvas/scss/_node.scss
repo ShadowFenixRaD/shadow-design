@@ -159,6 +159,48 @@
     color: var(--sd-text-secondary, #a1a1aa);
   }
 
+  // Type annotation chips (issue #140): impl Trait constraints,
+  // written-vs-desugared sugar, and HRTB bounds. Same chip primitive as the
+  // lifetime chips above; each state variant is visually distinct. Colors
+  // reuse existing marker/accent tokens so themes retint them for free.
+
+  // `impl Trait` constraint: accent border, normal text.
+  .sd-node--annotation-impl-trait {
+    border-color: var(--sd-accent-default, #8b5cf6);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  // Written form of argument-position sugar: accent border with a dotted
+  // bottom edge hinting at the optional expansion view (analysis only,
+  // decision D4 — expansion never replaces the written form).
+  .sd-node--annotation-desugared {
+    border-color: var(--sd-accent-default, #8b5cf6);
+    border-bottom-style: dotted;
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  // HRTB bound (`for<'a>` on a bound): distinct hue, normal text.
+  .sd-node--annotation-hrtb {
+    border-color: var(--sd-node-enum, #a78bfa);
+    color: var(--sd-text-primary, #fafafa);
+  }
+
+  // Optional expansion view: muted annotation text after the chip; only
+  // rendered on caller opt-in (TypeAnnotationChip::show_desugared).
+  .sd-node__chip-desugared {
+    font-size: var(--sd-font-size-xs, 11px);
+    color: var(--sd-text-secondary, #a1a1aa);
+    font-style: italic;
+  }
+
+  // Annotation chip row below the signature; wraps on narrow cards.
+  .sd-node__annotations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sd-spacing-xs, 4px);
+  }
+
   .sd-node__ports {
     display: flex;
     flex-direction: column;
