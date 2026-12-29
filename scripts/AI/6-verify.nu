@@ -1,9 +1,20 @@
 #!/usr/bin/env nu
 # Description: Run full shadow-design verification suite (classes, SCSS, docs/i18n, cargo check/clippy/test, feature isolation, optional graphify update).
 # Usage: nu scripts/AI/6-verify.nu [--strict] [--update-graph]
-# Reused modules: scripts/AI/1-lib.nu, scripts/AI/3-check-classes.nu, scripts/AI/4-audit-scss.nu, scripts/AI/5-audit-docs-and-i18n.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib` below), scripts/AI/3-check-classes.nu, scripts/AI/4-audit-scss.nu, scripts/AI/5-audit-docs-and-i18n.nu
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure; run-step below turns that into a reported FAIL.
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
 
 def run-step [name: string, action: closure] {
     print $"==> ($name)"
@@ -15,8 +26,8 @@ def run-step [name: string, action: closure] {
 }
 
 def main [--strict, --update-graph] {
-    let root = (workspace-root)
-    let ai = (ai-dir)
+    let root = (lib workspace-root)
+    let ai = (lib ai-dir)
     cd $root
 
     mut results = []
@@ -61,7 +72,7 @@ def main [--strict, --update-graph] {
 
     if $update_graph {
         $results = ($results | append (run-step "graphify update" {
-            run-external (graphify-bin) "update" "."
+            run-external (lib graphify-bin) "update" "."
         }))
     }
 

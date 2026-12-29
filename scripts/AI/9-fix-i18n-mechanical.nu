@@ -1,9 +1,40 @@
 #!/usr/bin/env nu
 # Description: Mechanical i18n pass translating scoped crate/src/ comments and recurring showcase/src/pages/ Italian boilerplate to English.
 # Usage: nu scripts/AI/9-fix-i18n-mechanical.nu [--dry-run]
-# Reused modules: scripts/AI/1-lib.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib`/`lib-run` below)
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure; `lib-run` streams apply-replacements progress live
+# and raises on failure (files/rules travel as JSON argv).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
+
+def lib-run [
+    command: string
+    files: string
+    rules: string
+    --dry-run
+    --label: string = "Replacements"
+] {
+    let dry_flag = if $dry_run { ["--dry-run"] } else { [] }
+    # Captured via `complete` so the exit code is checked reliably; progress
+    # output is printed after the subprocess finishes.
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") $command $files $rules ...$dry_flag "--label" $label | complete)
+    if ($out.stdout | str trim | is-not-empty) {
+        print ($out.stdout | str trim)
+    }
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($command) failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+}
 
 # Every rule for crate/src/ MUST be anchored to `(?m)^([ \t]*//[/!]?[ \t]*)` and use `${1}` so non-comment Rust code and strings are never touched.
 def crate-comment-rules [] {
@@ -272,9 +303,9 @@ def showcase-i18n-rules [] {
 }
 
 def main [--dry-run] {
-    let crate_files = (crate-rs-files | where {|f| not ($f | str ends-with "locale.rs") })
-    let page_files = (showcase-rs-files | where {|f| ($f | path dirname | path basename) == "pages" })
+    let crate_files = (lib crate-rs-files | from json | where {|f| not ($f | str ends-with "locale.rs") })
+    let page_files = (lib showcase-rs-files | from json | where {|f| ($f | path dirname | path basename) == "pages" })
 
-    apply-replacements $crate_files (crate-comment-rules) --dry-run=$dry_run --label "Crate comments i18n" | ignore
-    apply-replacements $page_files (showcase-i18n-rules) --dry-run=$dry_run --label "Showcase pages i18n" | ignore
+    lib-run apply-replacements ($crate_files | to json) ((crate-comment-rules) | to json) --dry-run=$dry_run --label "Crate comments i18n"
+    lib-run apply-replacements ($page_files | to json) ((showcase-i18n-rules) | to json) --dry-run=$dry_run --label "Showcase pages i18n"
 }

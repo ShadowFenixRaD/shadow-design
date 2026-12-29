@@ -39,6 +39,7 @@
               pkgs.wasm-bindgen-cli_0_2_129
               pkgs.dioxus-cli # `dx serve` / `dx build`
               pkgs.dart-sass # compilazione SCSS fuori da dx (scripts/check_classes.py)
+              pkgs.ripgrep # rg per gli audit in scripts/AI/ (fallback: grep -rIl)
               pkgs.binaryen # wasm-opt per le build release
               python
               pkgs.uv
