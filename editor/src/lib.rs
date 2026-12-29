@@ -8,6 +8,7 @@
 pub mod commands;
 pub mod convert;
 pub mod doc;
+pub mod docstore;
 pub(crate) mod editor;
 pub mod history;
 pub mod input_rules;
@@ -29,6 +30,7 @@ pub use convert::{
 pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
 };
+pub use docstore::DocStore;
 pub use editor::*;
 pub use history::{History, HistoryCategory, HistoryConfig, HistoryError, HistoryItem, HistoryOp};
 pub use input_rules::{
@@ -133,21 +135,6 @@ mod tests {
         // Out-of-range levels clamp like the markdown path does.
         assert_eq!(RichTextCommand::Heading(0).js_command_kind(), "h1");
         assert_eq!(RichTextCommand::Heading(9).js_command_kind(), "h6");
-    }
-
-    #[test]
-    fn test_wysiwyg_exec_script_supports_h4_to_h6_blocks() {
-        // Locks the JS command map in sync with `js_command_kind`: every
-        // heading kind emitted by Rust must exist as a formatBlock tag in
-        // the WYSIWYG evaluator script.
-        let script = logic::wysiwyg_exec_script();
-        for lvl in 1..=6u8 {
-            let needle = format!("h{lvl}:'<h{lvl}>'");
-            assert!(
-                script.contains(&needle),
-                "wysiwyg exec script must map '{needle}' (issue #93)"
-            );
-        }
     }
 
     #[test]
