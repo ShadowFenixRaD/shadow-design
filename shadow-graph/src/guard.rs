@@ -40,8 +40,8 @@
 //! consumer-specific semantics.
 
 use crate::canvas_bridge::{project_edge, RoutedEdge};
-use crate::edge::{EdgeId, GraphEdge};
-use crate::model::{Graph, GraphNode, NodeId, NodeKind, PortId};
+use crate::edge::GraphEdge;
+use crate::model::{EdgeId, Graph, GraphNode, NodeId, NodeKind, PortId};
 use shadow_canvas::port::{PortKind, PortSide};
 
 /// Default node title of the guard condition node. Callers that render a
@@ -54,7 +54,9 @@ pub const DEFAULT_TITLE: &str = "guard";
 /// Every field is optional; `GuardOptions::default()` is the zero-config
 /// widget with neutral library defaults (title [`DEFAULT_TITLE`], port
 /// labels `in`/`out`, default node size, connection ports).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+// NOTE: no `Eq` derive — the `size: Option<(f64, f64)>` field makes
+// `GuardOptions` only `PartialEq` (`f64` does not implement `Eq`).
+#[derive(Debug, Clone, Default, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct GuardOptions {
     /// Node title; typically the boolean expression (e.g. `x > 0`).
