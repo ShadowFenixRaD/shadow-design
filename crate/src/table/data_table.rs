@@ -165,7 +165,7 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
 ) -> Element {
     let internal_sort_key = use_signal(|| None::<String>);
     let internal_sort_dir = use_signal(|| SortDirection::None);
-    let internal_page = use_signal(|| 1usize);
+    let mut internal_page = use_signal(|| 1usize);
 
     let active_sort_key = sort_key.map_or_else(&*internal_sort_key, |s| s());
     let active_sort_dir = sort_direction.map_or_else(&*internal_sort_dir, |s| s());
