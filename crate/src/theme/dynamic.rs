@@ -549,7 +549,11 @@ mod tests {
             .token("--foreign", "red")
             .token("--sd-ok", "1px")
             .build();
-        assert!(built.tokens.is_empty());
+        // Strict mode drops the out-of-namespace token and keeps the
+        // `--sd-*` one (round-2 finding N10: the previous pair of assertions
+        // was mutually exclusive — `is_empty()` and a present key can never
+        // both hold).
+        assert!(!built.tokens.contains_key("--foreign"));
         assert_eq!(built.tokens["--sd-ok"], "1px");
 
         // Invalid names remain no-ops in both modes.
