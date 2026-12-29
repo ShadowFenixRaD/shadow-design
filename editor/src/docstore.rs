@@ -104,7 +104,7 @@ impl DocStore {
     /// in release builds.
     pub fn apply(&mut self, tx: &Transaction) {
         debug_assert!(
-            tx.before() == self.doc,
+            *tx.before() == self.doc,
             "a transaction must be built against the store's current doc"
         );
         self.doc = tx.doc().clone();
@@ -194,7 +194,7 @@ mod tests {
         assert_eq!(store.revision(), 1);
         // A second transaction built against the *new* doc commits again.
         let tx2 = Transaction::apply_all(
-            store.doc().clone(),
+            store.doc(),
             store.selection(),
             &[Step::Replace {
                 index: 0,

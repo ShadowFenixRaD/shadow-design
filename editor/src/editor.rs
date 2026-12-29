@@ -218,8 +218,8 @@ pub fn RichTextEditor(
                 let sel_b = arr.get(3).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
                 let sel = if sel_a >= 0 && sel_b >= 0 {
                     Range::new(
-                        utf16_to_byte(text, sel_a as usize),
-                        utf16_to_byte(text, sel_b as usize),
+                        utf16_to_byte(&text, sel_a as usize),
+                        utf16_to_byte(&text, sel_b as usize),
                     )
                 } else {
                     Range::collapsed(0)
@@ -277,12 +277,12 @@ pub fn RichTextEditor(
                     out_html = doc_to_html(doc);
                     out_md = doc_to_markdown(doc);
                     let text = doc.text();
-                    caret_start = byte_to_utf16(text, st.selection().start());
-                    caret_end = byte_to_utf16(text, st.selection().end());
+                    caret_start = byte_to_utf16(&text, st.selection().start());
+                    caret_end = byte_to_utf16(&text, st.selection().end());
                 }
                 *last_internal_md.write() = Some(out_md.clone());
                 value.set(out_md.clone());
-                let apply_eval = document::eval(wysiwyg_apply_script());
+                let apply_eval = document::eval(&wysiwyg_apply_script());
                 let _ = apply_eval.send((el_id, out_html, caret_start, caret_end));
                 if let Ok(res) = apply_eval.await {
                     if let Some(arr) = res.as_array() {
@@ -409,8 +409,8 @@ pub fn RichTextEditor(
                                             let text = doc.text();
                                             let sel = if a >= 0 && b >= 0 {
                                                 Range::new(
-                                                    utf16_to_byte(text, a as usize),
-                                                    utf16_to_byte(text, b as usize),
+                                                    utf16_to_byte(&text, a as usize),
+                                                    utf16_to_byte(&text, b as usize),
                                                 )
                                             } else {
                                                 Range::collapsed(0)

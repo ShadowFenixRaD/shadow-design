@@ -261,9 +261,11 @@ pub(crate) fn wysiwyg_query_formats_script() -> String {
 /// addressable inside the element (issue #177 selection bridge). The Rust
 /// side converts to the UTF-8 byte basis and clamps into the parsed doc.
 pub(crate) fn wysiwyg_read_state_script() -> String {
-    concat!(
+    format!(
+        "{}{}",
         JS_ACTIVE_FORMATS_HELPER,
-        JS_PROJECTION_HELPER,
+        JS_PROJECTION_HELPER
+    ) + concat!(
         "const e=document.getElementById(await dioxus.recv());",
         "if(!e)return['','','',-1,-1];",
         "if(!e.innerHTML.replace(/<br\\s*\\/?>/gi,'').trim())e.innerHTML='';",
@@ -274,7 +276,6 @@ pub(crate) fn wysiwyg_read_state_script() -> String {
         "if(o1>=0&&o2>=0){a=Math.min(o1,o2);b=Math.max(o1,o2);}}",
         "return[e.innerHTML||'',queryActiveFormats(e),a,b];"
     )
-    .to_string()
 }
 
 /// Writes a command-layer result back into the WYSIWYG element and restores
@@ -284,9 +285,11 @@ pub(crate) fn wysiwyg_read_state_script() -> String {
 /// with the format flags queried *after* the write and selection placement,
 /// so the toolbar's active states reflect the new selection.
 pub(crate) fn wysiwyg_apply_script() -> String {
-    concat!(
+    format!(
+        "{}{}",
         JS_ACTIVE_FORMATS_HELPER,
-        JS_PROJECTION_HELPER,
+        JS_PROJECTION_HELPER
+    ) + concat!(
         "const[id,h,s,e]=await dioxus.recv(),el=document.getElementById(id);",
         "if(!el)return[0,''];",
         "el.innerHTML=h;",
@@ -299,7 +302,6 @@ pub(crate) fn wysiwyg_apply_script() -> String {
         "sel.removeAllRanges();sel.addRange(r);}",
         "return[ok,queryActiveFormats(el)];"
     )
-    .to_string()
 }
 
 /// Asks the browser prompt for a command argument (link/image URL) and
