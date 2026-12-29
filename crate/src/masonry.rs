@@ -3,6 +3,19 @@ use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind};
 
 /// Responsive column configuration for the Masonry grid.
+///
+/// The values are published by [`MasonryGrid`] and [`ImageList`] as the CSS
+/// custom properties `--sd-masonry-cols-base|sm|md|lg|xl` on the grid element.
+/// The library SCSS (`_masonry.scss`) applies them — base column count plus
+/// per-breakpoint overrides at the same breakpoints as the responsive utility
+/// classes (sm ≥ 640px, md ≥ 768px, lg ≥ 1024px, xl ≥ 1280px) — so the column
+/// count adapts to the viewport.
+///
+/// `ResponsiveCols::fixed` (or five equal fields) keeps a constant column
+/// count at every breakpoint, exactly like the previous base-only behavior.
+/// Note: the column count itself is applied by the library SCSS (the inline
+/// style only carries the custom properties), so consumers must ship
+/// `_masonry.scss` for the grid to have columns at all.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ResponsiveCols {
     pub base: u8,
@@ -39,6 +52,18 @@ impl ResponsiveCols {
     #[must_use]
     pub fn responsive(base: u8, sm: u8, md: u8, lg: u8, xl: u8) -> Self {
         Self { base, sm, md, lg, xl }
+    }
+
+    /// Inline CSS custom properties consumed by the `sd-masonry` media
+    /// queries in `_masonry.scss` (see [`ResponsiveCols`] docs).
+    #[must_use]
+    pub(crate) fn style_vars(&self) -> String {
+        format!(
+            "--sd-masonry-cols-base: {}; --sd-masonry-cols-sm: {}; \
+             --sd-masonry-cols-md: {}; --sd-masonry-cols-lg: {}; \
+             --sd-masonry-cols-xl: {};",
+            self.base, self.sm, self.md, self.lg, self.xl
+        )
     }
 }
 
@@ -134,7 +159,7 @@ pub fn MasonryGrid(
     rsx! {
         div {
             class: "sd-masonry w-full {class}",
-            style: "column-count: {cols.base}; column-gap: {gap_px}px;",
+            style: "{cols.style_vars()} column-gap: {gap_px}px;",
             {children}
         }
     }
@@ -196,7 +221,7 @@ pub fn ImageList(
         div { class: "w-full relative {class}",
             div {
                 class: "sd-masonry w-full",
-                style: "column-count: {cols.base}; column-gap: {gap_px}px;",
+                style: "{cols.style_vars()} column-gap: {gap_px}px;",
 
                 for (idx, item) in items.iter().enumerate() {
                     {

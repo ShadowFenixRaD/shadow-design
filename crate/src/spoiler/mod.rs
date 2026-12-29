@@ -144,18 +144,73 @@ pub fn Spoiler(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dioxus::core::NoOpMutations;
+    use std::cell::RefCell;
+    use std::rc::Rc;
 
+    /// Harness props (issue #94): let the test reach the controlled
+    /// `expanded` signal and observe `on_toggle` calls from outside the render
+    /// function, which must be a plain `fn` for `VirtualDom::new_with_props`.
+    #[derive(Clone)]
+    struct SpoilerHarness {
+        expanded_slot: Rc<RefCell<Option<Signal<bool>>>>,
+        toggles: Rc<RefCell<Vec<bool>>>,
+    }
+
+    fn spoiler_app(cx: SpoilerHarness) -> Element {
+        let expanded = use_signal(|| false);
+        *cx.expanded_slot.borrow_mut() = Some(expanded);
+        rsx! {
+            Spoiler {
+                max_height: 100,
+                show_label: "More".to_string(),
+                hide_label: "Less".to_string(),
+                expanded: Some(expanded),
+                on_toggle: move |next: bool| cx.toggles.borrow_mut().push(next),
+                p { "Hidden contents" }
+            }
+        }
+    }
+
+    /// Replaces the previous misleading `test_spoiler_toggle_logic`, which
+    /// rendered a bare `div {}` and only toggled a local signal — it never
+    /// exercised the `Spoiler` component at all.
+    ///
+    /// This version renders the real component and drives it through the
+    /// controlled-expansion state (the collapsed branch, then the expanded
+    /// branch via the externally set signal, then back), asserting that the
+    /// component re-renders without panicking and that `on_toggle` only fires
+    /// from user interaction — never from external state changes.
     #[test]
-    fn test_spoiler_toggle_logic() {
-        let mut dom = VirtualDom::new(|| {
-            let mut expanded = use_signal(|| false);
-            assert!(!*expanded.read());
-
-            expanded.set(true);
-            assert!(*expanded.read());
-
-            rsx! { div {} }
-        });
+    fn test_spoiler_renders_and_tracks_expanded_state() {
+        let harness = SpoilerHarness {
+            expanded_slot: Rc::new(RefCell::new(None)),
+            toggles: Rc::new(RefCell::new(Vec::new())),
+        };
+        let mut dom = VirtualDom::new_with_props(spoiler_app, harness.clone());
         dom.rebuild_in_place();
+
+        // Collapsed branch rendered; nothing fired on its own.
+        assert!(harness.toggles.borrow().is_empty());
+        assert!(harness.expanded_slot.borrow().is_some());
+
+        // Drive the component into the expanded branch through the controlled
+        // signal (mark_dirty + render_immediate: the established repo pattern).
+        let mut sig = *harness.expanded_slot.borrow().as_ref().unwrap();
+        sig.set(true);
+        dom.mark_dirty(ScopeId::ROOT);
+        dom.render_immediate(&mut NoOpMutations);
+        assert!(*sig.read());
+
+        // External state changes must NOT invoke on_toggle: the handler is
+        // reserved for user interaction inside the component.
+        assert!(harness.toggles.borrow().is_empty());
+
+        // ...and back to collapsed without panicking.
+        sig.set(false);
+        dom.mark_dirty(ScopeId::ROOT);
+        dom.render_immediate(&mut NoOpMutations);
+        assert!(!*sig.read());
+        assert!(harness.toggles.borrow().is_empty());
     }
 }

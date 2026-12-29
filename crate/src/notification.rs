@@ -138,13 +138,22 @@ impl NotificationHandle {
         self.show_inner(title.into(), message.into(), variant)
     }
 
+    /// Deprecated alias of [`NotificationHandle::show`] with an identical
+    /// signature (issue #94 duplicate-API finding). Kept only for source
+    /// compatibility; prefer [`NotificationHandle::show`].
+    ///
+    /// Removal candidate: to be removed in a future major release.
+    #[deprecated(
+        since = "0.8.0",
+        note = "`show_with_title` is an exact duplicate of `show`; use `show` instead"
+    )]
     pub fn show_with_title(
         &mut self,
         title: impl Into<String>,
         message: impl Into<String>,
         variant: NotificationVariant,
     ) -> usize {
-        self.show_inner(title.into(), message.into(), variant)
+        self.show(title, message, variant)
     }
 
     pub fn show_with_duration(

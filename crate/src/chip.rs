@@ -71,10 +71,15 @@ pub struct ChipProps {
     /// Size scaling (Sm, Md, Lg).
     #[props(default = ControlSize::Md)]
     pub size: ControlSize,
-    /// Optional leading icon (SVG native).
+    /// Optional leading icon (SVG native). Note: when the chip is checked and
+    /// `show_check` is `true` (the default), the checkmark replaces this icon
+    /// — the two cannot be shown at once (issue #94). Set `show_check` to
+    /// `false` to keep the custom icon visible in the checked state.
     #[props(default)]
     pub icon: Option<IconKind>,
-    /// Whether to show a checkmark icon when the chip is active.
+    /// Whether to show a checkmark icon when the chip is active. When `true`
+    /// and the chip is checked, the checkmark **replaces** the leading `icon`
+    /// rather than appearing next to it (issue #94: previously undocumented).
     #[props(default = true)]
     pub show_check: bool,
     /// Whether the chip is disabled and non-interactive.

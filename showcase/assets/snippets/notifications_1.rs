@@ -13,7 +13,7 @@ Button {
 Button {
     variant: ButtonVariant::Primary,
     onclick: move |_| {
-        notify.show_with_title(
+        notify.show(
             "Snapshot Created",
             "Database backup was saved on the cluster.",
             NotificationVariant::Info
