@@ -64,6 +64,24 @@ fn is_keyword_for_lang(word: &str, lower_lang: &str) -> bool {
         || (is_py && PY_KEYWORDS.contains(&word))
 }
 
+/// Linguaggi in cui il carattere `#` inizia un commento di riga.
+///
+/// Il confronto è fatto per uguaglianza esatta (minuscolo) per evitare
+/// falsi positivi da controlli a substring (es. `"r"` matcherebbe `"rust"`).
+const HASH_COMMENT_LANGS: &[&str] = &[
+    "python", "py", "python3", "ruby", "rb", "bash", "sh", "shell", "zsh", "fish",
+    "yaml", "yml", "toml", "ini", "perl", "julia", "elixir", "dockerfile", "r", "make",
+    "makefile", "nim", "tcl", "cmake", "properties", "apache", "nginx", "gitconfig",
+];
+
+/// Ritorna `true` se le righe che iniziano con `#` sono commenti nel dato
+/// linguaggio. Per gli altri linguaggi (Rust, JavaScript, TypeScript, ...)
+/// `#` non è un marcatore di commento: in Rust ad esempio iniziano gli
+/// attributi `#[...]` / `#![...]`.
+fn hash_is_comment_for_lang(lower_lang: &str) -> bool {
+    HASH_COMMENT_LANGS.contains(&lower_lang)
+}
+
 fn scan_string_literal(chars: &[char], start: usize) -> (String, usize) {
     let quote = chars[start];
     let mut s = String::new();
@@ -98,9 +116,14 @@ pub fn tokenize_line(line: &str, lang: &str) -> Vec<SyntaxToken> {
     let lower_lang = lang.to_lowercase();
     let mut tokens = Vec::new();
 
-    // Rileva commenti riga intera
+    // Rileva commenti riga intera (regole specifiche del linguaggio):
+    // `//` vale per i linguaggi a slash-comment; `#` solo per i linguaggi
+    // che lo prevedono (Python, Bash, YAML, ...). In Rust una riga `#[...]`
+    // e un attributo, non un commento (issue #161).
     let trimmed = line.trim_start();
-    if trimmed.starts_with("//") || trimmed.starts_with('#') {
+    if trimmed.starts_with("//")
+        || (trimmed.starts_with('#') && hash_is_comment_for_lang(&lower_lang))
+    {
         tokens.push(SyntaxToken {
             kind: SyntaxTokenKind::Comment,
             text: line.to_string(),
