@@ -116,7 +116,12 @@ pub fn ThemeBuilderPage() -> Element {
                     toast.info("Reset to Shadow default theme.");
                 },
                 on_dynamic: move |_| {
-                    *theme.write() = ThemeState::dynamic(DynamicTheme::empty());
+                    // Preserve the active color scheme: DynamicTheme::empty()
+                    // defaults to Dark, which would flip a Light session back.
+                    let scheme = theme.read().color_scheme;
+                    let mut dyn_theme = DynamicTheme::empty();
+                    set_color_scheme(&mut dyn_theme, scheme);
+                    *theme.write() = ThemeState::dynamic(dyn_theme);
                     toast.info("Switched to DynamicTheme::empty().");
                 },
                 on_toggle_scheme: move |_| {
