@@ -127,7 +127,10 @@ pub fn NumberInput(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
-    let mut value = crate::util::use_controllable_signal(value, || 0.0);
+    // NOTE: no `mut` here on purpose — all writes go through shadowed local
+    // copies inside the closures below (`Signal` is `Copy`), so an outer
+    // mutable binding would be unused (clippy `-D warnings`, review #132).
+    let value = crate::util::use_controllable_signal(value, || 0.0);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
     let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
     let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
@@ -138,6 +141,9 @@ pub fn NumberInput(
     let can_increment = can_step_increment(disabled, current_val, step, max);
     let can_decrement = can_step_decrement(disabled, current_val, step, min);
 
+    let mut is_focused = use_signal(|| false);
+    let mut raw_text = use_signal(|| display_str.clone());
+
     let do_update = move |new_val: f64| {
         let clamped = format_and_clamp_number(new_val, min, max, precision);
         let mut value = value;
@@ -147,16 +153,45 @@ pub fn NumberInput(
         }
     };
 
+    // Commit the raw field text with clamping (used on blur and Enter).
+    let mut commit_raw_text = move || {
+        let text = raw_text();
+        if let Ok(parsed) = text.trim().parse::<f64>() {
+            do_update(parsed);
+        } else if text.trim().is_empty() {
+            let fallback = min.unwrap_or(0.0);
+            do_update(fallback);
+        } else {
+            // Unparseable non-empty text: keep it in the field until blur.
+            return;
+        }
+        // Re-sync the visible raw text with the committed (clamped) value so
+        // an out-of-range Enter (e.g. "15" with max=10) no longer leaves stale
+        // raw text on screen until blur (review #132 non-blocking note).
+        raw_text.set(format_number_string(*value.read(), precision));
+    };
+
+    // Base for stepper actions: while focused, prefer the in-progress raw
+    // text so steppers keep working on top of freshly typed digits without
+    // waiting for a blur/commit.
+    let stepper_base = move || -> f64 {
+        if is_focused() {
+            raw_text().trim().parse::<f64>().unwrap_or(*value.read())
+        } else {
+            *value.read()
+        }
+    };
+
     let do_increment = move || {
         if can_increment {
-            let current = *value.read();
+            let current = stepper_base();
             do_update(current + step);
         }
     };
 
     let do_decrement = move || {
         if can_decrement {
-            let current = *value.read();
+            let current = stepper_base();
             do_update(current - step);
         }
     };
@@ -167,9 +202,6 @@ pub fn NumberInput(
         build_number_input_container_classes(size, is_err, glow, disabled, &class);
     let up_disabled_class = if !can_increment { "sd-number-input__stepper--disabled" } else { "" };
     let down_disabled_class = if !can_decrement { "sd-number-input__stepper--disabled" } else { "" };
-
-    let mut is_focused = use_signal(|| false);
-    let mut raw_text = use_signal(|| display_str.clone());
 
     rsx! {
         div {
@@ -208,24 +240,14 @@ pub fn NumberInput(
                     },
                     onblur: move |_| {
                         is_focused.set(false);
-                        let text = raw_text();
-                        if let Ok(parsed) = text.trim().parse::<f64>() {
-                            do_update(parsed);
-                        } else if text.trim().is_empty() {
-                            let fallback = min.unwrap_or(0.0);
-                            do_update(fallback);
-                        }
+                        commit_raw_text();
                     },
                     oninput: move |e| {
-                        let text = e.value();
-                        raw_text.set(text.clone());
-                        if let Ok(parsed) = text.trim().parse::<f64>() {
-                            let clamped = format_and_clamp_number(parsed, min, max, precision);
-                            *value.write() = clamped;
-                            if let Some(handler) = on_change.as_ref() {
-                                handler.call(clamped);
-                            }
-                        }
+                        // Track the raw text only; clamping and committing happen
+                        // on blur/stepper/Enter so typing an intermediate value
+                        // like "12" with max=10 is not blocked mid-keystroke
+                        // (issue #90).
+                        raw_text.set(e.value());
                     },
                     onkeydown: move |e| {
                         match e.key() {
@@ -248,6 +270,9 @@ pub fn NumberInput(
                                     e.prevent_default();
                                     do_update(m);
                                 }
+                            }
+                            Key::Enter => {
+                                commit_raw_text();
                             }
                             _ => {}
                         }
