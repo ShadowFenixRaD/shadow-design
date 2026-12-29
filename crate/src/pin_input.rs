@@ -424,8 +424,11 @@ mod tests {
         assert_eq!(apply_pin_input(&[], 2, "1", 4), ("1".to_string(), Some(1)));
         // Single char replaces in place and advances focus.
         assert_eq!(apply_pin_input(&[], 0, "2", 4), ("2".to_string(), Some(1)));
-        // Insert into middle shifts later chars.
-        assert_eq!(apply_pin_input(&['1', '3'], 1, "2", 4), ("123".to_string(), Some(2)));
+        // Typing into an occupied middle cell replaces in place and advances focus
+        // (OTP convention). Issue #102 never demands shift-insertion: each cell is a
+        // fixed position holding at most one char, so overwriting the focused cell's
+        // char keeps positions stable and gaps-free.
+        assert_eq!(apply_pin_input(&['1', '3'], 1, "2", 4), ("12".to_string(), Some(2)));
         // Empty insertion at an occupied index removes that char.
         assert_eq!(apply_pin_input(&['1', '2'], 0, "", 4), ("2".to_string(), None));
         // Oversized paste is truncated to the cell count.
