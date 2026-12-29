@@ -98,7 +98,6 @@ pub fn Layout() -> Element {
                 SidebarView {
                     collapsed: false,
                     in_drawer: true,
-                    on_toggle: move |_| is_mobile_menu_open.set(false),
                     on_navigate: move |_| is_mobile_menu_open.set(false),
                 }
             }
@@ -114,7 +113,6 @@ pub fn Layout() -> Element {
                     SidebarView {
                         collapsed: is_sidebar_collapsed(),
                         in_drawer: false,
-                        on_toggle: move |_| is_sidebar_collapsed.toggle(),
                     }
                 }
 
@@ -131,7 +129,6 @@ pub fn Layout() -> Element {
 fn SidebarView(
     collapsed: bool,
     #[props(default = false)] in_drawer: bool,
-    on_toggle: EventHandler<()>,
     #[props(optional)] on_navigate: Option<EventHandler<()>>,
 ) -> Element {
     let theme = use_theme();
@@ -156,23 +153,12 @@ fn SidebarView(
 
     rsx! {
         div { class: "flex flex-col gap-5 w-full h-full",
-            // Top sidebar bar with collapse/expand button (desktop only)
-            if !in_drawer {
+            // Section heading (desktop only). Sidebar collapse/expand is handled
+            // exclusively by the header hamburger button (see #234).
+            if !in_drawer && !collapsed {
                 div {
-                    class: format!("flex items-center pb-2 border-b border-white/[0.06] {}", if collapsed { "justify-center" } else { "justify-between" }),
-                    if !collapsed {
-                        span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigation" }
-                    }
-                    button {
-                        r#type: "button",
-                        class: "p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer",
-                        onclick: move |_| on_toggle.call(()),
-                        title: if collapsed { "Expand sidebar" } else { "Collapse sidebar" },
-                        Icon {
-                            kind: if collapsed { IconKind::ChevronRight } else { IconKind::ChevronLeft },
-                            size: 15,
-                        }
-                    }
+                    class: "pb-2 border-b border-white/[0.06]",
+                    span { class: "text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider", "Navigation" }
                 }
             }
 
