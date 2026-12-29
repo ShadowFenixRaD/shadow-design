@@ -1,0 +1,19 @@
+[package]
+name = "shadow-tokens"
+version = "0.1.0"
+edition = "2021"
+authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
+description = "Reactive theming engine for Shadow Design: theme state, dynamic tokens, presets and provider"
+license = "MIT OR Apache-2.0"
+repository = "https://source.shadowfenix.net/development/shadow-design"
+keywords = ["dioxus", "ui", "theme"]
+categories = ["gui", "wasm", "web-programming"]
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib"] }
+serde = { workspace = true, optional = true }
+
+[features]
+# Forwarded from the `shadow-design` facade's `serde` feature so moved
+# `#[cfg_attr(feature = "serde", derive(...))]` items keep serializing.
+serde = ["dep:serde"]

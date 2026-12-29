@@ -332,8 +332,15 @@ pub mod switch;
 pub mod tabs;
 #[cfg(feature = "textarea")]
 pub mod textarea;
+/// Re-export shim for the extracted `shadow-tokens` crate (issue #81).
+///
+/// The module contents moved to the `shadow-tokens` workspace crate; this
+/// shim keeps `shadow_design::theme::*` source-compatible, behind the same
+/// `theme` feature gate as before.
 #[cfg(feature = "theme")]
-pub mod theme;
+pub mod theme {
+    pub use shadow_tokens::theme::*;
+}
 #[cfg(feature = "tooltip")]
 pub mod tooltip;
 #[cfg(feature = "tree")]

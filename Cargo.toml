@@ -4,6 +4,7 @@ members = [
     "crate",
     "a11y",
     "icons",
+    "tokens",
     "editor",
     "shadow-canvas",
     "shadow-graph",
