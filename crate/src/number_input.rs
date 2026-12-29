@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind};
 
 /// Utility helper to format and clamp a numeric value according to bounds and precision.

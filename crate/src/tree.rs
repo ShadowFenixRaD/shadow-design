@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Data structure for a single node in the tree hierarchy.
@@ -10,7 +9,6 @@ pub struct TreeNode {
     pub label: String,
     pub sublabel: Option<String>,
     pub badge: Option<String>,
-    #[cfg(feature = "icon")]
     pub icon: Option<SvgIcon>,
     pub children: Vec<TreeNode>,
     pub default_expanded: bool,
@@ -27,7 +25,6 @@ impl TreeNode {
             label,
             sublabel: None,
             badge: None,
-            #[cfg(feature = "icon")]
             icon: None,
             children: Vec::new(),
             default_expanded: true,
@@ -54,7 +51,6 @@ impl TreeNode {
         self
     }
 
-    #[cfg(feature = "icon")]
     #[must_use]
     pub fn with_icon(mut self, icon: SvgIcon) -> Self {
         self.icon = Some(icon);
@@ -221,21 +217,13 @@ fn TreeNodeRow(
                             *is_expanded.write() = !current;
                         },
                         {
-                            #[cfg(feature = "icon")]
-                            {
-                                let chevron_class = tree_node_chevron_class(is_expanded());
-                                rsx! {
-                                    Icon {
-                                        kind: IconKind::ChevronRight,
-                                        size: 14,
-                                        class: "{chevron_class}",
-                                    }
+                            let chevron_class = tree_node_chevron_class(is_expanded());
+                            rsx! {
+                                Icon {
+                                    kind: IconKind::ChevronRight,
+                                    size: 14,
+                                    class: "{chevron_class}",
                                 }
-                            }
-                            #[cfg(not(feature = "icon"))]
-                            {
-                                let _ = tree_node_chevron_class(is_expanded());
-                                rsx! {}
                             }
                         }
                     }

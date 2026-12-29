@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind};
 
 /// Direction of the message bubble (sent or received).
@@ -65,7 +64,6 @@ impl DeliveryStatus {
         }
     }
 
-    #[cfg(feature = "icon")]
     #[must_use]
     pub fn icon_kind(&self) -> IconKind {
         match self {
@@ -148,16 +146,7 @@ pub fn MessageBubble(
                             span {
                                 class: "sd-chat-bubble__status {delivery.scss_class()}",
                                 title: "{delivery.label(&locale)}",
-                                {
-                                    #[cfg(feature = "icon")]
-                                    {
-                                        rsx! { Icon { kind: delivery.icon_kind(), size: 12 } }
-                                    }
-                                    #[cfg(not(feature = "icon"))]
-                                    {
-                                        rsx! {}
-                                    }
-                                }
+                                { rsx! { Icon { kind: delivery.icon_kind(), size: 12 } } }
                             }
                         }
                     }

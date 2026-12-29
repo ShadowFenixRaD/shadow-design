@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Available sizes for the `Avatar` component.
@@ -121,7 +120,6 @@ pub fn Avatar(
     #[props(default)] status: Option<PresenceStatus>,
     #[props(default)] class: String,
     #[props(default)] alt: Option<String>,
-    #[cfg(feature = "icon")]
     #[props(default)] icon: Option<SvgIcon>,
 ) -> Element {
     let size_class = size.scss_class();

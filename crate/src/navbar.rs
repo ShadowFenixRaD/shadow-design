@@ -44,21 +44,10 @@ pub fn Navbar(
     let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("navbar", &class);
 
     let toggle_icon = {
-        #[cfg(feature = "icon")]
-        {
-            if *is_open.read() {
-                rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::X, size: 18 } }
-            } else {
-                rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::Menu, size: 18 } }
-            }
-        }
-        #[cfg(not(feature = "icon"))]
-        {
-            if *is_open.read() {
-                rsx! { "✕" }
-            } else {
-                rsx! { "☰" }
-            }
+        if *is_open.read() {
+            rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::X, size: 18 } }
+        } else {
+            rsx! { shadow_icons::Icon { kind: shadow_icons::IconKind::Menu, size: 18 } }
         }
     };
 

@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind};
 
 // Shared roving-tabindex / keyboard-navigation rules (issue #88), the same
@@ -189,7 +188,7 @@ pub fn RadioGroup(
                 p {
                     class: "sd-radio-group-error",
                     role: "alert",
-                    shadow_icons::Icon { kind: shadow_icons::IconKind::AlertCircle, size: 14 }
+                    Icon { kind: IconKind::AlertCircle, size: 14 }
                     span { "{err}" }
                 }
             } else if let Some(help) = &help_text {
