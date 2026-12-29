@@ -149,7 +149,21 @@ pub fn ResizablePanel(
     }
 }
 
-/// Interactive draggable divider handle placed between two [`ResizablePanel`]s.
+/// Builds the small per-handle script that reports drag deltas to Dioxus.
+///
+/// Installed only for handles that actually receive an `on_drag` callback
+/// (zero-config handles get no script at all). The group-level resize script
+/// keeps owning the actual resizing; this listener only observes the same
+/// pointer interaction and sends the signed delta in percentage points of the
+/// group's main axis (positive = towards the end of the axis). The handle id
+/// comes from `use_unique_id` and only contains safe identifier characters.
+fn resizable_handle_drag_script(handle_id: &str) -> String {
+    format!(
+        "(function(){{var hd=document.querySelector('[data-resizable-handle-id=\"{handle_id}\"]');if(!hd||hd._sdDragInit)return;hd._sdDragInit=true;hd.addEventListener(\"pointerdown\",function(e){{if(hd.classList.contains(\"sd-resizable-handle--disabled\"))return;var g=hd.closest(\".sd-resizable-group\");if(!g)return;var ch=g.classList.contains(\"sd-resizable-group--horizontal\")||g.getAttribute(\"data-direction\")==\"true\";var gr=g.getBoundingClientRect(),gs=ch?gr.width:gr.height;if(gs<=0)return;var st=ch?e.clientX:e.clientY;function mv(ev){{var cu=ch?ev.clientX:ev.clientY;try{{dioxus.send((cu-st)/gs*100);}}catch(_){{}}}}function ou(){{window.removeEventListener(\"pointermove\",mv);window.removeEventListener(\"pointerup\",ou);window.removeEventListener(\"pointercancel\",ou);}}window.addEventListener(\"pointermove\",mv);window.addEventListener(\"pointerup\",ou);window.addEventListener(\"pointercancel\",ou);}});}})();"
+    )
+}
+
+/// Interactive draggable divider handle placed between two [`ResizablePanel`].
 #[component]
 pub fn ResizableHandle(
     /// Whether to show the center icon with a tactile grip indicator. Defaults to true.
@@ -158,7 +172,11 @@ pub fn ResizableHandle(
     /// Whether to disable handle resizing. Defaults to false.
     #[props(default = false)]
     disabled: bool,
-    /// Callback invoked during dragging with the pixel or percentage delta.
+    /// Callback invoked during dragging with the signed drag delta in
+    /// percentage points of the group's main-axis size (positive = towards
+    /// the end of the axis). Complements the group-level `on_resize`, which
+    /// reports the resulting absolute first-panel percentage. Only installed
+    /// when this callback is provided.
     #[props(default)]
     on_drag: Option<EventHandler<f64>>,
     /// Additional CSS classes.
@@ -166,6 +184,27 @@ pub fn ResizableHandle(
     class: String,
 ) -> Element {
     let handle_class = resizable_handle_class(disabled, &class);
+    let handle_id = crate::a11y::use_unique_id("res-handle", None);
+
+    // Unconditional hook to preserve Dioxus hook ordering; the effect body
+    // returns immediately when no `on_drag` callback is provided, so
+    // zero-config handles install no script and spawn no task.
+    use_effect({
+        let hid = handle_id.clone();
+        let handler = on_drag;
+        move || {
+            let Some(handler) = handler else {
+                return;
+            };
+            let js = resizable_handle_drag_script(&hid);
+            let mut eval = document::eval(&js);
+            spawn(async move {
+                while let Ok(delta) = eval.recv::<f64>().await {
+                    handler.call(delta);
+                }
+            });
+        }
+    });
 
     rsx! {
         div {
@@ -176,11 +215,27 @@ pub fn ResizableHandle(
             aria_valuemax: "100",
             class: "{handle_class}",
             "data-resizable-handle": "true",
+            "data-resizable-handle-id": "{handle_id}",
             if with_handle {
                 div { class: "sd-resizable-handle-grip",
                     Icon { kind: IconKind::GripVertical, size: 14 }
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn handle_drag_script_targets_unique_safe_id() {
+        let js = resizable_handle_drag_script("sd-res-handle-7");
+        assert!(js.contains("sd-res-handle-7"));
+        assert!(js.contains("dioxus.send"));
+        // The group resize script remains the single source of resizing;
+        // this observer must never mutate panel styles itself.
+        assert!(!js.contains(".style"));
     }
 }
