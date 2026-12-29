@@ -383,6 +383,8 @@ pub mod keytip;
 pub mod form;
 #[cfg(feature = "hooks")]
 pub mod hooks;
+#[cfg(any(feature = "hooks", feature = "affix"))]
+mod listener_task;
 #[cfg(feature = "command_palette")]
 pub mod command_palette;
 #[cfg(feature = "date_picker")]

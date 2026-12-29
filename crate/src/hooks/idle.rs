@@ -12,9 +12,14 @@ pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
 fn use_idle_inner(timeout: Signal<u64>) -> Signal<bool> {
     let mut is_idle = use_signal(|| false);
     let listener_key = crate::a11y::use_unique_id("sd-idle", None);
+    // Track the recv task so an effect re-run cancels the stale loop instead
+    // of leaking a task blocked on eval.recv() forever (#99).
+    let recv_task = crate::listener_task::RecvTaskSlot::new();
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Cancel the previous run's recv task before re-installing (#99).
+        recv_task.cancel_stale();
         // Read the timeout inside the effect so it is tracked and the effect
         // re-runs (re-installing the listener) on prop changes (#97).
         let timeout_ms = *timeout.read();
@@ -23,7 +28,7 @@ fn use_idle_inner(timeout: Signal<u64>) -> Signal<bool> {
             "(function(){{const k={key_js},ev=[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"];window._sd_idle=window._sd_idle||{{}};let id=false;if(window._sd_idle[k]){{if(window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k].handler)ev.forEach(e=>window.removeEventListener(e,window._sd_idle[k].handler));}}function rst(){{if(id){{id=false;dioxus.send(false);}}if(window._sd_idle[k]&&window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k])window._sd_idle[k].timer=setTimeout(()=>{{id=true;dioxus.send(true);}},{timeout_ms});}}window._sd_idle[k]={{handler:rst,timer:null}};ev.forEach(e=>window.addEventListener(e,rst,{{passive:true}}));rst();}})();"
         );
 
-        spawn(async move {
+        let task = spawn(async move {
             let mut eval = document::eval(&js);
             while let Ok(msg) = eval.recv::<serde_json::Value>().await {
                 if let Some(b) = msg.as_bool() {
@@ -31,6 +36,7 @@ fn use_idle_inner(timeout: Signal<u64>) -> Signal<bool> {
                 }
             }
         });
+        recv_task.set(task);
     });
 
     let key_for_drop = listener_key;

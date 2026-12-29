@@ -12,9 +12,14 @@ pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 's
 
 fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
     let listener_key = crate::a11y::use_unique_id("sd-hotkey", None);
+    // Track the recv task so an effect re-run cancels the stale loop instead
+    // of leaking a task blocked on eval.recv() forever (#99).
+    let recv_task = crate::listener_task::RecvTaskSlot::new();
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Cancel the previous run's recv task before re-installing (#99).
+        recv_task.cancel_stale();
         // Read the shortcut inside the effect so it is tracked and the effect
         // re-runs (re-installing the listener) on prop changes (#97).
         let shortcut_str = shortcut.read().clone();
@@ -66,12 +71,13 @@ fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
             key_name_js = crate::a11y::js_string(&key_name),
         );
 
-        spawn(async move {
+        let task = spawn(async move {
             let mut eval = document::eval(&js);
             while eval.recv::<serde_json::Value>().await.is_ok() {
                 on_trigger.call(());
             }
         });
+        recv_task.set(task);
     });
 
     let key_for_drop = listener_key;
