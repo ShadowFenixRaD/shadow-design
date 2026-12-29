@@ -56,7 +56,8 @@ fn click_listener_count(muts: &dioxus::core::Mutations) -> usize {
 // fails immediately with `EvalError::Unsupported`, so the `Spoiler` measure
 // future (`while let Ok(val) = eval.recv()`) never receives a verdict and
 // `is_overflowing` stays `None`. Since the tri-valued overflow state landed
-// (issue #90 / PR #274), the toggle button only renders when the measurement
+// (issue #90 / PR #251, commit e201db3 — the failing test arrived with
+// PR #274), the toggle button only renders when the measurement
 // says `Some(true)` — so the old thread-local/synchronous-render harness could
 // never observe the toggle at all, no matter which suite ran first.
 //
@@ -128,17 +129,28 @@ impl Evaluator for ProbeNoOpEvaluator {
 }
 
 /// Test-only document injecting a deterministic overflow measurement.
-struct SpoilerProbeDocument;
+///
+/// The `Owner` MUST outlive every evaluator it hands out: dropping an owner
+/// recycles all inserted boxes (generational-box `OwnerInner::drop`), after
+/// which the measure task's first `Eval.recv()` fails with
+/// `BorrowMutError::Dropped` and resolves `Err(Finished)` without ever calling
+/// `poll_recv` — the verdict would never be delivered. Storing the owner in
+/// the document struct (an `Rc<dyn Document>` owned by the test) keeps it
+/// alive for the whole test, covering the measure task.
+struct SpoilerProbeDocument {
+    _owner: Owner,
+}
 
 impl Document for SpoilerProbeDocument {
     fn eval(&self, js: String) -> Eval {
-        let owner = Owner::default();
         if js.contains("dioxus.send") {
             // The mount-time measure script reports its verdict via
             // `dioxus.send(...)`; answer it once with "overflowing".
-            Eval::new(owner.insert(Box::new(ProbeMeasureEvaluator { delivered: false })))
+            Eval::new(self._owner.insert(Box::new(ProbeMeasureEvaluator {
+                delivered: false,
+            })))
         } else {
-            Eval::new(owner.insert(Box::new(ProbeNoOpEvaluator)))
+            Eval::new(self._owner.insert(Box::new(ProbeNoOpEvaluator)))
         }
     }
 }
@@ -171,7 +183,9 @@ fn test_spoiler_toggle_state() {
     let harness = SpoilerHarness {
         expanded_slot: Rc::new(RefCell::new(None)),
     };
-    let doc: Rc<dyn Document> = Rc::new(SpoilerProbeDocument);
+    let doc: Rc<dyn Document> = Rc::new(SpoilerProbeDocument {
+        _owner: Owner::default(),
+    });
     let mut dom = VirtualDom::new_with_props(spoiler_app, harness.clone())
         .with_root_context(doc);
 
