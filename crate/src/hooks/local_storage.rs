@@ -84,7 +84,6 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
     let key_for_load = key;
     let last_saved_for_load = Arc::clone(&last_saved);
     let load_generation = Arc::clone(&load_gen_counter);
-    let edited_load = Arc::clone(&edited);
     use_effect(move || {
         let k = key_for_load.read().clone();
         let key_js = crate::a11y::js_string(&k);
@@ -96,7 +95,7 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
         is_loaded.set(false);
         // A fresh load window starts; clear any recorded edit from a previous
         // window so the #162 guard applies per load window, not across keys.
-        edited_load.store(false, Ordering::Relaxed);
+        edited.store(false, Ordering::Relaxed);
         // `peek` avoids adding a reactive dependency on the value signal,
         // so this effect still only re-runs on key changes.
         if *signal.peek() != def_for_load {
@@ -111,6 +110,7 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
         // FnMut); same pattern as hooks/debounce.rs (#97).
         let load_generation_check = Arc::clone(&load_generation);
         let last_saved_check = Arc::clone(&last_saved_for_load);
+        let edited_load_check = Arc::clone(&edited);
         spawn(async move {
             let eval = document::eval(&format!(
                 "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem({key_js});return null;}}catch(e){{return null;}}"
@@ -126,7 +126,7 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
                     // save effect does not write it straight back.
                     let stored = val.as_str().map(str::to_string);
                     if let Some(applied) =
-                        reconcile_initial_load(edited_load.load(Ordering::Relaxed), stored)
+                        reconcile_initial_load(edited_load_check.load(Ordering::Relaxed), stored)
                     {
                         if *signal.read() == def_expected {
                             if let Ok(mut guard) = last_saved_check.lock() {
