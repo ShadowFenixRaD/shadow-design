@@ -12,12 +12,15 @@ pub fn use_debounced_signal<T: Clone + PartialEq + 'static>(
     // Thin generic wrapper: immediately delegates to the concrete inner fn so
     // the hook body is not monomorphized per type (AGENTS.md §9.5).
     let initial = source.read().clone();
-    use_debounced_signal_inner(source, delay_ms, initial)
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the delay changes instead of keeping the mount-time value (#97).
+    let delay = crate::util::use_prop_signal(delay_ms);
+    use_debounced_signal_inner(source, delay, initial)
 }
 
 fn use_debounced_signal_inner<T: Clone + 'static>(
     source: Signal<T>,
-    delay_ms: u64,
+    delay_ms: Signal<u64>,
     initial: T,
 ) -> Signal<T> {
     let mut debounced = use_signal(|| initial);
@@ -26,11 +29,15 @@ fn use_debounced_signal_inner<T: Clone + 'static>(
     let ver_clone = Arc::clone(&version);
     use_effect(move || {
         let val = source.read().clone();
+        // Read the delay inside the effect so it is tracked and the effect
+        // re-runs on prop changes; the version counter invalidates any spawn
+        // still sleeping with the old delay (#97).
+        let delay = *delay_ms.read();
         let curr_ver = ver_clone.fetch_add(1, Ordering::Relaxed) + 1;
         let ver_check = Arc::clone(&ver_clone);
 
         spawn(async move {
-            sleep_ms(delay_ms).await;
+            sleep_ms(delay).await;
             if ver_check.load(Ordering::Relaxed) == curr_ver {
                 debounced.set(val);
             }
@@ -49,12 +56,15 @@ pub fn use_throttle<T: Clone + PartialEq + 'static>(
 ) -> Signal<T> {
     // Thin generic wrapper: delegates to the concrete inner fn (AGENTS.md §9.5).
     let initial = source.read().clone();
-    use_throttle_inner(source, interval_ms, initial)
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the interval changes instead of keeping the mount-time value (#97).
+    let interval = crate::util::use_prop_signal(interval_ms);
+    use_throttle_inner(source, interval, initial)
 }
 
 fn use_throttle_inner<T: Clone + 'static>(
     source: Signal<T>,
-    interval_ms: u64,
+    interval_ms: Signal<u64>,
     initial: T,
 ) -> Signal<T> {
     let mut throttled = use_signal(|| initial);
@@ -65,13 +75,16 @@ fn use_throttle_inner<T: Clone + 'static>(
     let trailing_clone = Arc::clone(&trailing_value);
     use_effect(move || {
         let val = source.read().clone();
+        // Read the interval inside the effect so it is tracked and the effect
+        // re-runs on prop changes (#97).
+        let interval = *interval_ms.read();
         if !cooldown_clone.swap(true, Ordering::Relaxed) {
             throttled.set(val);
             let cd = Arc::clone(&cooldown_clone);
             let tr = Arc::clone(&trailing_clone);
             spawn(async move {
                 loop {
-                    sleep_ms(interval_ms).await;
+                    sleep_ms(interval).await;
                     let next = tr.lock().ok().and_then(|mut g| g.take());
                     if let Some(v) = next {
                         throttled.set(v);

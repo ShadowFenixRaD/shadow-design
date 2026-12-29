@@ -41,29 +41,54 @@ pub fn Affix(
     /// Affix content.
     children: Element,
 ) -> Element {
-    let mut is_visible = use_signal(|| scroll_threshold.is_none());
+    // Mirror the threshold prop into a signal so the effect below is
+    // re-triggered when it changes (including None <-> Some toggles) instead
+    // of being captured once at mount (#97).
+    let threshold_prop = crate::util::use_prop_signal(scroll_threshold);
+    let mut is_visible = use_signal(|| threshold_prop.read().is_none());
+    let listener_key = crate::a11y::use_unique_id("sd-affix", None);
+    let key_for_effect = listener_key.clone();
 
-    if let Some(threshold) = scroll_threshold {
-        use_hook(move || {
-            spawn(async move {
-                let mut eval = document::eval(&format!(
-                    r#"
-                    const checkScroll = () => {{
-                        const scrolled = window.scrollY || document.documentElement.scrollTop;
-                        return scrolled >= {threshold};
-                    }};
-                    window.addEventListener('scroll', () => {{
-                        dioxus.send(checkScroll());
-                    }}, {{ passive: true }});
-                    dioxus.send(checkScroll());
-                    "#
+    // Unconditional effect with an internal guard for `threshold: None`: the
+    // hook order stays stable when the prop toggles between None and Some,
+    // which used to vary hook order via the conditional use_hook (#97).
+    use_effect(move || {
+        // Read the threshold inside the effect so it is tracked and the
+        // listener is re-installed on prop changes (#97).
+        let threshold = *threshold_prop.read();
+        let key_js = crate::a11y::js_string(&key_for_effect);
+        match threshold {
+            None => {
+                // No threshold: always visible, and remove any stale scroll
+                // listener left over from a previous Some(...) value.
+                is_visible.set(true);
+                let _ = document::eval(&format!(
+                    "if(window._sd_affix&&window._sd_affix[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_affix[{key_js}]);delete window._sd_affix[{key_js}];}}"
                 ));
-                while let Ok(val) = eval.recv::<bool>().await {
-                    is_visible.set(val);
-                }
-            });
-        });
-    }
+            }
+            Some(th) => {
+                // Idempotent install: a listener registered under the same
+                // key (previous threshold value) is removed first, so no
+                // orphan listener survives prop changes or remounts (#97).
+                let mut eval = document::eval(&format!(
+                    "(function(){{const k={key_js};window._sd_affix=window._sd_affix||{{}};if(window._sd_affix[k])window.removeEventListener(\"scroll\",window._sd_affix[k]);const c=()=>{{const s=window.scrollY||document.documentElement.scrollTop;dioxus.send(s>={th});}};window.addEventListener(\"scroll\",c,{{passive:true}});window._sd_affix[k]=c;c();}})();"
+                ));
+                spawn(async move {
+                    while let Ok(val) = eval.recv::<bool>().await {
+                        is_visible.set(val);
+                    }
+                });
+            }
+        }
+    });
+
+    let key_for_drop = listener_key;
+    use_drop(move || {
+        let key_js = crate::a11y::js_string(&key_for_drop);
+        let _ = document::eval(&format!(
+            "if(window._sd_affix&&window._sd_affix[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_affix[{key_js}]);delete window._sd_affix[{key_js}];}}"
+        ));
+    });
 
     let pos_class = position.class_name();
     let visibility_class = if *is_visible.read() {

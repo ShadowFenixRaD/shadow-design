@@ -4,15 +4,20 @@ use dioxus::prelude::*;
 /// and invokes the provided callback when triggered.
 pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 'static) {
     let cb = use_callback(move |()| on_trigger());
-    use_hotkey_inner(&shortcut.into(), cb);
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the shortcut changes instead of keeping the mount-time value (#97).
+    let shortcut = crate::util::use_prop_signal(shortcut.into());
+    use_hotkey_inner(shortcut, cb);
 }
 
-fn use_hotkey_inner(key: &str, on_trigger: Callback<()>) {
-    let shortcut_str = key.to_string();
+fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
     let listener_key = crate::a11y::use_unique_id("sd-hotkey", None);
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Read the shortcut inside the effect so it is tracked and the effect
+        // re-runs (re-installing the listener) on prop changes (#97).
+        let shortcut_str = shortcut.read().clone();
         let mut ctrl = false;
         let mut shift = false;
         let mut alt = false;

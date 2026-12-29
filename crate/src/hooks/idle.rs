@@ -3,11 +3,21 @@ use dioxus::prelude::*;
 /// Detects user inactivity after `timeout_ms` of no mouse, keyboard, touch, or scroll events.
 #[must_use]
 pub fn use_idle(timeout_ms: u64) -> Signal<bool> {
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the timeout changes instead of keeping the mount-time value (#97).
+    let timeout = crate::util::use_prop_signal(timeout_ms);
+    use_idle_inner(timeout)
+}
+
+fn use_idle_inner(timeout: Signal<u64>) -> Signal<bool> {
     let mut is_idle = use_signal(|| false);
     let listener_key = crate::a11y::use_unique_id("sd-idle", None);
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Read the timeout inside the effect so it is tracked and the effect
+        // re-runs (re-installing the listener) on prop changes (#97).
+        let timeout_ms = *timeout.read();
         let key_js = crate::a11y::js_string(&key_for_effect);
         let js = format!(
             "(function(){{const k={key_js},ev=[\"mousemove\",\"mousedown\",\"keydown\",\"touchstart\",\"scroll\",\"wheel\"];window._sd_idle=window._sd_idle||{{}};let id=false;if(window._sd_idle[k]){{if(window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k].handler)ev.forEach(e=>window.removeEventListener(e,window._sd_idle[k].handler));}}function rst(){{if(id){{id=false;dioxus.send(false);}}if(window._sd_idle[k]&&window._sd_idle[k].timer)clearTimeout(window._sd_idle[k].timer);if(window._sd_idle[k])window._sd_idle[k].timer=setTimeout(()=>{{id=true;dioxus.send(true);}},{timeout_ms});}}window._sd_idle[k]={{handler:rst,timer:null}};ev.forEach(e=>window.addEventListener(e,rst,{{passive:true}}));rst();}})();"

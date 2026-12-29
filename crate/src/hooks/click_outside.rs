@@ -6,15 +6,20 @@ pub fn use_click_outside(
     mut on_click_outside: impl FnMut() + 'static,
 ) {
     let cb = use_callback(move |()| on_click_outside());
-    use_click_outside_inner(&element_id.into(), cb);
+    // Mirror the prop into a signal so the effect below is re-triggered when
+    // the element id changes instead of keeping the mount-time value (#97).
+    let element_id = crate::util::use_prop_signal(element_id.into());
+    use_click_outside_inner(element_id, cb);
 }
 
-fn use_click_outside_inner(element_id: &str, on_click_outside: Callback<()>) {
-    let el_id = element_id.to_string();
+fn use_click_outside_inner(element_id: Signal<String>, on_click_outside: Callback<()>) {
     let listener_key = crate::a11y::use_unique_id("sd-click-outside", None);
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Read the id inside the effect so it is tracked and the effect
+        // re-runs (re-installing the listener) on prop changes (#97).
+        let el_id = element_id.read().clone();
         let key_js = crate::a11y::js_string(&key_for_effect);
         let el_js = crate::a11y::js_string(&el_id);
         let js = format!(

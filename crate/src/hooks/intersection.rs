@@ -5,17 +5,26 @@ pub fn use_intersection_observer(
     element_id: impl Into<String>,
     threshold: Option<f64>,
 ) -> Signal<bool> {
-    use_intersection_observer_inner(&element_id.into(), threshold)
+    // Mirror the props into signals so the effect below is re-triggered when
+    // they change instead of keeping the mount-time values (#97).
+    let element_id = crate::util::use_prop_signal(element_id.into());
+    let threshold = crate::util::use_prop_signal(threshold);
+    use_intersection_observer_inner(element_id, threshold)
 }
 
-fn use_intersection_observer_inner(element_id: &str, threshold: Option<f64>) -> Signal<bool> {
-    let el_id_clone = element_id.to_string();
+fn use_intersection_observer_inner(
+    element_id: Signal<String>,
+    threshold: Signal<Option<f64>>,
+) -> Signal<bool> {
     let mut is_intersecting = use_signal(|| false);
-    let th = threshold.unwrap_or(0.0);
     let listener_key = crate::a11y::use_unique_id("sd-io", None);
 
     let key_for_effect = listener_key.clone();
     use_effect(move || {
+        // Read both props inside the effect so they are tracked and the
+        // effect re-runs (re-installing the observer) on prop changes (#97).
+        let el_id_clone = element_id.read().clone();
+        let th = threshold.read().unwrap_or(0.0);
         // Retry for ~1s if the element is not mounted (or is detached) yet, so the
         // observer never silently fails to register behind conditional rendering
         // or Suspense boundaries.

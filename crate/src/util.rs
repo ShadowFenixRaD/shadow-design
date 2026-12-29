@@ -1,6 +1,6 @@
 //! Utility helpers for shadow-design (minimal, non-monomorphic).
 
-use dioxus::prelude::{use_signal, Signal};
+use dioxus::prelude::{ReadableExt, Signal, WritableExt, use_signal};
 
 /// Cross-platform async sleep helper (gloo-timers on wasm32, tokio on native).
 #[cfg(target_arch = "wasm32")]
@@ -21,6 +21,21 @@ pub(crate) fn use_controllable_signal<T: 'static>(
 ) -> Signal<T> {
     let internal = use_signal(init);
     external.unwrap_or(internal)
+}
+
+/// Mirrors a plain prop value into a `Signal` so that effects reading it
+/// re-run whenever the prop changes between renders (issue #97).
+///
+/// `use_effect` only re-runs when a signal read *inside* the effect changes,
+/// so values captured before the effect used to be frozen at mount time.
+/// The write is guarded by an equality check, so steady-state renders
+/// (unchanged prop) never touch the signal and never schedule a re-run.
+pub(crate) fn use_prop_signal<T: Clone + PartialEq + 'static>(value: T) -> Signal<T> {
+    let mut signal = use_signal(|| value.clone());
+    if *signal.read() != value {
+        signal.set(value);
+    }
+    signal
 }
 
 /// Lightweight resolved theme classes for components.
