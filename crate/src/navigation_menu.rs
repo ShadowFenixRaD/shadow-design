@@ -99,11 +99,36 @@ pub fn NavigationMenu(
     #[props(default)] class: String,
 ) -> Element {
     let mut active_index = use_signal(|| None::<usize>);
+    // Per-instance prefix so trigger/panel ids stay unique when several
+    // NavigationMenus share a page (issue #91).
+    let menu_id = crate::a11y::use_unique_id("sd-nav-menu", None);
 
     let close_menu = move |_| active_index.set(None);
 
     rsx! {
         div { class: "sd-nav-menu relative w-full {class}",
+            // Escape closes an open mega-menu and returns focus to the
+            // owning trigger (WAI-ARIA disclosure pattern, issue #91).
+            onkeydown: {
+                let nav_id = menu_id.clone();
+                move |e: KeyboardEvent| {
+                    if e.key() == Key::Escape {
+                        if let Some(idx) = active_index() {
+                            e.prevent_default();
+                            active_index.set(None);
+                            let focus_id = format!("{nav_id}-trigger-{idx}");
+                            let focus_js = crate::a11y::js_string(&focus_id);
+                            spawn(async move {
+                                let _ = document::eval(&format!(
+                                    "(() => {{ const el = document.getElementById({focus_js}); \
+                                     if (el) el.focus(); }})()"
+                                ))
+                                .await;
+                            });
+                        }
+                    }
+                }
+            },
             // Closing backdrop when a menu is open
             if active_index().is_some() {
                 div {
@@ -128,11 +153,20 @@ pub fn NavigationMenu(
                         } else {
                             "text-zinc-400"
                         };
+                        // Ids wiring the trigger to its panel via
+                        // aria-controls, with aria-expanded/aria-haspopup
+                        // reflecting the open state (issue #91).
+                        let trigger_id = format!("{menu_id}-trigger-{idx}");
+                        let panel_id = format!("{menu_id}-panel-{idx}");
 
                         rsx! {
                             button {
                                 key: "nav-trigger-{idx}",
+                                id: "{trigger_id}",
                                 r#type: "button",
+                                "aria-haspopup": "true",
+                                "aria-expanded": "{is_active}",
+                                "aria-controls": "{panel_id}",
                                 class: "flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer {trigger_cls}",
                                 onclick: move |_| {
                                     if is_active {
@@ -156,7 +190,14 @@ pub fn NavigationMenu(
             // Floating mega-menu panel (viewport)
             if let Some(idx) = active_index() {
                 if let Some(item) = items.get(idx) {
+                    // Expression block: rsx children regions cannot hold
+                    // bare `let` statements (same pattern as the trigger
+                    // loop above).
+                    {
+                        let panel_id = format!("{menu_id}-panel-{idx}");
+                        rsx! {
                     div {
+                        id: "{panel_id}",
                         class: "sd-nav-menu__viewport absolute left-0 top-full mt-2 z-[990] w-full max-w-4xl p-6 rounded-2xl border border-white/[0.14] bg-zinc-950/95 shadow-2xl backdrop-blur-2xl animate-scale-in flex flex-col md:flex-row gap-6",
                         onclick: move |e| e.stop_propagation(),
 
@@ -259,6 +300,8 @@ pub fn NavigationMenu(
                                     }
                                 }
                             }
+                        }
+                    }
                         }
                     }
                 }

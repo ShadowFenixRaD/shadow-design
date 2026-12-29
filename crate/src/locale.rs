@@ -104,6 +104,10 @@ pub struct Locale {
     pub collapse_path: String,
     // Notifications container landmark (#92)
     pub notifications: String,
+    // Masonry lightbox accessible labels (issue #91)
+    pub masonry_lightbox_close: String,
+    pub masonry_lightbox_previous: String,
+    pub masonry_lightbox_next: String,
     // Chart tooltip labels (#114)
     /// Pie/donut percentage row label.
     pub chart_percentage: String,
@@ -242,6 +246,9 @@ impl Locale {
             move_all_left: "Move all left".to_string(),
             collapse_path: "Collapse path".to_string(),
             notifications: "Notifications".to_string(),
+            masonry_lightbox_close: "Close image preview".to_string(),
+            masonry_lightbox_previous: "Previous image".to_string(),
+            masonry_lightbox_next: "Next image".to_string(),
             chart_percentage: "Percentage".to_string(),
             chart_point: "Point #{index}".to_string(),
             chart_z_weight: "Z / Weight".to_string(),
@@ -358,6 +365,9 @@ impl Locale {
             move_all_left: "Sposta tutto a sinistra".to_string(),
             collapse_path: "Comprimi percorso".to_string(),
             notifications: "Notifiche".to_string(),
+            masonry_lightbox_close: "Chiudi anteprima immagine".to_string(),
+            masonry_lightbox_previous: "Immagine precedente".to_string(),
+            masonry_lightbox_next: "Immagine successiva".to_string(),
             chart_percentage: "Percentuale".to_string(),
             chart_point: "Punto #{index}".to_string(),
             chart_z_weight: "Z / Peso".to_string(),

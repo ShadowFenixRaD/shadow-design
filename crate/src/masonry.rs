@@ -175,6 +175,8 @@ pub fn ImageList(
     #[props(default)] class: String,
 ) -> Element {
     let mut selected_index = use_signal(|| None::<usize>);
+    // Localized accessible labels for the lightbox controls (issue #91).
+    let locale = crate::locale::use_locale();
 
     // Focus management for the lightbox (issue #116): when it opens, DOM focus
     // moves onto the dialog container via `onmounted` below (modal.rs pattern),
@@ -355,6 +357,7 @@ pub fn ImageList(
 
                                     button {
                                         r#type: "button",
+                                        "aria-label": "{locale.masonry_lightbox_close}",
                                         class: "p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer",
                                         onclick: move |_| selected_index.set(None),
                                         Icon { kind: IconKind::X, size: 20 }
@@ -364,6 +367,7 @@ pub fn ImageList(
                                 // Navigation buttons
                                 button {
                                     r#type: "button",
+                                    "aria-label": "{locale.masonry_lightbox_previous}",
                                     class: "sd-masonry__lightbox-nav absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all cursor-pointer z-10",
                                     onclick: move |e| {
                                         e.stop_propagation();
@@ -380,6 +384,7 @@ pub fn ImageList(
 
                                 button {
                                     r#type: "button",
+                                    "aria-label": "{locale.masonry_lightbox_next}",
                                     class: "sd-masonry__lightbox-nav absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all cursor-pointer z-10",
                                     onclick: move |e| {
                                         e.stop_propagation();

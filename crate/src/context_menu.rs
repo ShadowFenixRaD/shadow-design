@@ -125,6 +125,57 @@ fn move_menu_focus(menu_id: &str, action: &'static str) {
     });
 }
 
+/// JS script that registers window scroll/resize listeners closing the menu
+/// (issue #91). The viewport clamp itself lives in [`menu_mount_script`]
+/// (merged from PR #267); this script only owns listener lifecycle.
+///
+/// The close callback removes its own listeners and sends one message back
+/// over this script's eval channel, which the caller receives to flip the
+/// open signal. It registers itself in a window-scoped map so the teardown
+/// script (run from `use_drop`) can detach it early; re-registering silently
+/// detaches a stale entry first, keeping the lifecycle leak-free in every
+/// close order (scroll, click-outside, close-then-reopen, or unmount).
+fn menu_scroll_resize_script(menu_id: &str) -> String {
+    let id = crate::a11y::js_string(menu_id);
+    format!(
+        r#"(() => {{
+            const el = document.getElementById({id});
+            if (!el) return;
+            const map = window.__sdContextMenuCleanup = window.__sdContextMenuCleanup || {{}};
+            // Silently detach a stale registration from a previous open
+            // cycle (no notification: its channel belongs to the old mount).
+            if (map[{id}]) map[{id}](false);
+            const close = (notify) => {{
+                window.removeEventListener("scroll", close, true);
+                window.removeEventListener("resize", close);
+                const m = window.__sdContextMenuCleanup;
+                if (m && m[{id}] === close) delete m[{id}];
+                if (notify !== false) {{ try {{ dioxus.send(1.0); }} catch (_) {{}} }}
+            }};
+            map[{id}] = close;
+            window.addEventListener("scroll", close, true);
+            window.addEventListener("resize", close);
+        }})()"#
+    )
+}
+
+/// JS script that tears down the scroll/resize listeners registered by
+/// [`menu_scroll_resize_script`] for `menu_id`, without notifying: it runs
+/// from `use_drop` when the component scope drops, and any pending
+/// `eval.recv` task is scope-owned and cancelled with it.
+fn menu_cleanup_script(menu_id: &str) -> String {
+    let id = crate::a11y::js_string(menu_id);
+    format!(
+        r#"(() => {{
+            const map = window.__sdContextMenuCleanup;
+            if (!map) return;
+            const fn_ = map[{id}];
+            if (!fn_) return;
+            fn_(false);
+        }})()"#
+    )
+}
+
 /// Context menu container handling right-click activation and pointer-anchored placement.
 #[component]
 pub fn ContextMenu(
@@ -232,6 +283,17 @@ pub fn ContextMenuContent(
 ) -> Element {
     let mut ctx = use_context::<ContextMenuContext>();
     let menu_id = (ctx.menu_id)();
+    // Teardown for the scroll/resize listeners registered by the open panel
+    // (issue #91). dioxus-html 0.7 has no `onunmounted` event, so cleanup
+    // runs from a scope-drop hook instead — the repo-wide pattern for
+    // window listener teardown (see hooks/click_outside.rs, hooks/hotkey.rs,
+    // hooks/idle.rs).
+    {
+        let drop_id = menu_id.clone();
+        use_drop(move || {
+            let _ = document::eval(&menu_cleanup_script(&drop_id));
+        });
+    }
     let is_open = *ctx.is_open.read();
 
     if !is_open {
@@ -268,15 +330,24 @@ pub fn ContextMenuContent(
             style: "left: {x}px; top: {y}px;",
             // Keyboard accessibility (issue #204): focus the first enabled
             // item when the menu mounts so arrows work immediately.
-            // Issue #107: the same pass clamps the panel into the viewport.
+            // Issue #107: the mount pass also clamps the panel into the
+            // viewport. Issue #91: additionally register scroll/resize
+            // listeners that close the menu; the held eval channel receives
+            // the close notification. Teardown lives in the `use_drop`
+            // above (dioxus-html 0.7 has no `onunmounted` event).
             onmounted: {
-                let focus_id = menu_id.clone();
+                let mount_id = menu_id.clone();
+                let mut open_flag = ctx.is_open;
                 move |_m| {
                     // Clone again: the handler may run repeatedly, so the
-                    // async script gets its own copy each time.
-                    let focus_id = focus_id.clone();
+                    // async scripts get their own copies each time.
+                    let mount_id = mount_id.clone();
                     spawn(async move {
-                        let _ = document::eval(&menu_mount_script(&focus_id)).await;
+                        let mut eval = document::eval(&menu_scroll_resize_script(&mount_id));
+                        let _ = document::eval(&menu_mount_script(&mount_id)).await;
+                        if let Ok(_evt) = eval.recv::<f64>().await {
+                            open_flag.set(false);
+                        }
                     });
                 }
             },
