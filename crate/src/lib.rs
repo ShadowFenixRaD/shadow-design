@@ -280,6 +280,18 @@ pub mod grid;
 #[cfg(feature = "group")]
 pub mod group;
 
+/// Public surface of the optional `shadow-icons` dependency.
+///
+/// Available whenever the `icon` feature is enabled; every component feature
+/// that renders icons implies it transitively, so this module is present in all
+/// default builds. Component modules import `shadow_icons` directly; this
+/// re-export exists so consumers can reach the icon types through
+/// `shadow_design` without depending on `shadow-icons` themselves.
+#[cfg(feature = "icon")]
+pub mod icon {
+    pub use shadow_icons::*;
+}
+
 #[cfg(feature = "input")]
 pub mod input;
 #[cfg(feature = "list")]
