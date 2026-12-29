@@ -265,7 +265,7 @@ pub fn Chip(props: ChipProps) -> Element {
             (cfg.multiple, cfg.size, cfg.variant, cfg.on_change)
         }
         None => (
-            group_ctx.map_or(false, |c| c.multiple),
+            group_ctx.is_some_and(|c| c.multiple),
             group_ctx.and_then(|c| c.size),
             group_ctx.and_then(|c| c.variant),
             group_ctx.and_then(|c| c.on_change),
