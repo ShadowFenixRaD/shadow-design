@@ -144,7 +144,7 @@ impl NotificationHandle {
     ///
     /// Removal candidate: to be removed in a future major release.
     #[deprecated(
-        since = "0.8.1",
+        since = "0.8.0",
         note = "`show_with_title` is an exact duplicate of `show`; use `show` instead"
     )]
     pub fn show_with_title(

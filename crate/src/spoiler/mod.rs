@@ -174,7 +174,7 @@ mod tests {
 
         // Drive the component into the expanded branch through the controlled
         // signal (mark_dirty + render_immediate: the established repo pattern).
-        let sig = *harness.expanded_slot.borrow().as_ref().unwrap();
+        let mut sig = *harness.expanded_slot.borrow().as_ref().unwrap();
         sig.set(true);
         dom.mark_dirty(ScopeId::ROOT);
         dom.render_immediate(&mut NoOpMutations);
