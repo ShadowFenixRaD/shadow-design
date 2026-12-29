@@ -32,7 +32,6 @@
 
 use dioxus::prelude::*;
 
-use crate::a11y::js_string;
 use crate::port::{is_simple_type, Port, PortSide, PortState};
 
 /// The pattern of one match arm. Simple patterns stay inline in the row;
@@ -77,10 +76,29 @@ pub enum GuardSlot {
 }
 
 /// Stable DOM id for an arm's guard slot, so a guard node (issue #136) can
-/// find and attach to the slot of a specific arm.
+/// find and attach to the slot of a specific arm. The value is rendered as
+/// an HTML `id` attribute, so the arm id is percent-encoded byte-wise: only
+/// unreserved ASCII (`A-Z a-z 0-9 - _ .`) passes through, everything else
+/// becomes `%XX`. No quotes, backslashes or whitespace can survive, and the
+/// encoding is injective (distinct ids stay distinct).
 #[must_use]
 pub fn guard_slot_dom_id(arm_id: &str) -> String {
-    format!("sd-guard-slot-{}", js_string(arm_id))
+    let mut out = String::with_capacity(15 + arm_id.len());
+    out.push_str("sd-guard-slot-");
+    for b in arm_id.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
+                out.push(b as char)
+            }
+            _ => {
+                out.push('%');
+                // Uppercase hex; both nibbles are in `A-F`/`0-9`, safe casts.
+                out.push(char::from(b"0123456789ABCDEF"[(b >> 4) as usize]));
+                out.push(char::from(b"0123456789ABCDEF"[(b & 0x0F) as usize]));
+            }
+        }
+    }
+    out
 }
 
 /// One arm (row) of a [`MatchCard`]: pattern, guard slot, and the result
@@ -505,9 +523,14 @@ mod tests {
 
     #[test]
     fn guard_slot_dom_id_is_stable_and_escaped() {
+        // Plain ids pass through unchanged (stability for consumers like #136).
         assert_eq!(guard_slot_dom_id("arm-1"), "sd-guard-slot-arm-1");
         let escaped = guard_slot_dom_id("a\"b");
         assert!(!escaped.contains('"'), "quotes escaped: {escaped}");
+        // Percent-encoded byte-wise: injective, attribute-safe.
+        assert_eq!(escaped, "sd-guard-slot-a%22b");
+        assert_eq!(guard_slot_dom_id("é"), "sd-guard-slot-%C3%A9");
+        assert_eq!(guard_slot_dom_id("a b\\c"), "sd-guard-slot-a%20b%5Cc");
     }
 
     #[test]
