@@ -59,7 +59,7 @@ pub fn IconsPage() -> Element {
                     code { class: "text-purple-300 font-mono", "filled" }
                     ", and "
                     code { class: "text-purple-300 font-mono", "color" }
-                    ", and falls back to a 404 icon if a pack feature is not enabled."
+                    ", and renders an embedded Phosphor SVG fallback when the resolved pack is disabled at compile time or cannot provide the requested kind."
                 }
                 div { class: "text-xs font-mono text-zinc-300 bg-black/50 border border-white/[0.06] rounded-lg p-3 overflow-x-auto",
                     "shadow-icons = {{ version = \"0.1.0\", features = [\"pack-dioxus-icons-phosphor\"] }}"
