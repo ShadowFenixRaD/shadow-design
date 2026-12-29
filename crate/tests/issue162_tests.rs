@@ -58,13 +58,12 @@ fn test_save_effect_gates_and_marks_edit_during_load_window() {
 #[test]
 fn test_load_window_sequence_end_to_end_logic() {
     // Mount: signal and snapshot both start at the default.
-    let mut value = "def".to_string();
+    let mut value = "user-typed".to_string();
     let mut last_saved = "def".to_string();
     let mut is_loaded = false;
-    let mut edited = false;
+    let edited;
 
     // 1. User edit during the load window: effect records it, persists nothing.
-    value = "user-typed".to_string();
     match decide_save(is_loaded, &value, &last_saved) {
         SaveDecision::Skip => panic!("edit must not be skipped"),
         SaveDecision::Save(_) => panic!("must not persist before load completes"),
@@ -91,7 +90,7 @@ fn test_load_window_sequence_end_to_end_logic() {
 
     // Sanity: without an early edit, the stored value applies and is kept.
     let mut value = "def".to_string();
-    let mut last_saved = "def".to_string();
+    let last_saved = "def".to_string();
     if let Some(applied) = reconcile_initial_load(false, Some("stored".to_string())) {
         value = applied;
     }
