@@ -183,6 +183,11 @@ $typography-scale: (
     --sd-arc-width: 2px;
     --sd-cable-mutable: #f97316;
     --sd-cable-shared: #38bdf8;
+    // In-bar cable label/glyph contrast tones (issue #238): dark per-palette
+    // tones legible on the fills above. The cable hues are theme-invariant,
+    // so no light-scheme override is needed for these.
+    --sd-cable-shared-label: #082f49;
+    --sd-cable-mutable-label: #431407;
     --sd-edge-label-chip: #18181b;
     --sd-edge-label-chip-border: #3f3f46;
     --sd-node-function: #38bdf8;

@@ -73,6 +73,39 @@ pub struct Cable {
     pub auto: bool,
 }
 
+/// Estimated per-character advance width of an in-bar label, in pixels, at
+/// the default 10px label font. The same approximation approach as
+/// [`crate::edge_label`]'s chip sizing: text cannot be measured without DOM
+/// access, so the fit check uses a documented estimate.
+const LABEL_CHAR_WIDTH: f64 = 6.0;
+
+/// Horizontal padding reserved around in-bar content, in pixels per side.
+const LABEL_PAD_X: f64 = 4.0;
+
+/// Gap reserved between the leading glyph and the label, in pixels.
+const LABEL_GAP: f64 = 6.0;
+
+/// Minimum slack (in pixels) required on top of the estimated content width
+/// before a label is considered to fit inside the bar.
+const LABEL_SLACK: f64 = 2.0;
+
+/// True when `label` fits inside a cable bar of `width` pixels next to the
+/// leading glyph `glyph` (with [`LABEL_GAP`] spacing and [`LABEL_PAD_X`]
+/// padding per side), using the estimated [`LABEL_CHAR_WIDTH`] per-character
+/// advance. Non-finite or non-positive `width` never fits. [`CableView`]
+/// uses this to choose between in-bar placement (with an ellipsis fallback)
+/// and outside placement beside the bar (issue #238).
+#[must_use]
+pub fn cable_label_fits(width: f64, glyph: &str, label: &str) -> bool {
+    if !width.is_finite() || width <= 0.0 {
+        return false;
+    }
+    let content = (glyph.chars().count() + label.chars().count()) as f64 * LABEL_CHAR_WIDTH
+        + LABEL_GAP
+        + 2.0 * LABEL_PAD_X;
+    width >= content + LABEL_SLACK
+}
+
 /// Finds conflicting cable pairs, following the borrow rule of issue #128:
 /// a conflict is an overlap between incompatible cables only, namely a
 /// `&mut` overlapping another `&mut`, or a `&mut` overlapping a `&`.
@@ -97,6 +130,13 @@ pub fn find_cable_conflicts(cables: &[Cable]) -> Vec<(String, String)> {
 /// Renders a cable segment. User-drawn cables are solid, auto cables dashed
 /// (class `sd-cable--auto`); conflicting cables add `sd-cable--conflict`.
 /// The `width` prop is the rendered length in pixels.
+///
+/// With a `label`, the text is rendered inside the bar when
+/// [`cable_label_fits`] says it fits (taller bar via `sd-cable--labeled`,
+/// ellipsized with a `title` tooltip when tight) and beside the bar
+/// (`sd-cable__label--outside`) when the cable is too narrow — it never
+/// wraps or overlaps the leading glyph (issue #238). Without a label the
+/// rendering is glyph-only, unchanged from before.
 #[component]
 pub fn CableView(
     /// Optional stable identifier.
@@ -109,24 +149,66 @@ pub fn CableView(
     #[props(default)] auto: bool,
     /// True when conflict-flagged by the caller.
     #[props(default)] conflict: bool,
+    /// Optional text label. Rendered inside the bar when it fits
+    /// ([`cable_label_fits`]), otherwise beside the bar so it never collides
+    /// with or overlaps the leading glyph; `title` keeps the full text
+    /// available as a tooltip. `None` (default) renders glyph-only,
+    /// reproducing the previous behavior.
+    #[props(default)] label: Option<String>,
 ) -> Element {
     let auto_class = if auto { "sd-cable--auto" } else { "" };
     let conflict_class = if conflict { "sd-cable--conflict" } else { "" };
     let style = format!("width: {width}px;");
     let id_attr = id.as_deref().map(crate::a11y::js_string);
-    rsx! {
-        div {
-            class: "sd-cable {kind.scss_class()} {auto_class} {conflict_class}",
-            id: id_attr,
-            style: "{style}",
-            span { class: "sd-cable__glyph", "{kind.glyph()}" }
+    let glyph = kind.glyph();
+    let Some(label) = label.filter(|l| !l.is_empty()) else {
+        return rsx! {
+            div {
+                class: "sd-cable {kind.scss_class()} {auto_class} {conflict_class}",
+                id: id_attr,
+                style: "{style}",
+                span { class: "sd-cable__glyph", "{glyph}" }
+            }
+        };
+    };
+    if cable_label_fits(width, glyph, &label) {
+        // In-bar label: taller bar (sd-cable--labeled) so the text never
+        // overflows onto the page background; the label span ellipsizes
+        // instead of wrapping, and the root carries the tooltip.
+        rsx! {
+            div {
+                class: "sd-cable {kind.scss_class()} {auto_class} {conflict_class} sd-cable--labeled",
+                id: id_attr,
+                style: "{style}",
+                title: "{label}",
+                span { class: "sd-cable__glyph", "{glyph}" }
+                span { class: "sd-cable__label", "{label}" }
+            }
+        }
+    } else {
+        // Narrow cable: the label goes outside, beside the bar, so it can
+        // neither collide with the glyph nor wrap inside the fill.
+        rsx! {
+            div { class: "sd-cable-host",
+                div {
+                    class: "sd-cable {kind.scss_class()} {auto_class} {conflict_class}",
+                    id: id_attr,
+                    style: "{style}",
+                    span { class: "sd-cable__glyph", "{glyph}" }
+                }
+                span {
+                    class: "sd-cable__label sd-cable__label--outside",
+                    title: "{label}",
+                    "{label}"
+                }
+            }
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{find_cable_conflicts, Cable, CableKind, CableRegion};
+    use super::{cable_label_fits, find_cable_conflicts, Cable, CableKind, CableRegion};
 
     fn cable(id: &str, kind: CableKind, start: f64, end: f64) -> Cable {
         Cable {
@@ -192,6 +274,28 @@ mod tests {
             ]
         );
         assert_eq!(conflicts, find_cable_conflicts(&cables));
+    }
+
+    #[test]
+    fn label_fit_uses_the_documented_estimate() {
+        // "&" (1) + "borrow" (6) = 7 chars * 6px + 6px gap + 8px padding
+        // + 2px slack = 58px required.
+        assert!(cable_label_fits(58.0, "&", "borrow"));
+        assert!(!cable_label_fits(57.9, "&", "borrow"));
+        // "&mut" (4) + "auto-b" (6) = 72px required; the narrow 64px cable
+        // of the auto-b demo row does not fit (issue #238).
+        assert!(!cable_label_fits(64.0, "&mut", "auto-b"));
+        // Wider cables fit.
+        assert!(cable_label_fits(128.0, "&", "borrow"));
+        assert!(cable_label_fits(112.0, "&mut", "mutate"));
+    }
+
+    #[test]
+    fn degenerate_widths_never_fit() {
+        assert!(!cable_label_fits(0.0, "&", "x"));
+        assert!(!cable_label_fits(-10.0, "&", "x"));
+        assert!(!cable_label_fits(f64::NAN, "&", "x"));
+        assert!(!cable_label_fits(f64::INFINITY, "&", "x"));
     }
 
     #[test]
