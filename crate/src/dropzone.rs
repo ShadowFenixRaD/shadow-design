@@ -101,7 +101,7 @@ fn mime_matches(pattern: &str, mime: &str) -> bool {
     if pattern.eq_ignore_ascii_case("*/*") {
         return true;
     }
-    let (Some(p_type), Some(p_sub)) = pattern.split_once('/') else {
+    let Some((p_type, p_sub)) = pattern.split_once('/') else {
         return false;
     };
     if p_sub == "*" {
