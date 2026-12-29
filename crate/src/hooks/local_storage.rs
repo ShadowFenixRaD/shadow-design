@@ -50,6 +50,11 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
         // Bump the generation so any older in-flight load becomes stale.
         let gen = load_generation.fetch_add(1, Ordering::SeqCst) + 1;
         let def_expected = def_for_load.clone();
+        // Re-clone inside the effect body so the spawned future owns its own
+        // Arc handles instead of moving the closure captures (E0507 under
+        // FnMut); same pattern as hooks/debounce.rs (#97).
+        let load_generation_check = Arc::clone(&load_generation);
+        let last_saved_check = Arc::clone(&last_saved_for_load);
         spawn(async move {
             let eval = document::eval(&format!(
                 "try{{if(typeof window!==\"undefined\"&&window.localStorage)return window.localStorage.getItem({key_js});return null;}}catch(e){{return null;}}"
@@ -57,14 +62,14 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
             if let Ok(val) = eval.await {
                 // Only the newest load may apply; superseded ones drop out so
                 // a slow fetch for an old key cannot clobber the new one.
-                if load_generation.load(Ordering::SeqCst) == gen {
+                if load_generation_check.load(Ordering::SeqCst) == gen {
                     if let Some(s) = val.as_str() {
                         // A user edit made during the load window wins over
                         // the stored value; otherwise adopt the stored value
                         // and remember it as already persisted so the save
                         // effect does not write it straight back.
                         if *signal.read() == def_expected {
-                            if let Ok(mut guard) = last_saved_for_load.lock() {
+                            if let Ok(mut guard) = last_saved_check.lock() {
                                 *guard = s.to_string();
                             }
                             signal.set(s.to_string());
