@@ -522,7 +522,6 @@ fn DatePickerShell(
     display_text: String,
     show_clear: bool,
     mut is_open: Signal<bool>,
-    with_backdrop: bool,
     on_clear: EventHandler<()>,
     children: Element,
 ) -> Element {
@@ -558,16 +557,18 @@ fn DatePickerShell(
             }
 
             if *is_open.read() {
-                if with_backdrop {
-                    div {
-                        class: "sd-date-picker-backdrop",
-                        onclick: move |_| is_open.set(false),
-                    }
+                // Invisible click-catcher: any outside click closes the popup,
+                // regardless of how it was opened (Closes the dismissal gap
+                // reported in #160 where the range variant had no backdrop).
+                div {
+                    class: "sd-date-picker-backdrop",
+                    onclick: move |_| is_open.set(false),
                 }
                 div {
                     class: "sd-date-picker-popup",
                     onkeydown: move |e: KeyboardEvent| {
-                        if with_backdrop && e.key() == Key::Escape {
+                        // Escape always dismisses; it is not gated on any flag.
+                        if e.key() == Key::Escape {
                             is_open.set(false);
                         }
                     },
@@ -620,7 +621,6 @@ pub fn DatePicker(
             display_text: display_text,
             show_clear: clearable && selected_val.is_some() && !disabled,
             is_open: is_open,
-            with_backdrop: true,
             on_clear: move |_| value.set(None),
             Calendar {
                 selected: selected_val,
@@ -674,10 +674,10 @@ pub fn DateRangePicker(
             display_text: display_text,
             show_clear: (start_val.is_some() || end_val.is_some()) && !disabled,
             is_open: is_open,
-            with_backdrop: false,
             on_clear: move |_| {
                 start_date.set(None);
                 end_date.set(None);
+                is_open.set(false);
             },
             Calendar {
                 range: range_tuple,
