@@ -147,27 +147,30 @@ pub fn NumberInput(
     let do_update = move |new_val: f64| {
         let clamped = format_and_clamp_number(new_val, min, max, precision);
         let mut value = value;
-        *value.write() = clamped;
-        if let Some(handler) = on_change.as_ref() {
-            handler.call(clamped);
+        // No-change guard: skip the write and `on_change` when the committed value
+        // equals the current one (e.g. blur without typing, or a stepper press at a
+        // bound), so the single blur commit point does not emit redundant events.
+        if *value.read() != clamped {
+            *value.write() = clamped;
+            if let Some(handler) = on_change.as_ref() {
+                handler.call(clamped);
+            }
         }
     };
 
-    // Commit the raw field text with clamping (used on blur and Enter).
+    // Commit the raw field text with clamping (used on blur and Enter). An
+    // empty or unparseable field leaves the committed value untouched, so the
+    // last valid value is restored in the field instead of being clobbered by
+    // the min fallback (issue #102 item 3).
     let mut commit_raw_text = move || {
         let text = raw_text();
         if let Ok(parsed) = text.trim().parse::<f64>() {
             do_update(parsed);
-        } else if text.trim().is_empty() {
-            let fallback = min.unwrap_or(0.0);
-            do_update(fallback);
-        } else {
-            // Unparseable non-empty text: keep it in the field until blur.
-            return;
         }
-        // Re-sync the visible raw text with the committed (clamped) value so
-        // an out-of-range Enter (e.g. "15" with max=10) no longer leaves stale
-        // raw text on screen until blur (review #132 non-blocking note).
+        // Re-sync the visible raw text with the committed (clamped, or
+        // unchanged) value so neither an out-of-range Enter (e.g. "15" with
+        // max=10) nor an empty/invalid field leaves stale raw text on screen
+        // (issue #90 deferred-clamp + review #132 non-blocking note).
         raw_text.set(format_number_string(*value.read(), precision));
     };
 
@@ -240,13 +243,18 @@ pub fn NumberInput(
                     },
                     onblur: move |_| {
                         is_focused.set(false);
+                        // Single commit point: typing is committed once on blur.
+                        // An empty or invalid field restores the last valid value
+                        // instead of clobbering it with the min fallback (issue #102).
                         commit_raw_text();
                     },
                     oninput: move |e| {
                         // Track the raw text only; clamping and committing happen
                         // on blur/stepper/Enter so typing an intermediate value
                         // like "12" with max=10 is not blocked mid-keystroke
-                        // (issue #90).
+                        // (issue #90) and on_change commits once on focus exit
+                        // instead of being duplicated between input and blur
+                        // (issue #102 item 3).
                         raw_text.set(e.value());
                     },
                     onkeydown: move |e| {

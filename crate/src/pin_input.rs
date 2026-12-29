@@ -140,6 +140,11 @@ fn build_pin_cell_classes(is_filled: bool) -> &'static str {
 }
 
 /// Applies sanitized input at `index`, returning `(next_value, optional_focus_cell_index)`.
+///
+/// The stored value is always gap-free: characters are packed left-to-right. Typing into
+/// a cell before earlier cells are filled appends at the end of the value instead of
+/// introducing `' '` placeholder gaps, which `sanitize_pin_value` would later collapse,
+/// desynchronizing cell positions and focus.
 #[must_use]
 fn apply_pin_input(
     chars: &[char],
@@ -157,34 +162,55 @@ fn apply_pin_input(
 
     let in_chars: Vec<char> = filtered.chars().collect();
     let mut new_chars = chars.to_vec();
+    // Clamp the insertion point to the current value length: gaps are never stored.
+    let start = index.min(new_chars.len()).min(length);
     if in_chars.len() == 1 {
-        while new_chars.len() < index {
-            new_chars.push(' ');
-        }
-        if index < new_chars.len() {
-            new_chars[index] = in_chars[0];
-        } else {
+        if start < new_chars.len() {
+            new_chars[start] = in_chars[0];
+        } else if start < length {
             new_chars.push(in_chars[0]);
         }
-        let next_focus = if index + 1 < length {
-            Some(index + 1)
+        let next_focus = if start + 1 < length {
+            Some(start + 1)
         } else {
             None
         };
         (new_chars.into_iter().take(length).collect(), next_focus)
     } else {
         for (offset, ch) in in_chars.iter().copied().enumerate() {
-            let target = index + offset;
-            if target < length {
-                if target < new_chars.len() {
-                    new_chars[target] = ch;
-                } else {
-                    new_chars.push(ch);
-                }
+            let target = start + offset;
+            if target >= length {
+                break;
+            }
+            if target < new_chars.len() {
+                new_chars[target] = ch;
+            } else {
+                new_chars.push(ch);
             }
         }
-        let target_focus = (index + in_chars.len()).min(length.saturating_sub(1));
+        let target_focus = (start + in_chars.len()).min(length.saturating_sub(1));
         (new_chars.into_iter().take(length).collect(), Some(target_focus))
+    }
+}
+
+/// Extracts the newly inserted characters from a cell's raw input event.
+///
+/// Each cell holds at most one character (`maxlength="1"`), so when the cell already
+/// contains a character that is re-sent unchanged as the first character of the raw
+/// value, it is not treated as new text (delta-only, prevents character duplication).
+/// A changed or replaced first character means the whole filtered value is new text.
+#[must_use]
+fn pin_inserted_chars(prev_char: Option<char>, filtered: &str) -> String {
+    match prev_char {
+        Some(c) => {
+            let mut iter = filtered.chars();
+            if iter.next() == Some(c) {
+                iter.collect()
+            } else {
+                filtered.to_string()
+            }
+        }
+        None => filtered.to_string(),
     }
 }
 
@@ -286,7 +312,7 @@ pub fn PinInput(props: PinInputProps) -> Element {
                             disabled: props.disabled,
                             inputmode: "{input_mode}",
                             pattern: "{pattern}",
-                            maxlength: "{props.length}",
+                            maxlength: "1",
                             autocomplete: "one-time-code",
                             aria_label: format!("Digit {} of {}", i + 1, props.length),
                             aria_invalid: if props.error { "true" } else { "false" },
@@ -301,8 +327,9 @@ pub fn PinInput(props: PinInputProps) -> Element {
                             oninput: move |evt: FormEvent| {
                                 let raw = evt.value();
                                 let filtered = sanitize_pin_value(&raw, props.length, numeric);
-                                let (new_val, focus_idx) = apply_pin_input(&chars_input, i, &filtered, props.length);
-                                let is_complete = !filtered.is_empty() && new_val.chars().count() == props.length;
+                                let inserted = pin_inserted_chars(chars_input.get(i).copied(), &filtered);
+                                let (new_val, focus_idx) = apply_pin_input(&chars_input, i, &inserted, props.length);
+                                let is_complete = !inserted.is_empty() && new_val.chars().count() == props.length;
 
                                 val_input.set(new_val.clone());
                                 if let Some(handler) = on_change_prop.as_ref() {
@@ -377,6 +404,35 @@ mod tests {
         assert_eq!(sanitize_pin_value("aB-12#c", 5, false), "aB12c");
         assert_eq!(sanitize_pin_value("HELLO", 4, false), "HELL");
         assert_eq!(sanitize_pin_value("!@#$%^", 4, false), "");
+    }
+
+    #[test]
+    fn test_pin_inserted_chars_delta() {
+        // Empty cell: everything is new text.
+        assert_eq!(pin_inserted_chars(None, "5"), "5");
+        // Existing char re-sent unchanged: no new text (no duplication).
+        assert_eq!(pin_inserted_chars(Some('3'), "3"), "");
+        // Replacement after select-all: whole value is new text.
+        assert_eq!(pin_inserted_chars(Some('3'), "5"), "5");
+        // Cell cleared: nothing inserted.
+        assert_eq!(pin_inserted_chars(Some('3'), ""), "");
+    }
+
+    #[test]
+    fn test_apply_pin_input_no_space_gaps() {
+        // Typing into an empty later cell appends instead of padding with spaces.
+        assert_eq!(apply_pin_input(&[], 2, "1", 4), ("1".to_string(), Some(1)));
+        // Single char replaces in place and advances focus.
+        assert_eq!(apply_pin_input(&[], 0, "2", 4), ("2".to_string(), Some(1)));
+        // Typing into an occupied middle cell replaces in place and advances focus
+        // (OTP convention). Issue #102 never demands shift-insertion: each cell is a
+        // fixed position holding at most one char, so overwriting the focused cell's
+        // char keeps positions stable and gaps-free.
+        assert_eq!(apply_pin_input(&['1', '3'], 1, "2", 4), ("12".to_string(), Some(2)));
+        // Empty insertion at an occupied index removes that char.
+        assert_eq!(apply_pin_input(&['1', '2'], 0, "", 4), ("2".to_string(), None));
+        // Oversized paste is truncated to the cell count.
+        assert_eq!(apply_pin_input(&[], 0, "12345", 4), ("1234".to_string(), Some(3)));
     }
 
     #[test]
