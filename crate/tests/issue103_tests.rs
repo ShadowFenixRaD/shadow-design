@@ -17,10 +17,19 @@ fn ThemeProbe(
     seen: Signal<ThemeState>,
     holder: Signal<Option<Signal<ThemeState>>>,
 ) -> Element {
+    // Shadow the props as `mut`: `Signal::write` takes `&mut self` (round-2
+    // findings N2/N4), and the effect closure below needs mutable access to
+    // its captured copies.
+    let mut seen = seen;
+    let mut holder = holder;
     let theme = use_theme();
-    holder.write().set(Some(theme));
+    // `WriteLock` derefs to the value; it has no `.set` method (N4).
+    *holder.write() = Some(theme);
     use_effect(move || {
-        *seen.write() = theme.read();
+        // `read()` returns a `GenerationalRef`; deref and clone the value out
+        // (ThemeState is not Copy, round-2 finding N5).
+        let current: ThemeState = (*theme.read()).clone();
+        *seen.write() = current;
     });
     rsx! { div {} }
 }
@@ -50,7 +59,7 @@ fn provider_probe_app(
 
 #[test]
 fn theme_provider_reflects_prop_changes_after_mount() {
-    let prop = Signal::new(ThemeState::shadow());
+    let mut prop = Signal::new(ThemeState::shadow());
     let seen = Signal::new(ThemeState::shadow());
     let holder = Signal::new(None);
     let mut dom =
@@ -71,7 +80,11 @@ fn theme_provider_reflects_prop_changes_after_mount() {
     // While the prop stays unchanged, imperative edits through the context
     // signal are preserved: the provider must not clobber them back to the
     // stale prop value.
-    let sig = holder.read().clone().expect("probe captured theme signal");
+    // `Option<Signal<ThemeState>>` is Copy: copy the value out of the
+    // `GenerationalRef` instead of `.clone()` (round-2 finding N7,
+    // clippy::clone_on_copy).
+    let snapshot: Option<Signal<ThemeState>> = *holder.read();
+    let sig = snapshot.expect("probe captured theme signal");
     ThemeManager::set_token(sig, "--sd-accent", "#123456");
     dom.process_events();
     assert_eq!(seen.read().kind, ThemeKind::Dynamic);
@@ -89,7 +102,9 @@ fn use_theme_without_provider_falls_back_without_panic() {
     // use_signal fallback must work and mutations must not panic (issue #103
     // item 1: no unguarded Runtime::current(), no ROOT context re-provision).
     let mut dom = VirtualDom::new(|| {
-        let theme = use_theme();
+        // `mut`: the effect closure below calls `Signal::write(&mut self)` on
+        // its captured copy (round-2 finding N6).
+        let mut theme = use_theme();
         use_effect(move || {
             *theme.write() = ThemeState::dynamic(DynamicTheme::empty());
         });
@@ -111,7 +126,7 @@ fn focus_restore_lifecycle_survives_mount_open_close_unmount() {
     // focus (issue #103 item 3). On native targets `document::eval` is a
     // safe no-op, so this test locks in that the effect bookkeeping runs
     // cleanly across all transitions.
-    let open = Signal::new(false);
+    let mut open = Signal::new(false);
     let mut dom = VirtualDom::new_with_props(focus_restore_app, open);
     dom.rebuild_in_place();
     dom.process_events();
