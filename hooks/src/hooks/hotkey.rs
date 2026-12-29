@@ -11,7 +11,7 @@ pub fn use_hotkey(shortcut: impl Into<String>, mut on_trigger: impl FnMut() + 's
 }
 
 fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
-    let listener_key = crate::a11y::use_unique_id("sd-hotkey", None);
+    let listener_key = shadow_a11y::use_unique_id("sd-hotkey", None);
     // Track the recv task so an effect re-run cancels the stale loop instead
     // of leaking a task blocked on eval.recv() forever (#99).
     let recv_task = crate::listener_task::RecvTaskSlot::new();
@@ -67,8 +67,8 @@ fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
         };
         let js = format!(
             "(function(){{const k={key_js};window._sd_hk=window._sd_hk||{{}};if(window._sd_hk[k])window.removeEventListener(\"keydown\",window._sd_hk[k]);window._sd_hk[k]=function(e){{const l={key_name_js}.toLowerCase(),p=(e.key||\"\").toLowerCase();if({ctrl}===(e.ctrlKey||false)&&{shift}===(e.shiftKey||false)&&{alt}===(e.altKey||false)&&{meta}===(e.metaKey||false)&&{js_key_match}){{e.preventDefault();dioxus.send(true);}}}};window.addEventListener(\"keydown\",window._sd_hk[k]);}})();",
-            key_js = crate::a11y::js_string(&key_for_effect),
-            key_name_js = crate::a11y::js_string(&key_name),
+            key_js = shadow_a11y::js_string(&key_for_effect),
+            key_name_js = shadow_a11y::js_string(&key_name),
         );
 
         let task = spawn(async move {
@@ -84,7 +84,7 @@ fn use_hotkey_inner(shortcut: Signal<String>, on_trigger: Callback<()>) {
     use_drop(move || {
         let _ = document::eval(&format!(
             "if(window._sd_hk&&window._sd_hk[{key_js}]){{window.removeEventListener(\"keydown\",window._sd_hk[{key_js}]);delete window._sd_hk[{key_js}];}}",
-            key_js = crate::a11y::js_string(&key_for_drop),
+            key_js = shadow_a11y::js_string(&key_for_drop),
         ));
     });
 }

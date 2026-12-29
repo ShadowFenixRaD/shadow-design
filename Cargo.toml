@@ -5,6 +5,7 @@ members = [
     "a11y",
     "icons",
     "tokens",
+    "hooks",
     "editor",
     "shadow-canvas",
     "shadow-graph",

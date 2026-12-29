@@ -92,7 +92,7 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
     let edited_for_load = Arc::clone(&edited);
     use_effect(move || {
         let k = key_for_load.read().clone();
-        let key_js = crate::a11y::js_string(&k);
+        let key_js = shadow_a11y::js_string(&k);
 
         // Reset for the (new) key: no stored value adopted yet, and saves
         // stay blocked until this load resolves. The effect only re-runs on
@@ -171,7 +171,7 @@ fn use_local_storage_inner(key: Signal<String>, def_str: String) -> Signal<Strin
                 // new storage key instead of the stale one (#97).
                 let js_call = format!(
                     "window.localStorage.setItem({k},{json_val});",
-                    k = crate::a11y::js_string(&key_save.read().clone()),
+                    k = shadow_a11y::js_string(&key_save.read().clone()),
                     json_val = serde_json::to_string(&current).unwrap_or_else(|_| "\"\"".to_string())
                 );
                 spawn(async move {

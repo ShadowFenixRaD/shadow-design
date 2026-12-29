@@ -253,7 +253,13 @@ pub mod locale {
 }
 
 pub(crate) mod roving;
-pub(crate) mod util;
+
+/// Re-export shim for `util`, which moved into the extracted `shadow-hooks`
+/// crate alongside the hooks that primarily use it (issue #81). Component
+/// code keeps referencing `crate::util::*` unchanged.
+pub(crate) mod util {
+    pub(crate) use shadow_hooks::util::*;
+}
 
 #[cfg(feature = "accordion")]
 pub mod accordion;
@@ -415,10 +421,22 @@ pub mod marquee_selection;
 pub mod keytip;
 #[cfg(feature = "form")]
 pub mod form;
+/// Re-export shim for the extracted `shadow-hooks` crate (issue #81).
+///
+/// The module contents moved to the `shadow-hooks` workspace crate; this
+/// shim keeps `shadow_design::hooks::*` source-compatible, behind the same
+/// `hooks` feature gate as before.
 #[cfg(feature = "hooks")]
-pub mod hooks;
+pub mod hooks {
+    pub use shadow_hooks::hooks::*;
+}
+
+/// Re-export shim for `listener_task`, which moved into the extracted
+/// `shadow-hooks` crate (issue #81). Same feature gate as before.
 #[cfg(any(feature = "hooks", feature = "affix"))]
-mod listener_task;
+mod listener_task {
+    pub(crate) use shadow_hooks::listener_task::*;
+}
 #[cfg(feature = "command_palette")]
 pub mod command_palette;
 #[cfg(feature = "date_picker")]

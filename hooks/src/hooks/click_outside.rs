@@ -13,7 +13,7 @@ pub fn use_click_outside(
 }
 
 fn use_click_outside_inner(element_id: Signal<String>, on_click_outside: Callback<()>) {
-    let listener_key = crate::a11y::use_unique_id("sd-click-outside", None);
+    let listener_key = shadow_a11y::use_unique_id("sd-click-outside", None);
     // Track the recv task so an effect re-run cancels the stale loop instead
     // of leaking a task blocked on eval.recv() forever (#99).
     let recv_task = crate::listener_task::RecvTaskSlot::new();
@@ -25,8 +25,8 @@ fn use_click_outside_inner(element_id: Signal<String>, on_click_outside: Callbac
         // Read the id inside the effect so it is tracked and the effect
         // re-runs (re-installing the listener) on prop changes (#97).
         let el_id = element_id.read().clone();
-        let key_js = crate::a11y::js_string(&key_for_effect);
-        let el_js = crate::a11y::js_string(&el_id);
+        let key_js = shadow_a11y::js_string(&key_for_effect);
+        let el_js = shadow_a11y::js_string(&el_id);
         let js = format!(
             "(function(){{const k={key_js};window._sd_co=window._sd_co||{{}};if(window._sd_co[k])document.removeEventListener(\"pointerdown\",window._sd_co[k],true);window._sd_co[k]=function(e){{const el=document.getElementById({el_js});if(el&&!el.contains(e.target))dioxus.send(true);}};document.addEventListener(\"pointerdown\",window._sd_co[k],true);}})();"
         );
@@ -42,7 +42,7 @@ fn use_click_outside_inner(element_id: Signal<String>, on_click_outside: Callbac
 
     let key_for_drop = listener_key;
     use_drop(move || {
-        let key_js = crate::a11y::js_string(&key_for_drop);
+        let key_js = shadow_a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
             "if(window._sd_co&&window._sd_co[{key_js}]){{document.removeEventListener(\"pointerdown\",window._sd_co[{key_js}],true);delete window._sd_co[{key_js}];}}"
         ));

@@ -4,18 +4,18 @@ use dioxus::prelude::{ReadableExt, Signal, WritableExt, use_signal};
 
 /// Cross-platform async sleep helper (gloo-timers on wasm32, tokio on native).
 #[cfg(target_arch = "wasm32")]
-pub(crate) async fn sleep_ms(ms: u64) {
+pub async fn sleep_ms(ms: u64) {
     gloo_timers::future::TimeoutFuture::new(u32::try_from(ms).unwrap_or(u32::MAX)).await;
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) async fn sleep_ms(ms: u64) {
+pub async fn sleep_ms(ms: u64) {
     tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
 }
 
 /// Returns the external signal if provided, otherwise creates an internal uncontrolled signal.
 /// Calls `use_signal` unconditionally to preserve Dioxus hook ordering.
-pub(crate) fn use_controllable_signal<T: 'static>(
+pub fn use_controllable_signal<T: 'static>(
     external: Option<Signal<T>>,
     init: impl FnOnce() -> T,
 ) -> Signal<T> {
@@ -30,7 +30,7 @@ pub(crate) fn use_controllable_signal<T: 'static>(
 /// so values captured before the effect used to be frozen at mount time.
 /// The write is guarded by an equality check, so steady-state renders
 /// (unchanged prop) never touch the signal and never schedule a re-run.
-pub(crate) fn use_prop_signal<T: Clone + PartialEq + 'static>(value: T) -> Signal<T> {
+pub fn use_prop_signal<T: Clone + PartialEq + 'static>(value: T) -> Signal<T> {
     let mut signal = use_signal(|| value.clone());
     if *signal.read() != value {
         signal.set(value);
@@ -48,7 +48,7 @@ pub(crate) fn use_prop_signal<T: Clone + PartialEq + 'static>(value: T) -> Signa
 /// extension point so a future theme resolver can fill them in without
 /// touching the ~70 call sites. See [`resolve_component_base_and_modifiers`].
 #[derive(Clone, Debug, Default)]
-pub(crate) struct ResolvedComponentTheme {
+pub struct ResolvedComponentTheme {
     pub base_override: String,
     pub variant_class: String,
     pub class_modifiers: String,
@@ -62,7 +62,7 @@ pub(crate) struct ResolvedComponentTheme {
 /// reserved extension point for a future theme resolver; do not "fix" the
 /// empty base by inventing classes — add the map and wire it here instead.
 #[must_use]
-pub(crate) fn resolve_component_base_and_modifiers(
+pub fn resolve_component_base_and_modifiers(
     _component: &str,
     class: &str,
 ) -> (String, String) {
@@ -75,9 +75,9 @@ pub(crate) fn resolve_component_base_and_modifiers(
 /// `_component` and `_size` are reserved extension points, only `glow`,
 /// `class` and the variant fallback influence the result today.
 #[must_use]
-pub(crate) fn resolve_component_theme(
+pub fn resolve_component_theme(
     _component: &str,
-    _size: crate::a11y::ControlSize,
+    _size: shadow_a11y::ControlSize,
     glow: Option<bool>,
     class: &str,
     default_glow_class: &str,
@@ -96,9 +96,9 @@ pub(crate) fn resolve_component_theme(
 /// contributes `variant_class` only through its fallback class; all other
 /// resolver outputs stay at their documented empty defaults.
 #[must_use]
-pub(crate) fn resolve_component_theme_with_variant(
+pub fn resolve_component_theme_with_variant(
     _component: &str,
-    _size: crate::a11y::ControlSize,
+    _size: shadow_a11y::ControlSize,
     glow: Option<bool>,
     class: &str,
     default_glow_class: &str,
@@ -123,7 +123,7 @@ pub(crate) fn resolve_component_theme_with_variant(
 /// through to `f64::clamp`, which maps them to `hi`/`lo` respectively (prior
 /// zero-config behavior). Valid inputs behave exactly like `f64::clamp`.
 #[must_use]
-pub(crate) fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
+pub fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
     if min.is_finite() && max.is_finite() {
         let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
         if value.is_nan() {
@@ -137,7 +137,7 @@ pub(crate) fn clamp_f64(value: f64, min: f64, max: f64) -> f64 {
 
 /// Panic-free clamp for `f32`; see [`clamp_f64`] for the exact semantics.
 #[must_use]
-pub(crate) fn clamp_f32(value: f32, min: f32, max: f32) -> f32 {
+pub fn clamp_f32(value: f32, min: f32, max: f32) -> f32 {
     if min.is_finite() && max.is_finite() {
         let (lo, hi) = if min <= max { (min, max) } else { (max, min) };
         if value.is_nan() {
@@ -151,7 +151,7 @@ pub(crate) fn clamp_f32(value: f32, min: f32, max: f32) -> f32 {
 
 /// Joins non-empty CSS class tokens with single spaces without intermediate `Vec` allocation.
 #[must_use]
-pub(crate) fn join_classes(parts: &[&str]) -> String {
+pub fn join_classes(parts: &[&str]) -> String {
     let mut out = String::new();
     for part in parts {
         let trimmed = part.trim();
@@ -236,7 +236,7 @@ mod tests {
     fn resolve_component_theme_glow_flags() {
         let on = resolve_component_theme(
             "select",
-            crate::a11y::ControlSize::Md,
+            shadow_a11y::ControlSize::Md,
             Some(true),
             "user-class",
             "sd-select-trigger--glow",
@@ -249,7 +249,7 @@ mod tests {
 
         let off = resolve_component_theme(
             "select",
-            crate::a11y::ControlSize::Md,
+            shadow_a11y::ControlSize::Md,
             Some(false),
             "",
             "sd-select-trigger--glow",
@@ -259,7 +259,7 @@ mod tests {
         // `None` behaves like false.
         let none = resolve_component_theme(
             "select",
-            crate::a11y::ControlSize::Md,
+            shadow_a11y::ControlSize::Md,
             None,
             "",
             "sd-select-trigger--glow",
@@ -271,7 +271,7 @@ mod tests {
     fn resolve_component_theme_with_variant_fallback() {
         let resolved = resolve_component_theme_with_variant(
             "button",
-            crate::a11y::ControlSize::Sm,
+            shadow_a11y::ControlSize::Sm,
             None,
             "extra",
             "sd-btn--glow",
