@@ -5,9 +5,21 @@
 #   Pure-text scan: no SCSS compilation, no cargo.
 # Usage: nu scripts/AI/14-check-classes.nu [--strict]
 #   (with --strict, exits 1 on Rust-only orphans; default is report-only, exit 0)
-# Reused modules: scripts/AI/1-lib.nu (workspace-root, crate-rs-files)
+# Reused modules: scripts/AI/1-lib.nu (workspace-root, crate-rs-files — via CLI dispatch, see `lib` below)
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure (scalar helpers print plain strings, list helpers
+# print JSON).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
 
 # Collect `.sd-*` class selectors defined in SCSS sources (crate/scss/**/*.scss).
 # SCSS uses BEM nesting (`&__element`, `&--modifier`), so full class names are
@@ -110,7 +122,17 @@ def scss-class-set [scss_dir: string] {
                     let sel = ($trimmed | str replace --regex ' \{$' '' | str trim)
                     mut full = $sel
                     if ($sel | str starts-with "&") {
-                        let parent = (if (($stack | length) > 0) { $stack | last } else { "" })
+                        # `&` binds to the nearest enclosing REAL selector, skipping the
+                        # "@" sentinels pushed for transparent wrappers (@media/@layer/
+                        # @supports/@each): `.sd-navbar { @media … { &--open … } }` must
+                        # resolve to `sd-navbar--open`, not against the sentinel (#110 item 6).
+                        mut parent = ""
+                        for entry in ($stack | reverse) {
+                            if $entry != "@" {
+                                $parent = $entry
+                                break
+                            }
+                        }
                         $full = (($parent | str replace -a '&' '') + ($sel | str replace -a '&' ''))
                     }
                     for cls in (($full | parse --regex '\.(?<c>sd-[A-Za-z0-9_\-]+)' | get c? | default [])) {
@@ -136,34 +158,40 @@ def scss-class-set [scss_dir: string] {
 }
 
 # Collect `sd-*` string-literal tokens emitted from Rust sources (crate/src/**/*.rs).
-# Strips `:pseudoclass` / `[attr]` suffixes and keeps only well-formed BEM-ish
-# tokens (`sd-base`, `sd-base--mod`, `sd-base__elem`).
+# A quoted value may hold several space-separated tokens (`class: "sd-a sd-b"`) and
+# tokens may carry `:pseudoclass` / `[attr]` suffixes; each token is reduced to its
+# BEM base and kept only if well-formed (`sd-base`, `sd-base--mod`, `sd-base__elem`,
+# `sd-base__elem--mod`). The previous regex required the closing quote directly after
+# a single token and its whitelist rejected `__`, so multi-token values and every
+# `sd-*__*` element class were silently dropped (#110 item 5).
 def rust-class-set [rs_files: list<string>] {
     $rs_files
         | each { open --raw }
         | str join "\n"
-        | parse --regex '"(?<val>sd-[A-Za-z0-9_\-:%\[\]\.]+)"'
+        | parse --regex '"(?<val>[^"]*\bsd-[^"]*)"'
         | get val
+        | split row -r '\s+'
+        | where {|t| $t | str starts-with "sd-" }
         | each {|v|
             let base = ($v | split row ':' | first)
-            if ($base =~ '^sd-[a-z0-9]+(-{1,2}[a-z0-9]+)*$') { $base } else { null }
+            if ($base =~ '^sd-[a-z0-9]+(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$') { $base } else { null }
         }
         | where $it != null
         | uniq
         | sort
 }
 
-# NOTE: known limitation (TODO): selectors nested directly inside `@each` bodies
-# resolve their `&` parent to the `@` at-rule sentinel instead of the enclosing
-# class, so interpolated classes (e.g. `sd-alert--success`) may still be listed
-# as rust-only orphans. Report-only tool; refine the parent walk if --strict is
-# ever required for interpolated selectors.
+# NOTE: `&` inside transparent at-rule wrappers (@media/@layer/@supports/@each,
+# including bodies directly under `@each`) now resolves against the nearest
+# enclosing real selector — the "@" sentinels are skipped in the parent walk —
+# so wrapped/interpolated classes like `sd-navbar__actions--open` and
+# `sd-alert--success` are collected correctly (#110 item 6).
 
 def main [--strict] {
-    let root = (workspace-root)
+    let root = (lib workspace-root)
     let scss_dir = ($root | path join "crate" "scss")
     let scss_classes = (scss-class-set $scss_dir)
-    let rust_classes = (rust-class-set (crate-rs-files))
+    let rust_classes = (rust-class-set (lib crate-rs-files | from json))
 
     let rust_only = ($rust_classes | where {|c| not ($scss_classes | any {|s| $s == $c }) })
     let scss_only = ($scss_classes | where {|c| not ($rust_classes | any {|s| $s == $c }) })
