@@ -36,18 +36,41 @@ fn rust_attributes_are_not_comments() {
 #[test]
 fn rust_attribute_line_is_not_collapsed_into_single_comment_token() {
     let tokens = tokenize_line("#[derive(Debug)]", "rust");
-    assert!(tokens.len() > 1, "attribute line was collapsed into one token");
+    assert!(
+        tokens.len() > 1,
+        "attribute line was collapsed into one token"
+    );
     assert_ne!(tokens[0].kind, SyntaxTokenKind::Comment);
 }
 
 #[test]
 fn hash_comments_still_detected_for_hash_languages() {
     for lang in [
-        "python", "py", "python3", "ruby", "rb", "bash", "sh", "shell", "zsh", "fish", "yaml",
-        "yml", "toml", "ini", "perl", "julia", "elixir", "dockerfile",
+        "python",
+        "py",
+        "python3",
+        "ruby",
+        "rb",
+        "bash",
+        "sh",
+        "shell",
+        "zsh",
+        "fish",
+        "yaml",
+        "yml",
+        "toml",
+        "ini",
+        "perl",
+        "julia",
+        "elixir",
+        "dockerfile",
     ] {
         let tokens = tokenize_line("# a comment", lang);
-        assert_eq!(tokens.len(), 1, "lang {lang:?}: expected a single comment token");
+        assert_eq!(
+            tokens.len(),
+            1,
+            "lang {lang:?}: expected a single comment token"
+        );
         assert_eq!(tokens[0].kind, SyntaxTokenKind::Comment, "lang {lang:?}");
     }
 }
@@ -56,7 +79,11 @@ fn hash_comments_still_detected_for_hash_languages() {
 fn hash_comment_detection_is_case_insensitive() {
     for lang in ["Python", "PYTHON", "Bash", "YAML", "Dockerfile"] {
         let tokens = tokenize_line("# a comment", lang);
-        assert_eq!(tokens.len(), 1, "lang {lang:?}: expected a single comment token");
+        assert_eq!(
+            tokens.len(),
+            1,
+            "lang {lang:?}: expected a single comment token"
+        );
         assert_eq!(tokens[0].kind, SyntaxTokenKind::Comment, "lang {lang:?}");
     }
 }
@@ -72,7 +99,11 @@ fn bash_shebang_line_is_comment() {
 fn slash_comments_unaffected_by_language() {
     for lang in ["rust", "javascript", "typescript", "python", ""] {
         let tokens = tokenize_line("// comment", lang);
-        assert_eq!(tokens.len(), 1, "lang {lang:?}: expected a single comment token");
+        assert_eq!(
+            tokens.len(),
+            1,
+            "lang {lang:?}: expected a single comment token"
+        );
         assert_eq!(tokens[0].kind, SyntaxTokenKind::Comment, "lang {lang:?}");
     }
 }

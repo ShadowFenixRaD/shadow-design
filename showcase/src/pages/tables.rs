@@ -14,14 +14,70 @@ pub struct PeerRecord {
 }
 
 const RECORDS: &[PeerRecord] = &[
-    PeerRecord { id: "node-01", name: "Relay Alpha", latency: 8, region: "EU-Central", status: "Online", tx_rate: "128 MB/s" },
-    PeerRecord { id: "node-02", name: "Relay Beta", latency: 14, region: "EU-West", status: "Online", tx_rate: "94 MB/s" },
-    PeerRecord { id: "node-03", name: "Gate Gamma", latency: 26, region: "US-East", status: "Online", tx_rate: "65 MB/s" },
-    PeerRecord { id: "node-04", name: "Router Delta", latency: 42, region: "US-West", status: "Syncing", tx_rate: "31 MB/s" },
-    PeerRecord { id: "node-05", name: "Relay Epsilon", latency: 58, region: "AP-East", status: "Online", tx_rate: "48 MB/s" },
-    PeerRecord { id: "node-06", name: "Storage Zeta", latency: 74, region: "SA-East", status: "Syncing", tx_rate: "19 MB/s" },
-    PeerRecord { id: "node-07", name: "Sensor Eta", latency: 91, region: "AF-South", status: "Offline", tx_rate: "0 MB/s" },
-    PeerRecord { id: "node-08", name: "Cluster Theta", latency: 110, region: "OC-East", status: "Offline", tx_rate: "0 MB/s" },
+    PeerRecord {
+        id: "node-01",
+        name: "Relay Alpha",
+        latency: 8,
+        region: "EU-Central",
+        status: "Online",
+        tx_rate: "128 MB/s",
+    },
+    PeerRecord {
+        id: "node-02",
+        name: "Relay Beta",
+        latency: 14,
+        region: "EU-West",
+        status: "Online",
+        tx_rate: "94 MB/s",
+    },
+    PeerRecord {
+        id: "node-03",
+        name: "Gate Gamma",
+        latency: 26,
+        region: "US-East",
+        status: "Online",
+        tx_rate: "65 MB/s",
+    },
+    PeerRecord {
+        id: "node-04",
+        name: "Router Delta",
+        latency: 42,
+        region: "US-West",
+        status: "Syncing",
+        tx_rate: "31 MB/s",
+    },
+    PeerRecord {
+        id: "node-05",
+        name: "Relay Epsilon",
+        latency: 58,
+        region: "AP-East",
+        status: "Online",
+        tx_rate: "48 MB/s",
+    },
+    PeerRecord {
+        id: "node-06",
+        name: "Storage Zeta",
+        latency: 74,
+        region: "SA-East",
+        status: "Syncing",
+        tx_rate: "19 MB/s",
+    },
+    PeerRecord {
+        id: "node-07",
+        name: "Sensor Eta",
+        latency: 91,
+        region: "AF-South",
+        status: "Offline",
+        tx_rate: "0 MB/s",
+    },
+    PeerRecord {
+        id: "node-08",
+        name: "Cluster Theta",
+        latency: 110,
+        region: "OC-East",
+        status: "Offline",
+        tx_rate: "0 MB/s",
+    },
 ];
 
 const PROPS: &[PropRow] = &[
@@ -139,12 +195,18 @@ pub fn TablesPage() -> Element {
         })
         .with_width("120px")
         .with_sort_by(|r: &PeerRecord| r.status),
-        DataTableColumn::text("tx_rate", "Throughput", |r: &PeerRecord| r.tx_rate.to_string())
-            .with_align(TableAlign::Right)
-            .with_width("130px")
-            .with_sort_by(|r: &PeerRecord| {
-                r.tx_rate.split_whitespace().next().and_then(|v| v.parse::<u32>().ok()).unwrap_or(0)
-            }),
+        DataTableColumn::text("tx_rate", "Throughput", |r: &PeerRecord| {
+            r.tx_rate.to_string()
+        })
+        .with_align(TableAlign::Right)
+        .with_width("130px")
+        .with_sort_by(|r: &PeerRecord| {
+            r.tx_rate
+                .split_whitespace()
+                .next()
+                .and_then(|v| v.parse::<u32>().ok())
+                .unwrap_or(0)
+        }),
     ];
 
     let toggles = [
@@ -162,9 +224,24 @@ pub fn TablesPage() -> Element {
     ];
 
     let primitive_rows = [
-        ("Kyber-768", BadgeVariant::Success, "NIST Round 4", "1,184 bytes"),
-        ("Dilithium-3", BadgeVariant::Success, "NIST Round 4", "4,000 bytes"),
-        ("Falcon-512", BadgeVariant::Warning, "NIST FIPS", "897 bytes"),
+        (
+            "Kyber-768",
+            BadgeVariant::Success,
+            "NIST Round 4",
+            "1,184 bytes",
+        ),
+        (
+            "Dilithium-3",
+            BadgeVariant::Success,
+            "NIST Round 4",
+            "4,000 bytes",
+        ),
+        (
+            "Falcon-512",
+            BadgeVariant::Warning,
+            "NIST FIPS",
+            "897 bytes",
+        ),
     ];
 
     rsx! {

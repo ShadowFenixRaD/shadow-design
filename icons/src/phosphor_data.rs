@@ -229,5 +229,5 @@ pub const PHOSPHOR_SVG_BODY: [&str; 114] = [
     // Heading6 -> TextHSix
     r#"<line x1="40" x2="40" y1="56" y2="176"/><line x1="144" x2="40" y1="116" y2="116"/><line x1="144" x2="144" y1="56" y2="176"/><circle cx="212" cy="180" r="28"/><line x1="187.75" x2="220" y1="166" y2="112"/>"#,
     // FileSearch -> FileMagnifyingGlass
-    r#"<path d="M200,224H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56V216A8,8,0,0,1,200,224Z"/><polyline points="152 32 152 88 208 88"/><circle cx="124" cy="148" r="28"/><line x1="143.8" x2="160" y1="167.8" y2="184"/>"#
+    r#"<path d="M200,224H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56V216A8,8,0,0,1,200,224Z"/><polyline points="152 32 152 88 208 88"/><circle cx="124" cy="148" r="28"/><line x1="143.8" x2="160" y1="167.8" y2="184"/>"#,
 ];

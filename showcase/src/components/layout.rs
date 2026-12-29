@@ -1,8 +1,8 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
-use crate::components::nav::{SearchPalette, CATEGORIES, COMPONENTS, ComponentItem};
+use crate::components::nav::{ComponentItem, SearchPalette, CATEGORIES, COMPONENTS};
 use crate::{Route, HEADER_SVG, VERSION};
 
 #[component]
@@ -14,7 +14,11 @@ pub fn Layout() -> Element {
     // Overview page's "Light Scheme" chip, but reachable from every page.
     let theme = use_theme();
     let is_light_scheme = theme.read().color_scheme == ColorScheme::Light;
-    let scheme_toggle_label = if is_light_scheme { "Dark Scheme" } else { "Light Scheme" };
+    let scheme_toggle_label = if is_light_scheme {
+        "Dark Scheme"
+    } else {
+        "Light Scheme"
+    };
     let scheme_toggle_class = if is_light_scheme {
         "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border border-white/20 bg-white/[0.12] text-white transition-all cursor-pointer shadow-sm"
     } else {

@@ -108,12 +108,7 @@ impl<T> ProjectView<T> {
 
     /// Adds a child node to an existing parent. Returns `None` when the
     /// parent does not exist; otherwise the new child id.
-    pub fn add_child(
-        &mut self,
-        parent: TreeItemId,
-        label: &str,
-        data: T,
-    ) -> Option<TreeItemId> {
+    pub fn add_child(&mut self, parent: TreeItemId, label: &str, data: T) -> Option<TreeItemId> {
         let id = self.alloc();
         let node = self.node_mut(parent)?;
         node.children.push(ProjectNode {
@@ -233,10 +228,10 @@ impl<T> ProjectView<T> {
         if rows.is_empty() {
             return false;
         }
-        let next = match self.selected.and_then(|s| {
-            rows.iter()
-                .position(|r| r.node.id == s && r.selected)
-        }) {
+        let next = match self
+            .selected
+            .and_then(|s| rows.iter().position(|r| r.node.id == s && r.selected))
+        {
             Some(pos) => {
                 let target = pos as i32 + direction;
                 if target < 0 || target >= rows.len() as i32 {
@@ -267,18 +262,14 @@ fn find_node<T>(node: &ProjectNode<T>, id: TreeItemId) -> Option<&ProjectNode<T>
     if node.id == id {
         return Some(node);
     }
-    node.children
-        .iter()
-        .find_map(|c| find_node(c, id))
+    node.children.iter().find_map(|c| find_node(c, id))
 }
 
 fn find_node_mut<T>(node: &mut ProjectNode<T>, id: TreeItemId) -> Option<&mut ProjectNode<T>> {
     if node.id == id {
         return Some(node);
     }
-    node.children
-        .iter_mut()
-        .find_map(|c| find_node_mut(c, id))
+    node.children.iter_mut().find_map(|c| find_node_mut(c, id))
 }
 
 fn remove_recursive<T>(nodes: &mut Vec<ProjectNode<T>>, id: TreeItemId) -> bool {
@@ -404,7 +395,12 @@ mod tests {
     use super::*;
 
     /// A two-level fixture: crate -> (src -> main.rs, lib.rs), docs -> README.md
-    fn fixture() -> (ProjectView<&'static str>, TreeItemId, TreeItemId, TreeItemId) {
+    fn fixture() -> (
+        ProjectView<&'static str>,
+        TreeItemId,
+        TreeItemId,
+        TreeItemId,
+    ) {
         let mut t = ProjectView::new();
         let src = t.add_root("src", "src");
         t.set_expanded(src, true);

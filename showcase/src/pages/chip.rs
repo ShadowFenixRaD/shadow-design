@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::demo::{DemoSection, VariantGrid};
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};

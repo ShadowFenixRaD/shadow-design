@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 pub type CheckboxSize = crate::a11y::ControlSize;
 
@@ -41,7 +41,11 @@ fn build_described_by(desc_id: Option<&str>, err_id: Option<&str>) -> Option<Str
 fn build_checkbox_root_classes(disabled: bool, class: &str) -> String {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("checkbox", class);
-    let disabled_class = if disabled { "sd-checkbox--disabled" } else { "" };
+    let disabled_class = if disabled {
+        "sd-checkbox--disabled"
+    } else {
+        ""
+    };
     [
         "sd-checkbox",
         base_override.as_str(),
@@ -78,8 +82,16 @@ fn build_checkbox_box_classes(
         class,
         "sd-checkbox__box--glow",
     );
-    let checked_class = if is_active { "sd-checkbox__box--checked" } else { "" };
-    let error_class = if has_error { "sd-checkbox__box--error" } else { "" };
+    let checked_class = if is_active {
+        "sd-checkbox__box--checked"
+    } else {
+        ""
+    };
+    let error_class = if has_error {
+        "sd-checkbox__box--error"
+    } else {
+        ""
+    };
     [
         "sd-checkbox__box",
         size.scss_class(),

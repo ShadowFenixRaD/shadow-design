@@ -10,7 +10,8 @@ pub fn HoverCardPage() -> Element {
             name: "open_delay",
             r#type: "u32",
             default: "150",
-            description: "Ritardo in millisecondi prima dell'apertura del card al passaggio del mouse",
+            description:
+                "Ritardo in millisecondi prima dell'apertura del card al passaggio del mouse",
         },
         PropRow {
             name: "close_delay",
@@ -32,7 +33,7 @@ pub fn HoverCardPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "HoverCard" }

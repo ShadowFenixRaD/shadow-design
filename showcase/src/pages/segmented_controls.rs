@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -35,7 +35,8 @@ pub fn SegmentedControlsPage() -> Element {
             name: "full_width",
             r#type: "bool",
             default: "false",
-            description: "Espande il controllo per occupare l'intera larghezza disponibile del contenitore",
+            description:
+                "Espande il controllo per occupare l'intera larghezza disponibile del contenitore",
         },
         PropRow {
             name: "disabled",
@@ -45,7 +46,7 @@ pub fn SegmentedControlsPage() -> Element {
         },
     ];
 
-let storage_options = vec![
+    let storage_options = vec![
         SegmentOption::new("ram", "RAM Volatile").with_icon(IconKind::Terminal.into()),
         SegmentOption::new("sqlite", "SQLite").with_icon(IconKind::Server.into()),
         SegmentOption::new("encrypted", "Cifrato PQ").with_icon(IconKind::Lock.into()),

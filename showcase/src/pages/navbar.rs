@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -23,7 +23,8 @@ pub fn NavbarDemoPage() -> Element {
             name: "collapsible",
             r#type: "bool",
             default: "false",
-            description: "Renders a responsive mobile disclosure menu toggle below 640px viewport width",
+            description:
+                "Renders a responsive mobile disclosure menu toggle below 640px viewport width",
         },
         PropRow {
             name: "toggle_aria_label",
@@ -45,7 +46,7 @@ pub fn NavbarDemoPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Navbar" }

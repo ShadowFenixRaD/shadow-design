@@ -86,7 +86,13 @@ pub fn VirtualList(
     class: String,
 ) -> Element {
     let mut scroll_top = use_signal(|| 0u32);
-    let window = compute_virtual_window(item_count, item_height, height, *scroll_top.read(), overscan);
+    let window = compute_virtual_window(
+        item_count,
+        item_height,
+        height,
+        *scroll_top.read(),
+        overscan,
+    );
 
     let root_class = virtual_list_class(&class);
     let container_style = virtual_list_container_style(height);

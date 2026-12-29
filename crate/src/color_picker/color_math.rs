@@ -167,7 +167,10 @@ pub fn parse_color(input: &str) -> Option<Rgba> {
 pub fn rgba_to_hex(rgba: &Rgba, with_alpha: bool) -> String {
     if with_alpha {
         let alpha_byte = (rgba.a.clamp(0.0, 1.0) * 255.0).round() as u8;
-        format!("#{:02x}{:02x}{:02x}{:02x}", rgba.r, rgba.g, rgba.b, alpha_byte)
+        format!(
+            "#{:02x}{:02x}{:02x}{:02x}",
+            rgba.r, rgba.g, rgba.b, alpha_byte
+        )
     } else {
         format!("#{:02x}{:02x}{:02x}", rgba.r, rgba.g, rgba.b)
     }
@@ -240,7 +243,11 @@ pub fn rgba_to_hsv(rgba: &Rgba) -> (f32, f32, f32) {
     let min = r.min(g).min(b);
     let delta = max - min;
     let v = max * 100.0;
-    let s = if max == 0.0 { 0.0 } else { (delta / max) * 100.0 };
+    let s = if max == 0.0 {
+        0.0
+    } else {
+        (delta / max) * 100.0
+    };
 
     if delta == 0.0 {
         return (0.0, 0.0, v);
@@ -265,7 +272,10 @@ pub fn format_color(rgba: &Rgba, format: ColorFormat, with_alpha: bool) -> Strin
         ColorFormat::Hsl => {
             let hsl = rgba_to_hsl(rgba);
             if with_alpha {
-                format!("hsla({:.0}, {:.0}%, {:.0}%, {:.2})", hsl.h, hsl.s, hsl.l, hsl.a)
+                format!(
+                    "hsla({:.0}, {:.0}%, {:.0}%, {:.2})",
+                    hsl.h, hsl.s, hsl.l, hsl.a
+                )
             } else {
                 format!("hsl({:.0}, {:.0}%, {:.0}%)", hsl.h, hsl.s, hsl.l)
             }

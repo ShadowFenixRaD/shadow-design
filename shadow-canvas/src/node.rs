@@ -113,7 +113,8 @@ pub fn LifetimeChip(
     /// Written-as state of the lifetime.
     lifetime: LifetimeState,
     /// Text shown for the elided state; defaults to `_`.
-    #[props(default = "_".to_string())] elided_label: String,
+    #[props(default = "_".to_string())]
+    elided_label: String,
 ) -> Element {
     let class = match &lifetime {
         LifetimeState::Explicit(_) => "sd-node--lifetime-explicit",
@@ -139,7 +140,8 @@ pub fn FunctionCardView(
     /// `true`, desugared annotation chips also render their desugared form
     /// (analysis only — decision D4). Defaults to `false`, so zero-config
     /// usage renders written forms only.
-    #[props(default)] show_desugared: bool,
+    #[props(default)]
+    show_desugared: bool,
 ) -> Element {
     let signature = card.signature();
     let (ret_port_type, ret_label) = if card.ret.is_empty() {
@@ -210,7 +212,10 @@ mod tests {
             LifetimeState::Explicit("a".into()).scss_class(),
             "sd-node--lifetime-explicit"
         );
-        assert_eq!(LifetimeState::Elided.scss_class(), "sd-node--lifetime-elided");
+        assert_eq!(
+            LifetimeState::Elided.scss_class(),
+            "sd-node--lifetime-elided"
+        );
     }
 
     #[test]
@@ -222,7 +227,10 @@ mod tests {
             lifetimes: vec![LifetimeState::Explicit("a".into())],
             annotations: vec![],
         };
-        assert_eq!(card.signature(), "fn parse(src: &str, pos: usize) -> Result<Tok, Err>");
+        assert_eq!(
+            card.signature(),
+            "fn parse(src: &str, pos: usize) -> Result<Tok, Err>"
+        );
         assert_eq!(card.input_count(), 2);
     }
 

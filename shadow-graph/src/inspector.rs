@@ -114,10 +114,7 @@ pub trait InspectableNode {
 /// in `nodes`; the panel then renders its empty state. The selection is
 /// owned by the consumer — this only resolves it against the graph data.
 #[must_use]
-pub fn resolve_selection<N: InspectableNode>(
-    nodes: &[N],
-    selected: Option<N::Id>,
-) -> Option<&N> {
+pub fn resolve_selection<N: InspectableNode>(nodes: &[N], selected: Option<N::Id>) -> Option<&N> {
     let id = selected?;
     nodes.iter().find(|n| n.inspect_id() == id)
 }
@@ -341,9 +338,14 @@ mod tests {
         let a = g.add_node(crate::model::NodeKind::Function, "parse");
         let b = g.add_node(crate::model::NodeKind::Function, "render");
         let c = g.add_node(crate::model::NodeKind::Struct, "Cfg");
-        let pa = g.add_port(a, PortSide::Right, "out", PortKind::Connection).unwrap();
-        let pb = g.add_port(b, PortSide::Left, "in", PortKind::Connection).unwrap();
-        g.add_port(c, PortSide::Left, "raw", PortKind::Literal).unwrap();
+        let pa = g
+            .add_port(a, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let pb = g
+            .add_port(b, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        g.add_port(c, PortSide::Left, "raw", PortKind::Literal)
+            .unwrap();
         g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
         (g, a, b, c)
     }
@@ -387,8 +389,18 @@ mod tests {
     #[test]
     fn resolve_selection_handles_none_and_unknown_ids() {
         let nodes = [
-            DummyNode { id: 1, kind: "k", title: "a", port_ids: vec![] },
-            DummyNode { id: 2, kind: "k", title: "b", port_ids: vec![] },
+            DummyNode {
+                id: 1,
+                kind: "k",
+                title: "a",
+                port_ids: vec![],
+            },
+            DummyNode {
+                id: 2,
+                kind: "k",
+                title: "b",
+                port_ids: vec![],
+            },
         ];
         assert!(resolve_selection(&nodes, None).is_none());
         assert!(resolve_selection(&nodes, Some(9)).is_none());
@@ -416,7 +428,10 @@ mod tests {
     #[test]
     fn model_adapter_projects_kind_ports_and_connections() {
         let (g, a, _b, c) = fixture();
-        let node = ModelNode { graph: &g, node: g.node(a).unwrap() };
+        let node = ModelNode {
+            graph: &g,
+            node: g.node(a).unwrap(),
+        };
         let insp = extract_inspection(&node);
         assert_eq!(insp.node, a);
         assert_eq!(insp.kind, "function");
@@ -433,7 +448,10 @@ mod tests {
         assert_eq!(conn.peer_node, "render");
         assert_eq!(conn.peer_port, "in");
         // Node without ports or edges projects empty rows.
-        let plain = ModelNode { graph: &g, node: g.node(c).unwrap() };
+        let plain = ModelNode {
+            graph: &g,
+            node: g.node(c).unwrap(),
+        };
         let insp_c = extract_inspection(&plain);
         assert_eq!(insp_c.ports.len(), 1);
         assert_eq!(insp_c.ports[0].kind, "literal");
@@ -454,8 +472,12 @@ mod tests {
     fn self_loop_reports_both_ends() {
         let mut g = Graph::new();
         let n = g.add_node(crate::model::NodeKind::Call, "selfie");
-        let p1 = g.add_port(n, PortSide::Left, "in", PortKind::Connection).unwrap();
-        let p2 = g.add_port(n, PortSide::Right, "out", PortKind::Connection).unwrap();
+        let p1 = g
+            .add_port(n, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
+        let p2 = g
+            .add_port(n, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
         g.add_edge(p1, p2, EdgeStyle::Relief).unwrap();
         let insp = inspect_model(&g, Some(n)).unwrap();
         assert_eq!(insp.connections.len(), 2);

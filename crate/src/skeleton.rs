@@ -54,15 +54,19 @@ fn build_skeleton_class(
 ) -> String {
     let shape_class = shape.scss_class();
     let anim_class = if animate { "sd-skeleton--animated" } else { "" };
-    format!("sd-skeleton {shape_class} {anim_class} {base_override} {class_modifiers} {extra_class}")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    format!(
+        "sd-skeleton {shape_class} {anim_class} {base_override} {class_modifiers} {extra_class}"
+    )
+    .split_whitespace()
+    .collect::<Vec<_>>()
+    .join(" ")
 }
 
 #[must_use]
 fn build_skeleton_group_class(extra_class: &str) -> String {
-    format!("sd-skeleton-group {extra_class}").trim().to_string()
+    format!("sd-skeleton-group {extra_class}")
+        .trim()
+        .to_string()
 }
 
 /// Skeleton component for showing animated placeholders while loading data, messages, or peers.

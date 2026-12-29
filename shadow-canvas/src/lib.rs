@@ -37,12 +37,12 @@
 
 pub mod a11y;
 pub mod arc;
-pub mod call;
 pub mod cable;
-pub mod closure;
+pub mod call;
 pub mod canvas;
-pub mod diagnostics;
+pub mod closure;
 pub mod destructuring;
+pub mod diagnostics;
 pub mod edge_label;
 pub mod enum_card;
 pub mod hit;
@@ -60,27 +60,25 @@ pub mod viewport;
 
 pub mod prelude {
     pub use crate::a11y::js_string;
-    pub use crate::arc::{
-        arc_path, merge_marker_position, merge_point, Arc, ArcStyle, ArcView,
-    };
+    pub use crate::arc::{arc_path, merge_marker_position, merge_point, Arc, ArcStyle, ArcView};
     pub use crate::cable::{
         cable_label_fits, find_cable_conflicts, Cable, CableKind, CableRegion, CableView,
-    };
-    pub use crate::closure::{
-        Capture, CaptureRules, ClosureCard, ClosureCardView, ClosureKind, KindChip, MoveIndicator,
-        MoveState,
     };
     pub use crate::call::{
         call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
     };
     pub use crate::canvas::{Canvas, CanvasNode};
+    pub use crate::closure::{
+        Capture, CaptureRules, ClosureCard, ClosureCardView, ClosureKind, KindChip, MoveIndicator,
+        MoveState,
+    };
     pub use crate::destructuring::{
         destructuring_topology, is_simple_pattern, needs_outside_block, Binding,
         DestructuringBlock, DestructuringBlockView, DestructuringTopology,
     };
     pub use crate::diagnostics::{
-        count_by_severity, diagnostics_for, node_class, worst_severity, Diagnostic, DiagnosticOverlay,
-        DiagnosticSeverity,
+        count_by_severity, diagnostics_for, node_class, worst_severity, Diagnostic,
+        DiagnosticOverlay, DiagnosticSeverity,
     };
     pub use crate::edge_label::{
         edge_label_chip_rect, edge_label_position, EdgeLabelView, DEFAULT_FRACTION, DEFAULT_LIFT,
@@ -101,13 +99,13 @@ pub mod prelude {
         upgrade_fidelity, verify_preserved_source, OpaqueFidelity, OpaqueNode, OpaqueNodeView,
         SourceRange,
     };
-    pub use crate::struct_card::{Field, StructCard, StructCardView};
-    pub use crate::type_annotation::{TypeAnnotation, TypeAnnotationChip};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
     pub use crate::routing::{route, Dir};
     pub use crate::selection::{
         apply_selection_mode, marquee_select, marquee_world_rect, rects_intersect, SelectionMode,
     };
+    pub use crate::struct_card::{Field, StructCard, StructCardView};
+    pub use crate::type_annotation::{TypeAnnotation, TypeAnnotationChip};
     pub use crate::viewport::ViewTransform;
 }
 

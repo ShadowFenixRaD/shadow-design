@@ -43,7 +43,7 @@ pub fn ResizablePage() -> Element {
         },
     ];
 
-let is_horiz = *current_direction.read() == ResizableDirection::Horizontal;
+    let is_horiz = *current_direction.read() == ResizableDirection::Horizontal;
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

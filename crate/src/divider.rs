@@ -28,7 +28,8 @@ pub fn Divider(
 ) -> Element {
     let orient_class = orientation.scss_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("divider", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("divider", &class);
 
     if let Some(lbl) = label {
         rsx! {

@@ -11,5 +11,5 @@ pub mod showcase_tabs;
 pub use banner::FeatureBanner;
 pub use layout::Layout;
 pub use props_table::{PropRow, PropsTable};
-pub use showcase_tabs::ShowcaseTabs;
 pub use shadow_design::prelude::CodeBlock;
+pub use showcase_tabs::ShowcaseTabs;

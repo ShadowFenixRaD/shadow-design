@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::group::{AlignItems, JustifyContent, SpacingToken};
+use dioxus::prelude::*;
 
 /// Primitiva Flexbox verticale a colonna con spaziatura tokenizzata e allineamento uniforme.
 #[component]
@@ -14,7 +14,8 @@ pub fn Stack(
     let align_class = align.scss_stack_class();
     let justify_class = justify.scss_stack_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("stack", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("stack", &class);
 
     rsx! {
         div {
@@ -30,7 +31,10 @@ mod tests {
 
     #[test]
     fn test_stack_gap_classes() {
-        assert_eq!(SpacingToken::None.scss_stack_gap_class(), "sd-stack--gap-none");
+        assert_eq!(
+            SpacingToken::None.scss_stack_gap_class(),
+            "sd-stack--gap-none"
+        );
         assert_eq!(SpacingToken::Xs.scss_stack_gap_class(), "sd-stack--gap-xs");
         assert_eq!(SpacingToken::Md.scss_stack_gap_class(), "sd-stack--gap-md");
         assert_eq!(SpacingToken::Lg.scss_stack_gap_class(), "sd-stack--gap-lg");
@@ -38,7 +42,13 @@ mod tests {
 
     #[test]
     fn test_stack_align_classes() {
-        assert_eq!(AlignItems::Stretch.scss_stack_class(), "sd-stack--align-stretch");
-        assert_eq!(AlignItems::Center.scss_stack_class(), "sd-stack--align-center");
+        assert_eq!(
+            AlignItems::Stretch.scss_stack_class(),
+            "sd-stack--align-stretch"
+        );
+        assert_eq!(
+            AlignItems::Center.scss_stack_class(),
+            "sd-stack--align-center"
+        );
     }
 }

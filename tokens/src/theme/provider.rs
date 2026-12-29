@@ -72,10 +72,7 @@ impl ThemeManager {
 /// is unchanged, imperative mutations of the context signal (e.g. via
 /// [`ThemeManager`]) are preserved.
 #[component]
-pub fn ThemeProvider(
-    #[props(default)] theme: Option<ThemeState>,
-    children: Element,
-) -> Element {
+pub fn ThemeProvider(#[props(default)] theme: Option<ThemeState>, children: Element) -> Element {
     let mut active =
         use_context_provider(|| Signal::new(theme.clone().unwrap_or_else(ThemeState::shadow)));
 
@@ -133,8 +130,9 @@ fn detached_theme_host() -> Element {
 fn detached_theme_signal() -> Signal<ThemeState> {
     let mut dom = VirtualDom::new(detached_theme_host);
     dom.rebuild_in_place();
-    let sig =
-        dom.in_scope(dioxus_core::ScopeId::ROOT, || Signal::new(ThemeState::shadow()));
+    let sig = dom.in_scope(dioxus_core::ScopeId::ROOT, || {
+        Signal::new(ThemeState::shadow())
+    });
     // Keep the host runtime alive for as long as the returned signal is used.
     std::mem::forget(dom);
     sig

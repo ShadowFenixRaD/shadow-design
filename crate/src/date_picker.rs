@@ -19,7 +19,11 @@ impl Date {
         let m = month.clamp(1, 12);
         let max_d = Self::days_in_month(year, m);
         let d = day.clamp(1, max_d);
-        Self { year, month: m, day: d }
+        Self {
+            year,
+            month: m,
+            day: d,
+        }
     }
 
     /// Returns `true` if the year is a leap year.
@@ -86,7 +90,11 @@ impl Date {
         let m: u32 = parts[1].parse().ok()?;
         let d: u32 = parts[2].parse().ok()?;
         if (1..=12).contains(&m) && (1..=Self::days_in_month(y, m)).contains(&d) {
-            Some(Self { year: y, month: m, day: d })
+            Some(Self {
+                year: y,
+                month: m,
+                day: d,
+            })
         } else {
             None
         }

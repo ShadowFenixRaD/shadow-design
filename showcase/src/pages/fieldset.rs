@@ -33,7 +33,8 @@ pub fn FieldsetPage() -> Element {
             name: "disabled",
             r#type: "bool",
             default: "false",
-            description: "When true, disables the container and cascades to all contained native controls",
+            description:
+                "When true, disables the container and cascades to all contained native controls",
         },
         PropRow {
             name: "children",
@@ -43,7 +44,7 @@ pub fn FieldsetPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Fieldset" }

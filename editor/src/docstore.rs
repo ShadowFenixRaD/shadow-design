@@ -212,10 +212,7 @@ mod tests {
     #[test]
     fn apply_command_commits_toolbar_commands_through_the_store() {
         let mut store = DocStore::new(plain("hello world"));
-        let applied = store.apply_command(
-            &RichTextCommand::Bold,
-            &CommandArgs::default(),
-        );
+        let applied = store.apply_command(&RichTextCommand::Bold, &CommandArgs::default());
         // Selection starts collapsed at 0 in a fresh store: the collapsed
         // toggle takes the storedMarks path (issue #210), which is a commit
         // too — the doc itself is unchanged.

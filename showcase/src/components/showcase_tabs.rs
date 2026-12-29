@@ -1,7 +1,7 @@
-use shadow_icons::*;
 use crate::components::props_table::{PropRow, PropsTable};
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 const SNIPPETS_DIR: Asset = asset!("/assets/snippets");
 

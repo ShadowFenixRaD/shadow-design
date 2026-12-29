@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -19,7 +19,8 @@ pub fn TreesPage() -> Element {
             name: "selected_id",
             r#type: "Option<Signal<Option<String>>>",
             default: "None",
-            description: "Signal per tracciare e modificare l'id del nodo correntemente selezionato",
+            description:
+                "Signal per tracciare e modificare l'id del nodo correntemente selezionato",
         },
         PropRow {
             name: "on_select",
@@ -29,35 +30,31 @@ pub fn TreesPage() -> Element {
         },
     ];
 
-let mesh_nodes = vec![
-        TreeNode::new("node-0", "Nodo Creatore #00")
-            .with_icon(IconKind::Radio.into())
-            .with_sublabel("Root Mesh • 0ms")
-            .with_badge("CREATOR")
-            .with_children(vec![
-                TreeNode::new("node-1", "Router Mesh #01")
-                    .with_icon(IconKind::Server.into())
-                    .with_sublabel("8ms • 1 hop")
-                    .with_badge("ONLINE")
-                    .with_children(vec![
-                        TreeNode::new("node-1-1", "Subordinato 1.1")
-                            .with_icon(IconKind::Wifi.into())
-                            .with_sublabel("18ms • 2 hops"),
-                        TreeNode::new("node-1-2", "Subordinato 1.2")
-                            .with_icon(IconKind::Wifi.into())
-                            .with_sublabel("24ms • 2 hops"),
-                    ]),
-                TreeNode::new("node-2", "Peer Diretto #02")
-                    .with_icon(IconKind::Bluetooth.into())
-                    .with_sublabel("Direct P2P • 4ms")
-                    .with_badge("P2P")
-                    .with_children(vec![
-                        TreeNode::new("node-2-1", "Storage Node 2.1")
-                            .with_icon(IconKind::Lock.into())
-                            .with_sublabel("Snapshot cifrato PQ"),
-                    ]),
-            ]),
-    ];
+    let mesh_nodes = vec![TreeNode::new("node-0", "Nodo Creatore #00")
+        .with_icon(IconKind::Radio.into())
+        .with_sublabel("Root Mesh • 0ms")
+        .with_badge("CREATOR")
+        .with_children(vec![
+            TreeNode::new("node-1", "Router Mesh #01")
+                .with_icon(IconKind::Server.into())
+                .with_sublabel("8ms • 1 hop")
+                .with_badge("ONLINE")
+                .with_children(vec![
+                    TreeNode::new("node-1-1", "Subordinato 1.1")
+                        .with_icon(IconKind::Wifi.into())
+                        .with_sublabel("18ms • 2 hops"),
+                    TreeNode::new("node-1-2", "Subordinato 1.2")
+                        .with_icon(IconKind::Wifi.into())
+                        .with_sublabel("24ms • 2 hops"),
+                ]),
+            TreeNode::new("node-2", "Peer Diretto #02")
+                .with_icon(IconKind::Bluetooth.into())
+                .with_sublabel("Direct P2P • 4ms")
+                .with_badge("P2P")
+                .with_children(vec![TreeNode::new("node-2-1", "Storage Node 2.1")
+                    .with_icon(IconKind::Lock.into())
+                    .with_sublabel("Snapshot cifrato PQ")]),
+        ])];
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

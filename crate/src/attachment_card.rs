@@ -1,5 +1,5 @@
-use dioxus::prelude::*;
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Specialized file attachment card built on top of the unified `Card` engine.
@@ -31,11 +31,13 @@ pub fn AttachmentCard(
     #[props(default)] on_share: Option<EventHandler<MouseEvent>>,
     /// Custom action elements, rendered in the action bar after the built-in
     /// download/share buttons.
-    #[props(default)] buttons: Option<Element>,
+    #[props(default)]
+    buttons: Option<Element>,
     /// LEGACY alias of `buttons` (issue #94): two equivalent action slots with
     /// no semantic difference; when both are set they render one after the
     /// other. Prefer `buttons` — this prop is a removal candidate.
-    #[props(default)] actions: Option<Element>,
+    #[props(default)]
+    actions: Option<Element>,
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(default)] class: String,
     #[props(default)] children: Element,
@@ -70,7 +72,8 @@ pub fn AttachmentCard(
         })
     };
 
-    let has_buttons = on_download.is_some() || on_share.is_some() || buttons.is_some() || actions.is_some();
+    let has_buttons =
+        on_download.is_some() || on_share.is_some() || buttons.is_some() || actions.is_some();
     let buttons_element = if has_buttons {
         Some(rsx! {
             if let Some(dl) = on_download {

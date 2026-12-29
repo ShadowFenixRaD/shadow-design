@@ -127,7 +127,8 @@ pub fn Grid(
     let align_class = align.scss_class();
     let justify_class = justify.scss_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("grid", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("grid", &class);
 
     rsx! {
         div {
@@ -170,7 +171,8 @@ pub fn GridCol(
         .map(|s| format!("xl:sd-grid-col--span-{}", s.clamp(1, 12)))
         .unwrap_or_default();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("grid_col", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("grid_col", &class);
 
     rsx! {
         div {
@@ -213,7 +215,8 @@ pub fn SimpleGrid(
         .map(|c| format!("xl:sd-simple-grid--cols-{}", c.clamp(1, 12)))
         .unwrap_or_default();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("simple_grid", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("simple_grid", &class);
 
     rsx! {
         div {
@@ -231,9 +234,18 @@ mod tests {
     fn test_grid_spacing_classes() {
         assert_eq!(GridSpacing::Xs.scss_gutter_class(), "sd-grid--gutter-xs");
         assert_eq!(GridSpacing::Md.scss_gutter_class(), "sd-grid--gutter-md");
-        assert_eq!(GridSpacing::Lg.scss_row_gutter_class(), "sd-grid--row-gutter-lg");
-        assert_eq!(GridSpacing::Sm.scss_spacing_class(), "sd-simple-grid--spacing-sm");
-        assert_eq!(GridSpacing::Xl.scss_vertical_spacing_class(), "sd-simple-grid--vertical-spacing-xl");
+        assert_eq!(
+            GridSpacing::Lg.scss_row_gutter_class(),
+            "sd-grid--row-gutter-lg"
+        );
+        assert_eq!(
+            GridSpacing::Sm.scss_spacing_class(),
+            "sd-simple-grid--spacing-sm"
+        );
+        assert_eq!(
+            GridSpacing::Xl.scss_vertical_spacing_class(),
+            "sd-simple-grid--vertical-spacing-xl"
+        );
     }
 
     #[test]
@@ -241,6 +253,9 @@ mod tests {
         assert_eq!(GridAlign::Start.scss_class(), "sd-grid--align-start");
         assert_eq!(GridAlign::Center.scss_class(), "sd-grid--align-center");
         assert_eq!(GridAlign::Stretch.scss_class(), "sd-grid--align-stretch");
-        assert_eq!(GridJustify::SpaceBetween.scss_class(), "sd-grid--justify-between");
+        assert_eq!(
+            GridJustify::SpaceBetween.scss_class(),
+            "sd-grid--justify-between"
+        );
     }
 }

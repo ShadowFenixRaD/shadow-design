@@ -1,7 +1,7 @@
-use dioxus::prelude::*;
-use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 use crate::menubar::shortcut::MenubarShortcut;
 use crate::menubar::MenubarCtx;
+use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
 
 /// Props for a single menu item in [`MenubarItem`].
 #[derive(Props, Clone, PartialEq)]
@@ -37,7 +37,11 @@ pub struct MenubarItemProps {
 pub fn MenubarItem(props: MenubarItemProps) -> Element {
     let ctx = try_use_context::<MenubarCtx>();
 
-    let disabled_class = if props.disabled { "sd-menubar__item--disabled" } else { "" };
+    let disabled_class = if props.disabled {
+        "sd-menubar__item--disabled"
+    } else {
+        ""
+    };
 
     let check_indicator = match props.checked {
         Some(true) => rsx! {

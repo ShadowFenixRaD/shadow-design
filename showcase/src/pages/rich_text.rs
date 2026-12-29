@@ -66,7 +66,7 @@ pub fn RichTextPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "RichTextEditor" }

@@ -110,17 +110,22 @@ pub fn is_simple_type(t: &str) -> bool {
 #[component]
 pub fn Port(
     /// Optional stable identifier; escaped through [`js_string`] when set.
-    #[props(default)] id: Option<String>,
+    #[props(default)]
+    id: Option<String>,
     /// Side the port sits on.
-    #[props(default = PortSide::Right)] side: PortSide,
+    #[props(default = PortSide::Right)]
+    side: PortSide,
     /// Port type name used for the simple-type toggle gate.
     port_type: String,
     /// Current state; determines the rendered color class.
-    #[props(default = PortState::Connection)] state: PortState,
+    #[props(default = PortState::Connection)]
+    state: PortState,
     /// Display label; user-visible text comes from the caller.
-    #[props(default = String::new())] label: String,
+    #[props(default = String::new())]
+    label: String,
     /// Fires when the port is toggled; only for simple types.
-    #[props(default)] on_toggle: Option<Callback<()>>,
+    #[props(default)]
+    on_toggle: Option<Callback<()>>,
 ) -> Element {
     let state_class = match state.kind() {
         PortKind::Literal => "sd-port--literal",
@@ -164,21 +169,8 @@ mod tests {
     #[test]
     fn simple_types_recognized() {
         for t in [
-            "char",
-            "bool",
-            "str",
-            "&str",
-            "String",
-            "string",
-            "f32",
-            "f64",
-            "i32",
-            "u8",
-            "u64",
-            "usize",
-            "isize",
-            "int",
-            "float",
+            "char", "bool", "str", "&str", "String", "string", "f32", "f64", "i32", "u8", "u64",
+            "usize", "isize", "int", "float",
         ] {
             assert!(is_simple_type(t), "{t} should be simple");
         }

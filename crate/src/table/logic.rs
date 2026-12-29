@@ -17,7 +17,11 @@ pub(crate) fn table_classes(
     let bordered_class = if bordered { "sd-table--bordered" } else { "" };
     let hover_class = if hoverable { "sd-table--hoverable" } else { "" };
     let compact_class = if compact { "sd-table--compact" } else { "" };
-    let sticky_class = if sticky_header { "sd-table--sticky-header" } else { "" };
+    let sticky_class = if sticky_header {
+        "sd-table--sticky-header"
+    } else {
+        ""
+    };
     crate::util::join_classes(&[
         "sd-table",
         striped_class,
@@ -34,8 +38,16 @@ pub(crate) fn table_classes(
 /// Builds the CSS class string for `TableRow`.
 #[must_use]
 pub(crate) fn table_row_classes(selected: bool, clickable: bool, class: &str) -> String {
-    let sel_class = if selected { "sd-table-row--selected" } else { "" };
-    let clickable_class = if clickable { "sd-table-row--clickable" } else { "" };
+    let sel_class = if selected {
+        "sd-table-row--selected"
+    } else {
+        ""
+    };
+    let clickable_class = if clickable {
+        "sd-table-row--clickable"
+    } else {
+        ""
+    };
     crate::util::join_classes(&["sd-table-row", sel_class, clickable_class, class])
 }
 
@@ -48,7 +60,11 @@ pub(crate) fn table_cell_classes(
     class: &str,
 ) -> String {
     let align_class = align.scss_class();
-    let sortable_class = if sortable { "sd-table-cell--sortable" } else { "" };
+    let sortable_class = if sortable {
+        "sd-table-cell--sortable"
+    } else {
+        ""
+    };
     let sort_dir_class = sort_direction.map_or("", |d| d.scss_class());
     crate::util::join_classes(&[
         "sd-table-cell",

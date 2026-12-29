@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::demo::VariantGrid;
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
@@ -81,11 +81,12 @@ pub fn MenubarPage() -> Element {
             name: "children",
             r#type: "Element",
             default: "-",
-            description: "List of MenubarMenu components containing MenubarTrigger and MenubarContent",
+            description:
+                "List of MenubarMenu components containing MenubarTrigger and MenubarContent",
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Menubar & CommandBar" }

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -15,19 +15,22 @@ pub fn ContextMenuPage() -> Element {
             name: "ContextMenuTrigger",
             r#type: "Component",
             default: "-",
-            description: "Interactive area that intercepts right-click events at pointer coordinates",
+            description:
+                "Interactive area that intercepts right-click events at pointer coordinates",
         },
         PropRow {
             name: "ContextMenuContent",
             r#type: "Component",
             default: "-",
-            description: "Menu panel anchored at fixed coordinates with z-index 1000 and auto-dismiss",
+            description:
+                "Menu panel anchored at fixed coordinates with z-index 1000 and auto-dismiss",
         },
         PropRow {
             name: "ContextMenuItem",
             r#type: "Component",
             default: "-",
-            description: "Action item supporting icons, keyboard shortcuts, and a destructive variant",
+            description:
+                "Action item supporting icons, keyboard shortcuts, and a destructive variant",
         },
         PropRow {
             name: "ContextMenuCheckboxItem",
@@ -43,7 +46,7 @@ pub fn ContextMenuPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "ContextMenu" }

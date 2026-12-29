@@ -1,6 +1,6 @@
-use std::sync::RwLock;
-use dioxus::prelude::*;
 use crate::IconKind;
+use dioxus::prelude::*;
+use std::sync::RwLock;
 
 /// Translator function from `IconKind` to a `dioxus-icon-component` `Element`.
 pub type TranslatorFn = fn(IconKind) -> Option<Element>;

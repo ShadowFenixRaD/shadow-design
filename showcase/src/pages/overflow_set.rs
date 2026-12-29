@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -15,7 +15,9 @@ pub fn OverflowSetPage() -> Element {
         ToolbarAction::new("copy", "Copy").with_icon(IconKind::Copy),
         ToolbarAction::new("share", "Share").with_icon(IconKind::Share2),
         ToolbarAction::new("download", "Download").with_icon(IconKind::Download),
-        ToolbarAction::new("trash", "Delete").with_icon(IconKind::Trash2).with_danger(true),
+        ToolbarAction::new("trash", "Delete")
+            .with_icon(IconKind::Trash2)
+            .with_danger(true),
     ];
 
     let props: &'static [PropRow] = &[
@@ -45,7 +47,7 @@ pub fn OverflowSetPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "OverflowSet / ResponsiveToolbar" }

@@ -28,10 +28,7 @@ pub fn VariantGrid(
 }
 
 #[component]
-pub fn CodePreview(
-    code: String,
-    #[props(default = "rsx")] language: &'static str,
-) -> Element {
+pub fn CodePreview(code: String, #[props(default = "rsx")] language: &'static str) -> Element {
     rsx! {
         CodeBlock {
             code: code,

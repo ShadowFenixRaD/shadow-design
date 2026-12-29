@@ -120,11 +120,13 @@ fn resolve_item_state(
 #[component]
 pub fn Timeline(
     /// Index of the item highlighted as active (consumed by [`TimelineItem`] `index` props).
-    #[props(default)] active: usize,
+    #[props(default)]
+    active: usize,
     #[props(default)] align: TimelineAlign,
     #[props(default = 24)] bullet_size: u32,
     /// Connecting-line width in pixels (default 2).
-    #[props(default = 2)] line_width: u32,
+    #[props(default = 2)]
+    line_width: u32,
     #[props(default)] line_variant: TimelineLineVariant,
     #[props(default)] class: String,
     #[props(default)] id: Option<String>,
@@ -133,11 +135,11 @@ pub fn Timeline(
     let align_class = align.scss_class();
     let line_class = line_variant.scss_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("timeline", &class);
 
-    let combined_class = format!(
-        "sd-timeline {align_class} {line_class} {base_override} {class_modifiers} {class}"
-    );
+    let combined_class =
+        format!("sd-timeline {align_class} {line_class} {base_override} {class_modifiers} {class}");
 
     provide_context(TimelineContext {
         active,
@@ -176,7 +178,8 @@ pub fn TimelineItem(
     /// Position of this item within the parent [`Timeline`]. When it matches
     /// the group's `active` index and no explicit `state` is given, the item
     /// renders with the active highlight and `aria-current="step"`.
-    #[props(default)] index: Option<usize>,
+    #[props(default)]
+    index: Option<usize>,
     #[props(default)] state: Option<TimelineBulletState>,
     #[props(default)] line_variant: Option<TimelineLineVariant>,
     #[props(default)] class: String,
@@ -191,7 +194,8 @@ pub fn TimelineItem(
     let effective_line = line_variant.unwrap_or(ctx.line_variant);
     let line_class = effective_line.scss_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("timeline_item", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("timeline_item", &class);
 
     let combined_class = format!(
         "sd-timeline-item {state_class} {line_class} {base_override} {class_modifiers} {class}"
@@ -259,11 +263,7 @@ mod tests {
     #[test]
     fn resolve_item_state_explicit_state_wins() {
         assert_eq!(
-            resolve_item_state(
-                Some(TimelineBulletState::Completed),
-                Some(1),
-                1
-            ),
+            resolve_item_state(Some(TimelineBulletState::Completed), Some(1), 1),
             TimelineBulletState::Completed
         );
     }

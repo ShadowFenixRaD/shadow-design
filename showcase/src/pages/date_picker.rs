@@ -49,7 +49,7 @@ pub fn DatePickerPage() -> Element {
         },
     ];
 
-let display_single = match *selected_date.read() {
+    let display_single = match *selected_date.read() {
         Some(d) => format!("{} (Day of week: {})", d.format_iso(), d.day_of_week()),
         None => "No date".to_string(),
     };

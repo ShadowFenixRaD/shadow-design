@@ -58,8 +58,7 @@ fn format_textarea_counter(
 /// Builds the CSS class string for the `Textarea` wrapper element.
 #[must_use]
 fn build_textarea_wrapper_classes(class: &str) -> String {
-    let (_, class_modifiers) =
-        crate::util::resolve_component_base_and_modifiers("textarea", class);
+    let (_, class_modifiers) = crate::util::resolve_component_base_and_modifiers("textarea", class);
     ["sd-textarea-wrapper", class_modifiers.as_str(), class]
         .into_iter()
         .filter(|s| !s.is_empty())
@@ -84,10 +83,22 @@ fn build_textarea_classes(
         class,
         "sd-textarea--glow",
     );
-    let autosize_class = if autosize { "sd-textarea--autosize" } else { "" };
+    let autosize_class = if autosize {
+        "sd-textarea--autosize"
+    } else {
+        ""
+    };
     let error_class = if has_error { "sd-textarea--error" } else { "" };
-    let disabled_class = if disabled { "sd-textarea--disabled" } else { "" };
-    let clear_padding_class = if has_clear_btn { "sd-textarea--has-clear" } else { "" };
+    let disabled_class = if disabled {
+        "sd-textarea--disabled"
+    } else {
+        ""
+    };
+    let clear_padding_class = if has_clear_btn {
+        "sd-textarea--has-clear"
+    } else {
+        ""
+    };
     [
         "sd-textarea",
         autosize_class,

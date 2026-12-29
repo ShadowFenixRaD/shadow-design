@@ -174,7 +174,8 @@ pub fn List(
     let size_class = size.scss_class();
     let orient_class = orientation.scss_class();
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("list", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("list", &class);
 
     let combined_class = format!(
         "sd-list {marker_class} {spacing_class} {size_class} {orient_class} {padding_class} {center_class} {base_override} {class_modifiers} {class}"
@@ -228,7 +229,8 @@ pub fn ListItem(
         ""
     };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("list_item", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("list_item", &class);
 
     if let Some(ic) = effective_icon {
         rsx! {

@@ -72,12 +72,23 @@ pub fn BottomNavigation(props: BottomNavigationProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("bottom_navigation", &props.class);
 
-
     let pos = props.position.unwrap_or_default();
     let pos_class = pos.as_class();
-    let safe_area_class = if props.safe_area { "sd-bottom-nav--safe-area" } else { "" };
-    let border_class = if props.border { "sd-bottom-nav--border" } else { "" };
-    let blur_class = if props.blur { "sd-bottom-nav--blur" } else { "" };
+    let safe_area_class = if props.safe_area {
+        "sd-bottom-nav--safe-area"
+    } else {
+        ""
+    };
+    let border_class = if props.border {
+        "sd-bottom-nav--border"
+    } else {
+        ""
+    };
+    let blur_class = if props.blur {
+        "sd-bottom-nav--blur"
+    } else {
+        ""
+    };
 
     rsx! {
         nav {
@@ -98,8 +109,14 @@ mod tests {
     #[test]
     fn test_bottom_nav_position_classes() {
         assert_eq!(BottomNavPosition::Fixed.as_class(), "sd-bottom-nav--fixed");
-        assert_eq!(BottomNavPosition::Absolute.as_class(), "sd-bottom-nav--absolute");
-        assert_eq!(BottomNavPosition::Relative.as_class(), "sd-bottom-nav--relative");
+        assert_eq!(
+            BottomNavPosition::Absolute.as_class(),
+            "sd-bottom-nav--absolute"
+        );
+        assert_eq!(
+            BottomNavPosition::Relative.as_class(),
+            "sd-bottom-nav--relative"
+        );
     }
 
     #[test]

@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Screen corner placement for [`Affix`].
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

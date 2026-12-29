@@ -61,7 +61,7 @@ pub fn ColorPickerPage() -> Element {
         },
     ];
 
-let cur_play_str = play_color.read().clone();
+    let cur_play_str = play_color.read().clone();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

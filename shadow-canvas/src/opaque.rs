@@ -145,25 +145,34 @@ pub fn OpaqueNodeView(
     node: OpaqueNode,
     /// Fidelity state; [`OpaqueFidelity::Decomposed`] renders the upgraded
     /// (solid border, no hatch) treatment.
-    #[props(default = OpaqueFidelity::Preserved)] fidelity: OpaqueFidelity,
+    #[props(default = OpaqueFidelity::Preserved)]
+    fidelity: OpaqueFidelity,
     /// Text for the kind badge; defaults to `opaque`.
-    #[props(default = String::from("opaque"))] badge_label: String,
+    #[props(default = String::from("opaque"))]
+    badge_label: String,
     /// Text for the toggle while collapsed; defaults to `show source`.
-    #[props(default = String::from("show source"))] expand_label: String,
+    #[props(default = String::from("show source"))]
+    expand_label: String,
     /// Text for the toggle while expanded; defaults to `collapse`.
-    #[props(default = String::from("collapse"))] collapse_label: String,
+    #[props(default = String::from("collapse"))]
+    collapse_label: String,
     /// Initial expansion state; defaults to collapsed (source visible, clamped).
-    #[props(default = false)] default_expanded: bool,
+    #[props(default = false)]
+    default_expanded: bool,
     /// Current source document; when given, the card verifies the written
     /// range is still byte-identical and renders the result as a chip.
-    #[props(default)] document: Option<String>,
+    #[props(default)]
+    document: Option<String>,
     /// Text for the verify chip when the range round-trips; defaults to `preserved`.
-    #[props(default = String::from("preserved"))] verified_label: String,
+    #[props(default = String::from("preserved"))]
+    verified_label: String,
     /// Text for the verify chip when the range drifted; defaults to `drifted`.
-    #[props(default = String::from("drifted"))] drifted_label: String,
+    #[props(default = String::from("drifted"))]
+    drifted_label: String,
     /// Fires with a clone of the node when the user clicks to inspect; the
     /// caller owns source and upgrade logic.
-    #[props(default)] on_inspect: Option<Callback<OpaqueNode>>,
+    #[props(default)]
+    on_inspect: Option<Callback<OpaqueNode>>,
 ) -> Element {
     let mut expanded = use_signal(move || default_expanded);
     let verified = document
@@ -269,9 +278,21 @@ mod tests {
 
     #[test]
     fn verify_rejects_out_of_bounds_and_empty_ranges() {
-        assert!(!verify_preserved_source("x", SourceRange::new(0, 999), DOCUMENT));
-        assert!(!verify_preserved_source("", SourceRange::new(0, 0), DOCUMENT));
-        assert!(!verify_preserved_source("x", SourceRange::new(4, 4), DOCUMENT));
+        assert!(!verify_preserved_source(
+            "x",
+            SourceRange::new(0, 999),
+            DOCUMENT
+        ));
+        assert!(!verify_preserved_source(
+            "",
+            SourceRange::new(0, 0),
+            DOCUMENT
+        ));
+        assert!(!verify_preserved_source(
+            "x",
+            SourceRange::new(4, 4),
+            DOCUMENT
+        ));
     }
 
     #[test]
@@ -280,9 +301,17 @@ mod tests {
         // bytes, so only exact byte matches pass.
         let doc = "a\u{e9}b";
         // full é occupies bytes 1..3 — exact byte match passes
-        assert!(verify_preserved_source("\u{e9}", SourceRange::new(1, 3), doc));
+        assert!(verify_preserved_source(
+            "\u{e9}",
+            SourceRange::new(1, 3),
+            doc
+        ));
         // a range that splits the multi-byte char does NOT match the full char source
-        assert!(!verify_preserved_source("\u{e9}", SourceRange::new(1, 2), doc));
+        assert!(!verify_preserved_source(
+            "\u{e9}",
+            SourceRange::new(1, 2),
+            doc
+        ));
         assert!(!verify_preserved_source("e", SourceRange::new(1, 2), doc));
     }
 

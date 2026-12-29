@@ -23,9 +23,12 @@ impl ResizableDirection {
 
 #[must_use]
 fn resizable_group_class(direction: ResizableDirection, extra_class: &str) -> String {
-    format!("sd-resizable-group {} {extra_class}", direction.scss_class())
-        .trim()
-        .to_string()
+    format!(
+        "sd-resizable-group {} {extra_class}",
+        direction.scss_class()
+    )
+    .trim()
+    .to_string()
 }
 
 #[must_use]
@@ -50,7 +53,9 @@ fn format_panel_style(size_clamped: f64) -> String {
 
 #[must_use]
 fn resizable_panel_class(extra_class: &str) -> String {
-    format!("sd-resizable-panel {extra_class}").trim().to_string()
+    format!("sd-resizable-panel {extra_class}")
+        .trim()
+        .to_string()
 }
 
 #[must_use]

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -8,7 +8,6 @@ use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 pub fn CommandPalettePage() -> Element {
     let mut opened = use_signal(|| false);
     let mut last_selected = use_signal(|| "No action selected".to_string());
-
 
     let actions = vec![
         CommandAction::new("home", "Go to Home")
@@ -52,19 +51,22 @@ pub fn CommandPalettePage() -> Element {
             name: "opened",
             r#type: "Option<Signal<bool>>",
             default: "None",
-            description: "Optional reactive signal controlling modal visibility (uncontrolled if omitted)",
+            description:
+                "Optional reactive signal controlling modal visibility (uncontrolled if omitted)",
         },
         PropRow {
             name: "actions",
             r#type: "Vec<CommandAction>",
             default: "vec![]",
-            description: "List of available actions with titles, descriptions, categories, and icons",
+            description:
+                "List of available actions with titles, descriptions, categories, and icons",
         },
         PropRow {
             name: "placeholder",
             r#type: "Option<String>",
             default: "None",
-            description: "Optional placeholder text for the quick search input (defaults to locale)",
+            description:
+                "Optional placeholder text for the quick search input (defaults to locale)",
         },
         PropRow {
             name: "on_select",
@@ -80,7 +82,7 @@ pub fn CommandPalettePage() -> Element {
         },
     ];
 
-let actions_for_palette = actions.clone();
+    let actions_for_palette = actions.clone();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

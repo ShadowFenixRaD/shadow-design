@@ -253,8 +253,7 @@ pub fn HoverCardDropdown(
         String::new()
     };
 
-    let (base_override, _) =
-        crate::util::resolve_component_base_and_modifiers("hover_card", "");
+    let (base_override, _) = crate::util::resolve_component_base_and_modifiers("hover_card", "");
 
     rsx! {
         div {

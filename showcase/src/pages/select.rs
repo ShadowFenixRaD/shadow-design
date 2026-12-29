@@ -197,24 +197,68 @@ pub fn SelectPage() -> Element {
     let mut active_api_tab = use_signal(|| 0usize);
 
     let frameworks_data: Vec<SelectItem> = [
-        ("dioxus", "Dioxus 0.7", "Reactive Rust fullstack framework for Wasm & Desktop", false),
-        ("actix", "Actix Web", "High-performance HTTP server framework for Rust", false),
-        ("axum", "Axum", "Ergonomic web framework built on the Tokio ecosystem", false),
-        ("tauri", "Tauri 2.0", "Lightweight, secure desktop and mobile app toolkit", false),
+        (
+            "dioxus",
+            "Dioxus 0.7",
+            "Reactive Rust fullstack framework for Wasm & Desktop",
+            false,
+        ),
+        (
+            "actix",
+            "Actix Web",
+            "High-performance HTTP server framework for Rust",
+            false,
+        ),
+        (
+            "axum",
+            "Axum",
+            "Ergonomic web framework built on the Tokio ecosystem",
+            false,
+        ),
+        (
+            "tauri",
+            "Tauri 2.0",
+            "Lightweight, secure desktop and mobile app toolkit",
+            false,
+        ),
         ("yew", "Yew", "Component-based Rust web framework", true),
     ]
     .into_iter()
     .map(|(v, l, d, is_dis)| {
         let item = SelectItem::new(v, l).with_description(d);
-        if is_dis { item.disabled() } else { item }
+        if is_dis {
+            item.disabled()
+        } else {
+            item
+        }
     })
     .collect();
 
     let grouped_roles_data: Vec<SelectItem> = [
-        ("lead_arch", "Lead Systems Architect", "Distributed systems architecture and design", "Engineering & R&D"),
-        ("core_rust", "Rust Core Developer", "Graphics crates and async runtime engines", "Engineering & R&D"),
-        ("ui_craft", "UI/UX Tactile Designer", "Micro-interactions and dark surface aesthetics", "Design & Aesthetics"),
-        ("sec_audit", "Security & Cryptography Auditor", "Cryptographic verification and zero-trust compliance", "Security & Ops"),
+        (
+            "lead_arch",
+            "Lead Systems Architect",
+            "Distributed systems architecture and design",
+            "Engineering & R&D",
+        ),
+        (
+            "core_rust",
+            "Rust Core Developer",
+            "Graphics crates and async runtime engines",
+            "Engineering & R&D",
+        ),
+        (
+            "ui_craft",
+            "UI/UX Tactile Designer",
+            "Micro-interactions and dark surface aesthetics",
+            "Design & Aesthetics",
+        ),
+        (
+            "sec_audit",
+            "Security & Cryptography Auditor",
+            "Cryptographic verification and zero-trust compliance",
+            "Security & Ops",
+        ),
     ]
     .into_iter()
     .map(|(v, l, d, g)| SelectItem::new(v, l).with_description(d).with_group(g))
@@ -246,10 +290,26 @@ pub fn SelectPage() -> Element {
     .collect();
 
     let telemetry_rows = [
-        ("sd-text-accent-bright", "selected_framework = ", fmt_opt(selected_framework())),
-        ("text-cyan-300", "selected_role = ", fmt_opt(selected_role())),
-        ("text-emerald-300", "selected_skills = ", format!("{:?}", selected_skills())),
-        ("text-amber-300", "combobox_val = ", format!("\"{}\"", combobox_val())),
+        (
+            "sd-text-accent-bright",
+            "selected_framework = ",
+            fmt_opt(selected_framework()),
+        ),
+        (
+            "text-cyan-300",
+            "selected_role = ",
+            fmt_opt(selected_role()),
+        ),
+        (
+            "text-emerald-300",
+            "selected_skills = ",
+            format!("{:?}", selected_skills()),
+        ),
+        (
+            "text-amber-300",
+            "combobox_val = ",
+            format!("\"{}\"", combobox_val()),
+        ),
     ];
 
     let api_tabs: [(&str, &'static [PropRow]); 4] = [
@@ -261,7 +321,13 @@ pub fn SelectPage() -> Element {
 
     let special_states = [
         ("Disabled State", disabled_select_val, true, None, false),
-        ("Error State", error_select_val, false, Some("Selection is required"), false),
+        (
+            "Error State",
+            error_select_val,
+            false,
+            Some("Selection is required"),
+            false,
+        ),
         ("Async Loading", loading_select_val, false, None, true),
     ];
 

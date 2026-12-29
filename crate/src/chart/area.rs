@@ -38,7 +38,10 @@ pub fn AreaChart(
     let (series_renders, min_val, range) = if stacked {
         let mut max_sum = 1.0f64;
         for pt in &data {
-            let sum: f64 = active_series.iter().filter_map(|(_, s)| pt.get(&s.name)).sum();
+            let sum: f64 = active_series
+                .iter()
+                .filter_map(|(_, s)| pt.get(&s.name))
+                .sum();
             if sum > max_sum {
                 max_sum = sum;
             }
@@ -71,7 +74,8 @@ pub fn AreaChart(
 
         (renders, 0.0, max_sum)
     } else {
-        let active_series_refs: Vec<ChartSeries> = active_series.iter().map(|&(_, s)| (*s).clone()).collect();
+        let active_series_refs: Vec<ChartSeries> =
+            active_series.iter().map(|&(_, s)| (*s).clone()).collect();
         let (min_val, max_val) = compute_min_max(&data, &active_series_refs);
         let range = safe_range(min_val, max_val);
 
@@ -138,12 +142,15 @@ pub fn AreaChart(
         series_renders
             .iter()
             .flat_map(|(_, color, top_coords, _)| {
-                top_coords.iter().enumerate().map(|(pt_idx, &(cx, cy))| ChartDot {
-                    x: cx,
-                    y: cy,
-                    color: color.clone(),
-                    index: pt_idx,
-                })
+                top_coords
+                    .iter()
+                    .enumerate()
+                    .map(|(pt_idx, &(cx, cy))| ChartDot {
+                        x: cx,
+                        y: cy,
+                        color: color.clone(),
+                        index: pt_idx,
+                    })
             })
             .collect()
     } else {
@@ -153,13 +160,19 @@ pub fn AreaChart(
     let mut ticks: Vec<ChartAxisTick> = data
         .iter()
         .enumerate()
-        .map(|(i, pt)| ChartAxisTick::new(m.point_x(i, x_step), m.baseline_y + 20.0, pt.label.clone()))
+        .map(|(i, pt)| {
+            ChartAxisTick::new(m.point_x(i, x_step), m.baseline_y + 20.0, pt.label.clone())
+        })
         .collect();
     ticks.push(
-        ChartAxisTick::new(m.pad_left - 8.0, m.pad_top + 6.0, format!("{top_of_scale:.0}"))
-            .with_anchor("end")
-            .with_fill("rgba(255, 255, 255, 0.40)")
-            .with_font_size("10"),
+        ChartAxisTick::new(
+            m.pad_left - 8.0,
+            m.pad_top + 6.0,
+            format!("{top_of_scale:.0}"),
+        )
+        .with_anchor("end")
+        .with_fill("rgba(255, 255, 255, 0.40)")
+        .with_font_size("10"),
     );
 
     rsx! {

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -42,7 +42,8 @@ pub fn NavigationMenuPage() -> Element {
         )
         .with_preview(NavigationPreviewCard {
             title: "Shadow Design v0.4".to_string(),
-            description: "New SVG chart suite and advanced navigation components ready to use.".to_string(),
+            description: "New SVG chart suite and advanced navigation components ready to use."
+                .to_string(),
             cta_label: Some("Learn more".to_string()),
             image_url: Some("https://picsum.photos/seed/navprev/400/200".to_string()),
             on_cta_click: Some(EventHandler::new(move |_| {
@@ -51,19 +52,17 @@ pub fn NavigationMenuPage() -> Element {
         }),
         NavigationMenuItem::new(
             "Documentation",
-            vec![
-                NavigationMenuSection {
-                    heading: Some("Guides & Quickstart".to_string()),
-                    links: vec![
-                        NavigationLinkItem::new("Installation")
-                            .with_description("Add library to Cargo workspace")
-                            .with_icon(IconKind::Code),
-                        NavigationLinkItem::new("Theme Customization")
-                            .with_description("Color palettes, radius & micro-glow")
-                            .with_icon(IconKind::Palette),
-                    ],
-                },
-            ],
+            vec![NavigationMenuSection {
+                heading: Some("Guides & Quickstart".to_string()),
+                links: vec![
+                    NavigationLinkItem::new("Installation")
+                        .with_description("Add library to Cargo workspace")
+                        .with_icon(IconKind::Code),
+                    NavigationLinkItem::new("Theme Customization")
+                        .with_description("Color palettes, radius & micro-glow")
+                        .with_icon(IconKind::Palette),
+                ],
+            }],
         ),
     ];
 
@@ -82,7 +81,7 @@ pub fn NavigationMenuPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "NavigationMenu (Mega-Menu)" }

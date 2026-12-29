@@ -28,10 +28,7 @@ impl<T: Clone + 'static> Copy for UseForm<T> {}
 
 impl<T: Clone + PartialEq + 'static> UseForm<T> {
     /// Creates a new `UseForm` instance.
-    pub fn new(
-        initial: T,
-        validator_fn: Option<FormValidator<T>>,
-    ) -> Self {
+    pub fn new(initial: T, validator_fn: Option<FormValidator<T>>) -> Self {
         let values = use_signal(|| initial.clone());
         let errors = use_signal(HashMap::<String, String>::new);
         let touched = use_signal(HashMap::<String, bool>::new);

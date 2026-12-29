@@ -19,15 +19,13 @@ pub fn PaginationPage() -> Element {
             name: "page",
             r#type: "Signal<usize>",
             default: "use_signal(|| 1)",
-            description:
-                "Bidirectional reactive signal linked to the current page (1-indexed)",
+            description: "Bidirectional reactive signal linked to the current page (1-indexed)",
         },
         PropRow {
             name: "total",
             r#type: "usize",
             default: "-",
-            description:
-                "Total number of calculated pages (e.g., total_items / items_per_page)",
+            description: "Total number of calculated pages (e.g., total_items / items_per_page)",
         },
         PropRow {
             name: "siblings",
@@ -68,7 +66,7 @@ pub fn PaginationPage() -> Element {
         },
     ];
 
-let current_p = page();
+    let current_p = page();
     let records = (1..=4)
         .map(|i| {
             let id = (current_p - 1) * 4 + i;

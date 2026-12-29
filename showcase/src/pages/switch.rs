@@ -15,8 +15,7 @@ pub fn SwitchPage() -> Element {
             name: "checked",
             r#type: "Signal<bool>",
             default: "-",
-            description:
-                "Reactive signal controlling and reflecting the switch on/off state",
+            description: "Reactive signal controlling and reflecting the switch on/off state",
         },
         PropRow {
             name: "label",
@@ -38,7 +37,7 @@ pub fn SwitchPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Switch / Toggle Component" }

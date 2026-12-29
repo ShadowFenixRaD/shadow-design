@@ -1,6 +1,6 @@
+use crate::stepper::{StepperCtx, StepperOrientation};
 use dioxus::prelude::*;
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
-use crate::stepper::{StepperCtx, StepperOrientation};
 
 /// Progress state of an individual step.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -65,8 +65,14 @@ pub struct StepperStepProps {
 pub fn StepperStep(props: StepperStepProps) -> Element {
     let ctx_sig = try_use_context::<Signal<StepperCtx>>();
     let active_idx = ctx_sig.as_ref().map(|c| c.read().active).unwrap_or(0);
-    let orientation = ctx_sig.as_ref().map(|c| c.read().orientation).unwrap_or(StepperOrientation::Horizontal);
-    let allow_click = ctx_sig.as_ref().map(|c| c.read().allow_click_completed).unwrap_or(true);
+    let orientation = ctx_sig
+        .as_ref()
+        .map(|c| c.read().orientation)
+        .unwrap_or(StepperOrientation::Horizontal);
+    let allow_click = ctx_sig
+        .as_ref()
+        .map(|c| c.read().allow_click_completed)
+        .unwrap_or(true);
 
     let current_state = props.state.unwrap_or(if props.step < active_idx {
         StepState::Completed
@@ -83,11 +89,18 @@ pub fn StepperStep(props: StepperStepProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("stepper_step", &props.class);
 
-
     let orientation_class = orientation.as_class();
     let state_class = current_state.as_class();
-    let clickable_class = if is_clickable { "sd-stepper-step--clickable" } else { "" };
-    let disabled_class = if props.disabled { "sd-stepper-step--disabled" } else { "" };
+    let clickable_class = if is_clickable {
+        "sd-stepper-step--clickable"
+    } else {
+        ""
+    };
+    let disabled_class = if props.disabled {
+        "sd-stepper-step--disabled"
+    } else {
+        ""
+    };
 
     // Render the icon or number inside the circle
     let circle_content = match current_state {

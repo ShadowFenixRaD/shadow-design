@@ -129,8 +129,16 @@ fn build_number_input_container_classes(
         "sd-number-input--glow",
     );
     let size_class = format!("sd-number-input{}", size.class_modifier());
-    let error_class = if has_error { "sd-number-input--error" } else { "" };
-    let disabled_class = if disabled { "sd-number-input--disabled" } else { "" };
+    let error_class = if has_error {
+        "sd-number-input--error"
+    } else {
+        ""
+    };
+    let disabled_class = if disabled {
+        "sd-number-input--disabled"
+    } else {
+        ""
+    };
     [
         "sd-number-input-container",
         size_class.as_str(),
@@ -248,8 +256,16 @@ pub fn NumberInput(
     let wrapper_class = build_number_input_wrapper_classes(&class);
     let container_class =
         build_number_input_container_classes(size, is_err, glow, disabled, &class);
-    let up_disabled_class = if !can_increment { "sd-number-input__stepper--disabled" } else { "" };
-    let down_disabled_class = if !can_decrement { "sd-number-input__stepper--disabled" } else { "" };
+    let up_disabled_class = if !can_increment {
+        "sd-number-input__stepper--disabled"
+    } else {
+        ""
+    };
+    let down_disabled_class = if !can_decrement {
+        "sd-number-input__stepper--disabled"
+    } else {
+        ""
+    };
 
     rsx! {
         div {
@@ -420,7 +436,10 @@ mod tests {
     fn test_sanitize_precision_passes_valid_through() {
         assert_eq!(sanitize_precision(0), 0);
         assert_eq!(sanitize_precision(2), 2);
-        assert_eq!(sanitize_precision(MAX_DECIMAL_PRECISION), MAX_DECIMAL_PRECISION);
+        assert_eq!(
+            sanitize_precision(MAX_DECIMAL_PRECISION),
+            MAX_DECIMAL_PRECISION
+        );
     }
 
     #[test]

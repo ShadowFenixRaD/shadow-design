@@ -51,7 +51,13 @@ impl ResponsiveCols {
 
     #[must_use]
     pub fn responsive(base: u8, sm: u8, md: u8, lg: u8, xl: u8) -> Self {
-        Self { base, sm, md, lg, xl }
+        Self {
+            base,
+            sm,
+            md,
+            lg,
+            xl,
+        }
     }
 
     /// Inline CSS custom properties consumed by the `sd-masonry` media

@@ -38,7 +38,7 @@ pub fn AvatarsPage() -> Element {
         },
     ];
 
-let image_url = if with_image() {
+    let image_url = if with_image() {
         Some("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80".to_string())
     } else {
         None

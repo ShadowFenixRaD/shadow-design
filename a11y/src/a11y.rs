@@ -1,7 +1,7 @@
 //! Accessibility and shared semantic helpers for shadow-design.
 
-use std::sync::atomic::{AtomicUsize, Ordering};
 use dioxus::prelude::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT_ID: AtomicUsize = AtomicUsize::new(1);
 
@@ -195,9 +195,7 @@ fn release_scroll_lock() {
     // `fetch_update` never lets the counter go negative; on `Err` the depth
     // was already 0 and stays there.
     let depth = SCROLL_LOCK_DEPTH
-        .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |d| {
-            d.checked_sub(1)
-        })
+        .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |d| d.checked_sub(1))
         .unwrap_or(0);
     if depth == 0 {
         // `document::eval` routes through `Runtime::with_current_scope`, which

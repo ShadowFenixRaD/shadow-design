@@ -169,9 +169,11 @@ pub fn DiagnosticOverlay(
     /// list with [`diagnostics_for`]).
     diagnostics: Vec<Diagnostic>,
     /// Tooltip label for error items; defaults to `error`.
-    #[props(default = "error".to_string())] error_label: String,
+    #[props(default = "error".to_string())]
+    error_label: String,
     /// Tooltip label for warning items; defaults to `warning`.
-    #[props(default = "warning".to_string())] warning_label: String,
+    #[props(default = "warning".to_string())]
+    warning_label: String,
 ) -> Element {
     if diagnostics.is_empty() {
         return rsx! {};
@@ -276,10 +278,7 @@ mod tests {
             DiagnosticSeverity::Error.scss_class(),
             DiagnosticSeverity::Warning.scss_class()
         );
-        assert_eq!(
-            node_class(DiagnosticSeverity::Error),
-            "sd-diag-host--error"
-        );
+        assert_eq!(node_class(DiagnosticSeverity::Error), "sd-diag-host--error");
         assert_eq!(
             node_class(DiagnosticSeverity::Warning),
             "sd-diag-host--warning"
@@ -321,10 +320,7 @@ mod tests {
             diag("d2", "n1", DiagnosticSeverity::Warning),
             diag("d3", "n1", DiagnosticSeverity::Error),
         ];
-        assert_eq!(
-            count_by_severity(&diags, DiagnosticSeverity::Warning),
-            2
-        );
+        assert_eq!(count_by_severity(&diags, DiagnosticSeverity::Warning), 2);
         assert_eq!(count_by_severity(&diags, DiagnosticSeverity::Error), 1);
         assert_eq!(count_by_severity(&[], DiagnosticSeverity::Error), 0);
     }

@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -39,13 +39,31 @@ pub fn DrawerPage() -> Element {
     let debug_tracing = use_signal(|| false);
 
     let triggers = [
-        (right_open, ButtonVariant::Primary, IconKind::Settings, "Open Right Drawer"),
-        (left_open, ButtonVariant::Secondary, IconKind::Menu, "Open Left Drawer"),
+        (
+            right_open,
+            ButtonVariant::Primary,
+            IconKind::Settings,
+            "Open Right Drawer",
+        ),
+        (
+            left_open,
+            ButtonVariant::Secondary,
+            IconKind::Menu,
+            "Open Left Drawer",
+        ),
     ];
 
     let switches = [
-        (gzip_enabled, "Automatic Gzip Compression", "Optimizes static asset payload size"),
-        (debug_tracing, "Debug Hot Reload Tracing", "Prints detailed logs to the console"),
+        (
+            gzip_enabled,
+            "Automatic Gzip Compression",
+            "Optimizes static asset payload size",
+        ),
+        (
+            debug_tracing,
+            "Debug Hot Reload Tracing",
+            "Prints detailed logs to the console",
+        ),
     ];
 
     let nav_links = ["Main Dashboard", "Cluster Metrics", "API Documentation"];

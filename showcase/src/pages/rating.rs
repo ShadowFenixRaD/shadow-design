@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::{FeatureBanner, PropRow, ShowcaseTabs};
 
@@ -32,7 +32,8 @@ pub fn RatingPage() -> Element {
             name: "fractions",
             r#type: "usize",
             default: "1",
-            description: "Allowed fractions: 1 for whole stars (1, 2, 3), 2 for half stars (0.5, 1.0, 1.5)",
+            description:
+                "Allowed fractions: 1 for whole stars (1, 2, 3), 2 for half stars (0.5, 1.0, 1.5)",
         },
         PropRow {
             name: "readonly",
@@ -60,7 +61,7 @@ pub fn RatingPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "Rating" }

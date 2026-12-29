@@ -44,10 +44,7 @@ pub fn Table(
 
 /// Table header (`<thead>`).
 #[component]
-pub fn TableHeader(
-    #[props(default)] class: String,
-    children: Element,
-) -> Element {
+pub fn TableHeader(#[props(default)] class: String, children: Element) -> Element {
     rsx! {
         thead {
             class: "sd-table-header {class}",
@@ -58,10 +55,7 @@ pub fn TableHeader(
 
 /// Table body (`<tbody>`).
 #[component]
-pub fn TableBody(
-    #[props(default)] class: String,
-    children: Element,
-) -> Element {
+pub fn TableBody(#[props(default)] class: String, children: Element) -> Element {
     rsx! {
         tbody {
             class: "sd-table-body {class}",
@@ -72,10 +66,7 @@ pub fn TableBody(
 
 /// Table footer (`<tfoot>`).
 #[component]
-pub fn TableFooter(
-    #[props(default)] class: String,
-    children: Element,
-) -> Element {
+pub fn TableFooter(#[props(default)] class: String, children: Element) -> Element {
     rsx! {
         tfoot {
             class: "sd-table-footer {class}",

@@ -65,8 +65,12 @@ fn build_demo_graph() -> Graph {
     let closure_out = graph.add_port(closure, PortSide::Right, "result", PortKind::Connection);
 
     let destructuring = graph.add_node(NodeKind::Destructuring, "destructuring");
-    let destructuring_in =
-        graph.add_port(destructuring, PortSide::Left, "pattern", PortKind::Connection);
+    let destructuring_in = graph.add_port(
+        destructuring,
+        PortSide::Left,
+        "pattern",
+        PortKind::Connection,
+    );
 
     let opaque = graph.add_node(NodeKind::Opaque, "opaque");
     let opaque_in = graph.add_port(opaque, PortSide::Left, "raw", PortKind::Literal);
@@ -83,8 +87,16 @@ fn build_demo_graph() -> Graph {
     let _ = graph.add_edge(annotation_in.unwrap(), match_in.unwrap(), EdgeStyle::Relief);
     let _ = graph.add_edge(match_out.unwrap(), guard_in.unwrap(), EdgeStyle::Value);
     let _ = graph.add_edge(guard_out.unwrap(), closure_in.unwrap(), EdgeStyle::Value);
-    let _ = graph.add_edge(closure_out.unwrap(), destructuring_in.unwrap(), EdgeStyle::Error);
-    let _ = graph.add_edge(opaque_in.unwrap(), destructuring_in.unwrap(), EdgeStyle::Fallback);
+    let _ = graph.add_edge(
+        closure_out.unwrap(),
+        destructuring_in.unwrap(),
+        EdgeStyle::Error,
+    );
+    let _ = graph.add_edge(
+        opaque_in.unwrap(),
+        destructuring_in.unwrap(),
+        EdgeStyle::Fallback,
+    );
     let _ = impl_new;
     let _ = run;
     graph
@@ -110,8 +122,13 @@ fn build_guard_demo_graph() -> (Graph, GuardNode) {
     let mut graph = Graph::new();
 
     let scrutinee = graph.add_node(NodeKind::Enum, "Option<i32>");
-    let scrutinee_out =
-        graph.add_typed_port(scrutinee, PortSide::Right, "out", PortKind::Connection, Some("Option<i32>"));
+    let scrutinee_out = graph.add_typed_port(
+        scrutinee,
+        PortSide::Right,
+        "out",
+        PortKind::Connection,
+        Some("Option<i32>"),
+    );
     let mblock = graph.add_node(NodeKind::MatchBlock, "match value");
     let mblock_in = graph.add_port(mblock, PortSide::Left, "in", PortKind::Connection);
     let arm_some = graph.add_port(mblock, PortSide::Right, "Some(x)", PortKind::Connection);
@@ -142,7 +159,9 @@ fn build_guard_demo_graph() -> (Graph, GuardNode) {
         .add_binding(&mut graph, "x", Some("i32"))
         .expect("binding port");
     graph.add_edge(arm_some.unwrap(), binding, EdgeStyle::Value);
-    guard.attach_to_arc(&mut graph, arm_arc).expect("attach to arc");
+    guard
+        .attach_to_arc(&mut graph, arm_arc)
+        .expect("attach to arc");
 
     layout(&mut graph);
     (graph, guard)
@@ -175,11 +194,7 @@ fn select_node(mut selected: Signal<Option<u32>>, id: u32) {
 
 /// Removes a node with its cascade of ports and touching edges, and clears
 /// the selection when the removed node was selected.
-fn remove_node_action(
-    mut graph: Signal<Graph>,
-    mut selected: Signal<Option<u32>>,
-    id: u32,
-) {
+fn remove_node_action(mut graph: Signal<Graph>, mut selected: Signal<Option<u32>>, id: u32) {
     graph.write().remove_node(NodeId(id));
     if selected() == Some(id) {
         selected.set(None);
@@ -294,8 +309,7 @@ pub fn GraphLayoutPage() -> Element {
 
     // Pure selection resolution against the graph data, then rendering-data
     // extraction: everything the inspector panel renders comes from here.
-    let inspection = selected()
-        .and_then(|id| inspect_model(&g, Some(NodeId(id))));
+    let inspection = selected().and_then(|id| inspect_model(&g, Some(NodeId(id))));
 
     // Consumer-supplied edit slots for the demo panel: a node-level slot
     // that always applies, and a port-level slot targeting the "Tok" port
@@ -373,14 +387,7 @@ pub fn GraphLayoutPage() -> Element {
             let connected = g
                 .connected_nodes(NodeId(id))
                 .iter()
-                .map(|n| {
-                    (
-                        n.0,
-                        g.node(*n)
-                            .map(|m| m.title.clone())
-                            .unwrap_or_default(),
-                    )
-                })
+                .map(|n| (n.0, g.node(*n).map(|m| m.title.clone()).unwrap_or_default()))
                 .collect();
             let ports = g
                 .ports_of(NodeId(id))
@@ -428,7 +435,11 @@ pub fn GraphLayoutPage() -> Element {
             (
                 n.id.0,
                 n.title.clone(),
-                if n.id == gd_guard.node { "#34d399" } else { "#3f3f46" },
+                if n.id == gd_guard.node {
+                    "#34d399"
+                } else {
+                    "#3f3f46"
+                },
                 n.position.0,
                 n.position.1,
                 n.size.0,
@@ -559,7 +570,7 @@ pub fn GraphLayoutPage() -> Element {
                 }
             }
 
-            DemoSection { title: "NodeKind coverage", subtitle: "All 11 kinds from NodeKind::ALL are instantiated in this graph", 
+            DemoSection { title: "NodeKind coverage", subtitle: "All 11 kinds from NodeKind::ALL are instantiated in this graph",
                 div { class: "flex flex-wrap gap-2",
                     for (kind_name, count) in kind_counts {
                         div { key: "kind-{kind_name}", class: "rounded border border-white/[0.08] bg-white/[0.03] px-2 py-1 font-mono text-xs",
@@ -570,7 +581,7 @@ pub fn GraphLayoutPage() -> Element {
                 }
             }
 
-            DemoSection { title: "Cascade removal + adjacency queries", subtitle: "Click a node row to select it; connected_nodes() and ports_of() results below update live and the selected node highlights on the routed-edge canvas. Remove cascades: the node, its ports, and every edge touching those ports disappear from the graph and the canvas", 
+            DemoSection { title: "Cascade removal + adjacency queries", subtitle: "Click a node row to select it; connected_nodes() and ports_of() results below update live and the selected node highlights on the routed-edge canvas. Remove cascades: the node, its ports, and every edge touching those ports disappear from the graph and the canvas",
                 if has_selection {
                     div { class: "space-y-3",
                         div { class: "font-mono text-sm",
@@ -861,8 +872,10 @@ fn NodeInspectorPanel(
     #[props(default)] slots: Vec<InspectorSlot>,
 ) -> Element {
     let specs: Vec<EditSlot> = slots.iter().map(|s| s.spec.clone()).collect();
-    let eligible_ids: Vec<String> =
-        eligible_slots(&specs, &inspection).into_iter().map(|s| s.id.clone()).collect();
+    let eligible_ids: Vec<String> = eligible_slots(&specs, &inspection)
+        .into_iter()
+        .map(|s| s.id.clone())
+        .collect();
 
     // Node-level slot content: the first eligible node-level spec.
     let node_slot: Option<Element> = slots
@@ -904,7 +917,11 @@ fn NodeInspectorPanel(
         .connections
         .iter()
         .map(|c| {
-            let dir = if c.end == ConnectionEnd::Outgoing { "out" } else { "in" };
+            let dir = if c.end == ConnectionEnd::Outgoing {
+                "out"
+            } else {
+                "in"
+            };
             (
                 c.id.clone(),
                 dir.to_string(),

@@ -86,9 +86,8 @@ pub fn TransferList(
         let src_list = source();
         let mut tgt_list = target();
 
-        let (moved, remaining): (Vec<TransferItem>, Vec<TransferItem>) = src_list
-            .into_iter()
-            .partition(|item| !item.disabled);
+        let (moved, remaining): (Vec<TransferItem>, Vec<TransferItem>) =
+            src_list.into_iter().partition(|item| !item.disabled);
 
         tgt_list.extend(moved);
         source.set(remaining);
@@ -129,9 +128,8 @@ pub fn TransferList(
         let mut src_list = source();
         let tgt_list = target();
 
-        let (moved, remaining): (Vec<TransferItem>, Vec<TransferItem>) = tgt_list
-            .into_iter()
-            .partition(|item| !item.disabled);
+        let (moved, remaining): (Vec<TransferItem>, Vec<TransferItem>) =
+            tgt_list.into_iter().partition(|item| !item.disabled);
 
         src_list.extend(moved);
         target.set(remaining);

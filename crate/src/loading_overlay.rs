@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 /// Semi-transparent backdrop with animated spinner positioned over containers to block interaction during async operations.
 #[component]
@@ -23,7 +23,8 @@ pub fn LoadingOverlay(
     #[props(default)]
     children: Element,
 ) -> Element {
-    let backdrop_style = format!("backdrop-filter: blur({blur_px}px); -webkit-backdrop-filter: blur({blur_px}px);");
+    let backdrop_style =
+        format!("backdrop-filter: blur({blur_px}px); -webkit-backdrop-filter: blur({blur_px}px);");
 
     // While the overlay is visible the wrapped content must not be
     // focusable or exposed to assistive tech (issue #107). `inert` removes

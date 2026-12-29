@@ -85,10 +85,8 @@ fn build_button_classes(
     let loading_class = if loading { "sd-btn--loading" } else { "" };
 
     // By default (glow is None), only filled emphasis variants glow.
-    let should_glow_by_default = matches!(
-        variant,
-        ButtonVariant::Primary | ButtonVariant::Destructive
-    );
+    let should_glow_by_default =
+        matches!(variant, ButtonVariant::Primary | ButtonVariant::Destructive);
     let effective_glow = Some(glow.unwrap_or(should_glow_by_default));
 
     let resolved = crate::util::resolve_component_theme_with_variant(
@@ -133,10 +131,8 @@ pub fn Button(
     #[props(default)] aria_label: Option<String>,
     #[props(default)] aria_pressed: Option<bool>,
     #[props(default)] button_type: Option<String>,
-    #[props(default)]
-    onclick: Option<EventHandler<MouseEvent>>,
-    #[props(extends = GlobalAttributes)]
-    attributes: Vec<Attribute>,
+    #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let btn_class = build_button_classes(variant, size, full_width, loading, glow, &class);

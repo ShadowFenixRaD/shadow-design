@@ -47,7 +47,7 @@ def generate_vault_key(secret: str, salt: str) -> str:
 if __name__ == "__main__":
     key = generate_vault_key("master_token", "salt_9988")
     print(f"Generated Key: {key}")"#
-    .to_string();
+        .to_string();
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -88,7 +88,7 @@ if __name__ == "__main__":
         },
     ];
 
-let cur_code = match selected_lang.read().as_str() {
+    let cur_code = match selected_lang.read().as_str() {
         "javascript" => js_sample,
         "python" => py_sample,
         _ => rust_sample,

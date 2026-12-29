@@ -125,10 +125,15 @@ pub fn Group(
     let gap_class = gap.scss_group_gap_class();
     let align_class = align.scss_group_class();
     let justify_class = justify.scss_group_class();
-    let wrap_class = if wrap { "sd-group--wrap" } else { "sd-group--nowrap" };
+    let wrap_class = if wrap {
+        "sd-group--wrap"
+    } else {
+        "sd-group--nowrap"
+    };
     let grow_class = if grow { "sd-group--grow" } else { "" };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("group", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("group", &class);
 
     rsx! {
         div {
@@ -144,7 +149,10 @@ mod tests {
 
     #[test]
     fn test_spacing_token_classes() {
-        assert_eq!(SpacingToken::None.scss_group_gap_class(), "sd-group--gap-none");
+        assert_eq!(
+            SpacingToken::None.scss_group_gap_class(),
+            "sd-group--gap-none"
+        );
         assert_eq!(SpacingToken::Xs.scss_group_gap_class(), "sd-group--gap-xs");
         assert_eq!(SpacingToken::Md.scss_group_gap_class(), "sd-group--gap-md");
         assert_eq!(SpacingToken::Lg.scss_group_gap_class(), "sd-group--gap-lg");
@@ -152,8 +160,17 @@ mod tests {
 
     #[test]
     fn test_align_and_justify_classes() {
-        assert_eq!(AlignItems::Center.scss_group_class(), "sd-group--align-center");
-        assert_eq!(JustifyContent::SpaceBetween.scss_group_class(), "sd-group--justify-between");
-        assert_eq!(JustifyContent::SpaceEvenly.scss_group_class(), "sd-group--justify-evenly");
+        assert_eq!(
+            AlignItems::Center.scss_group_class(),
+            "sd-group--align-center"
+        );
+        assert_eq!(
+            JustifyContent::SpaceBetween.scss_group_class(),
+            "sd-group--justify-between"
+        );
+        assert_eq!(
+            JustifyContent::SpaceEvenly.scss_group_class(),
+            "sd-group--justify-evenly"
+        );
     }
 }

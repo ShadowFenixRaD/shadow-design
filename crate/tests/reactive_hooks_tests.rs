@@ -38,9 +38,15 @@ fn test_form_validation_and_errors() {
         // Validation test
         let is_valid = form.validate();
         assert!(!is_valid, "Form should be invalid initially");
-        assert_eq!(form.get_error("username").as_deref(), Some("Username obbligatorio"));
+        assert_eq!(
+            form.get_error("username").as_deref(),
+            Some("Username obbligatorio")
+        );
         assert_eq!(form.get_error("email").as_deref(), Some("Email non valida"));
-        assert_eq!(form.get_error("age").as_deref(), Some("Devi essere maggiorenne"));
+        assert_eq!(
+            form.get_error("age").as_deref(),
+            Some("Devi essere maggiorenne")
+        );
 
         // Manual error modification
         form.set_error("custom", "Errore manuale");
@@ -55,7 +61,10 @@ fn test_form_validation_and_errors() {
             age: 25,
         });
 
-        assert!(*form.is_dirty.read(), "Form should be dirty after set_values");
+        assert!(
+            *form.is_dirty.read(),
+            "Form should be dirty after set_values"
+        );
         let valid_now = form.validate();
         assert!(valid_now, "Form should be valid after updates");
         assert!(form.is_valid());
@@ -71,7 +80,10 @@ fn test_form_validation_and_errors() {
 
         // Reset test
         form.reset();
-        assert!(!*form.is_dirty.read(), "Form should not be dirty after reset");
+        assert!(
+            !*form.is_dirty.read(),
+            "Form should not be dirty after reset"
+        );
         assert_eq!(form.read().username, "");
 
         rsx! { div { "Form test passed" } }

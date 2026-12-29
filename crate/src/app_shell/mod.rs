@@ -75,7 +75,6 @@ pub fn AppShell(props: AppShellProps) -> Element {
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("app_shell", &props.class);
 
-
     rsx! {
         div {
             class: "sd-app-shell {fullscreen_class} {base_override} {class_modifiers} {props.class}",

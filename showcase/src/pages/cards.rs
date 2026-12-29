@@ -1,6 +1,6 @@
-use shadow_icons::*;
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+use shadow_icons::*;
 
 use crate::components::banner::FeatureBanner;
 use crate::components::demo::VariantGrid;
@@ -60,13 +60,15 @@ const PROPS: &[PropRow] = &[
         name: "onclick / on_click",
         r#type: "Option<EventHandler<MouseEvent>>",
         default: "None",
-        description: "Click callback for CardVariant::Interactive with role='button' and keyboard support.",
+        description:
+            "Click callback for CardVariant::Interactive with role='button' and keyboard support.",
     },
     PropRow {
         name: "href",
         r#type: "Option<String>",
         default: "None",
-        description: "Destination URL for CardVariant::Interactive via an accessible stretched link.",
+        description:
+            "Destination URL for CardVariant::Interactive via an accessible stretched link.",
     },
     PropRow {
         name: "progress",
@@ -152,7 +154,11 @@ pub fn CardsPage() -> Element {
     let enable_glow = use_signal(|| false);
     let with_max_height = use_signal(|| false);
 
-    let max_h_class = if with_max_height() { "max-h-[420px]" } else { "" };
+    let max_h_class = if with_max_height() {
+        "max-h-[420px]"
+    } else {
+        ""
+    };
 
     let variants: &[CardVariant] = &[
         CardVariant::Default,

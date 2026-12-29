@@ -271,8 +271,7 @@ pub fn route_aware(
     let stub_to = facing_stub(to_dir, to, from, from_dir);
     let mut out = base_polyline(from, from_dir, to, to_dir, stub_from, stub_to);
     let expanded: Vec<Rect> = obstacles.iter().map(|r| r.expanded(MARGIN)).collect();
-    let endpoint_expanded: Vec<Rect> =
-        endpoint_rects.iter().map(|r| r.expanded(MARGIN)).collect();
+    let endpoint_expanded: Vec<Rect> = endpoint_rects.iter().map(|r| r.expanded(MARGIN)).collect();
     for _ in 0..MAX_DETOUR_PASSES {
         let mut changed = false;
         let mut next: Vec<(f64, f64)> = Vec::with_capacity(out.len() + 2);
@@ -305,9 +304,12 @@ mod tests {
     fn assert_orthogonal(points: &[(f64, f64)]) {
         const EPS: f64 = 1e-9;
         for w in points.windows(2) {
-            let aligned =
-                (w[0].0 - w[1].0).abs() < EPS || (w[0].1 - w[1].1).abs() < EPS;
-            assert!(aligned, "segment {:?} -> {:?} is not orthogonal", w[0], w[1]);
+            let aligned = (w[0].0 - w[1].0).abs() < EPS || (w[0].1 - w[1].1).abs() < EPS;
+            assert!(
+                aligned,
+                "segment {:?} -> {:?} is not orthogonal",
+                w[0], w[1]
+            );
         }
     }
 
@@ -337,15 +339,33 @@ mod tests {
     #[test]
     fn deterministic_for_identical_inputs() {
         let obstacles = [Rect::new(120.0, 60.0, 60.0, 80.0)];
-        let a = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
-        let b = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
+        let a = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+        );
+        let b = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+        );
         assert_eq!(a, b);
     }
 
     #[test]
     fn detours_around_horizontal_blocker() {
         let obstacle = [Rect::new(120.0, 60.0, 60.0, 80.0)];
-        let pts = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacle);
+        let pts = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacle,
+        );
         assert_eq!(pts.first(), Some(&(0.0, 100.0)));
         assert_eq!(pts.last(), Some(&(300.0, 100.0)));
         assert_orthogonal(&pts);
@@ -372,7 +392,13 @@ mod tests {
         let a = Rect::new(100.0, 50.0, 80.0, 100.0);
         let b = Rect::new(140.0, 120.0, 100.0, 60.0);
         let obstacles = [a, b];
-        let pts = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
+        let pts = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+        );
         assert_eq!(pts.first(), Some(&(0.0, 100.0)));
         assert_eq!(pts.last(), Some(&(300.0, 100.0)));
         assert_orthogonal(&pts);
@@ -388,7 +414,10 @@ mod tests {
         assert_eq!(pts[0], (50.0, 50.0));
         assert!(pts[1].1 < pts[0].1, "first segment must exit upwards");
         let n = pts.len();
-        assert!(pts[n - 1].1 < pts[n - 2].1, "last segment must enter upwards");
+        assert!(
+            pts[n - 1].1 < pts[n - 2].1,
+            "last segment must enter upwards"
+        );
         assert_eq!(pts[n - 1], (250.0, 150.0));
         assert_orthogonal(&pts);
     }
@@ -396,20 +425,44 @@ mod tests {
     #[test]
     fn facing_stub_clamps_to_the_gap() {
         // Well-spaced: full stub (prior behavior).
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (100.0, 0.0), Dir::Left), STUB);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (100.0, 0.0), Dir::Left),
+            STUB
+        );
         // Exactly 2*STUB apart: still the full stub.
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (48.0, 0.0), Dir::Left), STUB);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (48.0, 0.0), Dir::Left),
+            STUB
+        );
         // Tight gap: half the gap.
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (20.0, 0.0), Dir::Left), 10.0);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (20.0, 0.0), Dir::Left),
+            10.0
+        );
         // Sub-minimum gap: floored at MIN_STUB.
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (4.0, 0.0), Dir::Left), MIN_STUB);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (4.0, 0.0), Dir::Left),
+            MIN_STUB
+        );
         // Backwards (overlapping) facing ports: MIN_STUB.
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (-10.0, 0.0), Dir::Left), MIN_STUB);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (-10.0, 0.0), Dir::Left),
+            MIN_STUB
+        );
         // Vertical facing pairs use the y axis.
-        assert_eq!(facing_stub(Dir::Down, (0.0, 0.0), (0.0, 20.0), Dir::Up), 10.0);
+        assert_eq!(
+            facing_stub(Dir::Down, (0.0, 0.0), (0.0, 20.0), Dir::Up),
+            10.0
+        );
         // Non-facing pairs keep the full stub even at tiny distances.
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (100.0, 0.0), Dir::Up), STUB);
-        assert_eq!(facing_stub(Dir::Right, (0.0, 0.0), (2.0, 0.0), Dir::Down), STUB);
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (100.0, 0.0), Dir::Up),
+            STUB
+        );
+        assert_eq!(
+            facing_stub(Dir::Right, (0.0, 0.0), (2.0, 0.0), Dir::Down),
+            STUB
+        );
     }
 
     #[test]
@@ -439,9 +492,21 @@ mod tests {
             Rect::new(-1000.0, -1000.0, 10.0, 10.0),
             Rect::new(1000.0, 1000.0, 10.0, 10.0),
         ];
-        let legacy = route((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles);
-        let aware =
-            route_aware((0.0, 100.0), Dir::Right, (300.0, 100.0), Dir::Left, &obstacles, endpoints);
+        let legacy = route(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+        );
+        let aware = route_aware(
+            (0.0, 100.0),
+            Dir::Right,
+            (300.0, 100.0),
+            Dir::Left,
+            &obstacles,
+            endpoints,
+        );
         assert_eq!(legacy, aware);
         assert_avoids(&aware, &obstacles);
     }

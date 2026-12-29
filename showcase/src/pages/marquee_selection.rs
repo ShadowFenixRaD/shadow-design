@@ -44,7 +44,7 @@ pub fn MarqueeSelectionPage() -> Element {
         "kernel_patch.diff",
     ];
 
-let sel_count = selected_indices().len();
+    let sel_count = selected_indices().len();
 
     rsx! {
         div { class: "max-w-4xl space-y-8",

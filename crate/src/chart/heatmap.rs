@@ -89,16 +89,16 @@ pub fn Heatmap(
                 // Localized fallback title (#114) instead of the hardcoded "Cella (x, y)".
                 .unwrap_or_else(|| locale.format_chart_cell(cell.x, cell.y));
 
-            let entries = vec![
-                (
-                    locale.chart_value.clone(),
-                    format!("{:.1}", cell.value),
-                    "#a855f7".to_string(),
-                ),
-            ];
+            let entries = vec![(
+                locale.chart_value.clone(),
+                format!("{:.1}", cell.value),
+                "#a855f7".to_string(),
+            )];
             let cx = pad_left + cell.x as f64 * step + (cell_size as f64 / 2.0);
             let cy = pad_top + cell.y as f64 * step + (cell_size as f64 / 2.0);
-            Some(ChartTooltipData::from_svg(title, entries, cx, cy, svg_w, svg_h, 60.0))
+            Some(ChartTooltipData::from_svg(
+                title, entries, cx, cy, svg_w, svg_h, 60.0,
+            ))
         })
     } else {
         None

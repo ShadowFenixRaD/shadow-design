@@ -136,10 +136,7 @@ pub fn get_series_color(index: usize, custom: Option<&str>) -> String {
 /// compatibility; callers holding `&(usize, &ChartSeries)` pairs (as returned
 /// by `filter_active_series`) should map to `&[&ChartSeries]` refs first.
 #[must_use]
-pub fn compute_min_max(
-    points: &[ChartDataPoint],
-    series: &[ChartSeries],
-) -> (f64, f64) {
+pub fn compute_min_max(points: &[ChartDataPoint], series: &[ChartSeries]) -> (f64, f64) {
     let mut min_val = 0.0f64;
     let mut max_val = 1.0f64;
     let mut initialized = false;
@@ -213,7 +210,11 @@ pub fn generate_svg_path(coords: &[(f64, f64)], curve: CurveType) -> String {
                 let dxi = coords[i + 1].0 - coords[i].0;
                 let dyi = coords[i + 1].1 - coords[i].1;
                 dx.push(dxi);
-                slopes.push(if dxi.abs() > f64::EPSILON { dyi / dxi } else { 0.0 });
+                slopes.push(if dxi.abs() > f64::EPSILON {
+                    dyi / dxi
+                } else {
+                    0.0
+                });
             }
 
             let mut tangents = vec![0.0f64; n];
@@ -610,8 +611,7 @@ pub fn ChartContainer(
 ) -> Element {
     let root_class =
         container_class.unwrap_or_else(|| format!("sd-chart w-full relative select-none {class}"));
-    let root_style =
-        container_style.unwrap_or_else(|| format!("min-height: {height}px; {style}"));
+    let root_style = container_style.unwrap_or_else(|| format!("min-height: {height}px; {style}"));
     rsx! {
         div {
             class: "{root_class}",
@@ -1177,6 +1177,9 @@ mod tests {
     fn test_generate_svg_area_path() {
         let coords = vec![(0.0, 100.0), (100.0, 50.0)];
         let area = generate_svg_area_path(&coords, 200.0, CurveType::Linear);
-        assert_eq!(area, "M 0.00 100.00 L 100.00 50.00 L 100.00 200.00 L 0.00 200.00 Z");
+        assert_eq!(
+            area,
+            "M 0.00 100.00 L 100.00 50.00 L 100.00 200.00 L 0.00 200.00 Z"
+        );
     }
 }

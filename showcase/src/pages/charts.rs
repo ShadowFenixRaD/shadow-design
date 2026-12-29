@@ -51,7 +51,10 @@ const CHART_TABS: &[(&str, &str)] = &[
 
 const HEATMAP_MODES: &[(&str, &str)] = &[
     ("month", "Vista Mensile (12 Mesi x 5 Canali)"),
-    ("day", "Vista Giornaliera (Calendar Heatmap 52 Settimane x 7 Giorni)"),
+    (
+        "day",
+        "Vista Giornaliera (Calendar Heatmap 52 Settimane x 7 Giorni)",
+    ),
 ];
 
 #[component]
@@ -60,18 +63,43 @@ pub fn ChartsPage() -> Element {
     let mut heatmap_mode = use_signal(|| "month");
 
     let sample_points = vec![
-        ChartDataPoint::point("Gen", [("revenue", 120.0), ("costs", 80.0), ("profit", 40.0)]),
-        ChartDataPoint::point("Feb", [("revenue", 150.0), ("costs", 90.0), ("profit", 60.0)]),
-        ChartDataPoint::point("Mar", [("revenue", 180.0), ("costs", 95.0), ("profit", 85.0)]),
-        ChartDataPoint::point("Apr", [("revenue", 220.0), ("costs", 110.0), ("profit", 110.0)]),
-        ChartDataPoint::point("Mag", [("revenue", 210.0), ("costs", 105.0), ("profit", 105.0)]),
-        ChartDataPoint::point("Giu", [("revenue", 260.0), ("costs", 120.0), ("profit", 140.0)]),
+        ChartDataPoint::point(
+            "Gen",
+            [("revenue", 120.0), ("costs", 80.0), ("profit", 40.0)],
+        ),
+        ChartDataPoint::point(
+            "Feb",
+            [("revenue", 150.0), ("costs", 90.0), ("profit", 60.0)],
+        ),
+        ChartDataPoint::point(
+            "Mar",
+            [("revenue", 180.0), ("costs", 95.0), ("profit", 85.0)],
+        ),
+        ChartDataPoint::point(
+            "Apr",
+            [("revenue", 220.0), ("costs", 110.0), ("profit", 110.0)],
+        ),
+        ChartDataPoint::point(
+            "Mag",
+            [("revenue", 210.0), ("costs", 105.0), ("profit", 105.0)],
+        ),
+        ChartDataPoint::point(
+            "Giu",
+            [("revenue", 260.0), ("costs", 120.0), ("profit", 140.0)],
+        ),
     ];
 
     let sample_series = vec![
-        ChartSeries::new("revenue").with_label("Ricavi (€k)").with_color("#a855f7"),
-        ChartSeries::new("costs").with_label("Costi (€k)").with_color("#ff1744").with_dashed(true),
-        ChartSeries::new("profit").with_label("Margine (€k)").with_color("#00ff9d"),
+        ChartSeries::new("revenue")
+            .with_label("Ricavi (€k)")
+            .with_color("#a855f7"),
+        ChartSeries::new("costs")
+            .with_label("Costi (€k)")
+            .with_color("#ff1744")
+            .with_dashed(true),
+        ChartSeries::new("profit")
+            .with_label("Margine (€k)")
+            .with_color("#00ff9d"),
     ];
 
     let sample_pie = vec![
@@ -82,11 +110,21 @@ pub fn ChartsPage() -> Element {
     ];
 
     let sample_radar = vec![
-        RadarDataPoint::new("Speed").with_value("Prodotto A", 85.0).with_value("Prodotto B", 65.0),
-        RadarDataPoint::new("Reliability").with_value("Prodotto A", 90.0).with_value("Prodotto B", 80.0),
-        RadarDataPoint::new("Comfort").with_value("Prodotto A", 70.0).with_value("Prodotto B", 95.0),
-        RadarDataPoint::new("Security").with_value("Prodotto A", 95.0).with_value("Prodotto B", 85.0),
-        RadarDataPoint::new("Design").with_value("Prodotto A", 80.0).with_value("Prodotto B", 75.0),
+        RadarDataPoint::new("Speed")
+            .with_value("Prodotto A", 85.0)
+            .with_value("Prodotto B", 65.0),
+        RadarDataPoint::new("Reliability")
+            .with_value("Prodotto A", 90.0)
+            .with_value("Prodotto B", 80.0),
+        RadarDataPoint::new("Comfort")
+            .with_value("Prodotto A", 70.0)
+            .with_value("Prodotto B", 95.0),
+        RadarDataPoint::new("Security")
+            .with_value("Prodotto A", 95.0)
+            .with_value("Prodotto B", 85.0),
+        RadarDataPoint::new("Design")
+            .with_value("Prodotto A", 80.0)
+            .with_value("Prodotto B", 75.0),
     ];
     let radar_series = vec![
         ChartSeries::new("Prodotto A").with_color("#a855f7"),
@@ -94,12 +132,24 @@ pub fn ChartsPage() -> Element {
     ];
 
     let sample_scatter = vec![
-        ScatterPoint::new(10.0, 20.0).with_z(5.0).with_label("Alpha"),
-        ScatterPoint::new(25.0, 45.0).with_z(12.0).with_label("Beta"),
-        ScatterPoint::new(40.0, 30.0).with_z(8.0).with_label("Gamma"),
-        ScatterPoint::new(55.0, 75.0).with_z(18.0).with_label("Delta"),
-        ScatterPoint::new(70.0, 60.0).with_z(14.0).with_label("Epsilon"),
-        ScatterPoint::new(85.0, 90.0).with_z(22.0).with_label("Zeta"),
+        ScatterPoint::new(10.0, 20.0)
+            .with_z(5.0)
+            .with_label("Alpha"),
+        ScatterPoint::new(25.0, 45.0)
+            .with_z(12.0)
+            .with_label("Beta"),
+        ScatterPoint::new(40.0, 30.0)
+            .with_z(8.0)
+            .with_label("Gamma"),
+        ScatterPoint::new(55.0, 75.0)
+            .with_z(18.0)
+            .with_label("Delta"),
+        ScatterPoint::new(70.0, 60.0)
+            .with_z(14.0)
+            .with_label("Epsilon"),
+        ScatterPoint::new(85.0, 90.0)
+            .with_z(22.0)
+            .with_label("Zeta"),
     ];
 
     let spark_up = vec![32.7, 33.5, 35.0, 34.2, 37.8, 38.5, 40.1, 42.0];
@@ -125,15 +175,31 @@ pub fn ChartsPage() -> Element {
                 } else {
                     0.0
                 };
-                HeatmapCell::new(w, d, count)
-                    .with_label(format!("Settimana {}, {}: {} commit", w + 1, day_names[d], count as usize))
+                HeatmapCell::new(w, d, count).with_label(format!(
+                    "Settimana {}, {}: {} commit",
+                    w + 1,
+                    day_names[d],
+                    count as usize
+                ))
             })
         })
         .collect();
 
     let sparkline_cards = [
-        ("CPU Load", "42.0%", "+28.4% (+9.3pt)", &spark_up, TrendDirection::Positive),
-        ("Latency", "18 ms", "-42 ms (da 60 ms)", &spark_down, TrendDirection::Negative),
+        (
+            "CPU Load",
+            "42.0%",
+            "+28.4% (+9.3pt)",
+            &spark_up,
+            TrendDirection::Positive,
+        ),
+        (
+            "Latency",
+            "18 ms",
+            "-42 ms (da 60 ms)",
+            &spark_down,
+            TrendDirection::Negative,
+        ),
     ];
 
     rsx! {

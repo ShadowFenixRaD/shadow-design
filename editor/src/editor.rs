@@ -15,9 +15,7 @@ use super::types::{ActiveFormats, RichTextCommand, RichTextMode};
 use crate::commands::CommandArgs;
 use crate::selection::{byte_to_utf16, utf16_to_byte};
 use crate::transform::Range;
-use crate::{
-    doc_to_html, doc_to_markdown, html_to_doc, markdown_to_html, sanitize_url, DocStore,
-};
+use crate::{doc_to_html, doc_to_markdown, html_to_doc, markdown_to_html, sanitize_url, DocStore};
 
 /// Rich text editor supporting WYSIWYG editing, raw Markdown mode, and Split view.
 #[component]
@@ -214,8 +212,16 @@ pub fn RichTextEditor(
                 // start (the store clamps everything into the doc anyway).
                 let doc = html_to_doc(html);
                 let text = doc.text();
-                let sel_a = arr.get(2).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
-                let sel_b = arr.get(3).and_then(|v| v.as_f64()).map(|f| f as i64).unwrap_or(-1);
+                let sel_a = arr
+                    .get(2)
+                    .and_then(|v| v.as_f64())
+                    .map(|f| f as i64)
+                    .unwrap_or(-1);
+                let sel_b = arr
+                    .get(3)
+                    .and_then(|v| v.as_f64())
+                    .map(|f| f as i64)
+                    .unwrap_or(-1);
                 let sel = if sel_a >= 0 && sel_b >= 0 {
                     Range::new(
                         utf16_to_byte(&text, sel_a as usize),
@@ -230,7 +236,10 @@ pub fn RichTextEditor(
                 // #177). Cancel or unsafe scheme declines the command; the
                 // DOM stays untouched.
                 let mut args = CommandArgs::default();
-                if matches!(cmd, RichTextCommand::InsertLink | RichTextCommand::InsertImage) {
+                if matches!(
+                    cmd,
+                    RichTextCommand::InsertLink | RichTextCommand::InsertImage
+                ) {
                     let prompt_msg = if matches!(cmd, RichTextCommand::InsertLink) {
                         loc.rte_link_prompt.clone()
                     } else {

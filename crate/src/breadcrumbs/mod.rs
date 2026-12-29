@@ -1,8 +1,8 @@
 pub(crate) mod item;
 pub use item::{BreadcrumbItem, BreadcrumbItemProps};
 
-use shadow_icons::{Icon, IconKind, SvgIcon};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind, SvgIcon};
 
 /// Data structure defining a step in the breadcrumb hierarchy in data-driven mode.
 #[derive(Clone, PartialEq, Debug)]
@@ -141,7 +141,6 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
 
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("breadcrumbs", &props.class);
-
 
     let render_separator = |idx: usize| -> Element {
         if let Some(ref custom_sep) = props.separator {

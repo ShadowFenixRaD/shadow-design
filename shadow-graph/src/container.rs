@@ -114,7 +114,10 @@ pub fn descendants_of(graph: &Graph, node: NodeId) -> Vec<NodeId> {
 /// graphs that never call [`set_collapsed`] are always fully visible.
 #[must_use]
 pub fn is_collapsed(graph: &Graph, node: NodeId) -> bool {
-    graph.node(node).map(|n| n.collapsed.unwrap_or(false)).unwrap_or(false)
+    graph
+        .node(node)
+        .map(|n| n.collapsed.unwrap_or(false))
+        .unwrap_or(false)
 }
 
 /// Sets the collapse/expand state of a node. Returns `false` only for
@@ -306,8 +309,12 @@ mod serde_tests {
         collapse(&mut g, file);
         // Ports and an edge inside the container, so the round-trip also
         // covers contained edges.
-        let pa = g.add_port(parse, PortSide::Right, "out", PortKind::Connection).unwrap();
-        let pb = g.add_port(inner, PortSide::Left, "in", PortKind::Connection).unwrap();
+        let pa = g
+            .add_port(parse, PortSide::Right, "out", PortKind::Connection)
+            .unwrap();
+        let pb = g
+            .add_port(inner, PortSide::Left, "in", PortKind::Connection)
+            .unwrap();
         g.add_edge(pa, pb, EdgeStyle::Value).unwrap();
 
         let json = serde_json::to_string(&g).expect("serialize");

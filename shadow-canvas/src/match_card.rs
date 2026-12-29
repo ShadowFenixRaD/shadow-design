@@ -87,9 +87,7 @@ pub fn guard_slot_dom_id(arm_id: &str) -> String {
     out.push_str("sd-guard-slot-");
     for b in arm_id.bytes() {
         match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
-                out.push(b as char)
-            }
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' => out.push(b as char),
             _ => {
                 out.push('%');
                 // Uppercase hex; both nibbles are in `A-F`/`0-9`, safe casts.
@@ -250,23 +248,32 @@ pub fn MatchCardView(
     /// The match card model; seeds internal state at mount.
     card: MatchCard,
     /// Label of the scrutinee input; user-visible text from the caller.
-    #[props(default = String::new())] scrutinee_label: String,
+    #[props(default = String::new())]
+    scrutinee_label: String,
     /// Label of the add-row button.
-    #[props(default = String::new())] add_row_label: String,
+    #[props(default = String::new())]
+    add_row_label: String,
     /// Label of the per-row remove button.
-    #[props(default = String::new())] remove_row_label: String,
+    #[props(default = String::new())]
+    remove_row_label: String,
     /// Aria label of the per-row pattern input.
-    #[props(default = String::new())] pattern_label: String,
+    #[props(default = String::new())]
+    pattern_label: String,
     /// Label of a suggestion row's accept button.
-    #[props(default = String::new())] add_suggested_label: String,
+    #[props(default = String::new())]
+    add_suggested_label: String,
     /// Tag text marking compiler-required suggestions ("compiler-required").
-    #[props(default = String::new())] compiler_required_tag: String,
+    #[props(default = String::new())]
+    compiler_required_tag: String,
     /// Prefix label of destructuring connectors (issue #137 blocks).
-    #[props(default = String::new())] destructuring_label: String,
+    #[props(default = String::new())]
+    destructuring_label: String,
     /// Fires with the updated arms after any add/remove/toggle/accept.
-    #[props(default)] on_arms_changed: Option<Callback<Vec<MatchArm>>>,
+    #[props(default)]
+    on_arms_changed: Option<Callback<Vec<MatchArm>>>,
     /// Fires with the new scrutinee state after a scrutinee toggle or edit.
-    #[props(default)] on_scrutinee_changed: Option<Callback<PortState>>,
+    #[props(default)]
+    on_scrutinee_changed: Option<Callback<PortState>>,
 ) -> Element {
     let mut scrutinee_signal = use_signal(|| card.scrutinee.clone());
     let mut arms_signal = use_signal(|| card.arms.clone());
@@ -337,24 +344,25 @@ pub fn MatchCardView(
         }
     });
 
-    let on_set_pattern: Callback<(usize, String)> = use_callback(move |(idx, text): (usize, String)| {
-        let mut current = arms_signal();
-        let changed = current.get_mut(idx).is_some_and(|arm| {
-            if matches!(arm.pattern, MatchArmPattern::Inline(_)) {
-                arm.pattern = MatchArmPattern::Inline(text);
-                true
-            } else {
-                false
+    let on_set_pattern: Callback<(usize, String)> =
+        use_callback(move |(idx, text): (usize, String)| {
+            let mut current = arms_signal();
+            let changed = current.get_mut(idx).is_some_and(|arm| {
+                if matches!(arm.pattern, MatchArmPattern::Inline(_)) {
+                    arm.pattern = MatchArmPattern::Inline(text);
+                    true
+                } else {
+                    false
+                }
+            });
+            if changed {
+                let snapshot = current.clone();
+                *arms_signal.write() = snapshot.clone();
+                if let Some(cb) = &on_arms_cb {
+                    cb.call(snapshot);
+                }
             }
         });
-        if changed {
-            let snapshot = current.clone();
-            *arms_signal.write() = snapshot.clone();
-            if let Some(cb) = &on_arms_cb {
-                cb.call(snapshot);
-            }
-        }
-    });
 
     let on_accept_suggestion: Callback<usize> = use_callback(move |idx: usize| {
         let suggestion = suggested_signal().get(idx).cloned();
@@ -540,10 +548,7 @@ mod tests {
         };
         let accepted = suggestion_to_arm("arm-2".into(), &suggestion);
         assert_eq!(accepted.id, "arm-2");
-        assert_eq!(
-            accepted.pattern,
-            MatchArmPattern::Inline("0..=136".into())
-        );
+        assert_eq!(accepted.pattern, MatchArmPattern::Inline("0..=136".into()));
         assert_eq!(accepted.guard, GuardSlot::Empty);
         assert_eq!(accepted.result, PortState::Connection);
     }

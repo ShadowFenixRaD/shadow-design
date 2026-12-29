@@ -186,7 +186,8 @@ pub fn NodeCardsPage() -> Element {
 
     // Opaque node demo (issue #139): a preserved macro_rules body whose
     // written range stays byte-identical in the demo document.
-    let opaque_document = "macro_rules! greet {\n    ($n:expr) => { println!(\"hi {}\", $n); };\n}\n".to_string();
+    let opaque_document =
+        "macro_rules! greet {\n    ($n:expr) => { println!(\"hi {}\", $n); };\n}\n".to_string();
     let opaque_source = "($n:expr) => { println!(\"hi {}\", $n); };".to_string();
     let opaque_range = match opaque_document.find(&opaque_source) {
         Some(start) => SourceRange::new(start, start + opaque_source.len()),
@@ -210,7 +211,8 @@ pub fn NodeCardsPage() -> Element {
         ),
         None => "click the toggle to inspect the written range".to_string(),
     };
-    let opaque_verified = verify_preserved_source(&opaque_node.source, opaque_node.range, &opaque_document);
+    let opaque_verified =
+        verify_preserved_source(&opaque_node.source, opaque_node.range, &opaque_document);
     let contract_text = if opaque_verified {
         "still byte-identical"
     } else {

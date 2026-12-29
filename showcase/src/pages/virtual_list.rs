@@ -30,7 +30,8 @@ pub fn VirtualListPage() -> Element {
             name: "overscan",
             r#type: "usize",
             default: "4",
-            description: "Numero di righe invisibili bufferizzate sopra e sotto per evitare flickers",
+            description:
+                "Numero di righe invisibili bufferizzate sopra e sotto per evitare flickers",
         },
         PropRow {
             name: "render_item",
@@ -40,7 +41,7 @@ pub fn VirtualListPage() -> Element {
         },
     ];
 
-rsx! {
+    rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
                 Heading { order: HeadingOrder::H2, "VirtualList (VirtualScroll)" }

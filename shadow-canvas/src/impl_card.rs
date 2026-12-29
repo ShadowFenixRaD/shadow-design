@@ -44,7 +44,8 @@ pub fn ImplCardView(
     card: ImplCard,
     /// Label for the collapse/expand toggle button; user-visible text must
     /// come from the caller.
-    #[props(default = String::new())] toggle_label: String,
+    #[props(default = String::new())]
+    toggle_label: String,
 ) -> Element {
     let mut collapsed = use_signal(|| card.collapsed);
     let is_collapsed = collapsed();

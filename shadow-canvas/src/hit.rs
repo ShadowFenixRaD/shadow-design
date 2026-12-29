@@ -24,10 +24,7 @@ impl Rect {
     /// True if `p` lies inside the rect (edges inclusive).
     #[must_use]
     pub fn contains(&self, p: (f64, f64)) -> bool {
-        p.0 >= self.x
-            && p.0 <= self.x + self.w
-            && p.1 >= self.y
-            && p.1 <= self.y + self.h
+        p.0 >= self.x && p.0 <= self.x + self.w && p.1 >= self.y && p.1 <= self.y + self.h
     }
 
     /// Grows the rect by `margin` on all sides.

@@ -1640,14 +1640,18 @@ mod table_tests {
 
         // 1. Insert row before caret row.
         let tx = insert_row(&doc, &caret, InsertSide::Before).expect("insert row");
-        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let history = History::with_default_config()
+            .record(tx.clone(), 100)
+            .unwrap();
         let undone = history.undo(tx.doc()).unwrap();
         assert_eq!(undone.doc, doc);
         assert_eq!(undone.selection, caret);
 
         // 2. Insert column before caret column.
         let tx = insert_column(&doc, &caret, InsertSide::Before).expect("insert col");
-        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let history = History::with_default_config()
+            .record(tx.clone(), 100)
+            .unwrap();
         let undone = history.undo(tx.doc()).unwrap();
         assert_eq!(undone.doc, doc);
         assert_eq!(undone.selection, caret);
@@ -1661,9 +1665,17 @@ mod table_tests {
         })
         .unwrap();
         let mapped = tx.mapping().map(caret.start());
-        let expected_after = tables::cell_text_range(&table_of(tx.doc()), 2, 1).unwrap().0 + 1;
-        assert_eq!(mapped, expected_after, "caret tracks deleted column before it");
-        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let expected_after = tables::cell_text_range(&table_of(tx.doc()), 2, 1)
+            .unwrap()
+            .0
+            + 1;
+        assert_eq!(
+            mapped, expected_after,
+            "caret tracks deleted column before it"
+        );
+        let history = History::with_default_config()
+            .record(tx.clone(), 100)
+            .unwrap();
         let undone = history.undo(tx.doc()).unwrap();
         assert_eq!(undone.doc, doc);
         assert_eq!(undone.selection, caret);
@@ -1671,7 +1683,11 @@ mod table_tests {
         // 4. Replace content in an earlier cell (0, 0).
         let mut replaced = table.clone();
         replaced = Table::new(vec![
-            Row::body_row(vec![Cell::text("alpha"), Cell::text("bb"), Cell::text("cc")]),
+            Row::body_row(vec![
+                Cell::text("alpha"),
+                Cell::text("bb"),
+                Cell::text("cc"),
+            ]),
             replaced.rows()[1].clone(),
             replaced.rows()[2].clone(),
         ]);
@@ -1683,7 +1699,9 @@ mod table_tests {
         .unwrap();
         let mapped = tx.mapping().map(caret.start());
         assert_eq!(mapped, caret.start() + 3, "aa -> alpha shifts caret by +3");
-        let history = History::with_default_config().record(tx.clone(), 100).unwrap();
+        let history = History::with_default_config()
+            .record(tx.clone(), 100)
+            .unwrap();
         let undone = history.undo(tx.doc()).unwrap();
         assert_eq!(undone.doc, doc);
         assert_eq!(undone.selection, caret);

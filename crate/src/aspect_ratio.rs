@@ -42,7 +42,8 @@ pub fn AspectRatio(
         String::new()
     };
 
-    let (base_override, class_modifiers) = crate::util::resolve_component_base_and_modifiers("aspect_ratio", &class);
+    let (base_override, class_modifiers) =
+        crate::util::resolve_component_base_and_modifiers("aspect_ratio", &class);
 
     rsx! {
         div {

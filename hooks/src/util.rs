@@ -1,6 +1,6 @@
 //! Utility helpers for shadow-design (minimal, non-monomorphic).
 
-use dioxus::prelude::{ReadableExt, Signal, WritableExt, use_signal};
+use dioxus::prelude::{use_signal, ReadableExt, Signal, WritableExt};
 
 /// Cross-platform async sleep helper (gloo-timers on wasm32, tokio on native).
 #[cfg(target_arch = "wasm32")]
@@ -62,10 +62,7 @@ pub struct ResolvedComponentTheme {
 /// reserved extension point for a future theme resolver; do not "fix" the
 /// empty base by inventing classes — add the map and wire it here instead.
 #[must_use]
-pub fn resolve_component_base_and_modifiers(
-    _component: &str,
-    class: &str,
-) -> (String, String) {
+pub fn resolve_component_base_and_modifiers(_component: &str, class: &str) -> (String, String) {
     (String::new(), class.to_string())
 }
 
@@ -82,14 +79,7 @@ pub fn resolve_component_theme(
     class: &str,
     default_glow_class: &str,
 ) -> ResolvedComponentTheme {
-    resolve_component_theme_with_variant(
-        _component,
-        _size,
-        glow,
-        class,
-        default_glow_class,
-        None,
-    )
+    resolve_component_theme_with_variant(_component, _size, glow, class, default_glow_class, None)
 }
 
 /// Same pass-through contract as [`resolve_component_theme`]: `variant`
@@ -219,7 +209,10 @@ mod tests {
             join_classes(&["sd-select", "", "sd-select-trigger--open", ""]),
             "sd-select sd-select-trigger--open"
         );
-        assert_eq!(join_classes(&["sd-btn  ", "  sd-btn--md"]), "sd-btn sd-btn--md");
+        assert_eq!(
+            join_classes(&["sd-btn  ", "  sd-btn--md"]),
+            "sd-btn sd-btn--md"
+        );
     }
 
     #[test]

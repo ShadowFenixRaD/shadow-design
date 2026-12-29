@@ -91,12 +91,26 @@ impl MergePoint {
     pub fn add(graph: &mut Graph, options: MergePointOptions) -> Self {
         let node = graph.add_node(options.kind(), options.title());
         let input = graph
-            .add_port(node, PortSide::Left, options.in_label(), PortKind::Connection)
+            .add_port(
+                node,
+                PortSide::Left,
+                options.in_label(),
+                PortKind::Connection,
+            )
             .expect("node was just added");
         let output = graph
-            .add_port(node, PortSide::Right, options.out_label(), PortKind::Connection)
+            .add_port(
+                node,
+                PortSide::Right,
+                options.out_label(),
+                PortKind::Connection,
+            )
             .expect("node was just added");
-        Self { node, input, output }
+        Self {
+            node,
+            input,
+            output,
+        }
     }
 
     /// Connects one error arc from `from` into the widget input.
@@ -105,7 +119,12 @@ impl MergePoint {
     /// [`EdgeStyle::Fallback`]; any other style yields `None` and leaves
     /// the graph untouched. Unknown ports also yield `None`. Returns the
     /// new edge id.
-    pub fn add_error_arc(&self, graph: &mut Graph, from: PortId, style: EdgeStyle) -> Option<EdgeId> {
+    pub fn add_error_arc(
+        &self,
+        graph: &mut Graph,
+        from: PortId,
+        style: EdgeStyle,
+    ) -> Option<EdgeId> {
         if !is_error_style(style) {
             return None;
         }
@@ -168,7 +187,12 @@ mod tests {
     /// Two upstream nodes with right-side error out ports and one
     /// downstream node with a left-side in port for the merged value arc.
     /// Positions are explicit so projections route forward without layout.
-    fn fixture() -> (Graph, crate::model::PortId, crate::model::PortId, crate::model::PortId) {
+    fn fixture() -> (
+        Graph,
+        crate::model::PortId,
+        crate::model::PortId,
+        crate::model::PortId,
+    ) {
         let mut graph = Graph::new();
         let e1 = graph.add_node(NodeKind::Function, "e1");
         let e2 = graph.add_node(NodeKind::Function, "e2");
@@ -230,7 +254,9 @@ mod tests {
         let (mut graph, p1, p2, _sink) = fixture();
         let mp = MergePoint::add(&mut graph, MergePointOptions::default());
         let e_err = mp.add_error_arc(&mut graph, p1, EdgeStyle::Error).unwrap();
-        let e_fb = mp.add_error_arc(&mut graph, p2, EdgeStyle::Fallback).unwrap();
+        let e_fb = mp
+            .add_error_arc(&mut graph, p2, EdgeStyle::Fallback)
+            .unwrap();
         assert_eq!(graph.edge(e_err).unwrap().style, EdgeStyle::Error);
         assert_eq!(graph.edge(e_fb).unwrap().style, EdgeStyle::Fallback);
         assert_eq!(graph.edge(e_err).unwrap().to, mp.input);
@@ -248,7 +274,9 @@ mod tests {
         // Unknown ports are rejected too.
         assert!(mp.add_error_arc(&mut graph, p1, EdgeStyle::Error).is_some());
         let ghost = crate::model::PortId(99);
-        assert!(mp.add_error_arc(&mut graph, ghost, EdgeStyle::Error).is_none());
+        assert!(mp
+            .add_error_arc(&mut graph, ghost, EdgeStyle::Error)
+            .is_none());
         assert!(mp.add_value_arc(&mut graph, ghost).is_none());
     }
 
@@ -257,7 +285,8 @@ mod tests {
         let (mut graph, p1, p2, sink) = fixture();
         let mp = MergePoint::add(&mut graph, MergePointOptions::default());
         mp.add_error_arc(&mut graph, p1, EdgeStyle::Error).unwrap();
-        mp.add_error_arc(&mut graph, p2, EdgeStyle::Fallback).unwrap();
+        mp.add_error_arc(&mut graph, p2, EdgeStyle::Fallback)
+            .unwrap();
         let out = mp.add_value_arc(&mut graph, sink).unwrap();
         let edge = graph.edge(out).unwrap();
         assert_eq!(edge.style, EdgeStyle::Value);
@@ -285,7 +314,8 @@ mod tests {
         let mp = MergePoint::add(&mut graph, MergePointOptions::default());
         graph.node_mut(mp.node).unwrap().position = (0.0, 0.0);
         mp.add_error_arc(&mut graph, p1, EdgeStyle::Error).unwrap();
-        mp.add_error_arc(&mut graph, p2, EdgeStyle::Fallback).unwrap();
+        mp.add_error_arc(&mut graph, p2, EdgeStyle::Fallback)
+            .unwrap();
         mp.add_value_arc(&mut graph, sink).unwrap();
         let routed = mp.routed_arcs(&graph);
         assert_eq!(routed.len(), 3);
@@ -301,8 +331,10 @@ mod tests {
         let (mut graph2, q1, q2, q3) = fixture();
         let mp2 = MergePoint::add(&mut graph2, MergePointOptions::default());
         graph2.node_mut(mp2.node).unwrap().position = (0.0, 0.0);
-        mp2.add_error_arc(&mut graph2, q1, EdgeStyle::Error).unwrap();
-        mp2.add_error_arc(&mut graph2, q2, EdgeStyle::Fallback).unwrap();
+        mp2.add_error_arc(&mut graph2, q1, EdgeStyle::Error)
+            .unwrap();
+        mp2.add_error_arc(&mut graph2, q2, EdgeStyle::Fallback)
+            .unwrap();
         mp2.add_value_arc(&mut graph2, q3).unwrap();
         assert_eq!(mp.routed_arcs(&graph), mp2.routed_arcs(&graph2));
     }
@@ -337,7 +369,8 @@ mod tests {
         let down_in = graph
             .add_port(down, PortSide::Left, "in", PortKind::Connection)
             .unwrap();
-        mp.add_error_arc(&mut graph, upstream_out, EdgeStyle::Fallback).unwrap();
+        mp.add_error_arc(&mut graph, upstream_out, EdgeStyle::Fallback)
+            .unwrap();
         mp.add_value_arc(&mut graph, down_in).unwrap();
         layout(&mut graph);
         // Deterministic layering: up (layer 0) -> widget (layer 1) -> down (layer 2).

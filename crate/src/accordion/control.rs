@@ -1,5 +1,5 @@
-use shadow_icons::{Icon, IconKind};
 use dioxus::prelude::*;
+use shadow_icons::{Icon, IconKind};
 
 use super::{AccordionContext, AccordionItemContext, AccordionVariant};
 
@@ -121,7 +121,6 @@ pub fn AccordionControl(
 
     let (base_override, class_modifiers) =
         crate::util::resolve_component_base_and_modifiers("accordion-control", &class);
-
 
     rsx! {
         button {
