@@ -1,3 +1,4 @@
+use crate::locale::use_locale;
 use dioxus::prelude::*;
 
 use super::primitives::{
@@ -88,6 +89,7 @@ pub fn ScatterChart(
     #[props(default)] class: String,
 ) -> Element {
     let mut hover_index = use_signal(|| None::<usize>);
+    let locale = use_locale();
     let m = ChartPlotMetrics::new(600.0, 260.0, 60.0, 30.0, 20.0, 40.0);
 
     let (mut min_x, mut max_x) = (0.0f64, 1.0f64);
@@ -156,13 +158,17 @@ pub fn ScatterChart(
     let tooltip_data = if with_tooltip {
         hover_index().and_then(|idx| {
             let (_, cx, cy, _, ref col, pt) = *mapped_points.get(idx)?;
-            let title = pt.label.clone().unwrap_or_else(|| format!("Punto #{}", idx + 1));
+            // Localized fallback title (#114) instead of the hardcoded "Punto #N".
+            let title = pt
+                .label
+                .clone()
+                .unwrap_or_else(|| locale.format_chart_point(idx + 1));
             let mut entries = vec![
                 ("X".to_string(), format!("{:.1}", pt.x), col.clone()),
                 ("Y".to_string(), format!("{:.1}", pt.y), col.clone()),
             ];
             if let Some(z) = pt.z {
-                entries.push(("Z / Peso".to_string(), format!("{z:.1}"), col.clone()));
+                entries.push((locale.chart_z_weight.clone(), format!("{z:.1}"), col.clone()));
             }
             Some(ChartTooltipData::from_svg(title, entries, cx, cy, m.svg_w, m.svg_h, 60.0))
         })

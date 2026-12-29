@@ -1,3 +1,4 @@
+use crate::locale::use_locale;
 use dioxus::prelude::*;
 
 use super::primitives::{ChartAxisLabels, ChartAxisTick, ChartFrame, ChartTooltipData};
@@ -52,6 +53,7 @@ pub fn Heatmap(
     #[props(default)] class: String,
 ) -> Element {
     let mut hover_cell = use_signal(|| None::<usize>);
+    let locale = use_locale();
 
     let max_x = data.iter().map(|c| c.x).max().unwrap_or(0);
     let max_y = data.iter().map(|c| c.y).max().unwrap_or(0);
@@ -84,10 +86,15 @@ pub fn Heatmap(
                 .label
                 .clone()
                 .or_else(|| cell.date.clone())
-                .unwrap_or_else(|| format!("Cella ({}, {})", cell.x, cell.y));
+                // Localized fallback title (#114) instead of the hardcoded "Cella (x, y)".
+                .unwrap_or_else(|| locale.format_chart_cell(cell.x, cell.y));
 
             let entries = vec![
-                ("Value".to_string(), format!("{:.1}", cell.value), "#a855f7".to_string()),
+                (
+                    locale.chart_value.clone(),
+                    format!("{:.1}", cell.value),
+                    "#a855f7".to_string(),
+                ),
             ];
             let cx = pad_left + cell.x as f64 * step + (cell_size as f64 / 2.0);
             let cy = pad_top + cell.y as f64 * step + (cell_size as f64 / 2.0);

@@ -75,6 +75,11 @@ impl AlertVariant {
         }
     }
 
+    /// English severity prefix kept for source compatibility.
+    ///
+    /// Prefer [`AlertVariant::localized_prefix`], which resolves the prefix
+    /// from the active [`crate::locale::Locale`] instead of a hardcoded
+    /// literal (issue #114).
     #[must_use]
     pub fn default_prefix(&self) -> &'static str {
         match self {
@@ -82,6 +87,20 @@ impl AlertVariant {
             AlertVariant::Success => "Success",
             AlertVariant::Warning => "Warning",
             AlertVariant::Danger => "Error",
+        }
+    }
+
+    /// Localized severity prefix resolved from the active
+    /// [`crate::locale::Locale`] (issue #114): `Info`/`Success`/`Warning`
+    /// map to `locale.info`/`success`/`warning`, and `Danger` to
+    /// `locale.error` — matching the historical English defaults.
+    #[must_use]
+    pub fn localized_prefix<'a>(&self, locale: &'a crate::locale::Locale) -> &'a str {
+        match self {
+            AlertVariant::Info => &locale.info,
+            AlertVariant::Success => &locale.success,
+            AlertVariant::Warning => &locale.warning,
+            AlertVariant::Danger => &locale.error,
         }
     }
 }
@@ -176,7 +195,12 @@ pub fn Alert(
     let icon_kind = variant.icon_kind();
     let (role, aria_live) = alert_aria_attrs(variant, live);
 
-    let prefix_text = severity_label.as_deref().unwrap_or_else(|| variant.default_prefix());
+    // Localized severity prefix (#114): falls back to the active Locale
+    // instead of the previously hardcoded English literals.
+    let prefix_text = match &severity_label {
+        Some(label) => label.clone(),
+        None => variant.localized_prefix(&locale).to_string(),
+    };
     let close_btn_label = close_label.unwrap_or_else(|| locale.close.clone());
 
     rsx! {

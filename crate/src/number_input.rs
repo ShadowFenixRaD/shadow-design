@@ -3,6 +3,40 @@ use dioxus::prelude::*;
 #[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind};
 
+/// Largest decimal precision accepted by [`sanitize_precision`] (#114).
+///
+/// Beyond this width `10^precision` still fits in an `f64`, but rounding
+/// products of realistic values can overflow to infinity; anything finer
+/// than ~17 significant decimals is not representable anyway.
+const MAX_DECIMAL_PRECISION: usize = 100;
+
+/// Validates the `precision` prop of [`NumberInput`] (#114).
+///
+/// Clamps it to [`MAX_DECIMAL_PRECISION`] so that extreme values can neither
+/// produce non-finite rounding results nor absurdly padded display strings.
+/// All previously valid, realistic precisions pass through unchanged.
+#[must_use]
+pub fn sanitize_precision(precision: usize) -> usize {
+    precision.min(MAX_DECIMAL_PRECISION)
+}
+
+/// Validates the `step` prop of [`NumberInput`] (#114).
+///
+/// A step is **invalid** when it is non-finite (NaN/±∞) or negative — those
+/// values previously propagated NaN into committed values or disabled both
+/// steppers silently. Invalid steps are replaced by the precision-derived
+/// default `10^-precision` (e.g. `1.0` at precision 0, `0.01` at precision
+/// 2). `step == 0.0` is **valid** and passes through unchanged: it keeps the
+/// historical no-op stepper behavior.
+#[must_use]
+pub fn sanitize_step(step: f64, precision: usize) -> f64 {
+    if step.is_finite() && step >= 0.0 {
+        step
+    } else {
+        10f64.powi(-(sanitize_precision(precision) as i32))
+    }
+}
+
 /// Utility helper to format and clamp a numeric value according to bounds and precision.
 #[must_use]
 pub fn format_and_clamp_number(
@@ -23,7 +57,15 @@ pub fn format_and_clamp_number(
         }
     }
     let factor = 10f64.powi(precision as i32);
-    (clamped * factor).round() / factor
+    let rounded = (clamped * factor).round() / factor;
+    // Guard (#114): with extreme precision or magnitude the intermediate
+    // product can overflow to infinity and yield NaN; fall back to the
+    // unrounded (but bounds-clamped) value instead of committing NaN.
+    if rounded.is_finite() {
+        rounded
+    } else {
+        clamped
+    }
 }
 
 /// Format a number with given precision string representation.
@@ -131,6 +173,10 @@ pub fn NumberInput(
     // copies inside the closures below (`Signal` is `Copy`), so an outer
     // mutable binding would be unused (clippy `-D warnings`, review #132).
     let value = crate::util::use_controllable_signal(value, || 0.0);
+    // Validate props once at the top so every downstream use (formatting,
+    // clamping, steppers, display sync) sees sanitized values (#114).
+    let precision = sanitize_precision(precision);
+    let step = sanitize_step(step, precision);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
     let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
     let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
@@ -367,5 +413,44 @@ mod tests {
         assert_eq!(format_number_string(42.0, 0), "42");
         assert_eq!(format_number_string(42.1234, 2), "42.12");
         assert_eq!(format_number_string(42.5, 1), "42.5");
+    }
+
+    // -- issue #114: step/precision validation --
+
+    #[test]
+    fn test_sanitize_precision_passes_valid_through() {
+        assert_eq!(sanitize_precision(0), 0);
+        assert_eq!(sanitize_precision(2), 2);
+        assert_eq!(sanitize_precision(MAX_DECIMAL_PRECISION), MAX_DECIMAL_PRECISION);
+    }
+
+    #[test]
+    fn test_sanitize_precision_clamps_extreme() {
+        assert_eq!(sanitize_precision(usize::MAX), MAX_DECIMAL_PRECISION);
+        assert_eq!(sanitize_precision(10_000), MAX_DECIMAL_PRECISION);
+    }
+
+    #[test]
+    fn test_sanitize_step_passes_valid_through() {
+        assert_eq!(sanitize_step(1.0, 0), 1.0);
+        assert_eq!(sanitize_step(0.5, 2), 0.5);
+        // Zero is valid and keeps the historical no-op stepper behavior.
+        assert_eq!(sanitize_step(0.0, 2), 0.0);
+    }
+
+    #[test]
+    fn test_sanitize_step_replaces_invalid() {
+        // Precision-derived defaults: 10^-precision.
+        assert_eq!(sanitize_step(f64::NAN, 0), 1.0);
+        assert_eq!(sanitize_step(f64::INFINITY, 2), 0.01);
+        assert_eq!(sanitize_step(-1.0, 3), 0.001);
+    }
+
+    #[test]
+    fn test_format_and_clamp_extreme_precision_stays_finite() {
+        // 10^400 overflows an f64 to +inf; the old code committed NaN here
+        // (inf * val / inf). The finiteness guard must keep the clamped value.
+        let val = format_and_clamp_number(1.5, Some(0.0), Some(10.0), 400);
+        assert!((val - 1.5).abs() < 1e-9, "expected finite 1.5, got {val}");
     }
 }

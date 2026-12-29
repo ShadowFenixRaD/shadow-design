@@ -38,12 +38,20 @@ fn textarea_resize_style(resize_width: bool, resize_height: bool) -> &'static st
 }
 
 /// Formats the character counter label for `Textarea`.
+///
+/// The unbounded form is localized through [`Locale::format_char_count`]
+/// (issue #114); the bounded `{count} / {max}` form stays numeric and
+/// language-neutral.
 #[must_use]
-fn format_textarea_counter(char_count: usize, max_length: Option<usize>) -> String {
+fn format_textarea_counter(
+    char_count: usize,
+    max_length: Option<usize>,
+    locale: &crate::locale::Locale,
+) -> String {
     if let Some(max) = max_length {
         format!("{char_count} / {max}")
     } else {
-        format!("{char_count} characters")
+        locale.format_char_count(char_count)
     }
 }
 
@@ -185,7 +193,7 @@ pub fn Textarea(
         &class,
     );
     let is_at_limit = max_length.is_some_and(|max| char_count >= max);
-    let counter_text = format_textarea_counter(char_count, max_length);
+    let counter_text = format_textarea_counter(char_count, max_length, &locale);
 
     rsx! {
         div {
