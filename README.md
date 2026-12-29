@@ -105,11 +105,16 @@ All 102 canonical features in `crate/Cargo.toml` (multi-word features also expos
 | :--- | :--- | :--- |
 | `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
 | `serde` | `Serialize`, `Deserialize` | JSON serialization for `ThemeState`, `DynamicTheme`, theme presets, and `SelectItem` |
+| `a11y` | `use_unique_id`, `AriaHeading`, locales (`shadow-a11y`) | Default-on foundation feature; every component feature that uses accessibility/locale helpers forwards it |
+| `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | Default-on foundation feature re-exporting `shadow-hooks`; component features that use them forward it |
+| `tokens` | Design tokens (`shadow-tokens`) | Default-on foundation feature backing the reactive theme engine; forwarded by `theme` |
 | `theme` | `ThemeState`, `DynamicTheme`, `ThemeProvider`, `use_theme` | Reactive theme engine: built-in Shadow dark default plus programmatic `DynamicTheme` token overrides |
-| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
+| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons; canonical alias: `icons` |
+| `canvas` | `shadow_design::canvas` re-export of the `shadow-canvas` crate | Manual opt-in node-widget canvas integration; never part of `default`/`all` |
+| `graph` | `shadow_design::graph` re-export of the `shadow-graph` crate | Manual opt-in graph integration; forwards the `canvas` feature (single dep edge) |
+| `rich_text` | Rich text editor (`shadow-editor`) | Canonical alias: `editor` (both spellings work) |
 | `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
 | `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |
-| `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | 9 reactive Dioxus browser/UI hooks (`use_idle`, `use_local_storage`, `use_media_query`, etc.) |
 | `button` | `Button`, `ButtonVariant`, `ButtonSize` | Tactile buttons with BEM variants, loading spinner, and icon slots |
 | `input` | `TextInput` | Reactive text/password inputs with icons, validation, and clear button |
 | `select` | `Select`, `MultiSelect`, `Combobox`, `SelectItem` | Single/multi dropdown selectors and searchable comboboxes |
