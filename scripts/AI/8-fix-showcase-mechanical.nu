@@ -1,9 +1,40 @@
 #!/usr/bin/env nu
 # Description: Mechanical pass across showcase/src/pages/*.rs + showcase_tabs.rs for missing classes, arbitrary shadows/hexes, non-swatch purple leaks, and high-frequency Italian boilerplate.
 # Usage: nu scripts/AI/8-fix-showcase-mechanical.nu [--dry-run]
-# Reused modules: scripts/AI/1-lib.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib`/`lib-run` below)
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure; `lib-run` streams apply-replacements progress live
+# and raises on failure (files/rules travel as JSON argv).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
+
+def lib-run [
+    command: string
+    files: string
+    rules: string
+    --dry-run
+    --label: string = "Replacements"
+] {
+    let dry_flag = if $dry_run { ["--dry-run"] } else { [] }
+    # Captured via `complete` so the exit code is checked reliably; progress
+    # output is printed after the subprocess finishes.
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") $command $files $rules ...$dry_flag "--label" $label | complete)
+    if ($out.stdout | str trim | is-not-empty) {
+        print ($out.stdout | str trim)
+    }
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($command) failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+}
 
 def class-and-hex-rules [] {
     [
@@ -236,16 +267,16 @@ def italian-boilerplate-rules [] {
 }
 
 def main [--dry-run] {
-    let root = (workspace-root)
-    let page_files = (showcase-rs-files | where {|f| ($f | path dirname | path basename) == "pages" })
+    let root = (lib workspace-root)
+    let page_files = (lib showcase-rs-files | from json | where {|f| ($f | path dirname | path basename) == "pages" })
     let class_files = ($page_files | append ($root | path join "showcase" "src" "components" "showcase_tabs.rs"))
     let non_swatch_purple_files = ($page_files | where {|f|
         not (($f | path basename) in ["carousel.rs", "tables.rs", "scroll_area.rs"])
     })
     let scroll_area_file = ($page_files | where {|f| ($f | path basename) == "scroll_area.rs" })
 
-    apply-replacements $class_files (class-and-hex-rules) --dry-run=$dry_run --label "Classes & dark hexes" | ignore
-    apply-replacements $non_swatch_purple_files (purple-leak-rules) --dry-run=$dry_run --label "Non-swatch purple leaks" | ignore
-    apply-replacements $scroll_area_file [["sd-text-accent/80", "sd-text-accent", "literal"], ["text-purple-400/80", "sd-text-accent", "literal"], ["text-purple-400", "sd-text-accent", "literal"]] --dry-run=$dry_run --label "ScrollArea accent text" | ignore
-    apply-replacements $page_files (italian-boilerplate-rules) --dry-run=$dry_run --label "Italian boilerplate" | ignore
+    lib-run apply-replacements ($class_files | to json) ((class-and-hex-rules) | to json) --dry-run=$dry_run --label "Classes & dark hexes"
+    lib-run apply-replacements ($non_swatch_purple_files | to json) ((purple-leak-rules) | to json) --dry-run=$dry_run --label "Non-swatch purple leaks"
+    lib-run apply-replacements ($scroll_area_file | to json) '[["sd-text-accent/80", "sd-text-accent", "literal"], ["text-purple-400/80", "sd-text-accent", "literal"], ["text-purple-400", "sd-text-accent", "literal"]]' --dry-run=$dry_run --label "ScrollArea accent text"
+    lib-run apply-replacements ($page_files | to json) ((italian-boilerplate-rules) | to json) --dry-run=$dry_run --label "Italian boilerplate"
 }

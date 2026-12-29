@@ -1,15 +1,29 @@
 #!/usr/bin/env nu
 # Description: Audit feature docs/nav parity, version parity, IconKind counts, CHANGELOG stub pointer, and residual Italian text.
 # Usage: nu scripts/AI/5-audit-docs-and-i18n.nu [--strict] [--samples <n>]
-# Reused modules: scripts/AI/1-lib.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib` below)
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure (scalar helpers print plain strings, list helpers
+# print JSON).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
 
 def doc-table-features [path: string, prefix: string] {
     open --raw $path
     | lines
     | where {|l| ($l | str trim | str starts-with $prefix) }
-    | each {|l| $l | parse --regex r#'\|\s*`(?<f>[a-z0-9_]+)`\s*\|'# | get f }
+    # Feature names may contain hyphens (`rich-text`, `chart-*`, …), so the
+    # character class must include `-` or hyphenated features are never seen.
+    | each {|l| $l | parse --regex r#'\|\s*`(?<f>[a-z0-9_-]+)`\s*\|'# | get f }
     | flatten
     | uniq
 }
@@ -18,7 +32,7 @@ def nav-mapped-features [path: string] {
     open --raw $path
     | lines
     | where {|l| $l =~ 'features\s*:\s*&\[' }
-    | each {|l| $l | parse --regex r#'"(?<f>[a-z0-9_]+)"'# | get f }
+    | each {|l| $l | parse --regex r#'"(?<f>[a-z0-9_-]+)"'# | get f }
     | flatten
     | uniq
 }
@@ -55,11 +69,14 @@ def strip-italian-locale-fn [text: string] {
 }
 
 def main [--strict, --samples: int = 5] {
-    let root = (workspace-root)
+    let root = (lib workspace-root)
     let cargo = (open ($root | path join "crate" "Cargo.toml"))
     let cargo_ver = $cargo.package.version
+    # Only `default`/`all` are aliases; every other feature is canonical —
+    # including hyphenated ones (`rich-text`, `number-input`, `chart-*`, …),
+    # which used to be excluded here and therefore never audited (#110 item 3).
     let non_alias = ($cargo.features | columns | where {|k|
-        $k != "default" and $k != "all" and not ($k | str contains "-")
+        $k != "default" and $k != "all"
     })
 
     mut issues = 0
@@ -101,39 +118,50 @@ def main [--strict, --samples: int = 5] {
     print $"[2] Version parity \(Cargo=($cargo_ver)\): README.md=($root_ver | str join ',') | crate/README.md=($crate_ver | str join ',')"
 
     # (3) IconKind count parity
-    mut in_icon_enum = false
+    # The IconKind enum lives in the shadow-icons crate (`icons/src/lib.rs`);
+    # `crate/src/icon.rs` no longer exists, and `open` on a missing file used
+    # to abort the whole script before checks [3]–[5] (#110 item 4).
+    let icon_kind_path = ($root | path join "icons" "src" "lib.rs")
     mut icon_count = 0
-    for line in (open --raw ($root | path join "crate" "src" "icon.rs") | lines) {
-        let trimmed = ($line | split row "//" | first | str trim)
-        if not $in_icon_enum {
-            if ($trimmed | str starts-with "pub enum IconKind") and ($trimmed | str contains "{") {
-                $in_icon_enum = true
-            }
-        } else {
-            if ($trimmed | str starts-with "}") {
-                break
-            }
-            if $trimmed != "" {
-                $icon_count = $icon_count + 1
+    let icon_skipped = not ($icon_kind_path | path exists)
+    if $icon_skipped {
+        print $"[3] IconKind count: SKIPPED — ($icon_kind_path | path relative-to $root) not found"
+    } else {
+        mut in_icon_enum = false
+        for line in (open --raw $icon_kind_path | lines) {
+            let trimmed = ($line | split row "//" | first | str trim)
+            if not $in_icon_enum {
+                if ($trimmed | str starts-with "pub enum IconKind") and ($trimmed | str contains "{") {
+                    $in_icon_enum = true
+                }
+            } else {
+                if ($trimmed | str starts-with "}") {
+                    break
+                }
+                if $trimmed != "" {
+                    $icon_count = $icon_count + 1
+                }
             }
         }
     }
 
-    let icon_checks = [
-        { file: "README.md", nums: (open --raw ($root | path join "README.md") | parse --regex r#'(?<n>\d+)\s*`?IconKind'# | get n) },
-        { file: "crate/README.md", nums: (open --raw ($root | path join "crate" "README.md") | parse --regex r#'(?<n>\d+)\s*`?IconKind'# | get n) },
-        { file: "showcase/src/components/nav.rs", nums: (open --raw ($root | path join "showcase" "src" "components" "nav.rs") | parse --regex r#'(?<n>\d+)\s+(?:icone|icons)\b'# | get n) },
-        { file: "showcase/src/pages/icons.rs", nums: (open --raw ($root | path join "showcase" "src" "pages" "icons.rs") | parse --regex r#'(?<n>\d+)\s+(?:icone|icons)\b'# | get n) },
-    ]
-    mut icon_mismatches = []
-    for c in $icon_checks {
-        let bad = ($c.nums | where {|n| ($n | into int) != $icon_count })
-        if ($bad | is-not-empty) or ($c.nums | is-empty) {
-            $icon_mismatches = ($icon_mismatches | append $"($c.file)=($c.nums | str join ',')")
+    if not $icon_skipped {
+        let icon_checks = [
+            { file: "README.md", nums: (open --raw ($root | path join "README.md") | parse --regex r#'(?<n>\d+)\s*`?IconKind'# | get n) },
+            { file: "crate/README.md", nums: (open --raw ($root | path join "crate" "README.md") | parse --regex r#'(?<n>\d+)\s*`?IconKind'# | get n) },
+            { file: "showcase/src/components/nav.rs", nums: (open --raw ($root | path join "showcase" "src" "components" "nav.rs") | parse --regex r#'(?<n>\d+)\s+(?:icone|icons)\b'# | get n) },
+            { file: "showcase/src/pages/icons.rs", nums: (open --raw ($root | path join "showcase" "src" "pages" "icons.rs") | parse --regex r#'(?<n>\d+)\s+(?:icone|icons)\b'# | get n) },
+        ]
+        mut icon_mismatches = []
+        for c in $icon_checks {
+            let bad = ($c.nums | where {|n| ($n | into int) != $icon_count })
+            if ($bad | is-not-empty) or ($c.nums | is-empty) {
+                $icon_mismatches = ($icon_mismatches | append $"($c.file)=($c.nums | str join ',')")
+            }
         }
+        if ($icon_mismatches | is-not-empty) { $issues = $issues + 1 }
+        print $"[3] IconKind count \(actual=($icon_count)\): (if ($icon_mismatches | is-empty) { 'ok' } else { $icon_mismatches | str join ' | ' })"
     }
-    if ($icon_mismatches | is-not-empty) { $issues = $issues + 1 }
-    print $"[3] IconKind count \(actual=($icon_count)\): (if ($icon_mismatches | is-empty) { 'ok' } else { $icon_mismatches | str join ' | ' })"
 
     # (4) CHANGELOG: root CHANGELOG.md is now a stub pointer to crate/CHANGELOG.md
     # (single source of truth). Verify the pointer instead of byte-equality.
@@ -154,7 +182,7 @@ def main [--strict, --samples: int = 5] {
         | append (glob $"($root)/showcase/*.md")
         | where {|f| (($f | path type) != "symlink") }
     )
-    let all_files = ((crate-rs-files) | append (showcase-rs-files) | append $md_files | uniq | sort)
+    let all_files = ((lib crate-rs-files | from json) | append (lib showcase-rs-files | from json) | append $md_files | uniq | sort)
 
     mut it_hits = []
     mut it_files = 0

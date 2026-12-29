@@ -1,13 +1,25 @@
 #!/usr/bin/env nu
 # Description: Audit crate/scss/components/*.scss for theme leaks, z-index, font, radius, and border tokens.
 # Usage: nu scripts/AI/4-audit-scss.nu [--strict] [--samples <n>]
-# Reused modules: scripts/AI/1-lib.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib` below)
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure (scalar helpers print plain strings, list helpers
+# print JSON).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
 
 def main [--strict, --samples: int = 5] {
-    let root = (workspace-root)
-    let files = (scss-component-files)
+    let root = (lib workspace-root)
+    let files = (lib scss-component-files | from json)
 
     mut violet_leaks = []
     mut overlay_z = []

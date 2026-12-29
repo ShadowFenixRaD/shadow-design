@@ -92,11 +92,15 @@ def main():
                 missing.append(token)
 
     if missing:
-        print(f"Warning: {len(missing)} classes used in RSX not directly found in CSS:")
+        # Missing classes are a verification FAILURE, not a warning: this script
+        # used to print a warning and still exit 0, so it could never fail a
+        # pipeline (#110 item 7).
+        print(f"Error: {len(missing)} classes used in RSX not directly found in CSS:")
         for m in missing[:30]:
             print(f"  - {m}")
         if len(missing) > 30:
             print(f"  ... and {len(missing) - 30} more.")
+        sys.exit(1)
     else:
         print("All analyzed RSX classes have matching CSS rules!")
 

@@ -1,9 +1,21 @@
 #!/usr/bin/env nu
 # Description: Compile SCSS and verify RSX class/class_modifiers tokens exist in compiled CSS.
 # Usage: nu scripts/AI/3-check-classes.nu
-# Reused modules: scripts/AI/1-lib.nu, scripts/AI/2-compile-scss.nu
+# Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib` below), scripts/AI/2-compile-scss.nu
 
-source 1-lib.nu
+# Helpers live in scripts/AI/1-lib.nu and are reached through its CLI dispatch:
+# nushell `source` only accepts parse-time constant paths, so `source 1-lib.nu`
+# breaks whenever this script runs from a different CWD (`nu scripts/AI/<script>.nu`
+# from the workspace root, as documented). `lib` returns the helper's stdout as a
+# string and raises on failure (scalar helpers print plain strings, list helpers
+# print JSON).
+def lib [...args: string] {
+    let out = (nu ($env.FILE_PWD | path join "1-lib.nu") ...$args | complete)
+    if $out.exit_code != 0 {
+        error make { msg: $"1-lib.nu ($args | str join ' ') failed \(exit $($out.exit_code)\): ($out.stderr | str trim)" }
+    }
+    $out.stdout | str trim
+}
 
 def extract-css-set [css_path: string] {
     let raw = (open --raw $css_path)
@@ -66,14 +78,14 @@ def non-test-class-lines [file: string] {
 }
 
 def main [] {
-    let root = (workspace-root)
-    nu ((ai-dir) | path join "2-compile-scss.nu")
+    let root = (lib workspace-root)
+    nu ((lib ai-dir) | path join "2-compile-scss.nu")
 
     let css_path = ($root | path join "target" "compiled_styles.css")
     let css_set = (extract-css-set $css_path)
     let css_count = ($css_set | columns | length)
 
-    let rs_files = ((crate-rs-files) | append (showcase-rs-files) | where {|f| ($f | path basename) != "nav.rs" })
+    let rs_files = ((lib crate-rs-files | from json) | append (lib showcase-rs-files | from json) | where {|f| ($f | path basename) != "nav.rs" })
     mut missing = []
 
     for file in $rs_files {
@@ -91,9 +103,10 @@ def main [] {
                     if ($tok | str starts-with "lucide") or ($tok | str starts-with "rsx") {
                         continue
                     }
-                    let direct = (($css_set | get -i $tok) == true)
+                    let css_keys = ($css_set | columns)
+                    let direct = ($tok in $css_keys)
                     let base = if ($tok | str contains ":") { ($tok | split row ":" | last) } else { $tok }
-                    let stripped = (($css_set | get -i $base) == true)
+                    let stripped = ($base in $css_keys)
                     if not ($direct or $stripped) {
                         $missing = ($missing | append { class: $tok, loc: $"($rel):($line_no)" })
                     }
