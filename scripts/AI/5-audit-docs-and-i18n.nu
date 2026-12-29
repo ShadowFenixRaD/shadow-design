@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Description: Audit feature docs/nav parity, version parity, IconKind counts, CHANGELOG stub pointer, and residual Italian text.
+# Description: Audit feature docs/nav parity, version parity (README + workspace member lockstep), IconKind counts, CHANGELOG mirror pointer, and residual Italian text.
 # Usage: nu scripts/AI/5-audit-docs-and-i18n.nu [--strict] [--samples <n>]
 # Reused modules: scripts/AI/1-lib.nu (via CLI dispatch, see `lib` below)
 
@@ -116,6 +116,33 @@ def main [--strict, --samples: int = 5] {
     let ver_ok_crate = ($crate_ver | all {|v| $v == $cargo_ver }) and ($crate_ver | is-not-empty)
     if not ($ver_ok_root and $ver_ok_crate) { $issues = $issues + 1 }
     print $"[2] Version parity \(Cargo=($cargo_ver)\): README.md=($root_ver | str join ',') | crate/README.md=($crate_ver | str join ',')"
+
+    # (2b) Workspace member lockstep: every member manifest must declare the
+    # same package version as the facade crate (issue #318 — stale versions like
+    # showcase 0.5.0 slipped through unnoticed). The package version is the
+    # first `version = "..."` line of each manifest ([package] comes first).
+    let root_cargo = (open ($root | path join "Cargo.toml"))
+    mut member_versions = []
+    for m in ($root_cargo.workspace.members | default []) {
+        let manifest = ($root | path join $m "Cargo.toml")
+        if ($manifest | path exists) {
+            let mv = (
+                open --raw $manifest
+                | parse --regex r#'version\s*=\s*"(?<v>[^"]+)"'#
+                | get v
+                | first
+            )
+            $member_versions = ($member_versions | append { member: $m, version: $mv })
+        }
+    }
+    let member_drift = ($member_versions | where {|r| $r.version != $cargo_ver })
+    if not ($member_drift | is-empty) { $issues = $issues + 1 }
+    let drift_txt = if ($member_drift | is-empty) {
+        "ok"
+    } else {
+        $member_drift | each {|r| $"($r.member)=($r.version)" } | str join ", "
+    }
+    print $"[2b] Member version lockstep \(vs ($cargo_ver)\): ($drift_txt)"
 
     # (3) IconKind count parity
     # The IconKind enum lives in the shadow-icons crate (`icons/src/lib.rs`);
