@@ -11,7 +11,7 @@ pub fn use_media_query(query: impl Into<String>) -> Signal<bool> {
 
 fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
     let mut matches = use_signal(|| false);
-    let listener_key = crate::a11y::use_unique_id("sd-mq", None);
+    let listener_key = shadow_a11y::use_unique_id("sd-mq", None);
     // Track the recv task so an effect re-run cancels the stale loop instead
     // of leaking a task blocked on eval.recv() forever (#99).
     let recv_task = crate::listener_task::RecvTaskSlot::new();
@@ -23,8 +23,8 @@ fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
         // Read the query inside the effect so it is tracked and the effect
         // re-runs (re-installing the listener) on prop changes (#97).
         let q_clone = query.read().clone();
-        let key_js = crate::a11y::js_string(&key_for_effect);
-        let q_js = crate::a11y::js_string(&q_clone);
+        let key_js = shadow_a11y::js_string(&key_for_effect);
+        let q_js = shadow_a11y::js_string(&q_clone);
         let js = format!(
             "(function(){{const k={key_js};window._sd_mq=window._sd_mq||{{}};if(window._sd_mq[k])window._sd_mq[k].mql.removeEventListener(\"change\",window._sd_mq[k].handler);const m=window.matchMedia({q_js});dioxus.send(m.matches);function oc(e){{dioxus.send(e.matches);}}m.addEventListener(\"change\",oc);window._sd_mq[k]={{mql:m,handler:oc}};}})();"
         );
@@ -42,7 +42,7 @@ fn use_media_query_inner(query: Signal<String>) -> Signal<bool> {
 
     let key_for_drop = listener_key;
     use_drop(move || {
-        let key_js = crate::a11y::js_string(&key_for_drop);
+        let key_js = shadow_a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
             "if(window._sd_mq&&window._sd_mq[{key_js}]){{window._sd_mq[{key_js}].mql.removeEventListener(\"change\",window._sd_mq[{key_js}].handler);delete window._sd_mq[{key_js}];}}"
         ));

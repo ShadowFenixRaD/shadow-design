@@ -29,7 +29,7 @@ impl UseWindowScroll {
 #[must_use]
 pub fn use_window_scroll() -> UseWindowScroll {
     let mut position = use_signal(|| (0.0, 0.0));
-    let listener_key = crate::a11y::use_unique_id("sd-scroll", None);
+    let listener_key = shadow_a11y::use_unique_id("sd-scroll", None);
     // Track the recv task so an effect re-run cancels the stale loop instead
     // of leaking a task blocked on eval.recv() forever (#99).
     let recv_task = crate::listener_task::RecvTaskSlot::new();
@@ -38,7 +38,7 @@ pub fn use_window_scroll() -> UseWindowScroll {
     use_effect(move || {
         // Cancel the previous run's recv task before re-installing (#99).
         recv_task.cancel_stale();
-        let key_js = crate::a11y::js_string(&key_for_effect);
+        let key_js = shadow_a11y::js_string(&key_for_effect);
         let js = format!(
             "(function(){{const k={key_js};window._sd_scroll=window._sd_scroll||{{}};if(window._sd_scroll[k])window.removeEventListener(\"scroll\",window._sd_scroll[k]);let tk=false,ly=-1,lx=-1;function up(){{const y=Math.round(window.scrollY||window.pageYOffset||0),x=Math.round(window.scrollX||window.pageXOffset||0);if(Math.abs(y-ly)>=2||Math.abs(x-lx)>=2){{ly=y;lx=x;dioxus.send([x,y]);}}}}function os(){{if(!tk){{window.requestAnimationFrame(()=>{{up();tk=false;}});tk=true;}}}}window._sd_scroll[k]=os;window.addEventListener(\"scroll\",os,{{passive:true}});up();}})();"
         );
@@ -58,7 +58,7 @@ pub fn use_window_scroll() -> UseWindowScroll {
 
     let key_for_drop = listener_key;
     use_drop(move || {
-        let key_js = crate::a11y::js_string(&key_for_drop);
+        let key_js = shadow_a11y::js_string(&key_for_drop);
         let _ = document::eval(&format!(
             "if(window._sd_scroll&&window._sd_scroll[{key_js}]){{window.removeEventListener(\"scroll\",window._sd_scroll[{key_js}]);delete window._sd_scroll[{key_js}];}}"
         ));

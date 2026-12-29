@@ -92,10 +92,16 @@ def scss-component-files [] {
     glob $"($dir)/*.scss" | sort
 }
 
-# List Rust source files under crate/src/.
+# List Rust source files under crate/src/ and the foundation crates extracted
+# from it in issue #81 (a11y/, tokens/, hooks/) so audits keep full coverage.
 def crate-rs-files [] {
-    let dir = ((workspace-root) | path join "crate" "src")
-    glob $"($dir)/**/*.rs" | sort
+    let root = workspace-root
+    [
+        ($root | path join "crate" "src")
+        ($root | path join "a11y" "src")
+        ($root | path join "tokens" "src")
+        ($root | path join "hooks" "src")
+    ] | each {|dir| glob $"($dir)/**/*.rs" } | flatten | sort
 }
 
 # List Rust source files under showcase/src/.

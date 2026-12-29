@@ -29,7 +29,7 @@ use std::rc::Rc;
 /// record the freshly spawned task with [`RecvTaskSlot::set`]. Tasks are
 /// cancelled again automatically by Dioxus when the owning component unmounts.
 #[derive(Clone)]
-pub(crate) struct RecvTaskSlot(Rc<std::cell::RefCell<Option<dioxus::prelude::dioxus_core::Task>>>);
+pub struct RecvTaskSlot(Rc<std::cell::RefCell<Option<dioxus::prelude::dioxus_core::Task>>>);
 
 impl Default for RecvTaskSlot {
     fn default() -> Self {

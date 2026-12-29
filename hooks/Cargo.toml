@@ -1,0 +1,24 @@
+[package]
+name = "shadow-hooks"
+version = "0.1.0"
+edition = "2021"
+authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
+description = "Utility Dioxus hooks and shared helpers for Shadow Design (click-outside, hotkey, debounce, clipboard and friends)"
+license = "MIT OR Apache-2.0"
+repository = "https://source.shadowfenix.net/development/shadow-design"
+keywords = ["dioxus", "ui", "hooks"]
+categories = ["gui", "wasm", "web-programming"]
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib"] }
+shadow-a11y = { path = "../a11y", version = "0.1.0" }
+# Plain (non-optional) dependency: the hook sources use serde_json in their
+# eval-recv loops unconditionally; gating would require non-mechanical edits.
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Same pinning rationale as in crate/Cargo.toml (js-sys 0.3.x chain).
+gloo-timers = { version = "0.4", features = ["futures"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1", features = ["time", "rt"] }

@@ -30,6 +30,12 @@ serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 shadow-icons = { path = "../icons", version = "0.1.0", optional = true }
 shadow-editor = { path = "../editor", version = "0.1.0", optional = true }
+# Foundation crates extracted from this package (issue #81). Unconditional
+# path deps: the facade re-exports them at the original module paths, and
+# component code references them under every feature set.
+shadow-a11y = { path = "../a11y", version = "0.1.0" }
+shadow-tokens = { path = "../tokens", version = "0.1.0" }
+shadow-hooks = { path = "../hooks", version = "0.1.0" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # 0.3 not 0.4: gloo-timers 0.4 requires js-sys ^0.3.91, which conflicts with
@@ -139,7 +145,9 @@ all = [
     "facepile",
     "activity_feed",
 ]
-serde = ["dep:serde", "dep:serde_json"]
+# `shadow-a11y/serde` and `shadow-tokens/serde` forward the flag into the
+# extracted crates so moved serde derives keep working (issue #81).
+serde = ["dep:serde", "dep:serde_json", "shadow-a11y/serde", "shadow-tokens/serde"]
 button = ["icon"]
 card = ["progress"]
 input = ["icon", "close_button"]
@@ -289,7 +297,9 @@ chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards
 # `rich_text` is a pass-through to the extracted `shadow-editor` crate (#163).
-rich_text = ["dep:shadow-editor"]
+# `shadow-a11y/rich_text` keeps the Locale -> RteLocale context bridge
+# (moved with shadow-a11y, issue #81) working through the facade.
+rich_text = ["dep:shadow-editor", "shadow-a11y/rich_text"]
 rich-text = ["rich_text"]
 document_card = ["avatar", "icon"]
 document-card = ["document_card"]

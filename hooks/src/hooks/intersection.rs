@@ -17,7 +17,7 @@ fn use_intersection_observer_inner(
     threshold: Signal<Option<f64>>,
 ) -> Signal<bool> {
     let mut is_intersecting = use_signal(|| false);
-    let listener_key = crate::a11y::use_unique_id("sd-io", None);
+    let listener_key = shadow_a11y::use_unique_id("sd-io", None);
     // Track the recv task so an effect re-run cancels the stale loop instead
     // of leaking a task blocked on eval.recv() forever (#99).
     let recv_task = crate::listener_task::RecvTaskSlot::new();
@@ -39,8 +39,8 @@ fn use_intersection_observer_inner(
         // an observer into `window._sd_io` (#99).
         let js = format!(
             "(function(){{const k={key_js};window._sd_io=window._sd_io||{{}};if(window._sd_io[k]){{window._sd_io[k].disconnect();delete window._sd_io[k];}}const G=window._sd_io_g=window._sd_io_g||{{}};G[k]=(G[k]||0)+1;const my=G[k];let tries=0;function tryObserve(){{if(G[k]!==my)return;const el=document.getElementById({el_js});if(!el||!el.isConnected){{if(++tries<120)requestAnimationFrame(tryObserve);return;}}const o=new IntersectionObserver(es=>{{for(const e of es)dioxus.send(e.isIntersecting);}},{{threshold:{th}}});o.observe(el);window._sd_io[k]=o;delete G[k];}}tryObserve();}})();",
-            key_js = crate::a11y::js_string(&key_for_effect),
-            el_js = crate::a11y::js_string(&el_id_clone),
+            key_js = shadow_a11y::js_string(&key_for_effect),
+            el_js = shadow_a11y::js_string(&el_id_clone),
         );
 
         let task = spawn(async move {
@@ -61,7 +61,7 @@ fn use_intersection_observer_inner(
         // observer after cleanup (#99).
         let _ = document::eval(&format!(
             "if(window._sd_io&&window._sd_io[{key_js}]){{window._sd_io[{key_js}].disconnect();delete window._sd_io[{key_js}];}}if(window._sd_io_g){{delete window._sd_io_g[{key_js}];}}",
-            key_js = crate::a11y::js_string(&key_for_drop),
+            key_js = shadow_a11y::js_string(&key_for_drop),
         ));
     });
 

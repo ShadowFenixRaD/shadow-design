@@ -19,7 +19,7 @@ static NEXT_ID: AtomicUsize = AtomicUsize::new(1);
 /// as `\u003C`, `\u003E` and `\u0026` (script-breakout / HTML-entity guard).
 /// All other characters, including non-ASCII Unicode, pass through unchanged.
 #[must_use]
-pub(crate) fn js_string(s: &str) -> String {
+pub fn js_string(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
     for c in s.chars() {

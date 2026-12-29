@@ -236,10 +236,30 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// the SCSS stylesheet automatically.
 pub const STYLES: Asset = asset!("/scss/main.scss");
 
-pub mod a11y;
-pub mod locale;
+/// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
+///
+/// The module contents moved to the `shadow-a11y` workspace crate; this shim
+/// keeps `shadow_design::a11y::*` (and internal `crate::a11y::*`) source-
+/// compatible. Public API is unchanged.
+pub mod a11y {
+    pub use shadow_a11y::a11y::*;
+}
+
+/// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
+///
+/// Keeps `shadow_design::locale::*` source-compatible.
+pub mod locale {
+    pub use shadow_a11y::locale::*;
+}
+
 pub(crate) mod roving;
-pub(crate) mod util;
+
+/// Re-export shim for `util`, which moved into the extracted `shadow-hooks`
+/// crate alongside the hooks that primarily use it (issue #81). Component
+/// code keeps referencing `crate::util::*` unchanged.
+pub(crate) mod util {
+    pub(crate) use shadow_hooks::util::*;
+}
 
 #[cfg(feature = "accordion")]
 pub mod accordion;
@@ -318,8 +338,15 @@ pub mod switch;
 pub mod tabs;
 #[cfg(feature = "textarea")]
 pub mod textarea;
+/// Re-export shim for the extracted `shadow-tokens` crate (issue #81).
+///
+/// The module contents moved to the `shadow-tokens` workspace crate; this
+/// shim keeps `shadow_design::theme::*` source-compatible, behind the same
+/// `theme` feature gate as before.
 #[cfg(feature = "theme")]
-pub mod theme;
+pub mod theme {
+    pub use shadow_tokens::theme::*;
+}
 #[cfg(feature = "tooltip")]
 pub mod tooltip;
 #[cfg(feature = "tree")]
@@ -394,10 +421,22 @@ pub mod marquee_selection;
 pub mod keytip;
 #[cfg(feature = "form")]
 pub mod form;
+/// Re-export shim for the extracted `shadow-hooks` crate (issue #81).
+///
+/// The module contents moved to the `shadow-hooks` workspace crate; this
+/// shim keeps `shadow_design::hooks::*` source-compatible, behind the same
+/// `hooks` feature gate as before.
 #[cfg(feature = "hooks")]
-pub mod hooks;
+pub mod hooks {
+    pub use shadow_hooks::hooks::*;
+}
+
+/// Re-export shim for `listener_task`, which moved into the extracted
+/// `shadow-hooks` crate (issue #81). Same feature gate as before.
 #[cfg(any(feature = "hooks", feature = "affix"))]
-mod listener_task;
+mod listener_task {
+    pub(crate) use shadow_hooks::listener_task::*;
+}
 #[cfg(feature = "command_palette")]
 pub mod command_palette;
 #[cfg(feature = "date_picker")]
