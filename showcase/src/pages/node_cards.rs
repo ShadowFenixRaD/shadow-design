@@ -10,12 +10,13 @@ use shadow_canvas::closure::{
 };
 use shadow_canvas::enum_card::{EnumCard, EnumCardView, EnumVariant};
 use shadow_canvas::impl_card::{ImplCard, ImplCardView};
-use shadow_canvas::node::{FunctionCard, FunctionCardView, LifetimeState, Param};
+use shadow_canvas::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
 use shadow_canvas::opaque::{
     upgrade_fidelity, verify_preserved_source, OpaqueFidelity, OpaqueNode, OpaqueNodeView,
     SourceRange,
 };
 use shadow_canvas::struct_card::{Field, StructCard, StructCardView};
+use shadow_canvas::type_annotation::{TypeAnnotation, TypeAnnotationChip};
 use shadow_design::prelude::*;
 
 use crate::components::demo::{CodePreview, DemoSection};
@@ -36,6 +37,34 @@ fn parse_function_card() -> FunctionCard {
         ],
         ret: "Result<Tok, Err>".into(),
         lifetimes: vec![LifetimeState::Explicit("a".into()), LifetimeState::Elided],
+        annotations: vec![],
+    }
+}
+
+// Issue #140: a function card whose signature carries all three type
+// annotation chip states plus a lifetime chip (same chip primitive).
+fn annotated_function_card() -> FunctionCard {
+    FunctionCard {
+        name: "each".into(),
+        params: vec![Param {
+            name: "f".into(),
+            ty: "impl Fn(i32) -> i32".into(),
+        }],
+        ret: "impl Iterator<Item = u32>".into(),
+        lifetimes: vec![LifetimeState::Explicit("a".into())],
+        annotations: vec![
+            TypeAnnotation::ImplTrait {
+                constraint: "impl Iterator<Item = u32>".into(),
+            },
+            TypeAnnotation::Desugared {
+                written: "impl Fn(i32) -> i32".into(),
+                desugared: "<F: Fn(i32) -> i32>".into(),
+            },
+            TypeAnnotation::Hrtb {
+                quantifier: "for<'a>".into(),
+                bound: "Fn(&'a str) -> &'a str".into(),
+            },
+        ],
     }
 }
 
@@ -94,12 +123,14 @@ pub fn NodeCardsPage() -> Element {
                 }],
                 ret: "Option<Tok>".into(),
                 lifetimes: vec![LifetimeState::Elided],
+                annotations: vec![],
             },
             FunctionCard {
                 name: "position".into(),
                 params: vec![],
                 ret: "usize".into(),
                 lifetimes: vec![],
+                annotations: vec![],
             },
         ],
         collapsed: false,
@@ -196,10 +227,16 @@ pub fn NodeCardsPage() -> Element {
 
     let props: &'static [PropRow] = &[
         PropRow {
-            name: "FunctionCardView { card }",
+            name: "FunctionCardView { card, show_desugared }",
             r#type: "FunctionCard",
-            default: "-",
-            description: "Signature display, lifetime chips, input port per parameter, exit marker slot, return port",
+            default: "show_desugared = false",
+            description: "Signature display, lifetime chips, type annotation chips (issue #140), input port per parameter, exit marker slot, return port; show_desugared opts into the desugared expansion view",
+        },
+        PropRow {
+            name: "TypeAnnotationChip { annotation, show_desugared, desugared_label }",
+            r#type: "TypeAnnotation",
+            default: "show_desugared = false, desugared_label = \"// desugars to\"",
+            description: "impl Trait / written-vs-desugared / HRTB chip; the chip always shows the written form, the expansion view is caller opt-in (decision D4)",
         },
         PropRow {
             name: "StructCardView { card }",
@@ -273,6 +310,37 @@ pub fn NodeCardsPage() -> Element {
             DemoSection { title: "FunctionCardView", subtitle: "fn parse(src: &str, pos: usize) -> Result<Tok, Err> with explicit and elided lifetime chips",
                 div { class: "flex flex-wrap gap-4",
                     FunctionCardView { card: parse_function_card() }
+                }
+            }
+
+            DemoSection { title: "TypeAnnotationChip (issue #140)", subtitle: "Signature-level annotation chips: impl Iterator<Item = u32> (impl Trait), impl Fn(i32) -> i32 (written form of argument-position sugar), for<'a> Fn(&'a str) -> &'a str (HRTB). First card renders written forms only (zero config); second opts into the desugared expansion view - analysis, not representation (decision D4: no macro-style expansion in the graph)",
+                div { class: "flex flex-col gap-6",
+                    div { class: "text-xs text-zinc-500", "Zero config - written forms only:" }
+                    FunctionCardView { card: annotated_function_card() }
+                    div { class: "text-xs text-zinc-500", "show_desugared = true - the desugared chip also renders its expansion:" }
+                    FunctionCardView { card: annotated_function_card(), show_desugared: true }
+                    div { class: "text-xs text-zinc-500", "Standalone chips - all three states plus a lifetime chip through the same chip primitive:" }
+                    div { class: "flex flex-wrap items-center gap-2",
+                        TypeAnnotationChip {
+                            annotation: TypeAnnotation::ImplTrait {
+                                constraint: "impl Iterator<Item = u32>".into(),
+                            },
+                        }
+                        TypeAnnotationChip {
+                            annotation: TypeAnnotation::Desugared {
+                                written: "impl Fn(i32) -> i32".into(),
+                                desugared: "<F: Fn(i32) -> i32>".into(),
+                            },
+                            show_desugared: true,
+                        }
+                        TypeAnnotationChip {
+                            annotation: TypeAnnotation::Hrtb {
+                                quantifier: "for<'a>".into(),
+                                bound: "Fn(&'a str) -> &'a str".into(),
+                            },
+                        }
+                        LifetimeChip { lifetime: LifetimeState::Explicit("a".into()) }
+                    }
                 }
             }
 

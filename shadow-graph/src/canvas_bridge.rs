@@ -79,6 +79,9 @@ pub fn project_card(node: &GraphNode) -> CardModel {
                 })
                 .unwrap_or_default(),
             lifetimes: Vec::new(),
+            // Graph nodes carry no type annotation chips in this slice
+            // (issue #140 renders them only where the model provides them).
+            annotations: Vec::new(),
         }),
         NodeKind::Struct => CardModel::Struct(StructCard {
             name: node.title.clone(),

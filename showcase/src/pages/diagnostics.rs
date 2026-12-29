@@ -28,6 +28,7 @@ fn demo_card() -> FunctionCard {
         ],
         ret: "Result<Tok, Err>".into(),
         lifetimes: vec![LifetimeState::Explicit("a".into())],
+        annotations: vec![],
     }
 }
 
@@ -140,6 +141,7 @@ pub fn DiagnosticsPage() -> Element {
                             params: vec![Param { name: "n".into(), ty: "usize".into() }],
                             ret: "Option<Tok>".into(),
                             lifetimes: vec![LifetimeState::Elided],
+                            annotations: vec![],
                         } }
                         DiagnosticOverlay { diagnostics: peek_items.clone() }
                     }
@@ -178,6 +180,7 @@ pub fn DiagnosticsPage() -> Element {
                                 params: vec![Param { name: "n".into(), ty: "usize".into() }],
                                 ret: "Option<Tok>".into(),
                                 lifetimes: vec![LifetimeState::Elided],
+                                annotations: vec![],
                             } }
                             DiagnosticOverlay { diagnostics: peek_items.clone() }
                         }

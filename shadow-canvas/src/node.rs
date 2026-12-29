@@ -3,7 +3,10 @@
 //! Pure card models ([`LifetimeState`], [`Param`], [`FunctionCard`]) do not
 //! depend on Dioxus and can be used and tested headlessly. The Dioxus
 //! components ([`LifetimeChip`], [`FunctionCardView`]) render them and reuse
-//! [`Port`](crate::port::Port) endpoints.
+//! [`Port`](crate::port::Port) endpoints. Type annotation chips
+//! ([`TypeAnnotation`](crate::type_annotation::TypeAnnotation), issue #140)
+//! render below the function signature; lifetime chips share the same chip
+//! primitive.
 //!
 //! Showcase demo integration is deferred to a future slice; the components
 //! here are library building blocks only.
@@ -11,6 +14,7 @@
 use dioxus::prelude::*;
 
 use crate::port::{Port, PortSide, PortState};
+use crate::type_annotation::{ChipPrimitive, TypeAnnotation, TypeAnnotationChip};
 
 /// Written-as state of a lifetime declaration (fidelity contract: the
 /// component reproduces what was written, never invents lifetimes).
@@ -63,6 +67,12 @@ pub struct FunctionCard {
     pub ret: String,
     /// Lifetime declarations; each is rendered as a [`LifetimeChip`].
     pub lifetimes: Vec<LifetimeState>,
+    /// Type annotation chips rendered below the signature (issue #140):
+    /// `impl Trait` constraints, written-vs-desugared sugar, and `for<'a>`
+    /// HRTB bounds. Empty means the signature carries no annotation chips;
+    /// [`FunctionCard::signature`] is never affected by these (the fidelity
+    /// contract keeps the signature text exactly as written).
+    pub annotations: Vec<TypeAnnotation>,
 }
 
 impl FunctionCard {
@@ -95,7 +105,9 @@ impl FunctionCard {
 /// Renders a lifetime declaration chip. Explicit lifetimes show the written
 /// form (`'a`); elided lifetimes show `elided_label` (defaults to the Rust
 /// elision placeholder `_`). The state is carried by the BEM class, so the
-/// two states stay visually distinct via theme tokens.
+/// two states stay visually distinct via theme tokens. Renders through the
+/// shared chip primitive ([`ChipPrimitive`]), the same one type annotation
+/// chips use (issue #140), so both chip families stay visually consistent.
 #[component]
 pub fn LifetimeChip(
     /// Written-as state of the lifetime.
@@ -112,24 +124,30 @@ pub fn LifetimeChip(
         LifetimeState::Elided => elided_label,
     };
     rsx! {
-        span {
-            class: "sd-node__chip {class}",
-            "{text}"
-        }
+        ChipPrimitive { class, text }
     }
 }
 
-/// Renders a [`FunctionCard`]: signature display, lifetime chips, input
-/// ports per parameter, an exit marker slot for `?` error arcs, and the
-/// output port for the return value.
+/// Renders a [`FunctionCard`]: signature display, lifetime chips, type
+/// annotation chips (issue #140), input ports per parameter, an exit marker
+/// slot for `?` error arcs, and the output port for the return value.
 #[component]
-pub fn FunctionCardView(card: FunctionCard) -> Element {
+pub fn FunctionCardView(
+    /// The function card model.
+    card: FunctionCard,
+    /// Opt-in expansion view for [`TypeAnnotation::Desugared`] chips: when
+    /// `true`, desugared annotation chips also render their desugared form
+    /// (analysis only — decision D4). Defaults to `false`, so zero-config
+    /// usage renders written forms only.
+    #[props(default)] show_desugared: bool,
+) -> Element {
     let signature = card.signature();
     let (ret_port_type, ret_label) = if card.ret.is_empty() {
         (String::new(), String::new())
     } else {
         (card.ret.clone(), card.ret.clone())
     };
+    let has_annotations = !card.annotations.is_empty();
     rsx! {
         div {
             class: "sd-node sd-node--function",
@@ -141,6 +159,17 @@ pub fn FunctionCardView(card: FunctionCard) -> Element {
                 }
             }
             div { class: "sd-node__sig", "{signature}" }
+            if has_annotations {
+                div {
+                    class: "sd-node__annotations",
+                    for annotation in card.annotations.iter() {
+                        TypeAnnotationChip {
+                            annotation: annotation.clone(),
+                            show_desugared,
+                        }
+                    }
+                }
+            }
             div {
                 class: "sd-node__ports",
                 for param in card.params.iter() {
@@ -166,6 +195,7 @@ pub fn FunctionCardView(card: FunctionCard) -> Element {
 #[cfg(test)]
 mod tests {
     use super::{FunctionCard, LifetimeState, Param};
+    use crate::type_annotation::TypeAnnotation;
 
     fn param(name: &str, ty: &str) -> Param {
         Param {
@@ -190,6 +220,7 @@ mod tests {
             params: vec![param("src", "&str"), param("pos", "usize")],
             ret: "Result<Tok, Err>".into(),
             lifetimes: vec![LifetimeState::Explicit("a".into())],
+            annotations: vec![],
         };
         assert_eq!(card.signature(), "fn parse(src: &str, pos: usize) -> Result<Tok, Err>");
         assert_eq!(card.input_count(), 2);
@@ -202,9 +233,27 @@ mod tests {
             params: vec![],
             ret: String::new(),
             lifetimes: vec![],
+            annotations: vec![],
         };
         assert_eq!(card.signature(), "fn run()");
         assert_eq!(card.input_count(), 0);
+    }
+
+    #[test]
+    fn annotations_do_not_affect_signature() {
+        // Fidelity contract (issue #140): annotation chips are rendered
+        // separately; the signature text stays exactly as written.
+        let card = FunctionCard {
+            name: "each".into(),
+            params: vec![],
+            ret: "impl Iterator<Item = u32>".into(),
+            lifetimes: vec![],
+            annotations: vec![TypeAnnotation::ImplTrait {
+                constraint: "impl Iterator<Item = u32>".into(),
+            }],
+        };
+        assert_eq!(card.signature(), "fn each() -> impl Iterator<Item = u32>");
+        assert_eq!(card.annotations.len(), 1);
     }
 
     #[test]
@@ -213,5 +262,6 @@ mod tests {
         assert_eq!(card.signature(), "fn ()");
         assert!(card.params.is_empty());
         assert!(card.lifetimes.is_empty());
+        assert!(card.annotations.is_empty());
     }
 }
