@@ -337,7 +337,7 @@ pub fn ContextMenuContent(
             // above (dioxus-html 0.7 has no `onunmounted` event).
             onmounted: {
                 let mount_id = menu_id.clone();
-                let open_flag = ctx.is_open;
+                let mut open_flag = ctx.is_open;
                 move |_m| {
                     // Clone again: the handler may run repeatedly, so the
                     // async scripts get their own copies each time.
