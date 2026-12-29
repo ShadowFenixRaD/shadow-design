@@ -61,14 +61,12 @@ fn test_load_window_sequence_end_to_end_logic() {
     let mut value = "user-typed".to_string();
     let mut last_saved = "def".to_string();
     let mut is_loaded = false;
-    let edited;
-
     // 1. User edit during the load window: effect records it, persists nothing.
-    match decide_save(is_loaded, &value, &last_saved) {
+    let edited = match decide_save(is_loaded, &value, &last_saved) {
         SaveDecision::Skip => panic!("edit must not be skipped"),
         SaveDecision::Save(_) => panic!("must not persist before load completes"),
-        SaveDecision::UserEditBeforeLoad => edited = true,
-    }
+        SaveDecision::UserEditBeforeLoad => true,
+    };
     assert!(edited);
 
     // 2. Storage read completes with the stale stored value: it must not win.
