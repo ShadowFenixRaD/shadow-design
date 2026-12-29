@@ -62,8 +62,12 @@ fn build_dropzone_class(
 }
 
 #[must_use]
-fn format_default_constraints(accept: &[String], max_size_bytes: Option<u64>) -> String {
-    let base = format!("Formati accettati: {}", accept.join(", "));
+fn format_default_constraints(
+    accept: &[String],
+    max_size_bytes: Option<u64>,
+    accepted_formats: &str,
+) -> String {
+    let base = format!("{accepted_formats} {}", accept.join(", "));
     match max_size_bytes {
         Some(max_b) => format!("{base} (Max {} MB)", max_b / (1024 * 1024)),
         None => base,
@@ -141,9 +145,10 @@ pub fn Dropzone(
     /// Whether to allow uploading multiple files simultaneously. Defaults to false.
     #[props(default = false)]
     multiple: bool,
-    /// Visible title of the dropzone. Defaults to "Drop files here or click to browse".
-    #[props(default = "Drop files here or click to browse".to_string())]
-    title: String,
+    /// Visible title of the dropzone. When omitted, falls back to the
+    /// localized `Locale::drop_files_title` (#92).
+    #[props(optional)]
+    title: Option<String>,
     /// Additional description or instructions (e.g., size limits or formats).
     #[props(default)]
     description: Option<String>,
@@ -160,6 +165,8 @@ pub fn Dropzone(
     let mut is_dragging = use_signal(|| false);
     let mut is_rejected = use_signal(|| false);
 
+    let locale = crate::locale::use_locale();
+    let resolved_title = title.unwrap_or_else(|| locale.drop_files_title.clone());
     let accept_str = accept.join(", ");
     let dropzone_id = crate::a11y::use_unique_id("dropzone", None);
 
@@ -267,12 +274,12 @@ pub fn Dropzone(
                 }
 
                 div { class: "sd-dropzone-text-group",
-                    span { class: "sd-dropzone-title", "{title}" }
+                    span { class: "sd-dropzone-title", "{resolved_title}" }
                     if let Some(desc) = &description {
                         span { class: "sd-dropzone-desc", "{desc}" }
                     } else if !accept.is_empty() {
                         span { class: "sd-dropzone-desc",
-                            "{format_default_constraints(&accept, max_size_bytes)}"
+                            "{format_default_constraints(&accept, max_size_bytes, &locale.accepted_formats)}"
                         }
                     }
                 }

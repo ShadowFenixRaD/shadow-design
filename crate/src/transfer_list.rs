@@ -248,14 +248,14 @@ pub fn TransferList(
             div { class: "flex md:flex-col items-center justify-center gap-2 shrink-0",
                 button {
                     r#type: "button",
-                    title: "Move all right",
+                    title: "{locale.move_all_right}",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_target,
                     Icon { kind: IconKind::ArrowRight, size: 16 }
                 }
                 button {
                     r#type: "button",
-                    title: "Move selected right",
+                    title: "{locale.move_selected_right}",
                     disabled: selected_source().is_empty(),
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
                     onclick: move_selected_to_target,
@@ -263,7 +263,7 @@ pub fn TransferList(
                 }
                 button {
                     r#type: "button",
-                    title: "Move selected left",
+                    title: "{locale.move_selected_left}",
                     disabled: selected_target().is_empty(),
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
                     onclick: move_selected_to_source,
@@ -271,7 +271,7 @@ pub fn TransferList(
                 }
                 button {
                     r#type: "button",
-                    title: "Move all left",
+                    title: "{locale.move_all_left}",
                     class: "p-2 rounded-lg bg-zinc-900 border border-white/[0.12] text-zinc-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-500/40 transition-all cursor-pointer shadow-sm",
                     onclick: move_all_to_source,
                     Icon { kind: IconKind::ArrowLeft, size: 16 }

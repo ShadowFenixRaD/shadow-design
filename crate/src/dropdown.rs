@@ -175,6 +175,7 @@ pub fn Dropdown(
     let dropdown_id = crate::a11y::use_unique_id("sd-dropdown", id);
     let trigger_id = format!("{dropdown_id}-trigger");
     let menu_id = format!("{dropdown_id}-menu");
+    let locale = crate::locale::use_locale();
 
     let open = *is_open.read();
     let trigger_aria = if open { "true" } else { "false" };
@@ -186,7 +187,7 @@ pub fn Dropdown(
                 "aria-haspopup": "menu",
                 "aria-expanded": "{trigger_aria}",
                 "aria-controls": "{menu_id}",
-                "Menu"
+                "{locale.menu}"
                 Icon { kind: IconKind::ChevronDown, size: 14 }
             }
         }

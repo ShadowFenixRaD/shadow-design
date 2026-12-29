@@ -425,6 +425,7 @@ pub(crate) fn SelectTriggerActions(
     #[props(default)] on_toggle: Option<EventHandler<()>>,
     #[props(default)] open: bool,
 ) -> Element {
+    let locale = crate::locale::use_locale();
     rsx! {
         div { class: "sd-select-actions",
             if loading {
@@ -450,7 +451,7 @@ pub(crate) fn SelectTriggerActions(
                         r#type: "button",
                         class: "sd-select-action-btn",
                         tabindex: "-1",
-                        "aria-label": "Toggle suggestions",
+                        "aria-label": "{locale.toggle_suggestions}",
                         "aria-expanded": "{open}",
                         onclick: move |e| {
                             e.stop_propagation();

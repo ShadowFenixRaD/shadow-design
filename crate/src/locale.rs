@@ -55,6 +55,55 @@ pub struct Locale {
     pub search_items: String,
     pub no_available_items: String,
     pub no_assigned_items: String,
+    // Coachmark navigation (#92)
+    /// Step indicator template; supports `{step}` and `{total}` placeholders.
+    pub step_of: String,
+    pub back: String,
+    pub next: String,
+    pub previous: String,
+    pub finish: String,
+    // Dropdown default trigger label (#92)
+    pub menu: String,
+    // Carousel accessibility labels (#92)
+    pub carousel_label: String,
+    pub previous_slide: String,
+    pub next_slide: String,
+    /// Slide dot label template; supports the `{slide}` placeholder.
+    pub go_to_slide: String,
+    // Calendar localization (#92)
+    /// Twelve month names, January first.
+    pub month_names: Vec<String>,
+    /// Seven short weekday names, Monday first.
+    pub weekday_short: Vec<String>,
+    // Card actions (#92)
+    pub download: String,
+    pub share: String,
+    // Dropzone (#92)
+    pub drop_files_title: String,
+    pub accepted_formats: String,
+    // Affix / back-to-top (#92)
+    pub back_to_top: String,
+    // Avatar presence labels (#92)
+    pub presence_online: String,
+    pub presence_offline: String,
+    pub presence_busy: String,
+    pub presence_direct_p2p: String,
+    // Chat delivery status labels (#92)
+    pub delivery_sending: String,
+    pub delivery_sent: String,
+    pub delivery_delivered: String,
+    pub delivery_failed: String,
+    // Select (#92)
+    pub toggle_suggestions: String,
+    // Transfer list center buttons (#92)
+    pub move_all_right: String,
+    pub move_selected_right: String,
+    pub move_selected_left: String,
+    pub move_all_left: String,
+    // Breadcrumbs (#92)
+    pub collapse_path: String,
+    // Notifications container landmark (#92)
+    pub notifications: String,
 }
 
 impl Default for Locale {
@@ -115,6 +164,57 @@ impl Locale {
             search_items: "Search items...".to_string(),
             no_available_items: "No available items".to_string(),
             no_assigned_items: "No assigned items".to_string(),
+            step_of: "Step {step} of {total}".to_string(),
+            back: "Back".to_string(),
+            next: "Next".to_string(),
+            previous: "Previous".to_string(),
+            finish: "Finish".to_string(),
+            menu: "Menu".to_string(),
+            carousel_label: "Content carousel".to_string(),
+            previous_slide: "Previous slide".to_string(),
+            next_slide: "Next slide".to_string(),
+            go_to_slide: "Go to slide {slide}".to_string(),
+            month_names: [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
+            weekday_short: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+            download: "Download".to_string(),
+            share: "Share".to_string(),
+            drop_files_title: "Drop files here or click to browse".to_string(),
+            accepted_formats: "Accepted formats:".to_string(),
+            back_to_top: "Back to top".to_string(),
+            presence_online: "Online".to_string(),
+            presence_offline: "Offline".to_string(),
+            presence_busy: "Busy".to_string(),
+            presence_direct_p2p: "Direct P2P / Mesh".to_string(),
+            delivery_sending: "Sending...".to_string(),
+            delivery_sent: "Sent".to_string(),
+            delivery_delivered: "Delivered".to_string(),
+            delivery_failed: "Sending failed".to_string(),
+            toggle_suggestions: "Toggle suggestions".to_string(),
+            move_all_right: "Move all right".to_string(),
+            move_selected_right: "Move selected right".to_string(),
+            move_selected_left: "Move selected left".to_string(),
+            move_all_left: "Move all left".to_string(),
+            collapse_path: "Collapse path".to_string(),
+            notifications: "Notifications".to_string(),
         }
     }
 
@@ -169,6 +269,57 @@ impl Locale {
             search_items: "Cerca elementi...".to_string(),
             no_available_items: "Nessun elemento disponibile".to_string(),
             no_assigned_items: "Nessun elemento assegnato".to_string(),
+            step_of: "Passo {step} di {total}".to_string(),
+            back: "Indietro".to_string(),
+            next: "Avanti".to_string(),
+            previous: "Precedente".to_string(),
+            finish: "Completa".to_string(),
+            menu: "Menu".to_string(),
+            carousel_label: "Carosello di contenuti".to_string(),
+            previous_slide: "Slide precedente".to_string(),
+            next_slide: "Slide successiva".to_string(),
+            go_to_slide: "Vai alla slide {slide}".to_string(),
+            month_names: [
+                "Gennaio",
+                "Febbraio",
+                "Marzo",
+                "Aprile",
+                "Maggio",
+                "Giugno",
+                "Luglio",
+                "Agosto",
+                "Settembre",
+                "Ottobre",
+                "Novembre",
+                "Dicembre",
+            ]
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
+            weekday_short: ["Lu", "Ma", "Me", "Gi", "Ve", "Sa", "Do"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+            download: "Scarica".to_string(),
+            share: "Condividi".to_string(),
+            drop_files_title: "Trascina i file qui o clicca per sfogliare".to_string(),
+            accepted_formats: "Formati accettati:".to_string(),
+            back_to_top: "Torna in cima".to_string(),
+            presence_online: "Online".to_string(),
+            presence_offline: "Offline".to_string(),
+            presence_busy: "Occupato".to_string(),
+            presence_direct_p2p: "Direct P2P / Mesh".to_string(),
+            delivery_sending: "In invio...".to_string(),
+            delivery_sent: "Inviato".to_string(),
+            delivery_delivered: "Consegnato".to_string(),
+            delivery_failed: "Invio non riuscito".to_string(),
+            toggle_suggestions: "Attiva o nascondi suggerimenti".to_string(),
+            move_all_right: "Sposta tutto a destra".to_string(),
+            move_selected_right: "Sposta la selezione a destra".to_string(),
+            move_selected_left: "Sposta la selezione a sinistra".to_string(),
+            move_all_left: "Sposta tutto a sinistra".to_string(),
+            collapse_path: "Comprimi percorso".to_string(),
+            notifications: "Notifiche".to_string(),
         }
     }
 
@@ -180,6 +331,20 @@ impl Locale {
     #[must_use]
     pub fn format_add(&self, val: &str) -> String {
         format!("{} \"{}\"", self.add_label_prefix, val)
+    }
+
+    /// Fills the `{step}` and `{total}` placeholders of [`Locale::step_of`].
+    #[must_use]
+    pub fn format_step_of(&self, step: usize, total: usize) -> String {
+        self.step_of
+            .replace("{step}", &step.to_string())
+            .replace("{total}", &total.to_string())
+    }
+
+    /// Fills the `{slide}` placeholder of [`Locale::go_to_slide`].
+    #[must_use]
+    pub fn format_go_to_slide(&self, slide: usize) -> String {
+        self.go_to_slide.replace("{slide}", &slide.to_string())
     }
 }
 

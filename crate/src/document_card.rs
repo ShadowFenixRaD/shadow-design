@@ -93,7 +93,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn",
-                                title: "Download",
+                                title: "{locale.download}",
                                 onclick: move |evt| d_h.call(evt),
                                 Icon { kind: IconKind::Download, size: 14 }
                             }
@@ -102,7 +102,7 @@ pub fn DocumentCard(
                             button {
                                 r#type: "button",
                                 class: "sd-doc-card__action-btn",
-                                title: "Share",
+                                title: "{locale.share}",
                                 onclick: move |evt| s_h.call(evt),
                                 Icon { kind: IconKind::Share2, size: 14 }
                             }

@@ -64,13 +64,15 @@ impl NotificationVariant {
         }
     }
 
+    /// Localized category label for this variant (#92), resolved from the
+    /// active [`crate::locale::Locale`] instead of hardcoded English strings.
     #[must_use]
-    pub fn prefix(&self) -> &'static str {
+    pub fn localized_title<'a>(&self, locale: &'a crate::locale::Locale) -> &'a str {
         match self {
-            NotificationVariant::Info => "Info",
-            NotificationVariant::Success => "Success",
-            NotificationVariant::Warning => "Warning",
-            NotificationVariant::Danger => "Error",
+            NotificationVariant::Info => &locale.info,
+            NotificationVariant::Success => &locale.success,
+            NotificationVariant::Warning => &locale.warning,
+            NotificationVariant::Danger => &locale.error,
         }
     }
 }
@@ -93,40 +95,41 @@ pub struct NotificationHandle {
 }
 
 impl NotificationHandle {
+    /// Shows an info toast. The title is intentionally left empty: the toast
+    /// already announces its category through the localized variant label,
+    /// and injecting a duplicate English title caused doubled "Info: …" output (#92).
     pub fn info(&mut self, message: impl Into<String>) -> usize {
         self.show_with_duration_inner(
-            "Info".to_string(),
+            None,
             message.into(),
             NotificationVariant::Info,
             Some(std::time::Duration::from_secs(6)),
         )
     }
 
+    /// Shows a success toast (no duplicated title injected, see #92).
     pub fn success(&mut self, message: impl Into<String>) -> usize {
         self.show_with_duration_inner(
-            "Success".to_string(),
+            None,
             message.into(),
             NotificationVariant::Success,
             Some(std::time::Duration::from_secs(6)),
         )
     }
 
+    /// Shows a warning toast (no duplicated title injected, see #92).
     pub fn warning(&mut self, message: impl Into<String>) -> usize {
         self.show_with_duration_inner(
-            "Warning".to_string(),
+            None,
             message.into(),
             NotificationVariant::Warning,
             Some(std::time::Duration::from_secs(6)),
         )
     }
 
+    /// Shows an error toast (no duplicated title injected, see #92).
     pub fn danger(&mut self, message: impl Into<String>) -> usize {
-        self.show_with_duration_inner(
-            "Error".to_string(),
-            message.into(),
-            NotificationVariant::Danger,
-            None,
-        )
+        self.show_with_duration_inner(None, message.into(), NotificationVariant::Danger, None)
     }
 
     pub fn show(
@@ -135,7 +138,7 @@ impl NotificationHandle {
         message: impl Into<String>,
         variant: NotificationVariant,
     ) -> usize {
-        self.show_inner(title.into(), message.into(), variant)
+        self.show_inner(Some(title.into()), message.into(), variant)
     }
 
     /// Deprecated alias of [`NotificationHandle::show`] with an identical
@@ -163,12 +166,17 @@ impl NotificationHandle {
         variant: NotificationVariant,
         duration: Option<std::time::Duration>,
     ) -> usize {
-        self.show_with_duration_inner(title.into(), message.into(), variant, duration)
+        self.show_with_duration_inner(
+            Some(title.into()),
+            message.into(),
+            variant,
+            duration,
+        )
     }
 
     fn show_inner(
         &mut self,
-        title: String,
+        title: Option<String>,
         message: String,
         variant: NotificationVariant,
     ) -> usize {
@@ -182,7 +190,7 @@ impl NotificationHandle {
 
     fn show_with_duration_inner(
         &mut self,
-        title: String,
+        title: Option<String>,
         message: String,
         variant: NotificationVariant,
         duration: Option<std::time::Duration>,
@@ -192,7 +200,7 @@ impl NotificationHandle {
 
         let item = NotificationItem {
             id,
-            title: Some(title),
+            title,
             message,
             variant,
             duration,
@@ -277,6 +285,7 @@ fn NotificationContainer(
     mut items: Signal<Vec<NotificationItem>>,
     #[props(default)] aria_label: Option<String>,
 ) -> Element {
+    let locale = use_locale();
     let current_items = items.read().clone();
     let (polite_items, assertive_items) = partition_notifications(&current_items);
 
@@ -284,7 +293,7 @@ fn NotificationContainer(
         div {
             class: "sd-notification-container",
             role: "region",
-            "aria-label": aria_label.as_deref().unwrap_or("Notifications"),
+            "aria-label": aria_label.as_deref().unwrap_or(&locale.notifications),
             div {
                 class: "sd-notification-stack",
                 role: "status",
@@ -323,7 +332,8 @@ fn NotificationToast(item: NotificationItem, on_dismiss: EventHandler<()>) -> El
     let mut is_paused = use_signal(|| false);
 
     let default_icon = item.variant.default_icon();
-    let prefix = item.variant.prefix();
+    // Localized category label replaces the previously hardcoded English prefix (#92).
+    let variant_label = item.variant.localized_title(&locale).to_string();
 
     #[cfg(feature = "animation")]
     let anim_class = crate::animation::Animations::TOAST_ENTER;
@@ -375,7 +385,7 @@ fn NotificationToast(item: NotificationItem, on_dismiss: EventHandler<()>) -> El
                 Icon { kind: default_icon, size: 16 }
             }
             div { class: "sd-toast__content",
-                span { class: "sd-visually-hidden", "{prefix}: " }
+                span { class: "sd-visually-hidden", "{variant_label}: " }
                 if let Some(t) = &item.title {
                     span { class: "sd-toast__title", "{t}" }
                 }

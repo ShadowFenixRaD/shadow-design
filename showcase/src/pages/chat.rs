@@ -11,6 +11,7 @@ pub fn ChatPage() -> Element {
     let with_pq_badge = use_signal(|| true);
     let sender_name = use_signal(|| "TheMind Peer #104".to_string());
     let mut message_text = use_signal(|| "Tunnel P2P cifrato stabilito con Kyber-1024 + Dilithium. Latenza stimata 18ms.".to_string());
+    let locale = use_locale();
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -127,7 +128,7 @@ rsx! {
                                                 "px-2.5 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
                                             onclick: move |_| status.set(s),
-                                            "{s.label()}"
+                                            "{s.label(&locale)}"
                                         }
                                     }
                                 }

@@ -33,10 +33,10 @@ pub fn Coachmark(
     /// Step position orientation. Defaults to Bottom.
     #[props(default)]
     position: CoachmarkPosition,
-    /// Callback triggered when "Next" is pressed.
+    /// Callback triggered when the next step button is pressed.
     #[props(default)]
     on_next: Option<EventHandler<()>>,
-    /// Callback triggered when "Previous" is pressed.
+    /// Callback triggered when the previous step button is pressed.
     #[props(default)]
     on_prev: Option<EventHandler<()>>,
     /// Callback triggered when the tour is dismissed or closed.
@@ -70,7 +70,7 @@ pub fn Coachmark(
             class: "sd-coachmark {glow_class} {base_override} {class}",
             div { class: "sd-coachmark-header",
                 span { class: "sd-coachmark-step-badge",
-                    "Step {step} of {total_steps}"
+                    "{locale.format_step_of(step, total_steps)}"
                 }
                 if let Some(h) = on_dismiss {
                     button {
@@ -109,7 +109,7 @@ pub fn Coachmark(
                                 variant: ButtonVariant::Ghost,
                                 size: ButtonSize::Sm,
                                 onclick: move |_| prev_handler.call(()),
-                                "Back"
+                                "{locale.back}"
                             }
                         }
                     }
@@ -118,7 +118,7 @@ pub fn Coachmark(
                             variant: ButtonVariant::Primary,
                             size: ButtonSize::Sm,
                             onclick: move |_| next_handler.call(()),
-                            if is_last { "Finish" } else { "Next" }
+                            {if is_last { locale.finish.as_str() } else { locale.next.as_str() }}
                         }
                     }
                 }

@@ -9,6 +9,7 @@ pub fn AvatarsPage() -> Element {
     let mut selected_status = use_signal(|| Some(PresenceStatus::DirectP2P));
     let mut user_name = use_signal(|| "Satoshi Nakamoto".to_string());
     let with_image = use_signal(|| false);
+    let locale = use_locale();
 
     let props: &'static [PropRow] = &[
         PropRow {
@@ -117,7 +118,7 @@ let image_url = if with_image() {
                                                 "px-2 py-1 rounded bg-white/[0.03] text-zinc-400 border border-white/[0.06] cursor-pointer"
                                             },
                                             onclick: move |_| selected_status.set(Some(st)),
-                                            "{st.label()}"
+                                            "{st.label(&locale)}"
                                         }
                                     }
                                 }
