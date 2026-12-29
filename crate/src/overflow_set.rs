@@ -52,6 +52,17 @@ impl ToolbarAction {
     }
 }
 
+/// Builds the accessible tooltip for a toolbar action that declares a
+/// shortcut: `label (shortcut)`, so keyboard users discover it without
+/// relying on the rendered hint. Actions without a shortcut keep `None` —
+/// zero-config actions render exactly the previous DOM (no title attribute).
+#[must_use]
+fn toolbar_item_title(label: &str, shortcut: &Option<String>) -> Option<String> {
+    shortcut
+        .as_ref()
+        .map(|s| format!("{label} ({s})"))
+}
+
 /// Responsive toolbar that automatically moves excess actions into a dropdown.
 #[component]
 pub fn OverflowSet(
@@ -89,6 +100,8 @@ pub fn OverflowSet(
                     let icon_opt = act.icon;
                     let disabled = act.disabled;
                     let danger = act.danger;
+                    let shortcut = act.shortcut.clone();
+                    let title = toolbar_item_title(&lbl, &shortcut);
                     let btn_cls = if disabled {
                         "opacity-40 cursor-not-allowed text-zinc-500"
                     } else if danger {
@@ -102,6 +115,7 @@ pub fn OverflowSet(
                             key: "{action_id}",
                             r#type: "button",
                             disabled: disabled,
+                            title: title,
                             class: "sd-overflow-set__item flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border border-transparent {btn_cls}",
                             onclick: {
                                 let aid = action_id.clone();
@@ -117,6 +131,9 @@ pub fn OverflowSet(
                                 Icon { kind: ik, size: 14 }
                             }
                             span { "{lbl}" }
+                            if let Some(sc) = shortcut {
+                                span { class: "sd-overflow-set__shortcut ml-1 text-[10px] font-mono text-zinc-500 select-none", "{sc}" }
+                            }
                         }
                     }
                 }
@@ -140,12 +157,18 @@ pub fn OverflowSet(
                             {
                                 let action_id = act.id.clone();
                                 let lbl = act.label.clone();
+                                let icon_opt = act.icon;
+                                let disabled = act.disabled;
+                                let danger = act.danger;
+                                let shortcut = act.shortcut.clone();
+                                let title = toolbar_item_title(&lbl, &shortcut);
                                 rsx! {
                                     DropdownItem {
                                         key: "{action_id}",
-                                        icon: act.icon,
-                                        disabled: act.disabled,
-                                        danger: act.danger,
+                                        icon: icon_opt,
+                                        disabled: disabled,
+                                        danger: danger,
+                                        title: title,
                                         onclick: {
                                             let aid = action_id.clone();
                                             move |_| {
@@ -154,7 +177,10 @@ pub fn OverflowSet(
                                                 }
                                             }
                                         },
-                                        "{lbl}"
+                                        span { "{lbl}" }
+                                        if let Some(sc) = shortcut {
+                                            span { class: "sd-overflow-set__shortcut ml-1 text-[10px] font-mono opacity-60 select-none", "{sc}" }
+                                        }
                                     }
                                 }
                             }
@@ -163,6 +189,23 @@ pub fn OverflowSet(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn toolbar_item_title_includes_shortcut_when_present() {
+        let sc = Some("Ctrl+S".to_string());
+        assert_eq!(
+            toolbar_item_title("Save", &sc),
+            Some("Save (Ctrl+S)".to_string())
+        );
+        // Without a shortcut there is no title attribute (zero-config DOM
+        // stays identical to the previous behavior).
+        assert_eq!(toolbar_item_title("Save", &None), None);
     }
 }
 
