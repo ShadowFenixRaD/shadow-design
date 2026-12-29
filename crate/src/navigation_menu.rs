@@ -190,7 +190,12 @@ pub fn NavigationMenu(
             // Floating mega-menu panel (viewport)
             if let Some(idx) = active_index() {
                 if let Some(item) = items.get(idx) {
-                    let panel_id = format!("{menu_id}-panel-{idx}");
+                    // Expression block: rsx children regions cannot hold
+                    // bare `let` statements (same pattern as the trigger
+                    // loop above).
+                    {
+                        let panel_id = format!("{menu_id}-panel-{idx}");
+                        rsx! {
                     div {
                         id: "{panel_id}",
                         class: "sd-nav-menu__viewport absolute left-0 top-full mt-2 z-[990] w-full max-w-4xl p-6 rounded-2xl border border-white/[0.14] bg-zinc-950/95 shadow-2xl backdrop-blur-2xl animate-scale-in flex flex-col md:flex-row gap-6",
@@ -295,6 +300,8 @@ pub fn NavigationMenu(
                                     }
                                 }
                             }
+                        }
+                    }
                         }
                     }
                 }
