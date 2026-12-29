@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 > **⚠️ PRERELEASE**: `1.0.0-alpha.1` previews the upcoming stable **v1.0 API stabilization**. This is an alpha: crates.io will **not** treat it as the latest stable release, consumers must opt in explicitly (e.g. `shadow-design = "1.0.0-alpha.1"`), and breaking API changes should be expected before `1.0.0` final. Pin exact versions until then.
 
-This pre-release consolidates 98 merged pull requests (#65–#310) since v0.7.0 into a unified workspace version. Headlines:
+This pre-release consolidates 98 merged pull requests (#65–#310) since v0.7.0 into a unified workspace version. All eight publishable crates — `shadow-design`, `shadow-a11y`, `shadow-tokens`, `shadow-hooks`, `shadow-icons`, `shadow-editor`, `shadow-canvas` and `shadow-graph` — are published on crates.io at this same version (#312). Headlines:
 
 - **New `shadow-canvas` + `shadow-graph` crates** deliver the full Unfold node-widget set — function, struct, enum, impl, call, let/variable, loop, if/else, match, guard-condition, closure, container, project-view-tree, panic/exit/merge-point markers, opaque fallback nodes — with typed ports, connection constraints, and a deterministic layered layout engine.
 - **Canvas UX**: marquee selection with multi-select, optional minimap overview, node context menus with consumer-supplied actions, reusable edge labels for arcs and cables, and a diagnostics overlay on Unfold nodes.
@@ -131,7 +131,7 @@ This pre-release consolidates 98 merged pull requests (#65–#310) since v0.7.0 
 - **Phosphor fallback regression guard**: tests pin alignment/coverage of Phosphor icon fallbacks against future renames (#235). (#296)
 
 ### Refactoring / Breaking-ish Notes
-- **Workspace crate split** (Closes #81): foundation modules extracted into new workspace crates `shadow-a11y`, `shadow-tokens` and `shadow-hooks`; the `shadow-design` facade re-exports them unchanged, but consumers building against internal module paths should import from the new crates. This pre-release also unifies all sibling crates (`shadow-design`, `shadow-a11y`, `shadow-tokens`, `shadow-hooks`, `shadow-icons`, `shadow-editor`) under the single version **1.0.0-alpha.1** so workspace dependencies always resolve in lockstep. (#309)
+- **Workspace crate split** (Closes #81): foundation modules extracted into new workspace crates `shadow-a11y`, `shadow-tokens` and `shadow-hooks`; the `shadow-design` facade re-exports them unchanged, but consumers building against internal module paths should import from the new crates. This pre-release also unifies all sibling crates (`shadow-design`, `shadow-a11y`, `shadow-tokens`, `shadow-hooks`, `shadow-icons`, `shadow-editor`, plus `shadow-canvas` and `shadow-graph` via #312) under the single version **1.0.0-alpha.1** so workspace dependencies always resolve in lockstep, and publishes all eight of them to crates.io. (#309, #312)
 - **`cargo fmt` cleanup on main** (issue #189): formatting-only commit to keep diffs clean for downstream cherry-picks. (#310)
 
 ---
