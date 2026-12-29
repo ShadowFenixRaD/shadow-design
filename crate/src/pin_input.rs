@@ -5,6 +5,11 @@ use crate::a11y::{use_unique_id, ControlSize};
 pub type PinInputSize = ControlSize;
 
 /// Mode for input characters accepted by [`PinInput`].
+///
+/// Preferred over the legacy [`PinInputProps::numeric_only`] boolean: pass it
+/// via [`PinInputProps::input_type`]. When `input_type` is set it takes
+/// precedence; when it is `None` the legacy `numeric_only` flag keeps
+/// working exactly as before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinInputType {
     /// Accepts all alphanumeric characters (letters and numbers).
@@ -12,6 +17,23 @@ pub enum PinInputType {
     Alphanumeric,
     /// Accepts numeric characters only ('0'..='9').
     Numeric,
+}
+
+impl PinInputType {
+    /// Whether this type restricts input to ASCII digits only.
+    #[must_use]
+    pub const fn is_numeric(self) -> bool {
+        matches!(self, Self::Numeric)
+    }
+}
+
+/// Resolves the effective numeric-only constraint for a [`PinInput`].
+///
+/// `input_type` wins when present; otherwise the legacy `numeric_only`
+/// boolean is used unchanged (backward-compatible default).
+#[must_use]
+pub(crate) fn resolve_pin_numeric(input_type: Option<PinInputType>, numeric_only: bool) -> bool {
+    input_type.map_or(numeric_only, PinInputType::is_numeric)
 }
 
 /// Properties for configuring the [`PinInput`] / OTP component.
@@ -26,7 +48,14 @@ pub struct PinInputProps {
     /// Whether to obscure the entered characters with a mask dot (password style).
     #[props(default = false)]
     pub mask: bool,
-    /// Whether only numeric digits (0-9) are allowed.
+    /// Character mode for the cells ([`PinInputType::Numeric`] restricts to
+    /// digits, [`PinInputType::Alphanumeric`] allows letters and numbers).
+    /// Takes precedence over the legacy [`Self::numeric_only`] flag when set.
+    #[props(default)]
+    pub input_type: Option<PinInputType>,
+    /// Legacy flag: whether only numeric digits (0-9) are allowed.
+    /// Prefer [`Self::input_type`]; kept for backward compatibility and used
+    /// whenever `input_type` is `None`.
     #[props(default = false)]
     pub numeric_only: bool,
     /// Whether the inputs are disabled and non-interactive.
@@ -212,8 +241,9 @@ pub fn PinInput(props: PinInputProps) -> Element {
         }
     });
 
+    let numeric = resolve_pin_numeric(props.input_type, props.numeric_only);
     let current_val = value.read().clone();
-    let sanitized = sanitize_pin_value(&current_val, props.length, props.numeric_only);
+    let sanitized = sanitize_pin_value(&current_val, props.length, numeric);
     let chars: Vec<char> = sanitized.chars().collect();
 
     rsx! {
@@ -232,8 +262,8 @@ pub fn PinInput(props: PinInputProps) -> Element {
                     let cell_class = build_pin_cell_classes(cell_char.is_some());
 
                     let cell_type = if props.mask { "password" } else { "text" };
-                    let input_mode = if props.numeric_only { "numeric" } else { "text" };
-                    let pattern = if props.numeric_only { "[0-9]*" } else { "[a-zA-Z0-9]*" };
+                    let input_mode = if numeric { "numeric" } else { "text" };
+                    let pattern = if numeric { "[0-9]*" } else { "[a-zA-Z0-9]*" };
 
                     let cell_id_click = cell_id.clone();
                     let gid_input = group_id.clone();
@@ -270,7 +300,7 @@ pub fn PinInput(props: PinInputProps) -> Element {
 
                             oninput: move |evt: FormEvent| {
                                 let raw = evt.value();
-                                let filtered = sanitize_pin_value(&raw, props.length, props.numeric_only);
+                                let filtered = sanitize_pin_value(&raw, props.length, numeric);
                                 let (new_val, focus_idx) = apply_pin_input(&chars_input, i, &filtered, props.length);
                                 let is_complete = !filtered.is_empty() && new_val.chars().count() == props.length;
 
@@ -353,6 +383,18 @@ mod tests {
     fn test_pin_input_type_default() {
         let default_type = PinInputType::default();
         assert_eq!(default_type, PinInputType::Alphanumeric);
+        assert!(!default_type.is_numeric());
+        assert!(PinInputType::Numeric.is_numeric());
+    }
+
+    #[test]
+    fn test_resolve_pin_numeric_precedence() {
+        // No input_type: legacy flag decides (zero-config behavior preserved).
+        assert!(!resolve_pin_numeric(None, false));
+        assert!(resolve_pin_numeric(None, true));
+        // input_type set: it wins over the legacy flag.
+        assert!(!resolve_pin_numeric(Some(PinInputType::Alphanumeric), true));
+        assert!(resolve_pin_numeric(Some(PinInputType::Numeric), false));
     }
 
     #[test]

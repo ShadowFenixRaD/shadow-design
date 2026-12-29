@@ -57,7 +57,9 @@
       top: 24px;
       bottom: 0;
       transform: translateX(-50%);
-      width: 2px;
+      // Driven by the Timeline `line_width` prop (CSS custom property on the
+      // group root); the 2px fallback preserves the previous hard-coded value.
+      width: var(--sd-timeline-line-width, 2px);
       background: var(--sd-border-subtle);
       z-index: z('local');
     }
@@ -65,7 +67,7 @@
     &.sd-timeline--line-dashed &__line,
     .sd-timeline--line-dashed &__line {
       background: transparent;
-      border-left: 2px dashed var(--sd-border-default);
+      border-left: var(--sd-timeline-line-width, 2px) dashed var(--sd-border-default);
       width: 0;
     }
 
@@ -147,7 +149,7 @@
       &.sd-timeline--line-dashed .sd-timeline-item__line,
       .sd-timeline--line-dashed & .sd-timeline-item__line {
         background: transparent;
-        border-left: 2px dashed var(--sd-accent);
+        border-left: var(--sd-timeline-line-width, 2px) dashed var(--sd-accent);
       }
     }
 
@@ -209,7 +211,7 @@
       &.sd-timeline--line-dashed .sd-timeline-item__line,
       .sd-timeline--line-dashed & .sd-timeline-item__line {
         background: transparent;
-        border-left: 2px dashed var(--sd-status-danger);
+        border-left: var(--sd-timeline-line-width, 2px) dashed var(--sd-status-danger);
       }
     }
   }

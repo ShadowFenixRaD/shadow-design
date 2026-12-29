@@ -109,6 +109,18 @@ impl MasonryItem {
     }
 }
 
+/// Builds the inline style for a Masonry gallery `img` from an optional item
+/// aspect ratio. `None` yields an empty style so the class list keeps the
+/// historical `h-auto` flow (zero-config behavior unchanged); `Some(r)` pins
+/// the rendered box to `r` (width:height) via CSS `aspect-ratio`.
+#[must_use]
+fn masonry_img_style(aspect_ratio: Option<f64>) -> String {
+    match aspect_ratio {
+        Some(r) if r.is_finite() && r > 0.0 => format!("aspect-ratio: {r};"),
+        _ => String::new(),
+    }
+}
+
 /// Pinterest-style waterfall grid distributing heterogeneous heights smoothly.
 #[component]
 pub fn MasonryGrid(
@@ -153,6 +165,14 @@ pub fn ImageList(
                         let src = item.src.clone();
                         let title = item.title.clone();
                         let sub = item.subtitle.clone();
+                        // Apply the per-item aspect ratio when set: drop the
+                        // fixed `h-auto` flow class so `aspect-ratio` wins.
+                        let img_style = masonry_img_style(item.aspect_ratio);
+                        let img_class = if img_style.is_empty() {
+                            "w-full h-auto object-cover group-hover:scale-105 transition-transform duration-300 block"
+                        } else {
+                            "w-full object-cover group-hover:scale-105 transition-transform duration-300 block"
+                        };
 
                         rsx! {
                             div {
@@ -168,7 +188,8 @@ pub fn ImageList(
                                 img {
                                     src: "{src}",
                                     alt: "{title.clone().unwrap_or_default()}",
-                                    class: "w-full h-auto object-cover group-hover:scale-105 transition-transform duration-300 block",
+                                    class: "{img_class}",
+                                    style: "{img_style}",
                                     loading: "lazy",
                                 }
 
@@ -279,5 +300,29 @@ pub fn ImageList(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn masonry_img_style_zero_config_is_empty() {
+        // No aspect ratio (or an invalid one) keeps the historical empty
+        // style so the `h-auto` class flow is untouched (issue #115).
+        assert_eq!(masonry_img_style(None), "");
+        assert_eq!(masonry_img_style(Some(0.0)), "");
+        assert_eq!(masonry_img_style(Some(-1.5)), "");
+        assert_eq!(masonry_img_style(Some(f64::NAN)), "");
+        assert_eq!(masonry_img_style(Some(f64::INFINITY)), "");
+    }
+
+    #[test]
+    fn masonry_img_style_applies_valid_ratio() {
+        assert_eq!(masonry_img_style(Some(1.0)), "aspect-ratio: 1;");
+        assert_eq!(masonry_img_style(Some(0.5)), "aspect-ratio: 0.5;");
+        let r = 16.0 / 9.0;
+        assert_eq!(masonry_img_style(Some(r)), format!("aspect-ratio: {r};"));
     }
 }
