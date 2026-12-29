@@ -147,9 +147,14 @@ pub fn NumberInput(
     let do_update = move |new_val: f64| {
         let clamped = format_and_clamp_number(new_val, min, max, precision);
         let mut value = value;
-        *value.write() = clamped;
-        if let Some(handler) = on_change.as_ref() {
-            handler.call(clamped);
+        // No-change guard: skip the write and `on_change` when the committed value
+        // equals the current one (e.g. blur without typing, or a stepper press at a
+        // bound), so the single blur commit point does not emit redundant events.
+        if *value.read() != clamped {
+            *value.write() = clamped;
+            if let Some(handler) = on_change.as_ref() {
+                handler.call(clamped);
+            }
         }
     };
 
