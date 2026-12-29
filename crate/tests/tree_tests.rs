@@ -19,7 +19,7 @@ use shadow_design::prelude::*;
 /// silently dropped every numeric/boolean attribute mutation, so all other
 /// value variants are stringified here.
 fn attr_value_to_string(value: &dioxus::core::AttributeValue) -> Option<String> {
-    use dioxus::core::{AnyValue, AttributeValue};
+    use dioxus::core::AttributeValue;
     match value {
         AttributeValue::Text(text) => Some(text.clone()),
         AttributeValue::Int(int) => Some(int.to_string()),
