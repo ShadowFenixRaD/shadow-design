@@ -25,9 +25,23 @@ pub fn LoadingOverlay(
 ) -> Element {
     let backdrop_style = format!("backdrop-filter: blur({blur_px}px); -webkit-backdrop-filter: blur({blur_px}px);");
 
+    // While the overlay is visible the wrapped content must not be
+    // focusable or exposed to assistive tech (issue #107). `inert` removes
+    // it from tab order and interaction; `aria-hidden` hides it from AT.
+    let content_attrs: Vec<Attribute> = if visible {
+        vec![
+            Attribute::new("inert", "true", None, false),
+            Attribute::new("aria-hidden", "true", None, false),
+        ]
+    } else {
+        Vec::new()
+    };
+
     rsx! {
         div { class: "sd-loading-overlay-wrapper {class}",
-            {children}
+            div { class: "sd-loading-overlay__content", ..content_attrs,
+                {children}
+            }
             if visible {
                 div {
                     class: "sd-loading-overlay",

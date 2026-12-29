@@ -49,12 +49,50 @@ pub struct NavLinkProps {
     pub children: Option<Element>,
 }
 
+/// JS script that moves focus between the nav items of the closest sidebar
+/// scope (issue #107). `action` is one of the fixed internal constants
+/// `first`, `last`, `prev`, `next` (never consumer input).
+fn nav_item_focus_script(item_id: &str, action: &str) -> String {
+    let id = crate::a11y::js_string(item_id);
+    let action_js = crate::a11y::js_string(action);
+    format!(
+        r#"(() => {{
+            const el = document.getElementById({id});
+            if (!el) return;
+            // Scope: the closest sidebar section, else the shared parent of
+            // sibling nav links, else the whole document.
+            const holder = el.closest('.sd-sidebar-menu')
+                || (el.closest('.sd-nav-link') ? el.closest('.sd-nav-link').parentElement : null)
+                || document;
+            const items = Array.from(holder.querySelectorAll('a.sd-nav-link__item, button.sd-nav-link__item'))
+                .filter(x => !x.disabled
+                    && x.getAttribute('aria-disabled') !== 'true'
+                    && x.getAttribute('tabindex') !== '-1');
+            if (items.length === 0) return;
+            const idx = items.indexOf(el);
+            let next;
+            switch ({action_js}) {{
+                case 'first': next = items[0]; break;
+                case 'last': next = items[items.length - 1]; break;
+                case 'prev': next = idx > 0 ? items[idx - 1] : items[items.length - 1]; break;
+                default: next = idx >= 0 && idx < items.length - 1 ? items[idx + 1] : items[0]; break;
+            }}
+            if (next) next.focus();
+        }})()"#
+    )
+}
+
 /// NavLink component for navigation sidebars with an active neon indicator, icons, and collapsible submenus.
 #[component]
 pub fn NavLink(props: NavLinkProps) -> Element {
     let mut local_opened = use_signal(|| props.default_opened);
     let has_children = props.children.is_some();
     let is_open = props.opened.map(|sig| sig()).unwrap_or(local_opened());
+
+    // Stable ids for the disclosure wiring (issue #107): the item element
+    // itself and its submenu container reference each other via ARIA.
+    let uid = crate::a11y::use_unique_id("sd-nav-link", None);
+    let children_id = format!("{uid}-submenu");
 
     let opened_sig = props.opened;
     let mut toggle_open = move || {
@@ -99,10 +137,45 @@ pub fn NavLink(props: NavLinkProps) -> Element {
     };
 
     let chevron_el = if has_children {
-        rsx! {
-            span {
-                class: if is_open { "sd-nav-link__chevron sd-nav-link__chevron--open" } else { "sd-nav-link__chevron" },
-                Icon { kind: IconKind::ChevronRight, size: 14 }
+        let chevron_class = if is_open {
+            "sd-nav-link__chevron sd-nav-link__chevron--open"
+        } else {
+            "sd-nav-link__chevron"
+        };
+        if props.href.is_some() {
+            // Split disclosure (issue #107): when the item is also a link,
+            // the chevron becomes a real button so navigation and submenu
+            // toggling stay separate actions.
+            let disclosure_label = if props.label.is_empty() {
+                "Submenu".to_string()
+            } else {
+                format!("{} submenu", props.label)
+            };
+            rsx! {
+                button {
+                    r#type: "button",
+                    class: "{chevron_class} sd-nav-link__chevron-button",
+                    "aria-expanded": "{is_open}",
+                    "aria-controls": "{children_id}",
+                    "aria-label": "{disclosure_label}",
+                    onclick: move |evt: MouseEvent| {
+                        evt.stop_propagation();
+                        evt.prevent_default();
+                        if let Some(mut sig) = opened_sig {
+                            sig.set(!is_open);
+                        } else {
+                            local_opened.set(!is_open);
+                        }
+                    },
+                    Icon { kind: IconKind::ChevronRight, size: 14 }
+                }
+            }
+        } else {
+            rsx! {
+                span {
+                    class: "{chevron_class}",
+                    Icon { kind: IconKind::ChevronRight, size: 14 }
+                }
             }
         }
     } else {
@@ -136,8 +209,12 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         let href_attr = if props.disabled { None } else { Some(href.as_str()) };
         let aria_disabled = if props.disabled { Some("true") } else { None };
         let tabindex_attr = if props.disabled { Some("-1") } else { None };
+        // The link navigates only; submenu toggling lives on the chevron
+        // button above (issue #107).
+        let nav_id = uid.clone();
         rsx! {
             a {
+                id: "{uid}",
                 class: "sd-nav-link__item",
                 href: href_attr,
                 "aria-disabled": aria_disabled,
@@ -148,23 +225,40 @@ pub fn NavLink(props: NavLinkProps) -> Element {
                         evt.prevent_default();
                         return;
                     }
-                    if has_children {
-                        toggle_open();
-                    }
                     if let Some(ref handler) = props.on_click {
                         handler.call(evt);
                     }
+                },
+                onkeydown: move |e: KeyboardEvent| {
+                    let action: &'static str = match e.key() {
+                        Key::ArrowDown => "next",
+                        Key::ArrowUp => "prev",
+                        Key::Home => "first",
+                        Key::End => "last",
+                        _ => return,
+                    };
+                    e.prevent_default();
+                    let nav_id = nav_id.clone();
+                    spawn(async move {
+                        let _ = document::eval(&nav_item_focus_script(&nav_id, action)).await;
+                    });
                 },
                 {main_content}
             }
         }
     } else {
+        let nav_id = uid.clone();
         rsx! {
             button {
                 r#type: "button",
+                id: "{uid}",
                 class: "sd-nav-link__item sd-nav-link__item--button",
                 disabled: props.disabled,
                 "aria-current": if props.active { Some("page") } else { None },
+                // Disclosure semantics for the collapsible submenu
+                // (issue #107).
+                "aria-expanded": if has_children { Some(format!("{is_open}")) } else { None },
+                "aria-controls": if has_children { Some(children_id.as_str()) } else { None },
                 onclick: move |evt| {
                     if has_children {
                         toggle_open();
@@ -172,6 +266,20 @@ pub fn NavLink(props: NavLinkProps) -> Element {
                     if let Some(ref handler) = props.on_click {
                         handler.call(evt);
                     }
+                },
+                onkeydown: move |e: KeyboardEvent| {
+                    let action: &'static str = match e.key() {
+                        Key::ArrowDown => "next",
+                        Key::ArrowUp => "prev",
+                        Key::Home => "first",
+                        Key::End => "last",
+                        _ => return,
+                    };
+                    e.prevent_default();
+                    let nav_id = nav_id.clone();
+                    spawn(async move {
+                        let _ = document::eval(&nav_item_focus_script(&nav_id, action)).await;
+                    });
                 },
                 {main_content}
             }
@@ -183,7 +291,11 @@ pub fn NavLink(props: NavLinkProps) -> Element {
             class: "sd-nav-link {active_class} {disabled_class} {open_class} {base_override} {class_modifiers} {props.class}",
             {interactive_item}
             if has_children && is_open {
-                div { class: "sd-nav-link__children",
+                div {
+                    id: "{children_id}",
+                    class: "sd-nav-link__children",
+                    role: "group",
+                    "aria-labelledby": "{uid}",
                     {props.children}
                 }
             }

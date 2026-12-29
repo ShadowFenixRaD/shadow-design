@@ -12,6 +12,12 @@ use dioxus::prelude::*;
 #[derive(Clone, Copy, PartialEq)]
 pub struct MenubarCtx {
     pub active_menu: Signal<Option<String>>,
+    /// DOM id of the menubar root, used by the trigger navigation scripts
+    /// (issue #107).
+    pub root_id: Signal<String>,
+    /// Set by a trigger's ArrowDown so [`MenubarContent`] moves focus to its
+    /// first item when the menu opens from the keyboard (issue #107).
+    pub focus_items_on_open: Signal<bool>,
 }
 
 /// Props for the menubar [`Menubar`].
@@ -38,8 +44,14 @@ pub fn Menubar(props: MenubarProps) -> Element {
     let internal_active = use_signal(|| None::<String>);
     let active_sig = props.active_menu.unwrap_or(internal_active);
 
+    let initial_root_id = crate::a11y::use_unique_id("sd-menubar", None);
+    let root_id = use_signal(move || initial_root_id);
+    let focus_items_on_open = use_signal(|| false);
+
     use_context_provider(|| MenubarCtx {
         active_menu: active_sig,
+        root_id,
+        focus_items_on_open,
     });
 
     let (base_override, class_modifiers) =
@@ -48,11 +60,22 @@ pub fn Menubar(props: MenubarProps) -> Element {
 
     let border_class = if props.border { "sd-menubar--border" } else { "" };
 
+    let roving_root_id = root_id();
+
     rsx! {
         div {
+            id: "{roving_root_id}",
             role: "menubar",
             "aria-label": "Main menu bar",
             class: "sd-menubar {border_class} {base_override} {class_modifiers} {props.class}",
+            // Roving tabindex init (issue #107): only the first enabled
+            // trigger is a tab stop; arrows move between the others.
+            onmounted: move |_m| {
+                let rid = roving_root_id.clone();
+                spawn(async move {
+                    let _ = document::eval(&menu::roving_init_script(&rid)).await;
+                });
+            },
             {props.children}
         }
     }

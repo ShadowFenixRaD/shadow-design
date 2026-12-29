@@ -43,6 +43,9 @@ pub struct HoverCardContext {
     pub is_over_dropdown: Signal<bool>,
     pub open_delay: u32,
     pub close_delay: u32,
+    /// DOM id of the dropdown panel so the trigger can check whether focus
+    /// moved into the card before closing it on blur (issue #107).
+    pub card_id: Signal<String>,
 }
 
 /// Rich contextual preview card triggered on hover.
@@ -71,11 +74,18 @@ pub fn HoverCard(
     let mut width_sig = use_signal(|| width);
     let is_over_trigger = use_signal(|| false);
     let is_over_dropdown = use_signal(|| false);
+    let initial_card_id = crate::a11y::use_unique_id("sd-hovercard", None);
+    let card_id = use_signal(move || initial_card_id);
 
-    use_effect(move || {
-        pos_sig.set(position);
-        width_sig.set(width);
-    });
+    // Reactive prop sync (issue #107): a plain `use_effect(move || ...)`
+    // captured the initial prop values, so later `position`/`width` changes
+    // never reached the signals. `use_reactive` re-runs on every change.
+    use_effect(use_reactive(&position, move |pos| {
+        pos_sig.set(pos);
+    }));
+    use_effect(use_reactive(&width, move |w| {
+        width_sig.set(w);
+    }));
 
     use_context_provider(|| HoverCardContext {
         is_open,
@@ -85,6 +95,7 @@ pub fn HoverCard(
         is_over_dropdown,
         open_delay,
         close_delay,
+        card_id,
     });
 
     rsx! {
@@ -109,6 +120,9 @@ pub fn HoverCardTrigger(
     rsx! {
         div {
             class: "sd-hovercard-trigger inline-flex cursor-pointer {class}",
+            // Keyboard/touch parity with hover (issue #107): the trigger is
+            // focusable and opens the card on focus/touch as well.
+            tabindex: "0",
             onmouseenter: move |_| {
                 ctx.is_over_trigger.set(true);
                 let open_delay = ctx.open_delay;
@@ -122,6 +136,47 @@ pub fn HoverCardTrigger(
                 });
             },
             onmouseleave: move |_| {
+                ctx.is_over_trigger.set(false);
+                let close_delay = ctx.close_delay;
+                spawn(async move {
+                    sleep_ms(close_delay as u64).await;
+                    if !*ctx.is_over_trigger.read() && !*ctx.is_over_dropdown.read() {
+                        ctx.is_open.set(false);
+                    }
+                });
+            },
+            onfocus: move |_| {
+                ctx.is_over_trigger.set(true);
+                ctx.is_open.set(true);
+            },
+            onblur: move |_| {
+                ctx.is_over_trigger.set(false);
+                let close_delay = ctx.close_delay;
+                let card_id = (ctx.card_id)();
+                spawn(async move {
+                    sleep_ms(close_delay as u64).await;
+                    // Keep the card open when Tab moved focus into it.
+                    let focused_inside = document::eval(&format!(
+                        "(() => {{ const el = document.getElementById({cid}); return !!(el && el.contains(document.activeElement)); }})()",
+                        cid = crate::a11y::js_string(&card_id)
+                    ))
+                    .await
+                    .ok()
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                    if focused_inside {
+                        return;
+                    }
+                    if !*ctx.is_over_trigger.read() && !*ctx.is_over_dropdown.read() {
+                        ctx.is_open.set(false);
+                    }
+                });
+            },
+            ontouchstart: move |_| {
+                ctx.is_over_trigger.set(true);
+                ctx.is_open.set(true);
+            },
+            ontouchend: move |_| {
                 ctx.is_over_trigger.set(false);
                 let close_delay = ctx.close_delay;
                 spawn(async move {
@@ -173,6 +228,7 @@ pub fn HoverCardDropdown(
 
     rsx! {
         div {
+            id: "{(ctx.card_id)()}",
             role: "dialog",
             class: "sd-hovercard-dropdown {pos_class} {glow_class} {base_override} {class}",
             style: "{style}",
