@@ -11,8 +11,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - **`TextInput` / `Textarea` (`input`, `textarea`)**: added `on_change: Option<EventHandler<String>>` on `TextInput`, fired on every keystroke with the current value (matching the `Select`/`Checkbox` `on_change` idiom; `Textarea` already had it). Added `description: Option<String>` as the canonical helper-text prop on `TextInput`, `Textarea`, and `AutoResizeTextarea`.
 - **Showcase**: `TextInput`/`Textarea` pages now use `description` and document the new `on_change` prop.
 
+### Added
+- **Theme (`DynamicTheme`)**: opt-in strict `--sd-*` namespace enforcement for `set_token` / `remove_token` via `DynamicTheme::strict()`, `set_strict_namespace` / `is_strict_namespace`, or `DynamicThemeBuilder::strict_namespace` (off by default, so existing callers are unaffected) (#103).
+
 ### Changed
+- **Theme (`DynamicTheme`)**: `set_color_scheme` no longer overwrites tokens explicitly set by the caller — `DynamicTheme` now tracks a `customized` set and preserves those entries across scheme switches; `customized_tokens()` exposes the set (#103).
+- **Theme (`DynamicTheme`)**: stricter emit-time validation in `to_inline_css_variables` / `to_css_variables`: values containing `url(...)`, `var(...)`, or CSS comments are now rejected on top of the existing `is_valid_token_value` checks (#103).
+- **ThemeProvider**: the `theme` prop is now reactive — changing it after mount pushes the new value into the context `Signal<ThemeState>`, so `data-theme`, `data-sd-color-scheme` and the inline CSS variables follow, while imperative mutations through the context signal are preserved while the prop stays unchanged (#103).
+- **`use_theme()`**: without a `ThemeProvider` in scope it now falls back to a component-local signal instead of panicking (#103).
 - **`TextInput` / `Textarea` / `AutoResizeTextarea`**: `help_text` is now a legacy alias for `description` (ignored when `description` is set). Cross-component unification of `help_text` → `description` for `Radio`, `RadioCard`, and `NumberInput` is a pending follow-up.
+
+### Fixed
+- **a11y (`use_focus_restore`)**: focus is restored only on the open → closed transition; mounting with the overlay closed no longer consumes the snapshot or steals focus, and the closing render can no longer clobber the remembered opener (#103).
+- **a11y (scroll lock)**: the body scroll-lock counter is now owned by Rust (a process-global atomic) instead of a JS `body.dataset` counter, so unlocks triggered by `use_drop` can never desync from the DOM state and over-release clamps at zero (#103).
 
 ### Changed (Breaking)
 - **Badge (`badge`)**: Renamed prop `label: String` → `content: String` (RS-25 API convention: content props use `content`). No deprecated alias; update usages to `content`.

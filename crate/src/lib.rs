@@ -433,10 +433,11 @@ pub mod prelude {
     pub use crate::a11y::{AriaHeading, ControlSize, use_unique_id};
     #[cfg(feature = "theme")]
     pub use crate::theme::{
-        apply_accent_color, apply_dynamic_overrides, contrast_fg, hex_to_rgb, is_valid_hex_color,
-        set_color_scheme, set_glow_level, set_radius_preset, set_surface_scale, use_theme,
-        ColorScheme, DynamicTheme, DynamicThemeBuilder, GlowLevel, RadiusPreset, ThemeKind,
-        ThemeManager, ThemeProvider, ThemeState,
+        apply_accent_color, apply_dynamic_overrides, contrast_fg, hex_to_rgb,
+        is_emit_safe_token_value, is_valid_hex_color, set_color_scheme, set_glow_level,
+        set_radius_preset, set_surface_scale, use_theme, ColorScheme, DynamicTheme,
+        DynamicThemeBuilder, GlowLevel, RadiusPreset, ThemeKind, ThemeManager, ThemeProvider,
+        ThemeState,
     };
     #[cfg(feature = "accordion")]
     pub use crate::accordion::*;

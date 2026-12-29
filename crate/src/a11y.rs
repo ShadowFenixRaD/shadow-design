@@ -124,28 +124,25 @@ pub fn AriaHeading(
 /// keyed by a per-overlay token; when the overlay closes, focus is restored
 /// to that element. `HTMLElement.focus()` is a synchronous DOM API invoked
 /// inside `document::eval`, so no signal guard is ever held across an `.await`.
+///
+/// Restoration happens **only** on the `was_open && !is_open` transition
+/// (issue #103): mounting with `is_open == false` no longer consumes the
+/// snapshot or steals focus, and the closing render can no longer clobber the
+/// remembered opener before it is restored.
 pub fn use_focus_restore(is_open: Signal<bool>, restore_key: String) {
     let mut saved = use_signal(String::new);
+    // `was_open` mirrors `is_open` as of the previous effect run. It gates
+    // both effects so neither can self-trigger on the mount render.
+    let mut was_open = use_signal(|| *is_open.peek());
 
-    // Snapshot: while closed, remember the opener (the element focused at
-    // the moment the overlay is not open) keyed per overlay instance.
+    // Restore: only on the open -> closed transition, never on mount.
+    // `was_open` is read via `peek` and written without subscribing, so this
+    // effect depends only on `is_open` and cannot re-trigger itself.
     use_effect(move || {
-        if !*is_open.read() {
-            saved.set(restore_key.clone());
-            let key = restore_key.clone();
-            let key_js = js_string(&key);
-            let _ = document::eval(&format!(
-                r#"
-                window.__sdFocusRestore = window.__sdFocusRestore || {{}};
-                window.__sdFocusRestore[{key_js}] = document.activeElement || null;
-                "#
-            ));
-        }
-    });
-
-    // Restore: when the overlay closes, refocus the saved element once.
-    use_effect(move || {
-        if *is_open.read() {
+        let open = *is_open.read();
+        let prev = *was_open.peek();
+        was_open.set(open);
+        if !prev || open {
             return;
         }
         let key = saved.read().clone();
@@ -165,52 +162,89 @@ pub fn use_focus_restore(is_open: Signal<bool>, restore_key: String) {
             "#
         ));
     });
+
+    // Snapshot: while (and only while) the overlay stays closed, remember the
+    // opener keyed per overlay instance. Skipping renders that immediately
+    // follow an open/close transition keeps the remembered opener from being
+    // clobbered by whatever had focus mid-transition, regardless of the order
+    // in which the two effects run.
+    use_effect(move || {
+        if *is_open.read() || *was_open.peek() {
+            return;
+        }
+        saved.set(restore_key.clone());
+        let key_js = js_string(&restore_key);
+        let _ = document::eval(&format!(
+            r#"
+            window.__sdFocusRestore = window.__sdFocusRestore || {{}};
+            window.__sdFocusRestore[{key_js}] = document.activeElement || null;
+            "#
+        ));
+    });
 }
 
-/// Manages body scroll locking with reference counting to support multiple simultaneous overlays.
+/// Authoritative scroll-lock depth, owned by Rust (issue #103). The previous
+/// implementation kept the counter in `document.body.dataset` from JS, which
+/// drifted out of sync with `use_drop` (double unlocks leaked or wiped the
+/// lock of other live overlays). `overflow: hidden` is applied only while the
+/// depth transitions 0 -> 1 and cleared on 1 -> 0.
+static SCROLL_LOCK_DEPTH: AtomicUsize = AtomicUsize::new(0);
+
+/// Releases one scroll-lock hold; clears `overflow` when the depth hits 0.
+fn release_scroll_lock() {
+    // `fetch_update` never lets the counter go negative; on `Err` the depth
+    // was already 0 and stays there.
+    let depth = SCROLL_LOCK_DEPTH
+        .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |d| {
+            d.checked_sub(1)
+        })
+        .unwrap_or(0);
+    if depth == 0 {
+        // `document::eval` routes through `Runtime::with_current_scope`, which
+        // panics outside a Dioxus runtime. This runs from `use_drop`
+        // cleanups, which can fire while the owning VirtualDom is being
+        // dropped without a runtime guard active (round-2 finding N8), so the
+        // DOM write is skipped outside a runtime instead of panicking. Inside
+        // a running app the guard is always present, so behavior is unchanged
+        // there.
+        let in_scope = dioxus_core::Runtime::try_current()
+            .and_then(|rt| rt.try_current_scope_id())
+            .is_some();
+        if in_scope {
+            let _ = document::eval(r#"document.body.style.overflow = ""; "#);
+        }
+    }
+}
+
+/// Manages body scroll locking with reference counting to support multiple
+/// simultaneous overlays.
+///
+/// The lock depth is tracked in a Rust-side atomic (issue #103) instead of a
+/// JS `dataset` counter, so unlocks triggered by `use_drop` can never desync
+/// from the DOM state.
 pub fn use_body_scroll_lock(is_open: Signal<bool>) {
     let mut was_locked = use_signal(|| false);
 
     use_effect(move || {
         let open = *is_open.read();
-        let locked = *was_locked.read();
+        let locked = *was_locked.peek();
 
         if open && !locked {
             was_locked.set(true);
-            let _ = document::eval(
-                r#"
-                const current = parseInt(document.body.dataset.sdScrollLocks || "0", 10);
-                document.body.dataset.sdScrollLocks = (current + 1).toString();
-                document.body.style.overflow = "hidden";
-                "#
-            );
+            let depth = SCROLL_LOCK_DEPTH.fetch_add(1, Ordering::SeqCst) + 1;
+            if depth == 1 {
+                let _ = document::eval(r#"document.body.style.overflow = "hidden"; "#);
+            }
         } else if !open && locked {
             was_locked.set(false);
-            let _ = document::eval(
-                r#"
-                const current = parseInt(document.body.dataset.sdScrollLocks || "0", 10);
-                const next = Math.max(0, current - 1);
-                document.body.dataset.sdScrollLocks = next.toString();
-                if (next === 0) {
-                    document.body.style.overflow = "";
-                }
-                "#
-            );
+            release_scroll_lock();
         }
     });
 
     use_drop(move || {
         if *was_locked.peek() {
-            let _ = document::eval(
-                r#"
-                const current = parseInt(document.body.dataset.sdScrollLocks || "0", 10);
-                const next = Math.max(0, current - 1);
-                document.body.dataset.sdScrollLocks = next.toString();
-                if (next === 0) {
-                    document.body.style.overflow = "";
-                }
-                "#
-            );
+            was_locked.set(false);
+            release_scroll_lock();
         }
     });
 }
@@ -274,5 +308,80 @@ mod tests {
     #[test]
     fn test_js_string_empty() {
         assert_eq!(js_string(""), "\"\"");
+    }
+}
+
+#[cfg(test)]
+mod scroll_lock_tests {
+    use super::*;
+
+    /// Root app for the VirtualDom test. Must be a plain `fn`: `VirtualDom::new`
+    /// only accepts non-capturing function pointers, so the `Signal<bool>` is
+    /// passed as a prop via `VirtualDom::new_with_props`.
+    fn scroll_lock_app(open: Signal<bool>) -> Element {
+        use_body_scroll_lock(open);
+        rsx! { div {} }
+    }
+
+    /// Root app for the detached signal host (round-3 finding N11, mirroring
+    /// the N9 detached-host pattern in `crate/src/theme/provider.rs`).
+    /// Renders nothing; it exists only to give the test's `Signal<bool>` a
+    /// runtime arena, because dioxus-signals 0.7.10 allocates every `Signal`
+    /// from the current runtime's scope arena and a bare `Signal::new`
+    /// panics outside a runtime (`Runtime::current()`).
+    fn detached_signal_host() -> Element {
+        rsx! { div {} }
+    }
+
+    /// Single test fn on purpose: `SCROLL_LOCK_DEPTH` is process-global and
+    /// cargo runs test fns in parallel threads. Drives the scroll-lock effect
+    /// through a real Dioxus VirtualDom and asserts the Rust-side counter
+    /// stays balanced across open/close/unmount, and that over-release clamps
+    /// at zero instead of wrapping (issue #103).
+    #[test]
+    fn scroll_lock_counter_balanced_and_clamped() {
+        // Over-release beyond zero must clamp at 0, not wrap around. This runs
+        // outside any runtime on purpose: `release_scroll_lock` guards its
+        // `document::eval` behind a runtime check (round-2 finding N8), so the
+        // counter logic is exercised without a DOM.
+        for _ in 0..4 {
+            release_scroll_lock();
+        }
+        assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), 0);
+        let baseline = SCROLL_LOCK_DEPTH.load(Ordering::SeqCst);
+
+        // Allocate the test signal outside any runtime via the detached-host
+        // pattern (round-3 finding N11): a tiny leaked `VirtualDom` provides
+        // the root-scope arena that `Signal::new` requires. Reads and writes
+        // on the returned signal are plain generational-box operations, so it
+        // is fully usable as a prop of the real dom below.
+        let mut host = VirtualDom::new(detached_signal_host);
+        host.rebuild_in_place();
+        let mut open = host.in_scope(dioxus_core::ScopeId::ROOT, || Signal::new(true));
+        std::mem::forget(host);
+        let mut dom = VirtualDom::new_with_props(scroll_lock_app, open);
+        dom.rebuild_in_place();
+        dom.process_events();
+        assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), baseline + 1);
+
+        // Closing releases the lock.
+        *open.write() = false;
+        dom.process_events();
+        assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), baseline);
+
+        // Re-opening keeps the lock held...
+        *open.write() = true;
+        dom.process_events();
+        assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), baseline + 1);
+
+        // ...and dropping the mounted tree must release it via `use_drop`.
+        drop(dom);
+        for _ in 0..50 {
+            if SCROLL_LOCK_DEPTH.load(Ordering::SeqCst) == baseline {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), baseline);
     }
 }
