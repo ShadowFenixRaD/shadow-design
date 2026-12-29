@@ -113,13 +113,15 @@ pub fn Breadcrumbs(props: BreadcrumbsProps) -> Element {
     let mut internal_expanded = use_signal(|| false);
     let mut last_max_items = use_signal(|| props.max_items);
 
-    let max_items_prop = props.max_items;
-    use_effect(move || {
-        if *last_max_items.peek() != max_items_prop {
-            last_max_items.set(max_items_prop);
-            internal_expanded.set(false);
-        }
-    });
+    // Detect `max_items` changes during render (issue #98) and re-collapse
+    // the expanded path. The previous `use_effect` + `peek()` never re-ran
+    // after mount, so changing `max_items` at runtime left an expanded
+    // breadcrumb path open. Running this before `is_expanded` is computed
+    // means the collapsed view shows up on the very next render.
+    if *last_max_items.peek() != props.max_items {
+        last_max_items.set(props.max_items);
+        internal_expanded.set(false);
+    }
 
     let is_expanded = match props.expanded {
         Some(s) => s(),
