@@ -11,10 +11,10 @@ pub fn DatePickerPage() -> Element {
     let range_end = use_signal(|| Some(Date::new(2026, 10, 28)));
 
     // Month-granular key for the inline Calendar demo (see the Calendar below).
-    let calendar_key = selected_date
-        .read()
-        .map(|d| format!("cal-{:04}-{:02}", d.year, d.month))
-        .unwrap_or_else(|| "cal-none".to_string());
+    let calendar_key = match *selected_date.read() {
+        Some(d) => format!("cal-{:04}-{:02}", d.year, d.month),
+        None => "cal-none".to_string(),
+    };
 
     let props: &'static [PropRow] = &[
         PropRow {
