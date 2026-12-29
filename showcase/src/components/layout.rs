@@ -12,6 +12,17 @@ pub fn Layout() -> Element {
     let mut is_mobile_menu_open = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
 
+    // Global light/dark scheme quick-toggle (SC-240): same behavior as the
+    // Overview page's "Light Scheme" chip, but reachable from every page.
+    let theme = use_theme();
+    let is_light_scheme = theme.read().color_scheme == ColorScheme::Light;
+    let scheme_toggle_label = if is_light_scheme { "Dark Scheme" } else { "Light Scheme" };
+    let scheme_toggle_class = if is_light_scheme {
+        "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border border-white/20 bg-white/[0.12] text-white transition-all cursor-pointer shadow-sm"
+    } else {
+        "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm"
+    };
+
     // Global native Ctrl+K shortcut (SC-24)
     use_hotkey("Ctrl+K", move || {
         is_search_open.set(true);
@@ -68,7 +79,7 @@ pub fn Layout() -> Element {
                     }
                 }
 
-                // Header Actions: Search & Theme Builder Link
+                // Header Actions: Search, Theme Builder Link & Light Scheme Toggle
                 div { class: "flex items-center gap-2 shrink-0",
                     button {
                         r#type: "button",
@@ -85,6 +96,23 @@ pub fn Layout() -> Element {
                         class: "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg sd-accent-soft sd-text-accent border sd-border-accent transition-all shadow-sm",
                         PaletteIcon { size: 14 }
                         span { class: "hidden sm:inline", "Theme Builder" }
+                    }
+                    button {
+                        r#type: "button",
+                        aria_label: scheme_toggle_label,
+                        aria_pressed: if is_light_scheme { "true" } else { "false" },
+                        title: "{scheme_toggle_label}",
+                        class: "{scheme_toggle_class}",
+                        onclick: move |_| {
+                            let next = if theme.read().color_scheme == ColorScheme::Dark {
+                                ColorScheme::Light
+                            } else {
+                                ColorScheme::Dark
+                            };
+                            ThemeManager::set_scheme(theme, next);
+                        },
+                        if is_light_scheme { SunIcon { size: 14 } } else { MoonIcon { size: 14 } }
+                        span { class: "hidden sm:inline", "{scheme_toggle_label}" }
                     }
                 }
             }
