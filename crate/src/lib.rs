@@ -260,10 +260,76 @@ pub mod a11y {
 /// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
 ///
 /// Keeps `shadow_design::locale::*` source-compatible. Gated behind the same
-/// default-on `a11y` feature as [`a11y`] (issue #313).
-#[cfg(feature = "a11y")]
+/// default-on `a11y` feature as [`a11y`] (issue #313); with the `rich_text`
+/// feature enabled, the bridging `LocaleProvider` module described below takes
+/// over instead (issue #318); otherwise it is a plain re-export of
+/// `shadow_a11y::locale`.
+#[cfg(all(feature = "a11y", not(feature = "rich_text")))]
 pub mod locale {
     pub use shadow_a11y::locale::*;
+}
+
+/// Locale access plus the `Locale -> RteLocale` context bridge (issues #163,
+/// #318).
+///
+/// The bridge used to live behind an optional `shadow-a11y` dependency on
+/// `shadow-editor`, which violated the downward-only dependency policy. The
+/// facade already depends on both crates, so it owns the bridge now:
+/// `shadow_design::locale::LocaleProvider` (and the prelude re-export) keeps
+/// the exact previous public API and behavior when `rich_text` is enabled.
+#[cfg(feature = "rich_text")]
+pub mod locale {
+    pub use shadow_a11y::locale::{use_locale, Locale};
+
+    use dioxus::prelude::{
+        component, rsx, use_context_provider, use_effect, use_signal, Element, Signal,
+    };
+
+    /// Bridges the editor-facing subset of [`Locale`] into the extracted
+    /// `shadow-editor` crate (issue #163), which cannot depend on shadow-design
+    /// and therefore reads `shadow_editor::RteLocale` from Dioxus context.
+    impl From<&Locale> for shadow_editor::RteLocale {
+        fn from(locale: &Locale) -> Self {
+            Self {
+                rte_placeholder: locale.rte_placeholder.clone(),
+                rte_mode_visual: locale.rte_mode_visual.clone(),
+                rte_mode_markdown: locale.rte_mode_markdown.clone(),
+                rte_mode_split: locale.rte_mode_split.clone(),
+                rte_link_prompt: locale.rte_link_prompt.clone(),
+                rte_image_prompt: locale.rte_image_prompt.clone(),
+                rte_table_header_1: locale.rte_table_header_1.clone(),
+                rte_table_header_2: locale.rte_table_header_2.clone(),
+                rte_table_cell_1: locale.rte_table_cell_1.clone(),
+                rte_table_cell_2: locale.rte_table_cell_2.clone(),
+                rte_editor_label: locale.rte_editor_label.clone(),
+            }
+        }
+    }
+
+    /// Provides a global [`Locale`] configuration to the Dioxus component tree
+    /// and bridges it into `shadow_editor::RteLocale` context (issue #318).
+    #[component]
+    pub fn LocaleProvider(
+        #[props(default)] locale: Option<Signal<Locale>>,
+        children: Element,
+    ) -> Element {
+        let owned = use_signal(Locale::default);
+        let active = locale.unwrap_or(owned);
+        use_context_provider(|| active);
+        // Bridge the central locale into the extracted `shadow-editor` crate
+        // (issue #163). The editor reads `Signal<shadow_editor::RteLocale>`
+        // from context; the effect keeps the bridge in sync so localized RTE
+        // strings update on locale changes exactly as when the editor read the
+        // central `Locale` directly. `peek()` in the initializer avoids
+        // subscribing the provider itself (its previous behavior).
+        let mut rte_locale = use_signal(move || shadow_editor::RteLocale::from(&*active.peek()));
+        use_effect(move || {
+            let snapshot = active.read();
+            rte_locale.set(shadow_editor::RteLocale::from(&*snapshot));
+        });
+        use_context_provider(|| rte_locale);
+        rsx! { {children} }
+    }
 }
 
 pub(crate) mod roving;
