@@ -133,7 +133,7 @@ pub(crate) fn use_option_registration(
     use_effect(use_reactive(
         (&value, &disabled),
         move |(value, disabled)| {
-            let Some(registry) = reg_registry.clone() else {
+            let Some(mut registry) = reg_registry.clone() else {
                 return;
             };
             let mut entries = registry.write();
@@ -144,7 +144,7 @@ pub(crate) fn use_option_registration(
     // Deregister on unmount (issue #301: against the last registered value,
     // not a mount-time snapshot).
     use_drop(move || {
-        let Some(registry) = registry.clone() else {
+        let Some(mut registry) = registry.clone() else {
             return;
         };
         let mut entries = registry.write();
