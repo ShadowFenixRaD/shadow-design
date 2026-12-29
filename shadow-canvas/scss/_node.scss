@@ -146,6 +146,12 @@
     border-left: 3px solid var(--sd-node-match, #f472b6);
   }
 
+  // Destructuring block (issue #137, D12): outside block for complex
+  // match patterns.
+  .sd-node--destructuring {
+    border-left: 3px solid var(--sd-node-destructuring, #22d3ee);
+  }
+
   // Written lifetime declarations: accent border, normal text.
   .sd-node--lifetime-explicit {
     border-color: var(--sd-accent-default, #8b5cf6);
@@ -238,5 +244,15 @@
     height: 10px;
     border-radius: 50%;
     border: 1px solid var(--sd-error-default, #f87171);
+  }
+
+  // Relief exit slot of a destructuring block (issue #137): where the
+  // failure relief arc lands, styled like the relief arc tokens.
+  .sd-node__relief {
+    align-self: flex-end;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px dashed var(--sd-arc-relief, #9ca3af);
   }
 }
