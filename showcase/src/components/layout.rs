@@ -7,7 +7,7 @@ use crate::{Route, HEADER_SVG, VERSION};
 
 #[component]
 pub fn Layout() -> Element {
-    let mut is_sidebar_collapsed = use_signal(|| false);
+    let is_sidebar_collapsed = use_signal(|| false);
     let mut is_search_open = use_signal(|| false);
 
     // Global light/dark scheme quick-toggle (SC-240): same behavior as the
