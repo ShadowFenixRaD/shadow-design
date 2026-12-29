@@ -5113,7 +5113,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-a11y"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "serde",
@@ -5130,7 +5130,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-design"
-version = "0.8.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "gloo-timers 0.4.1",
@@ -5146,7 +5146,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-editor"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "gloo-timers 0.4.1",
@@ -5169,7 +5169,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-hooks"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "gloo-timers 0.4.1",
@@ -5180,7 +5180,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-icons"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "dioxus-icon-component",
@@ -5191,7 +5191,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-tokens"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 dependencies = [
  "dioxus",
  "serde",

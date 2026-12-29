@@ -1,6 +1,6 @@
 [package]
 name = "shadow-editor"
-version = "0.1.0"
+version = "1.0.0-alpha.1"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Rich text editor (WYSIWYG, Markdown and Split modes) extracted from shadow-design"
@@ -21,7 +21,7 @@ include = [
 dioxus = { workspace = true, features = ["lib"] }
 html5ever = "0.40"
 pulldown-cmark = "0.13.6"
-shadow-icons = { path = "../icons", version = "0.1.0" }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.1" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 gloo-timers = { version = "0.4", features = ["futures"] }
