@@ -10,9 +10,10 @@
 //! (issue #140), the Unfold closure block (param/return ports, capture
 //! arcs, move indicator, kind chip — issue #138), the non-blocking
 //! diagnostics overlay that renders compiler diagnostics on nodes
-//! (issue #129), and the opaque node — the first-class
+//! (issue #129), the opaque node — the first-class
 //! source-preserving fallback for source the graph cannot decompose
-//! structurally (issue #139, decision D5).
+//! structurally (issue #139, decision D5), and destructuring blocks
+//! for complex match patterns (issue #137, decision D12).
 //!
 //! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`selection`],
 //! [`a11y`], [`minimap`]) and
@@ -22,8 +23,9 @@
 //! ## Node cards
 //!
 //! The node card components (`node`, `struct_card`, `enum_card`, `impl_card`,
-//! `call`) are library building blocks; their showcase demo
-//! integration is deferred to a future slice.
+//! `call`) are library building blocks; their showcase demo integration is
+//! deferred to a future slice. The destructuring block (`destructuring`) has
+//! its demo on the Node cards showcase page (issue #137).
 //!
 //! ## Styles
 //!
@@ -40,6 +42,7 @@ pub mod cable;
 pub mod closure;
 pub mod canvas;
 pub mod diagnostics;
+pub mod destructuring;
 pub mod edge_label;
 pub mod enum_card;
 pub mod hit;
@@ -71,6 +74,10 @@ pub mod prelude {
         call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle, ErrorStyleSelector,
     };
     pub use crate::canvas::{Canvas, CanvasNode};
+    pub use crate::destructuring::{
+        destructuring_topology, is_simple_pattern, needs_outside_block, Binding,
+        DestructuringBlock, DestructuringBlockView, DestructuringTopology,
+    };
     pub use crate::diagnostics::{
         count_by_severity, diagnostics_for, node_class, worst_severity, Diagnostic, DiagnosticOverlay,
         DiagnosticSeverity,

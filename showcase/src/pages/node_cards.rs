@@ -1,12 +1,16 @@
 //! Showcase page for the shadow-canvas Unfold node cards: function,
 //! struct, enum, impl, and call cards with lifetime chips, plus the
 //! closure block with capture arcs, move indicator, and kind chip, and the
-//! opaque source-preserving fallback node (issue #139, decision D5).
+//! opaque source-preserving fallback node (issue #139, decision D5), and the
+//! destructuring block for complex match patterns (issue #137, D12).
 
 use dioxus::prelude::*;
 use shadow_canvas::call::{call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle};
 use shadow_canvas::closure::{
     Capture, CaptureRules, ClosureCard, ClosureCardView, ClosureKind, MoveState,
+};
+use shadow_canvas::destructuring::{
+    destructuring_topology, Binding, DestructuringBlock, DestructuringBlockView,
 };
 use shadow_canvas::enum_card::{EnumCard, EnumCardView, EnumVariant};
 use shadow_canvas::impl_card::{ImplCard, ImplCardView};
@@ -218,6 +222,18 @@ pub fn NodeCardsPage() -> Element {
         "preserved only"
     };
 
+    // Destructuring block for the D12 example: `Ok(Some(x))` emits the
+    // binding `x`; the failure path uses the relief arc (like `?`).
+    let destructuring_block = DestructuringBlock::new(
+        "Ok(Some(x))",
+        vec![Binding {
+            name: "x".into(),
+            ty: "i32".into(),
+        }],
+    );
+    let destructuring_topo = destructuring_topology(&destructuring_block);
+    let simple_pattern = "n";
+
     // Precomputed topology table rows (values, not views) for the rsx loop.
     let selected_style = call_style();
     let topology_rows: Vec<(ErrorStyle, CallTopology, bool)> = ErrorStyle::ALL
@@ -298,13 +314,25 @@ pub fn NodeCardsPage() -> Element {
             default: "-",
             description: "D5 upgrade decision: Preserved until the construct is mappable, then Decomposed",
         },
+        PropRow {
+            name: "DestructuringBlockView { card, value_label, value_type }",
+            r#type: "DestructuringBlock",
+            default: "-",
+            description: "Written pattern as title, value input port, one output port per binding, relief exit slot for the failure arc",
+        },
+        PropRow {
+            name: "destructuring_topology()",
+            r#type: "fn(&DestructuringBlock) -> DestructuringTopology",
+            default: "-",
+            description: "Pure topology: value input arc, one output arc per binding, always a failure relief arc, same-line contract with the match row",
+        },
     ];
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
             div {
-                Heading { order: HeadingOrder::H2, "Node cards: function / struct / enum / impl / call" }
-                Text { dimmed: true, size: TextSize::Sm, "Unfold node cards with the written-as fidelity contract: explicit lifetime chips render 'a, elided ones render _. Ports reuse the shadow-canvas Port component." }
+                Heading { order: HeadingOrder::H2, "Node cards: function / struct / enum / impl / call / destructuring" }
+                Text { dimmed: true, size: TextSize::Sm, "Unfold node cards with the written-as fidelity contract: explicit lifetime chips render 'a, elided ones render _. Ports reuse the shadow-canvas Port component. Complex match patterns become destructuring blocks outside the match row (decision D12)." }
             }
 
             DemoSection { title: "FunctionCardView", subtitle: "fn parse(src: &str, pos: usize) -> Result<Tok, Err> with explicit and elided lifetime chips",
@@ -375,6 +403,24 @@ pub fn NodeCardsPage() -> Element {
                     }
                     div { class: "text-xs text-zinc-500",
                         "Topology markers per call_arc_topology: error-exit slot for ?/match, panic marker for unwrap/expect, fallback-merge indicator for unwrap_or family - exactly one flag is set per style."
+                    }
+                }
+            }
+
+            DemoSection { title: "DestructuringBlockView", subtitle: "D12 outside block for the complex pattern Ok(Some(x)): the matched value enters on the left, the binding x leaves on the right, and the failure relief arc lands in the dashed exit slot - the same block can feed several arms or match sites",
+                div { class: "flex flex-col gap-4",
+                    div { class: "flex flex-wrap gap-4",
+                        DestructuringBlockView {
+                            card: destructuring_block.clone(),
+                            value_label: "value".to_string(),
+                            value_type: "Result<Option<i32>, Err>".to_string(),
+                        }
+                    }
+                    div { class: "font-mono text-xs sd-text-accent",
+                        "destructuring_topology: value_arc={destructuring_topo.value_arc} binding_arcs={destructuring_topo.binding_arcs} relief_arc={destructuring_topo.relief_arc} same_line={destructuring_topo.same_line}"
+                    }
+                    div { class: "text-xs text-zinc-500",
+                        "The written pattern is stored verbatim (fidelity): regeneration reproduces {destructuring_block.written_as}, never a normalized variant. Simple patterns like {simple_pattern} or _ stay inline on the match row and do not get a block."
                     }
                 }
             }
