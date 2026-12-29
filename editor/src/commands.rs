@@ -72,6 +72,23 @@ pub struct CommandArgs {
     pub table_rows: usize,
     /// Table column count for [`RichTextCommand::InsertTable`] (min 1).
     pub table_cols: usize,
+    /// Locale-derived seeding labels for [`RichTextCommand::InsertTable`]
+    /// (issue #303), mirroring the legacy `rte_table_header_1/2` and
+    /// `rte_table_cell_1/2` keys. When provided, they seed fixed positions:
+    /// row 0 becomes a thead row with the two header labels as `th` cells and
+    /// row 1 receives the two cell labels (positions beyond the requested
+    /// grid size are dropped; empty strings count as not provided). The pure
+    /// command layer never reads a locale itself — the component wiring
+    /// populates these from the active [`RteLocale`](crate::RteLocale),
+    /// keeping this core locale-free. Default `None` preserves the existing
+    /// all-empty-cell table.
+    pub table_header_1: Option<String>,
+    /// Second header label (row 0, column 1); see [`Self::table_header_1`].
+    pub table_header_2: Option<String>,
+    /// First body cell label (row 1, column 0); see [`Self::table_header_1`].
+    pub table_cell_1: Option<String>,
+    /// Second body cell label (row 1, column 1); see [`Self::table_header_1`].
+    pub table_cell_2: Option<String>,
     /// The pending storedMarks handed to the command (issue #210): the mark
     /// set a previous collapsed toggle left pending for the next typed
     /// character. The command layer never invents pending marks itself —
@@ -88,6 +105,10 @@ impl Default for CommandArgs {
             lang: None,
             table_rows: 2,
             table_cols: 2,
+            table_header_1: None,
+            table_header_2: None,
+            table_cell_1: None,
+            table_cell_2: None,
             stored_marks: None,
         }
     }
@@ -394,18 +415,52 @@ fn set_block_kind_toggled(doc: &Doc, range: &Range, kind: BlockKind) -> Option<T
 /// `rows` × `cols` table of empty cells (min 1×1), inserted before the
 /// caret block — or replacing it when it is an empty paragraph (the common
 /// "type here, then insert table" flow).
+///
+/// Issue #303 locale seeding: when header/cell labels arrive through
+/// [`CommandArgs`] (component-populated from the active `RteLocale`; the
+/// pure layer itself stays locale-free), the legacy seeding shape returns:
+/// row 0 becomes a thead row with the two header labels as `th` cells and
+/// row 1 takes the two cell labels. Without labels the table is unchanged:
+/// every cell empty, no header row.
 fn insert_table(doc: &Doc, range: &Range, args: &CommandArgs) -> Option<Transaction> {
     let index = block_at(doc, range.start())?;
     let rows = args.table_rows.max(1);
     let cols = args.table_cols.max(1);
+    // Empty label strings count as not provided (same filter idiom as the
+    // href check in `insert_link`).
+    let header_labels = [
+        args.table_header_1.as_deref().filter(|s| !s.is_empty()),
+        args.table_header_2.as_deref().filter(|s| !s.is_empty()),
+    ];
+    let cell_labels = [
+        args.table_cell_1.as_deref().filter(|s| !s.is_empty()),
+        args.table_cell_2.as_deref().filter(|s| !s.is_empty()),
+    ];
+    let head_row = header_labels.iter().any(Option::is_some);
+    let cell_row = cell_labels.iter().any(Option::is_some);
+    const EMPTY: [Option<&str>; 2] = [None, None];
     let table = Block::Table(Table::new(
         (0..rows)
-            .map(|_| {
-                Row::body_row(
-                    (0..cols)
-                        .map(|_| Cell::new(vec![Inline::text("")]))
-                        .collect(),
-                )
+            .map(|r| {
+                let labels: &[Option<&str>; 2] = match r {
+                    0 if head_row => &header_labels,
+                    1 if cell_row => &cell_labels,
+                    _ => &EMPTY,
+                };
+                let cells: Vec<Cell> = (0..cols)
+                    .map(|c| match labels.get(c).copied().flatten() {
+                        // Header labels only reach row 0 (thead); a label in
+                        // any other position is a plain body cell.
+                        Some(label) if r == 0 => Cell::header_cell(label),
+                        Some(label) => Cell::text(label),
+                        None => Cell::new(vec![Inline::text("")]),
+                    })
+                    .collect();
+                if r == 0 && head_row {
+                    Row::header_row(cells)
+                } else {
+                    Row::body_row(cells)
+                }
             })
             .collect(),
     ));
@@ -1169,6 +1224,69 @@ mod tests {
         assert!(tx.doc().blocks()[1].as_table().is_some());
         // "before" + separator + 3×1 empty-cell table (\n\n) + separator + "caret".
         assert_eq!(tx.doc().text(), "before\n\n\n\ncaret");
+    }
+
+    #[test]
+    fn insert_table_seeds_locale_labels_from_args() {
+        // Issue #303: component-populated locale labels seed the legacy shape
+        // — a thead row with two `th` cells plus one labeled body row.
+        let doc = plain("");
+        let args = CommandArgs {
+            table_header_1: Some("Header 1".into()),
+            table_header_2: Some("Header 2".into()),
+            table_cell_1: Some("Cell 1".into()),
+            table_cell_2: Some("Cell 2".into()),
+            ..CommandArgs::default()
+        };
+        let tx = RichTextCommand::InsertTable
+            .transaction(&doc, &Range::collapsed(0), &args)
+            .expect("table");
+        let table = tx.doc().blocks()[0].as_table().expect("table block");
+        assert_eq!((table.row_count(), table.column_count()), (2, 2));
+        assert_eq!(table.header_rows().collect::<Vec<_>>(), vec![0]);
+        assert!(table.rows()[0].cells()[0].is_header());
+        assert_eq!(table.rows()[0].cells()[0].to_text(), "Header 1");
+        assert!(table.rows()[0].cells()[1].is_header());
+        assert_eq!(table.rows()[0].cells()[1].to_text(), "Header 2");
+        assert!(!table.rows()[1].cells()[0].is_header());
+        assert_eq!(table.rows()[1].cells()[0].to_text(), "Cell 1");
+        assert_eq!(table.rows()[1].cells()[1].to_text(), "Cell 2");
+    }
+
+    #[test]
+    fn insert_table_labels_respect_grid_size_and_empty_strings() {
+        let doc = plain("");
+        // A 1-row grid cannot host the body row: labels beyond the grid are
+        // dropped, and only the header label seeds the thead row.
+        let args = CommandArgs {
+            table_rows: 1,
+            table_header_1: Some("H".into()),
+            table_cell_1: Some("C".into()),
+            ..CommandArgs::default()
+        };
+        let tx = RichTextCommand::InsertTable
+            .transaction(&doc, &Range::collapsed(0), &args)
+            .expect("table");
+        let table = tx.doc().blocks()[0].as_table().expect("table block");
+        assert_eq!(table.row_count(), 1);
+        assert_eq!(table.header_rows().collect::<Vec<_>>(), vec![0]);
+        assert_eq!(table.rows()[0].cells()[0].to_text(), "H");
+
+        // Empty label strings count as not provided: the legacy all-empty,
+        // headerless grid stays untouched (#303 zero-config purity).
+        let args = CommandArgs {
+            table_header_1: Some(String::new()),
+            ..CommandArgs::default()
+        };
+        let tx = RichTextCommand::InsertTable
+            .transaction(&doc, &Range::collapsed(0), &args)
+            .expect("table");
+        let table = tx.doc().blocks()[0].as_table().expect("table block");
+        assert_eq!(table.header_rows().count(), 0);
+        assert!(table
+            .rows()
+            .iter()
+            .all(|row| row.cells().iter().all(|cell| cell.to_text().is_empty())));
     }
 
     #[test]
