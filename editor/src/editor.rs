@@ -145,7 +145,7 @@ pub fn RichTextEditor(
         let eid = editor_id.clone();
         let mid = md_id.clone();
         let locale_for_cmd = locale.clone();
-        let doc_store_cmd = doc_store.clone();
+        let doc_store_cmd = doc_store;
         let gen_cmd = dom_generation.read().clone();
         EventHandler::new(move |cmd: RichTextCommand| {
             if !editable {
@@ -155,7 +155,7 @@ pub fn RichTextEditor(
             let el_id = eid.clone();
             let textarea_id = mid.clone();
             let loc = locale_for_cmd.clone();
-            let mut doc_store = doc_store_cmd.clone();
+            let mut doc_store = doc_store_cmd;
             let gen = gen_cmd.clone();
 
             spawn(async move {
@@ -376,7 +376,7 @@ pub fn RichTextEditor(
                             move |_| {
                                 let el_id = el_id.clone();
                                 let gen = gen.clone();
-                                let mut doc_store_in = doc_store_in.clone();
+                                let mut doc_store_in = doc_store_in;
                                 // Claim a generation for this read: any older
                                 // still-running task aborts its stale write.
                                 let my_gen = gen.fetch_add(1, Ordering::SeqCst) + 1;

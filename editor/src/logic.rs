@@ -309,7 +309,7 @@ pub(crate) fn wysiwyg_apply_script() -> String {
 /// in Rust (`sanitize_url`); the script only collects input — the old
 /// `document.execCommand` blob is gone (issue #177).
 pub(crate) fn wysiwyg_prompt_script() -> String {
-    concat!("const m=await dioxus.recv(),v=window.prompt(m);return v==null?'':v;").to_string()
+    "const m=await dioxus.recv(),v=window.prompt(m);return v==null?'':v;".to_string()
 }
 
 #[cfg(test)]
