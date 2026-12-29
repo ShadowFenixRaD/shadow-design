@@ -680,6 +680,32 @@ fn test_clear_format_strips_block_prefixes() {
 }
 
 #[test]
+fn test_clear_format_strips_heading_prefixes() {
+    // Issue #174: heading blocks revert to plain paragraphs — a cleared
+    // heading must not keep its `#` prefix on Markdown export.
+    let cmd = RichTextCommand::ClearFormat;
+    assert_eq!(cmd.apply_to_text("# Title"), "Title");
+    assert_eq!(cmd.apply_to_text("### Third"), "Third");
+    assert_eq!(cmd.apply_to_text("###### deep"), "deep");
+    // Heading-only lines collapse to empty; combined prefixes unwrap fully.
+    assert_eq!(cmd.apply_to_text("## "), "");
+    assert_eq!(cmd.apply_to_text("> ## quoted heading"), "quoted heading");
+    assert_eq!(cmd.apply_to_text("- # listed heading"), "listed heading");
+    // Multi-line selections strip each heading line, others untouched.
+    assert_eq!(
+        cmd.apply_to_text("# Title\nplain 2 * 3 line"),
+        "Title\nplain 2 * 3 line"
+    );
+    // Conservative non-heading policy (#149): 7+ hashes and hashes without
+    // a trailing space are plain text, not heading syntax.
+    assert_eq!(cmd.apply_to_text("####### seven"), "####### seven");
+    assert_eq!(cmd.apply_to_text("#hashtag"), "#hashtag");
+    // Round trip: the cleared text exports as a paragraph, not an <h1>.
+    let cleared = cmd.apply_to_text("# Title");
+    assert_eq!(markdown_to_html(&cleared), "<p>Title</p>");
+}
+
+#[test]
 fn test_triple_star_bold_italic_emphasis() {
     // The doc-pipeline emitter opens marks in canonical order (bold
     // outermost), which is equivalent to <em><strong>…</strong></em>.

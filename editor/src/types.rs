@@ -201,9 +201,10 @@ const INLINE_WRAPPERS: [(&str, &str); 6] = [
 ];
 
 /// Strips block-level Markdown formatting (#154): blockquote markers,
-/// unordered/ordered list markers, and code fences (fenced content is kept
-/// as plain lines). Inline wrappers are handled separately by
-/// `clear_inline_format`.
+/// unordered/ordered list markers, code fences (fenced content is kept as
+/// plain lines), and ATX heading markers (`#`..`######`, issue #174) so a
+/// heading block reverts to a plain paragraph. Inline wrappers are handled
+/// separately by `clear_inline_format`.
 fn clear_block_format(text: &str) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
     let mut out: Vec<String> = Vec::new();
@@ -220,10 +221,32 @@ fn clear_block_format(text: &str) -> String {
             i += 1; // skip the closing fence when present
             continue;
         }
-        out.push(strip_line_prefixes(line));
+        out.push(strip_heading_prefix(&strip_line_prefixes(line)));
         i += 1;
     }
     out.join("\n")
+}
+
+/// Strips an ATX heading marker (`#` through `######`) so a heading line
+/// reverts to plain paragraph text (issue #174). Same recognition rule as
+/// [`toggle_heading`]: a run of 1-6 hashes followed by whitespace (or a
+/// line of hashes only) is a heading; anything else (`#######` runs, `#no
+/// space`) is plain text and survives untouched (the conservative #149
+/// policy).
+fn strip_heading_prefix(line: &str) -> String {
+    let hashes = line.bytes().take_while(|b| *b == b'#').count();
+    if !(1..=6).contains(&hashes) {
+        return line.to_string();
+    }
+    let rest = &line[hashes..];
+    if rest.is_empty() {
+        return String::new();
+    }
+    if rest.starts_with(char::is_whitespace) {
+        rest.trim_start().to_string()
+    } else {
+        line.to_string()
+    }
 }
 
 /// Strips one line's block-level prefixes: (nested) blockquote markers,
