@@ -160,10 +160,35 @@ impl<T: Clone + 'static> UseForm<T> {
 }
 
 /// Configuration options for initializing [`use_form`].
+///
+/// Consumed by [`use_form_with_options`]; the positional [`use_form`] hook
+/// remains the primary entry point and is unaffected.
 pub struct FormOptions<T: Clone + 'static> {
+    /// Values the form starts with (also used by [`UseForm::reset`]).
     pub initial_values: T,
+    /// Optional validation function producing `field -> error` maps.
     #[allow(clippy::type_complexity)]
     pub validate: Option<Box<dyn Fn(&T) -> HashMap<String, String>>>,
+}
+
+impl<T: Clone + 'static> FormOptions<T> {
+    /// Creates options with `initial_values` and no validator.
+    pub fn new(initial_values: T) -> Self {
+        Self {
+            initial_values,
+            validate: None,
+        }
+    }
+
+    /// Attaches a validation function producing `field -> error` maps.
+    #[must_use]
+    pub fn with_validator(
+        mut self,
+        validate: impl Fn(&T) -> HashMap<String, String> + 'static,
+    ) -> Self {
+        self.validate = Some(Box::new(validate));
+        self
+    }
 }
 
 /// Primary reactive hook for form management.
@@ -173,4 +198,40 @@ pub fn use_form<T: Clone + 'static>(
 ) -> UseForm<T> {
     let validator = validate.map(|f| Box::new(f) as FormValidator<T>);
     UseForm::new(initial_values, validator)
+}
+
+/// [`use_form`] variant that accepts a [`FormOptions`] configuration struct.
+///
+/// Additive alternative to the positional [`use_form`] signature: useful when
+/// options are built conditionally or stored/passed around as a value.
+/// Behavior is identical to `use_form(options.initial_values, options.validate)`.
+pub fn use_form_with_options<T: Clone + 'static>(options: FormOptions<T>) -> UseForm<T> {
+    UseForm::new(options.initial_values, options.validate)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn form_options_new_and_with_validator() {
+        let opts = FormOptions::new(vec![1, 2, 3]);
+        assert_eq!(opts.initial_values, vec![1, 2, 3]);
+        assert!(opts.validate.is_none());
+
+        let opts2: FormOptions<Vec<u8>> = FormOptions::new(vec![0]).with_validator(|v| {
+            let mut m = HashMap::new();
+            if v.is_empty() {
+                m.insert("len".to_string(), "required".to_string());
+            }
+            m
+        });
+        assert!(opts2.validate.is_some());
+        let val_fn = opts2.validate.as_ref().expect("validator set");
+        assert!(val_fn(&vec![0]).is_empty());
+        assert_eq!(
+            val_fn(&vec![]).get("len").map(String::as_str),
+            Some("required")
+        );
+    }
 }
