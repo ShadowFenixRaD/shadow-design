@@ -216,7 +216,7 @@ pub fn ListItem(
     #[props(default)] id: Option<String>,
     children: Element,
 ) -> Element {
-    let ctx = use_context::<ListContext>();
+    let ctx = try_use_context::<ListContext>().unwrap_or_default();
     let effective_icon = icon.or(ctx.icon);
 
     let center_class = if ctx.center {

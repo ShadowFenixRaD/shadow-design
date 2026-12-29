@@ -119,6 +119,7 @@ fn tree_node_aria_expanded(has_children: bool, is_expanded: bool) -> Option<&'st
 fn TreeNodeRow(
     node: TreeNode,
     level: usize,
+    is_tab_stop: bool,
     selected_id: Option<Signal<Option<String>>>,
     on_select: Option<EventHandler<String>>,
 ) -> Element {
@@ -136,8 +137,63 @@ fn TreeNodeRow(
         div {
             class: "sd-tree-node-wrapper",
             role: "treeitem",
+            tabindex: if is_tab_stop || is_selected { 0 } else { -1 },
             aria_expanded: aria_expanded,
             aria_selected: if is_selected { "true" } else { "false" },
+            onkeydown: {
+                let id_key = node.id.clone();
+                move |evt: KeyboardEvent| match evt.key() {
+                    Key::ArrowRight if has_children && !is_expanded() => {
+                        evt.stop_propagation();
+                        is_expanded.set(true);
+                    }
+                    Key::ArrowLeft if has_children && is_expanded() => {
+                        evt.stop_propagation();
+                        is_expanded.set(false);
+                    }
+                    Key::Enter => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        if let Some(mut sig) = selected_id {
+                            *sig.write() = Some(id_key.clone());
+                        }
+                        if let Some(handler) = &on_select {
+                            handler.call(id_key.clone());
+                        }
+                    }
+                    Key::Character(ref c) if c == " " => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        if let Some(mut sig) = selected_id {
+                            *sig.write() = Some(id_key.clone());
+                        }
+                        if let Some(handler) = &on_select {
+                            handler.call(id_key.clone());
+                        }
+                    }
+                    Key::ArrowDown => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        let _ = document::eval("var a=document.activeElement,t=a&&a.closest('[role=tree]');if(t){var l=[...t.querySelectorAll('[role=treeitem]')],i=l.indexOf(a);if(i>=0&&i+1<l.length)l[i+1].focus();}");
+                    }
+                    Key::ArrowUp => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        let _ = document::eval("var a=document.activeElement,t=a&&a.closest('[role=tree]');if(t){var l=[...t.querySelectorAll('[role=treeitem]')],i=l.indexOf(a);if(i>0)l[i-1].focus();}");
+                    }
+                    Key::Home => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        let _ = document::eval("var a=document.activeElement,t=a&&a.closest('[role=tree]');if(t){var l=t.querySelectorAll('[role=treeitem]');if(l.length)l[0].focus();}");
+                    }
+                    Key::End => {
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                        let _ = document::eval("var a=document.activeElement,t=a&&a.closest('[role=tree]');if(t){var l=t.querySelectorAll('[role=treeitem]');if(l.length)l[l.length-1].focus();}");
+                    }
+                    _ => {}
+                }
+            },
 
             div {
                 class: "{node_class}",
@@ -220,6 +276,7 @@ fn TreeNodeRow(
                             key: "{child.id}",
                             node: child,
                             level: level + 1,
+                            is_tab_stop: false,
                             selected_id: selected_id,
                             on_select: on_select,
                         }
@@ -247,11 +304,12 @@ pub fn TreeView(
             class: "{root_class}",
             role: "tree",
 
-            for node in nodes {
+            for (idx, node) in nodes.into_iter().enumerate() {
                 TreeNodeRow {
                     key: "{node.id}",
                     node: node,
                     level: 0,
+                    is_tab_stop: idx == 0,
                     selected_id: selected_id,
                     on_select: on_select,
                 }

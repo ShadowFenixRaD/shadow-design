@@ -87,7 +87,7 @@ pub fn ProgressBar(
             div {
                 class: "sd-progress {size_class} {variant_class} {indeterminate_class} {base_override} {class_modifiers}",
                 role: "progressbar",
-                aria_valuenow: "{clamped_val}",
+                aria_valuenow: (!indeterminate).then(|| format!("{clamped_val}")),
                 aria_valuemin: "0",
                 aria_valuemax: "100",
 
