@@ -204,7 +204,7 @@ fn toggle_chip_selection(current: &[String], val: &str, multiple: bool) -> Vec<S
 #[component]
 pub fn ChipGroup(props: ChipGroupProps) -> Element {
     let values = crate::util::use_controllable_signal(props.value, Vec::new);
-    let shared_config = use_signal(|| ChipGroupConfig {
+    let mut shared_config = use_signal(|| ChipGroupConfig {
         multiple: props.multiple,
         size: props.size,
         variant: props.variant,
@@ -261,7 +261,7 @@ pub fn Chip(props: ChipProps) -> Element {
     // group render), fall back to the legacy one-time context snapshot.
     let (group_multiple, group_size, group_variant, group_on_change) = match shared {
         Some(sh) => {
-            let cfg = sh.config();
+            let cfg = (sh.config)();
             (cfg.multiple, cfg.size, cfg.variant, cfg.on_change)
         }
         None => (
@@ -403,12 +403,20 @@ mod tests {
             variant: Some(ChipVariant::Outline),
             on_change: None,
         };
-        assert_eq!(a, b);
+        // Compare field-by-field: ChipGroupConfig deliberately does not
+        // derive Debug (its on_change field holds an EventHandler), so
+        // assert_eq!/assert_ne! on whole structs is unavailable here.
+        assert_eq!(a.multiple, b.multiple);
+        assert_eq!(a.size, b.size);
+        assert_eq!(a.variant, b.variant);
+        assert_eq!(a.on_change.is_some(), b.on_change.is_some());
         let c = ChipGroupConfig {
             multiple: false,
             ..a
         };
-        assert_ne!(a, c);
+        assert_ne!(a.multiple, c.multiple);
+        assert_eq!(a.size, c.size);
+        assert_eq!(a.variant, c.variant);
     }
 
     #[test]
