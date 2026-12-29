@@ -13,15 +13,29 @@
 //! [`RecvTaskSlot`] stores the current run's task in hook state so each effect
 //! re-run can cancel the stale task before installing the new listener.
 
+use std::rc::Rc;
+
 /// Slot holding the active effect run's eval-recv task so stale tasks can be
 /// cancelled on effect re-runs instead of leaking (issue #99).
+///
+/// The inner state lives behind an [`Rc`], and cloning a slot yields another
+/// handle pointing at the SAME underlying slot (never a copy): `use_hook`
+/// requires its state type to be `Clone`, and every clone of the hook value
+/// must observe and mutate one shared task cell. Do not replace this with a
+/// plain derive over owned state — that would break slot-sharing semantics.
 ///
 /// Create it with [`RecvTaskSlot::new`] inside a hook context, call
 /// [`RecvTaskSlot::cancel_stale`] at the start of every `use_effect` body, and
 /// record the freshly spawned task with [`RecvTaskSlot::set`]. Tasks are
 /// cancelled again automatically by Dioxus when the owning component unmounts.
-#[derive(Default)]
-pub(crate) struct RecvTaskSlot(std::cell::RefCell<Option<dioxus::prelude::dioxus_core::Task>>);
+#[derive(Clone)]
+pub(crate) struct RecvTaskSlot(Rc<std::cell::RefCell<Option<dioxus::prelude::dioxus_core::Task>>>);
+
+impl Default for RecvTaskSlot {
+    fn default() -> Self {
+        Self(Rc::new(std::cell::RefCell::new(None)))
+    }
+}
 
 impl RecvTaskSlot {
     /// Create the slot in hook state (must be called from a hook context).
@@ -37,7 +51,10 @@ impl RecvTaskSlot {
     /// until unmount (#99). Cancelling an already-finished or already-removed
     /// task is a no-op.
     pub fn cancel_stale(&self) {
-        if let Some(stale) = self.0.borrow_mut().take() {
+        // Take the stale task out and drop the borrow BEFORE cancelling:
+        // `Task::cancel` must not run while the cell is borrowed.
+        let stale = self.0.borrow_mut().take();
+        if let Some(stale) = stale {
             stale.cancel();
         }
     }
