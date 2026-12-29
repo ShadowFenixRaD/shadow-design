@@ -19,7 +19,9 @@ pub struct TabListCtx {
     /// approach was a no-op on renderers without a document evaluator.
     /// Entries are inserted/refreshed by post-render effects (issue #212),
     /// never from a render body, and effects run in mount order so the
-    /// registry order matches the render order.
+    /// registry order matches the render order. Bookkeeping goes through
+    /// [`crate::roving::use_option_registration`], which also removes stale
+    /// entries when a tab's `value` prop changes dynamically (issue #301).
     pub(crate) tabs: Signal<Vec<RegisteredOption>>,
     /// Value of the tab that should receive DOM focus next. The keyboard
     /// handler sets this; the matching `Tab` consumes it (resets to `None`)
@@ -196,44 +198,20 @@ pub fn Tab(
     let tab_id = format!("{base_id}-tab-{val_sanitized}");
     let panel_id = format!("{base_id}-panel-{val_sanitized}");
 
-    // Register this tab (or refresh its disabled state) in the parent list's
-    // registry from an effect instead of the render body (issue #212).
-    // Dioxus `Signal::write` marks the signal dirty even when the stored
-    // value is unchanged, so the previous render-time `ctx.tabs.write()`
-    // dirtied every watcher on every render and a large tab list kept
-    // re-rendering every pass (measured: a 50-tab list never converged).
-    // Effects run after commit, keeping the render pure: mounting converges
-    // in one render pass plus the registration effects. `use_reactive`
-    // mirrors the `value`/`disabled` props into the effect dependencies, so
-    // a `disabled` prop change updates the entry exactly like the old
-    // guarded write did (the only signal touched while this writes is
-    // use_reactive's own private dependency mirror, which never re-renders
-    // this scope). Effects run in mount order, preserving registry order.
-    let reg_ctx = ctx.clone();
-    use_effect(use_reactive(
-        (&value, &disabled),
-        move |(value, disabled)| {
-            let Some(mut ctx) = reg_ctx.clone() else {
-                return;
-            };
-            let mut registry = ctx.tabs.write();
-            match registry.iter_mut().find(|t| t.value == value) {
-                Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
-                Some(_) => {}
-                None => registry.push(RegisteredOption { value, disabled }),
-            }
-        },
-    ));
-
-    // Deregister on unmount so removed tabs stop participating in
-    // keyboard navigation and the roving tabindex.
-    let drop_ctx = ctx.clone();
-    let drop_value = value.clone();
-    use_drop(move || {
-        if let Some(mut ctx) = drop_ctx {
-            ctx.tabs.write().retain(|t| t.value != drop_value);
-        }
-    });
+    // Register/deregister this tab in the parent list's registry through the
+    // shared roving helper (issues #93/#212, #301). The helper keeps the
+    // render pure — registration happens in post-render effects whose
+    // dependencies mirror the `value`/`disabled` props, so a `disabled` prop
+    // change refreshes the entry exactly like the old guarded write did —
+    // and it remembers the value this scope last registered, so a dynamic
+    // `value` prop change replaces the stale entry in place (issue #301)
+    // instead of orphaning it. Effects run in mount order, preserving
+    // registry order.
+    crate::roving::use_option_registration(
+        ctx.as_ref().map(|c| c.tabs),
+        value.clone(),
+        disabled,
+    );
 
     // Consume focus requests addressed to this tab and move DOM focus onto
     // its button (best-effort; no-op without a document evaluator).
