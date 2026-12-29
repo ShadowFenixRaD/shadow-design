@@ -85,6 +85,7 @@
 @use 'components/resizable' as *;
 @use 'components/carousel' as *;
 @use 'components/virtual_list' as *;
+@use 'components/code_highlight' as *;
 // NOTE: chart styles moved to the extracted `shadow-charts` crate with issue
 // #314; load `shadow_design::CHART_STYLES` (re-export of shadow_charts::STYLES)
 // alongside this stylesheet when rendering charts.
