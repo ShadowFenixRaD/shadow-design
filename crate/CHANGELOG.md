@@ -5,6 +5,131 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## v1.0.0-alpha.1 — 2026-12-29
+
+> **⚠️ PRERELEASE**: `1.0.0-alpha.1` previews the upcoming stable **v1.0 API stabilization**. This is an alpha: crates.io will **not** treat it as the latest stable release, consumers must opt in explicitly (e.g. `shadow-design = "1.0.0-alpha.1"`), and breaking API changes should be expected before `1.0.0` final. Pin exact versions until then.
+
+This pre-release consolidates 98 merged pull requests (#65–#310) since v0.7.0 into a unified workspace version. Headlines:
+
+- **New `shadow-canvas` + `shadow-graph` crates** deliver the full Unfold node-widget set — function, struct, enum, impl, call, let/variable, loop, if/else, match, guard-condition, closure, container, project-view-tree, panic/exit/merge-point markers, opaque fallback nodes — with typed ports, connection constraints, and a deterministic layered layout engine.
+- **Canvas UX**: marquee selection with multi-select, optional minimap overview, node context menus with consumer-supplied actions, reusable edge labels for arcs and cables, and a diagnostics overlay on Unfold nodes.
+- **Crate split into `shadow-a11y`, `shadow-tokens`, `shadow-hooks`** extracts the foundation layers (hardened JS-string escaping, design tokens, shared hooks) out of the main crate so consumers can adopt them independently.
+- **Command layer wired into the live editor** (`DocStore::apply`) plus a consolidated rich-text/WYSIWYG overhaul.
+- **Large accessibility pass**: hardened `js_string` escaping across hooks and canvas port ids, keyboard + ARIA coverage for all overlay/structure components.
+- **i18n completion**: hardcoded EN/IT strings now routed through `Locale`.
+- **Icon dispatch overhaul**: full 98-kind dispatch tables, Phosphor routing, coherent feature gating, and closure of the 13-concept `IconKind` gap.
+- **December audit/bug-hunt waves**: three consolidated bug waves (issue #90/#94/#98 clusters, the 98-issue audit close-out, and panic-guard sweeps) removed hundreds of component defects.
+
+### Added
+- **External icon pack integrations (`icon`)**: teams can now plug external icon libraries into the `shadow-icons` pack abstraction instead of being limited to built-in packs (#63). (#65)
+- **Issue-resolution & renovate batch**: SCSS utility/card polish, `shadow-icons` docs and API touch-ups, and new compatibility, complex-tooling, list and rich-text tests resolving open audit issues alongside dependency updates. (#75)
+- **Theming fixes batch**: theme preset and theme engine corrections with updated `THEMING.md` docs and showcase theme-builder improvements. (#76)
+- **New crate `shadow-canvas`**: canvas core with pan/zoom viewport, hit-testing, and arc-routing connection engine — the rendering foundation for node editors built on Shadow Design. (#141)
+- **Port, arc & connector components**: render primitives for typed ports and routed connections (arcs and cables), letting consumers compose custom node graphs from validated building blocks. (#143)
+- **Unfold node cards**: function, struct, enum, impl and call node widgets render the core Unfold program constructs as first-class canvas nodes. (#144)
+- **New crate `shadow-graph`**: pure graph model, deterministic layered layout engine, and canvas bridge (D14) — layout logic stays renderer-independent and unit-testable. (#145)
+- **Unfold canvas foundation**: consolidation of `shadow-canvas` + `shadow-graph` into a working Unfold node visualization stack (Refs #125–#134). (#146)
+- **Interactive showcase demos**: live demos for every shadow-canvas branch feature (canvas, ports, arcs, cables, node cards, graph layout) so consumers can explore the API before adopting it. (#175)
+- **SCSS rules for emitted BEM classes** (`shadow-canvas`): all BEM classes now have matching style definitions instead of rendering unstyled (#190). (#213)
+- **Canvas children slot**: reusable canvas surface accepts arbitrary children, exercised on the showcase canvas demo (#191). (#214)
+- **Graph-layout demo expansion**: cascade removal, adjacency queries and all NodeKinds covered in the interactive graph demo (#193). (#215)
+- **Reusable edge label component**: legible labels for arcs and cables on both render paths (#206). (#216)
+- **Optional minimap overview inset**: large graphs stay navigable via a corner minimap that can be enabled per-canvas (#202). (#217)
+- **Marquee selection tool**: drag-to-select with full multi-select support, registry-tracked listeners and clean detach when disabled (#205). (#219)
+- **Typed ports & connection constraints** (`shadow-graph`): ports carry types and rules decide which connections are legal, so invalid graphs cannot be constructed (#187). (#220)
+- **Function exit marker widget**: explicit return/exit points on Unfold function nodes (#197). (#221)
+- **Panic marker widget**: unreachable/panic branches visualized on control-flow graphs (#198). (#222)
+- **Fallback merge point widget**: converging control-flow paths get explicit merge markers (#199). (#223)
+- **If/else branch block widget**: conditional branching rendered as an addressable block with per-arm ports (#194). (#224)
+- **File/module container widget**: group nodes by file or module with collapsible state (#200). (#225)
+- **Project view tree panel widget**: generic hierarchical project browser for graph workspaces (#201). (#226)
+- **Flow editor adopts typed ports**: the showcase flow editor enforces connection constraints end-to-end (#188). (#227)
+- **Node context menu**: right-click menus on canvas nodes driven by consumer-supplied actions (#204). (#228)
+- **Loop block widget with state ports**: loops model iteration state explicitly on the graph (#195). (#229)
+- **Let/variable node widget**: bindings and assignments as first-class graph nodes (#196). (#230)
+- **Node inspector panel**: inspect and edit selected nodes through optional consumer-provided edit slots (#203). (#231)
+- **Canvas & graph design tokens** (`theme`): canvas and graph surfaces use design-system tokens instead of hardcoded values, so theming stays consistent (#207). (#232)
+- **Light Scheme toggle in showcase header**: switch between light and dark schemes directly from the demo shell (#240). (#247)
+- **Unfold guard condition node**: guard predicates render on branch arms of control-flow graphs (#136). (#257)
+- **IconKind gap closed**: 13 missing icon concepts added, bringing coverage to full parity with common UI needs (#89). (#258)
+- **Unfold closure block**: closures render with capture arcs, move indicators and kind chips (#138). (#259)
+- **Live `js_string` escaping demo** (showcase): canvas port ids demonstrate safe JS interpolation end-to-end. (#266)
+- **Unfold match block widget**: exhaustive match rendering with rows, guard slots and compiler-required arms (#135). (#273)
+- **i18n Locale routing**: previously hardcoded EN/IT UI strings now route through `Locale`, enabling full localization of the component library. (#275)
+- **Command layer wired into the live editor** (`rich_text`): commands apply through `DocStore::apply`, giving the editor a programmatic, undoable command pipeline (#168/#177). (#277)
+- **Diagnostics overlay on Unfold nodes**: compile-style diagnostics surface directly on canvas nodes (#129). (#280)
+- **Unfold opaque node**: first-class source-preserving fallback renders constructs the widget set does not model yet, so no graph information is lost (D5). (#282)
+- **Type annotation chips**: types display inline on Unfold nodes for at-a-glance signature info (#140). (#285)
+- **Destructuring block**: complex match patterns render as destructuring blocks on the canvas (#137, D12). (#286)
+- **Routed-edges canvas bridge** (showcase): the graph-layout page now demonstrates interactive routed edges between canvases. (#288)
+
+### Fixed
+- **December bug-hunt wave**: 50+ file sweep fixing component behavior, chart rendering and SCSS token issues found across the crate during the 2026-12 audit. (#80)
+- **Bug-hunt review follow-up**: stepper, hotkey, `compute_min_max` and icon-pack fixes from the first wave's review. (#82)
+- **98-issue audit close-out**: styles, accessibility, API coherence and showcase fixes completed in one pass; fonts are now self-hosted so no external font requests leak user data. (#96)
+- **Hardened `js_string` + focus restore** (a11y): new hardened `crate::a11y::js_string` helper fixes JS interpolation in `use_focus_restore`, closing an injection vector via ids (#113). (#117)
+- **Escape eval-interpolated ids** (a11y): all ids interpolated into `document::eval` now go through `js_string` (#113). (#123)
+- **Rich-text consolidated fixes**: WYSIWYG bug fixes and editor overhaul, Fase 0 covering issues #106, #93 and #147–#157. (#172)
+- **Panic guards across numeric components**: NaN, min>max and slice-out-of-bounds inputs no longer panic in VirtualList, ProgressBar, Slider, AspectRatio, DataTable and DatePicker. (#242)
+- **Showcase sidebar cleanup**: removed duplicate collapse chevron; the header hamburger is now the single control. (#243)
+- **Escape listener keys in hooks** (a11y): idle.rs and scroll.rs listener keys escaped via `js_string`. (#244)
+- **Dropzone correctness**: single delivery channel, no fabricated file metadata, and drag-state flicker guards. (#245)
+- **Semantically correct showcase icons**: 10 demo pages now use icons that match their meaning (1 high, 9 medium severity). (#246)
+- **Legible cable labels**: contrast fixed, overlaps eliminated, graceful degradation on narrow viewports (`shadow-canvas`). (#248)
+- **Marquee selection listener hygiene**: pointer listeners registry-tracked; `enabled=false` now fully detaches them. (#249)
+- **SCSS audit cleanup**: invalid color values, undefined duration tokens, duplicate z-index entries, timeline line, switch md thumb, dead keyframes and missing font weights all fixed. (#250)
+- **Medium bug bundle**: dropdown focusout race, affix listener leak, carousel index snapshot, number_input clamp and spoiler overflow (issue #90). (#251)
+- **Command palette correctness**: filter now resolves at keypress time so Enter always runs the highlighted action. (#252)
+- **Mixed bugfixes**: DataTable pagination, PinInput space handling, NumberInput double `on_change`, and Form `is_dirty` tracking. (#253)
+- **Unified font-size token fallbacks** (`shadow-canvas`): stale dual-fallback values dropped for consistent typography (#233). (#254)
+- **Icon dispatch overhaul**: Phosphor routing, prop propagation, full 98-kind dispatch tables and unified `*Icon` components in `shadow-icons` (#105). (#255)
+- **DateRangePicker dismissal**: Escape key, outside click and clear button now all dismiss the popup. (#256)
+- **TextInput clear button** fires `on_change` so controlled inputs stay in sync (#158). (#260)
+- **Connection artifacts eliminated**: no more visual glitches on connections when nodes are placed close together (`shadow-canvas`). (#261)
+- **Stale signal snapshots**: `use_effect`/JS reactivity fixed across CommandPalette, Hooks, Affix and Dropdown. (#262)
+- **Bounded untrusted HTML paste** (`rich_text`): pasted HTML size is capped before parsing, mitigating DoS via huge clips (Closes #176). (#263)
+- **Overlay keyboard + ARIA pass 1**: Popover, ContextMenu, HoverCard, LoadingOverlay, Modal/Drawer, Menubar, NavLink and SidebarMenu gain proper keyboard interaction and ARIA semantics. (#267)
+- **Showcase audit fixes**: radar keys, live affix configurator, page clamp, per-instance signals, theme scheme handling, icon count and calendar view corrected (issue #112). (#269)
+- **Chart correctness**: scale, orientation and series rendering fixed across chart components (#104). (#270)
+- **Accessibility residues pass**: indeterminate-state ARIA, Tree/List keyboard nav, Select ArrowUp handling, Rating half-star and Masonry lightbox fixes (#116). (#271)
+- **RadioGroup keyboard navigation**: plain radios are now reachable and operable by keyboard. (#272)
+- **API incoherence cluster resolved**: masonry responsiveness, duplicate APIs and misleading tests fixed (issue #94). (#274)
+- **Theme engine + a11y hook fixes**: `use_theme` fallback, reactive ThemeProvider, focus restore, scroll lock and token protection all corrected. (#276)
+- **Placeholder icons removed**: the '?' placeholder icons are gone from the showcase top navigation bar. (#278)
+- **Overlay/structure keyboard + ARIA pass 2**: AlertDialog, ContextMenu, NavigationMenu, Masonry, Resizable and Tree gain proper keyboard interaction and ARIA semantics (#91). (#279)
+- **`use_local_storage` no longer clobbers edits**: initial load race that overwrote user changes fixed (#162). (#281)
+- **Dead public APIs & unguarded panics**: dead API surface removed and `use_context` panic paths guarded (#108). (#283)
+- **ClearFormat strips headings**: heading block formatting H1–H6 is now stripped by ClearFormat (Closes #174). (#284)
+- **CodeBlock tokenizer comments**: language-specific `#` comment rule fixes mis-highlighted comments in hash-comment languages (#161). (#287)
+- **Dead/residue public API cleanup**: util seam, FormOptions, PinInputType, Masonry, Resizable, Timeline, OverflowSet and Chip residues resolved. (#290)
+- **Reactivity of Stepper/Accordion/Breadcrumbs**: peek-based `use_effect` replaced with render-time guarded sync, fixing stale state transitions (#98). (#292)
+- **Coherent icon feature gating**: component icon usages un-gated, chart_core build fixed and the icon module made public (#100). (#297)
+- **Stale async task cancellation**: stale eval-recv tasks are cancelled on effect re-run, plus an intersection-observer rAF generation guard prevents out-of-order updates (#99). (#298)
+- **Residual i18n strings routed through Locale**: remaining hardcoded EN/IT strings localized; NumberInput step/precision validated (closes #114). (#305)
+
+### Performance
+- **Modularized themes & compile times** (`theme`): theme presets split into modules, cutting incremental compile times for downstream consumers. (#77)
+- **Shrunk WASM bundle**: reduced release WebAssembly output size for faster app loads. (#78)
+
+### Dependencies
+- **serde_json 1.0.157** [security]: security update pulled in via renovate. (#71)
+- **serde 1.0.230**: dependency refresh. (#72)
+- **tokio 1.54.2 → 1.55.1**: three sequential tokio updates keeping the async runtime current. (#73, #124, #178)
+- **gloo-timers 0.3 compatibility** (`fix(deps)`): js-sys-compatible pin for exact-pin stacks, unblocking downstream projects such as the-mind (#168). (#218)
+- **gloo-timers 0.4**: dependency update on top of the compat fix. (#264)
+- **html5ever 0.40**: parser dependency updated for the rich-text pipeline. (#265)
+
+### Testing
+- **Real behavior assertions**: misleading placeholder tests replaced with assertions that observe actual component behavior. (#268)
+- **Verification scripts repaired** (issue #110): CLI dispatch, ripgrep fallback, audit coverage and safe deploy paths fixed so the CI/audit tooling is trustworthy again. (#289)
+- **Phosphor fallback regression guard**: tests pin alignment/coverage of Phosphor icon fallbacks against future renames (#235). (#296)
+
+### Refactoring / Breaking-ish Notes
+- **Workspace crate split** (Closes #81): foundation modules extracted into new workspace crates `shadow-a11y`, `shadow-tokens` and `shadow-hooks`; the `shadow-design` facade re-exports them unchanged, but consumers building against internal module paths should import from the new crates. This pre-release also unifies all sibling crates (`shadow-design`, `shadow-a11y`, `shadow-tokens`, `shadow-hooks`, `shadow-icons`, `shadow-editor`) under the single version **1.0.0-alpha.1** so workspace dependencies always resolve in lockstep. (#309)
+- **`cargo fmt` cleanup on main** (issue #189): formatting-only commit to keep diffs clean for downstream cherry-picks. (#310)
+
+---
+
 ## [Unreleased]
 
 ### Added
