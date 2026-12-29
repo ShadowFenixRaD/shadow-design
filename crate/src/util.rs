@@ -24,6 +24,14 @@ pub(crate) fn use_controllable_signal<T: 'static>(
 }
 
 /// Lightweight resolved theme classes for components.
+///
+/// # Contract
+///
+/// All fields except [`Self::variant_class`], [`Self::class_modifiers`] and
+/// [`Self::glow_class`] are currently always empty: the library has no
+/// per-component/per-size theme map yet. These structs exist as a stable
+/// extension point so a future theme resolver can fill them in without
+/// touching the ~70 call sites. See [`resolve_component_base_and_modifiers`].
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ResolvedComponentTheme {
     pub base_override: String,
@@ -33,6 +41,11 @@ pub(crate) struct ResolvedComponentTheme {
     pub glow_class: String,
 }
 
+/// Intentional pass-through seam (not dead code): there is no per-component
+/// base-class map in the library, so the resolved base is always empty and the
+/// caller-provided class string is echoed back unchanged. `_component` is a
+/// reserved extension point for a future theme resolver; do not "fix" the
+/// empty base by inventing classes — add the map and wire it here instead.
 #[must_use]
 pub(crate) fn resolve_component_base_and_modifiers(
     _component: &str,
@@ -41,6 +54,11 @@ pub(crate) fn resolve_component_base_and_modifiers(
     (String::new(), class.to_string())
 }
 
+/// Convenience wrapper around [`resolve_component_theme_with_variant`].
+///
+/// Same pass-through contract as [`resolve_component_base_and_modifiers`]:
+/// `_component` and `_size` are reserved extension points, only `glow`,
+/// `class` and the variant fallback influence the result today.
 #[must_use]
 pub(crate) fn resolve_component_theme(
     _component: &str,
@@ -59,6 +77,9 @@ pub(crate) fn resolve_component_theme(
     )
 }
 
+/// Same pass-through contract as [`resolve_component_theme`]: `variant`
+/// contributes `variant_class` only through its fallback class; all other
+/// resolver outputs stay at their documented empty defaults.
 #[must_use]
 pub(crate) fn resolve_component_theme_with_variant(
     _component: &str,
@@ -123,6 +144,11 @@ mod tests {
         assert_eq!(join_classes(&["  a   b  ", "c"]), "a   b c");
     }
 
+    // The tests below document the intentional pass-through contract of the
+    // resolver seam (issue #115): empty `base_override`/`radius_class` and
+    // ignored `_component`/`_size` are the designed behavior until a real
+    // per-component theme map exists — not stubs awaiting removal.
+
     #[test]
     fn resolve_component_theme_glow_flags() {
         let on = resolve_component_theme(
@@ -174,8 +200,13 @@ mod tests {
 
     #[test]
     fn resolve_component_base_and_modifiers_passthrough() {
+        // Documented contract: base is always empty (no theme map exists),
+        // the class string is echoed unchanged regardless of component name.
         let (base, modifiers) = resolve_component_base_and_modifiers("input", "custom-class");
         assert!(base.is_empty());
         assert_eq!(modifiers, "custom-class");
+        let (base2, modifiers2) = resolve_component_base_and_modifiers("totally-other", "");
+        assert!(base2.is_empty());
+        assert_eq!(modifiers2, "");
     }
 }
