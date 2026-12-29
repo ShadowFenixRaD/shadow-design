@@ -135,9 +135,8 @@ impl GuardNode {
     /// other port (typically from the match arm port that introduced the
     /// binding), so the graph shows where the bound value comes from.
     pub fn add_binding(&self, graph: &mut Graph, label: &str, port_type: Option<&str>) -> Option<PortId> {
-        if graph.node(self.node).is_none() {
-            return None;
-        }
+        // `?` yields `None` when the guard node was removed.
+        graph.node(self.node)?;
         graph.add_typed_port(self.node, PortSide::Left, label, PortKind::Connection, port_type)
     }
 
@@ -423,14 +422,18 @@ mod tests {
 
     #[test]
     fn detach_from_arc_handles_partial_arcs() {
-        let (mut graph, up_out, _down_in, arc) = fixture();
+        let (mut graph, up_out, down_in, _arc) = fixture();
         let guard = GuardNode::add(&mut graph, GuardOptions::default());
         // Only the incoming half exists (no outgoing edge yet).
         let into = graph.add_edge(up_out, guard.input, EdgeStyle::Value).unwrap();
-        let _ = arc;
         assert!(guard.detach_from_arc(&mut graph));
         assert!(graph.edge(into).is_none());
-        assert!(graph.edges().is_empty());
+        // No splice happens without an outgoing half, so the fixture's
+        // original arc (up_out -> down_in) is the only surviving edge.
+        let edges = graph.edges();
+        assert_eq!(edges.len(), 1);
+        assert_eq!(edges[0].from, up_out);
+        assert_eq!(edges[0].to, down_in);
     }
 
     #[test]
