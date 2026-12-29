@@ -11,17 +11,52 @@
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
 
-/// Collect text-valued attribute values set during a render pass, filtered by
+/// Stringify a non-listener attribute value for test assertions.
+///
+/// Dioxus emits typed Rust values without converting them to text first:
+/// the `i32` tabindex arrives as `AttributeValue::Int(i64)`, not `Text`
+/// (see the scalar conversions in `dioxus-core`). Matching only `Text`
+/// silently dropped every numeric/boolean attribute mutation, so all other
+/// value variants are stringified here.
+fn attr_value_to_string(value: &dioxus::core::AttributeValue) -> Option<String> {
+    use dioxus::core::{AnyValue, AttributeValue};
+    match value {
+        AttributeValue::Text(text) => Some(text.clone()),
+        AttributeValue::Int(int) => Some(int.to_string()),
+        AttributeValue::Float(float) => Some(float.to_string()),
+        AttributeValue::Bool(flag) => Some(flag.to_string()),
+        // `Any` carries an opaque value; stringify the common scalar types
+        // it can hold via downcast.
+        AttributeValue::Any(any) => {
+            let any = any.as_ref();
+            if let Some(text) = any.as_any().downcast_ref::<String>() {
+                Some(text.clone())
+            } else if let Some(text) = any.as_any().downcast_ref::<&str>() {
+                Some((*text).to_string())
+            } else if let Some(int) = any.as_any().downcast_ref::<i64>() {
+                Some(int.to_string())
+            } else if let Some(float) = any.as_any().downcast_ref::<f64>() {
+                Some(float.to_string())
+            } else if let Some(flag) = any.as_any().downcast_ref::<bool>() {
+                Some(flag.to_string())
+            } else {
+                None
+            }
+        }
+        // Listeners and attribute removals carry no representable text.
+        AttributeValue::Listener(_) | AttributeValue::None => None,
+    }
+}
+
+/// Collect attribute values set during a render pass, filtered by
 /// attribute name (same pattern as the other compat tests in this suite).
 fn attr_values(muts: &dioxus::core::Mutations, name: &str) -> Vec<String> {
     muts.edits
         .iter()
         .filter_map(|m| match m {
-            dioxus::core::Mutation::SetAttribute {
-                name: n,
-                value: dioxus::core::AttributeValue::Text(value),
-                ..
-            } if *n == name => Some(value.clone()),
+            dioxus::core::Mutation::SetAttribute { name: n, value, .. } if *n == name => {
+                attr_value_to_string(value)
+            }
             _ => None,
         })
         .collect()
