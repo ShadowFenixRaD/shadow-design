@@ -113,5 +113,26 @@ pub fn phosphor(kind: IconKind) -> SvgIcon {
         IconKind::Heart => SvgIcon::from_icon_shape(regular::Heart),
         IconKind::Award => SvgIcon::from_icon_shape(regular::Medal),
         IconKind::Compass => SvgIcon::from_icon_shape(regular::Compass),
+        // Icon-gap additions (issue #89)
+        IconKind::ClipboardText => SvgIcon::from_icon_shape(regular::ClipboardText),
+        IconKind::Keyboard => SvgIcon::from_icon_shape(regular::Keyboard),
+        IconKind::ChartBar => SvgIcon::from_icon_shape(regular::ChartBar),
+        IconKind::MousePointerClick => SvgIcon::from_icon_shape(regular::CursorClick),
+        IconKind::AppWindow => SvgIcon::from_icon_shape(regular::AppWindow),
+        IconKind::Dot => SvgIcon::from_icon_shape(regular::Dot),
+        IconKind::Pin => SvgIcon::from_icon_shape(regular::PushPin),
+        IconKind::Tabs => SvgIcon::from_icon_shape(regular::Tabs),
+        // No dedicated scrollbar glyph exists in dioxus-icons-phosphor 0.2.1
+        // (any weight); MouseScroll is the closest scroll-related icon.
+        IconKind::Scrollbar => SvgIcon::from_icon_shape(regular::MouseScroll),
+        IconKind::Memory => SvgIcon::from_icon_shape(regular::Memory),
+        IconKind::ChevronsLeft => SvgIcon::from_icon_shape(regular::CaretDoubleLeft),
+        IconKind::ChevronsRight => SvgIcon::from_icon_shape(regular::CaretDoubleRight),
+        IconKind::Heading4 => SvgIcon::from_icon_shape(regular::TextHFour),
+        IconKind::Heading5 => SvgIcon::from_icon_shape(regular::TextHFive),
+        IconKind::Heading6 => SvgIcon::from_icon_shape(regular::TextHSix),
+        // No magnifying-glass-with-X glyph in 0.2.1; FileMagnifyingGlass is
+        // the closest search-related icon for empty states.
+        IconKind::FileSearch => SvgIcon::from_icon_shape(regular::FileMagnifyingGlass),
     }
 }
