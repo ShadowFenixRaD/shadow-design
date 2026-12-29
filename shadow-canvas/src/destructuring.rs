@@ -61,9 +61,8 @@ pub fn is_simple_pattern(pattern: &str) -> bool {
     }
     // Identifier or path: identifier chars plus `::` separators; must not
     // contain any structural character.
-    let mut chars = p.chars().peekable();
     let mut prev_colon = false;
-    while let Some(c) = chars.next() {
+    for c in p.chars() {
         if c == ':' {
             if prev_colon {
                 prev_colon = false;
