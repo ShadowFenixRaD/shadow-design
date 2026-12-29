@@ -79,12 +79,15 @@ shadow-design/
 ├── deploy.nu             # Release web build + deploy script
 ├── scripts/AI/           # Reusable Nushell automation scripts (1-lib.nu .. 7-fix-scss-tokens.nu)
 ├── graphify-out/         # Codebase knowledge graph
-├── crate/                # Library crate `shadow-design`
+├── crate/                # Library crate `shadow-design` (umbrella facade + components)
 │   ├── Cargo.toml        # 102 canonical feature flags + kebab-case aliases
 │   ├── build.rs          # rerun-if-changed=scss
 │   ├── tests/            # Integration tests (*_tests.rs)
-│   ├── scss/             # 100% Pure SCSS design system
-│   └── src/              # Library modules, prelude, theme, locale, a11y, chart/, hooks/
+│   ├── scss/             # 100% Pure SCSS design system (STYLES asset lives here)
+│   └── src/              # Library modules, prelude, chart/, re-export shims (issue #81)
+├── a11y/                 # Crate `shadow-a11y`: accessibility primitives + locale
+├── tokens/               # Crate `shadow-tokens`: reactive theme engine
+├── hooks/                # Crate `shadow-hooks`: utility hooks + util/listener_task
 └── showcase/             # Interactive Dioxus documentation app (publish = false)
     ├── Cargo.toml        # Depends on shadow-design { features = ["all", "serde"] }
     ├── Dioxus.toml
@@ -284,17 +287,17 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
 
 ## 5. Theme Engine, Locale & Controllable State
 
-### Theme Engine (`crate/src/theme.rs`)
+### Theme Engine (`tokens/src/theme/`, extracted crate `shadow-tokens`, issue #81)
 - **6 Presets**: `Theme::shadow()` (default Ultraviolet Shadow: `#000000` void + `#a855f7` accent), `Theme::obsidian()`, `Theme::crimson()`, `Theme::cyan()`, `Theme::emerald()`, `Theme::cartoon()`.
 - **Scales**: `PrimaryColor` (`Violet`, `Obsidian`, `Crimson`, `Cyan`, `Emerald`, `Custom { name, hex, css_prefix }` via `PrimaryColor::custom` / `custom_with_prefix`), `RadiusScale` (`Sharp`, `Medium`, `Soft`), `ColorScheme` (`Dark`, `Light`), `GlowMode` (`Subtle`, `Expressive`, `Off`), `ElevationStyle` (`NeonGlow`, `HardBlock`, `SoftElevated`, `Flat`).
 - **Builder & Overrides**: `Theme::builder()` / `ThemeBuilder`, `ComponentOverride`, `with_component_override`, `with_class_override`, `apply_primary_color`, `apply_radius_scale`, `apply_glow_mode`, `apply_elevation_style`.
 - **Dynamic CSS Variables**: `to_css_variables()` and `to_inline_css_variables()` emit self-contained `--sd-*` custom properties.
 - **Dual `theme` Feature Support**: Every component must compile with `theme` enabled (`crate::theme::use_theme()`) and disabled (`#[cfg(not(feature = "theme"))]` static fallback) — often abstracted via `crate::util::resolve_component_theme*`.
 
-### Localization (`crate/src/locale.rs`)
+### Localization (`a11y/src/locale.rs`, extracted crate `shadow-a11y`, issue #81)
 - All visible library strings (placeholders, button labels, empty states, ARIA labels) come from `Locale` (English default via `Locale::english()`), supplied by `LocaleProvider` and read via `use_locale()`. Components may allow per-prop overrides. Never hardcode visible UI strings inside library components.
 
-### Optional Props & `use_controllable_signal` (`crate/src/util.rs`)
+### Optional Props & `use_controllable_signal` (`hooks/src/util.rs`, extracted crate `shadow-hooks`, issue #81)
 - Stateful components accept `#[props(optional)]` `Option<Signal<T>>` state props and optional blocks/callbacks, backed by `crate::util::use_controllable_signal`. Callers can bind a controlled `Signal<T>` or omit it for zero-boilerplate uncontrolled prototyping.
 
 ---

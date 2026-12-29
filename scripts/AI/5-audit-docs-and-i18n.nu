@@ -188,7 +188,8 @@ def main [--strict, --samples: int = 5] {
     mut it_files = 0
     for f in $all_files {
         let rel = ($f | path relative-to $root)
-        let rows = if $rel == "crate/src/locale.rs" {
+        # locale.rs moved to the extracted shadow-a11y crate in issue #81.
+        let rows = if $rel == "a11y/src/locale.rs" {
             strip-italian-locale-fn (open --raw $f)
         } else {
             (open --raw $f | lines | enumerate)
