@@ -91,7 +91,7 @@ fn stepper_prop_changes_reach_stepper_context() {
     assert!(ctx.read().allow_click_completed);
 
     // Second render pass with changed props.
-    let (active, orientation, allow_click) = STEPPER_PROP_DRIVERS.with(|cell| {
+    let (mut active, mut orientation, mut allow_click) = STEPPER_PROP_DRIVERS.with(|cell| {
         *cell.borrow()
             .as_ref()
             .expect("app captured the prop driver signals")
@@ -178,7 +178,7 @@ fn accordion_multiple_prop_change_switches_toggle_mode() {
 
     // Second render pass with the flipped `multiple` prop: the guarded sync
     // (`use_prop_signal`) inside `Accordion` must update the same signal.
-    let multiple = ACC_MULT_DRIVER
+    let mut multiple = ACC_MULT_DRIVER
         .with(|cell| *cell.borrow().as_ref().expect("app captured the multiple driver"));
     multiple.set(true);
     dom.mark_dirty(dioxus::core::ScopeId::ROOT);
@@ -421,7 +421,7 @@ fn breadcrumb_max_items_change_recollapses_expanded_path() {
     // The guarded write in `Breadcrumbs` must reset the internal expansion
     // state before `is_expanded` is computed, so this very render pass shows
     // the collapsed branch again.
-    let max_items = BC_MAX_ITEMS_SIG.with(|cell| {
+    let mut max_items = BC_MAX_ITEMS_SIG.with(|cell| {
         *cell.borrow()
             .as_ref()
             .expect("app captured the max_items driver")
