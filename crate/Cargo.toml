@@ -151,6 +151,11 @@ navbar = ["icon", "burger"]
 modal = ["icon", "close_button"]
 alert = ["icon", "close_button"]
 theme = []
+# The `icon` feature pulls in the optional `shadow-icons` dependency.
+# INVARIANT: every component feature whose module references `shadow_icons`
+# must list "icon" (directly or transitively) so the dependency is present
+# whenever such a module compiles. Component modules import `shadow_icons`
+# ungated; feature-graph correctness relies on this invariant (issue #100).
 icon = ["dep:shadow-icons"]
 typography = []
 notification = ["icon"]

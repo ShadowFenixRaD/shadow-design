@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-#[cfg(feature = "icon")]
 use shadow_icons::{Icon, IconKind};
 
 /// Largest decimal precision accepted by [`sanitize_precision`] (#114).

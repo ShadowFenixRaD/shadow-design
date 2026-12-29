@@ -47,7 +47,6 @@ impl SegmentOption {
         }
     }
 
-    #[cfg(feature = "icon")]
     #[must_use]
     pub fn with_icon(mut self, icon: SvgIcon) -> Self {
         self.icon = Some(icon);
