@@ -9,6 +9,31 @@ use dioxus::prelude::*;
 use shadow_design::a11y::use_focus_restore;
 use shadow_design::prelude::*;
 
+/// Root app for the detached signal hosts (round-4 findings N12/N13,
+/// mirroring the N9 detached-host pattern in `crate/src/theme/provider.rs`
+/// and the N11 fix in `crate/src/a11y.rs`). Renders nothing; it exists only
+/// to give the tests' signals a runtime arena.
+fn detached_signal_host() -> Element {
+    rsx! { div {} }
+}
+
+/// Runs `alloc` inside the root scope of a leaked detached `VirtualDom` and
+/// returns its result (round-4 findings N12/N13).
+///
+/// dioxus-signals 0.7.10 allocates every `Signal` from the current runtime's
+/// scope arena, so a bare `Signal::new` outside a Dioxus runtime panics
+/// (`Runtime::current()`). The tiny host provides that arena and is leaked
+/// for the process lifetime so the signals stay valid when passed into the
+/// real test dom; reads and writes on them are plain generational-box
+/// operations and need no runtime.
+fn alloc_detached<T>(alloc: impl FnOnce() -> T) -> T {
+    let mut host = VirtualDom::new(detached_signal_host);
+    host.rebuild_in_place();
+    let value = host.in_scope(dioxus_core::ScopeId::ROOT, alloc);
+    std::mem::forget(host);
+    value
+}
+
 /// Probe component: mirrors the active theme signal into `seen` via an effect
 /// and hands the signal itself back through `holder` so the test can mutate
 /// it imperatively (the way consumers would).
@@ -59,9 +84,20 @@ fn provider_probe_app(
 
 #[test]
 fn theme_provider_reflects_prop_changes_after_mount() {
-    let mut prop = Signal::new(ThemeState::shadow());
-    let seen = Signal::new(ThemeState::shadow());
-    let holder = Signal::new(None);
+    // Allocate all three test signals outside any runtime via the
+    // detached-host pattern (round-4 finding N12), in one shared host scope,
+    // before the real test dom exists.
+    let (mut prop, seen, holder): (
+        Signal<ThemeState>,
+        Signal<ThemeState>,
+        Signal<Option<Signal<ThemeState>>>,
+    ) = alloc_detached(|| {
+        (
+            Signal::new(ThemeState::shadow()),
+            Signal::new(ThemeState::shadow()),
+            Signal::new(None),
+        )
+    });
     let mut dom =
         VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
     dom.rebuild_in_place();
@@ -126,7 +162,9 @@ fn focus_restore_lifecycle_survives_mount_open_close_unmount() {
     // focus (issue #103 item 3). On native targets `document::eval` is a
     // safe no-op, so this test locks in that the effect bookkeeping runs
     // cleanly across all transitions.
-    let mut open = Signal::new(false);
+    // Allocate the test signal outside any runtime via the detached-host
+    // pattern (round-4 finding N13), before the real test dom exists.
+    let mut open: Signal<bool> = alloc_detached(|| Signal::new(false));
     let mut dom = VirtualDom::new_with_props(focus_restore_app, open);
     dom.rebuild_in_place();
     dom.process_events();
