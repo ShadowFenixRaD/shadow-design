@@ -449,3 +449,70 @@ pub fn CommandPalette(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_actions() -> Vec<CommandAction> {
+        vec![
+            CommandAction::new("home", "Go to Home").with_keywords(["dashboard"]),
+            CommandAction::new("save", "Save Document"),
+            CommandAction::new("theme", "Toggle Theme"),
+            CommandAction::new("copy", "Copy Link").with_keywords(["share", "clipboard"]),
+        ]
+    }
+
+    /// Mirrors the resolution performed at key-press time inside the spawned
+    /// keyboard loop (see the `spawn` in the global key-listener effect):
+    /// filter with the live query, clamp the active index to the filtered
+    /// length, then fetch. Composes the two pure helpers used there so the
+    /// tests track any change to them (issue #87 staleness class).
+    #[must_use]
+    fn resolve_at_keypress(
+        actions: &[CommandAction],
+        query: &str,
+        active: usize,
+    ) -> Option<CommandAction> {
+        let filtered = filter_command_actions(actions, query);
+        let idx = clamp_active_index(active, filtered.len());
+        filtered.get(idx).cloned()
+    }
+
+    /// Issue #87: after typing a filter, Enter must resolve against the
+    /// filtered list at key-press time, not a snapshot frozen when the
+    /// keyboard effect last ran.
+    #[test]
+    fn resolve_after_filter_uses_filtered_list() {
+        let actions = sample_actions();
+
+        // Without a filter, index 1 is the second action of the full list.
+        let unfiltered_id = resolve_at_keypress(&actions, "", 1).map(|a| a.id);
+        assert_eq!(unfiltered_id.as_deref(), Some("save"));
+
+        // With the filter "copy" only one action matches: index 0 resolves
+        // to it, and a stale index past the filtered list is clamped to the
+        // last match instead of indexing the original list.
+        let filtered_id = resolve_at_keypress(&actions, "copy", 0).map(|a| a.id);
+        assert_eq!(filtered_id.as_deref(), Some("copy"));
+
+        let stale_id = resolve_at_keypress(&actions, "copy", 3).map(|a| a.id);
+        assert_eq!(stale_id.as_deref(), Some("copy"));
+
+        // The filtered resolution must never return a non-matching action.
+        assert_ne!(filtered_id, unfiltered_id);
+    }
+
+    #[test]
+    fn resolve_with_no_matches_is_none() {
+        let actions = sample_actions();
+        assert!(resolve_at_keypress(&actions, "zzz-no-match", 2).is_none());
+    }
+
+    #[test]
+    fn resolve_filter_is_trimmed_and_case_insensitive() {
+        let actions = sample_actions();
+        let hit = resolve_at_keypress(&actions, "  SHARE ", 0).map(|a| a.id);
+        assert_eq!(hit.as_deref(), Some("copy"));
+    }
+}
