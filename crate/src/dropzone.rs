@@ -76,7 +76,8 @@ fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> 
         .into_iter()
         .map(|item| {
             let name = item["name"].as_str().unwrap_or("file").to_string();
-            let size_bytes = item["size"].as_u64().unwrap_or(1024 * 256);
+            // Never invent a size: report 0 when the browser omits it.
+            let size_bytes = item["size"].as_u64().unwrap_or(0);
             let mime_type = item["type"]
                 .as_str()
                 .filter(|s| !s.is_empty())
@@ -92,12 +93,10 @@ fn parse_dropped_files_json(items: Vec<serde_json::Value>) -> Vec<FileMetadata> 
 
 fn dropzone_init_script(dropzone_id: &str) -> String {
     let id_js = crate::a11y::js_string(dropzone_id);
-    let input_js = crate::a11y::js_string(&format!("{dropzone_id}-input"));
     format!(
         r#"
         const el = document.getElementById({id_js});
-        const inp = document.getElementById({input_js});
-        if (!el || !inp) return;
+        if (!el) return;
 
         function sendFiles(fileList) {{
             const arr = [];
@@ -114,12 +113,8 @@ fn dropzone_init_script(dropzone_id: &str) -> String {
             }}
         }}
 
-        inp.onchange = function(e) {{
-            if (inp.files && inp.files.length > 0) {{
-                sendFiles(inp.files);
-            }}
-        }};
-
+        // File-dialog selections are delivered by the Dioxus onchange
+        // handler; this script only handles drag-and-drop drops.
         el.ondrop = function(e) {{
             e.preventDefault();
             if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {{
@@ -202,18 +197,26 @@ pub fn Dropzone(
             class: "{root_class}",
             ondragover: move |e| {
                 e.prevent_default();
-                if !disabled && !loading {
+                // Guard: dragover fires repeatedly; only flip the signal
+                // when it actually changes to avoid re-render flicker.
+                if !disabled && !loading && !*is_dragging.read() {
                     is_dragging.set(true);
                 }
             },
             ondragleave: move |e| {
                 e.prevent_default();
-                is_dragging.set(false);
-                is_rejected.set(false);
+                if *is_dragging.read() {
+                    is_dragging.set(false);
+                }
+                if *is_rejected.read() {
+                    is_rejected.set(false);
+                }
             },
             ondrop: move |e| {
                 e.prevent_default();
-                is_dragging.set(false);
+                if *is_dragging.read() {
+                    is_dragging.set(false);
+                }
             },
 
             // Native hidden input for click-to-browse
@@ -234,17 +237,8 @@ pub fn Dropzone(
                                 mime_type: file_data.content_type(),
                             });
                         }
-                        if files.is_empty() {
-                            let val = e.value();
-                            let clean_name = val.rsplit(['/', '\\']).next().unwrap_or("").trim().to_string();
-                            if !clean_name.is_empty() {
-                                files.push(FileMetadata {
-                                    name: clean_name,
-                                    size_bytes: 1024 * 512,
-                                    mime_type: None,
-                                });
-                            }
-                        }
+                        // No synthesized fallback file: never deliver
+                        // fabricated metadata (fake size/mime) to on_drop.
                         if !files.is_empty() {
                             handler.call(files);
                         }
