@@ -127,7 +127,10 @@ pub fn NumberInput(
     #[props(default)] class: String,
     #[props(default)] on_change: Option<EventHandler<f64>>,
 ) -> Element {
-    let mut value = crate::util::use_controllable_signal(value, || 0.0);
+    // NOTE: no `mut` here on purpose — all writes go through shadowed local
+    // copies inside the closures below (`Signal` is `Copy`), so an outer
+    // mutable binding would be unused (clippy `-D warnings`, review #132).
+    let value = crate::util::use_controllable_signal(value, || 0.0);
     let input_id = crate::a11y::use_unique_id("sd-number-input", id);
     let help_id = help_text.as_ref().map(|_| format!("{input_id}-help"));
     let err_id = error.as_ref().map(|_| format!("{input_id}-err"));
@@ -158,7 +161,14 @@ pub fn NumberInput(
         } else if text.trim().is_empty() {
             let fallback = min.unwrap_or(0.0);
             do_update(fallback);
+        } else {
+            // Unparseable non-empty text: keep it in the field until blur.
+            return;
         }
+        // Re-sync the visible raw text with the committed (clamped) value so
+        // an out-of-range Enter (e.g. "15" with max=10) no longer leaves stale
+        // raw text on screen until blur (review #132 non-blocking note).
+        raw_text.set(format_number_string(*value.read(), precision));
     };
 
     // Base for stepper actions: while focused, prefer the in-progress raw
