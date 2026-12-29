@@ -8,8 +8,10 @@
 //! cable paths (issue #206), Unfold node cards (function, struct, enum,
 //! impl, call, match) with lifetime chips, the Unfold closure block
 //! (param/return ports, capture arcs, move indicator, kind chip —
-//! issue #138), and the non-blocking diagnostics overlay that renders
-//! compiler diagnostics on nodes (issue #129).
+//! issue #138), the non-blocking diagnostics overlay that renders
+//! compiler diagnostics on nodes (issue #129), and the opaque node — the
+//! first-class source-preserving fallback for source the graph cannot
+//! decompose structurally (issue #139, decision D5).
 //!
 //! The pure logic modules ([`viewport`], [`hit`], [`routing`], [`selection`],
 //! [`a11y`], [`minimap`]) and
@@ -44,6 +46,7 @@ pub mod impl_card;
 pub mod match_card;
 pub mod minimap;
 pub mod node;
+pub mod opaque;
 pub mod port;
 pub mod routing;
 pub mod selection;
@@ -85,6 +88,10 @@ pub mod prelude {
         MinimapConfig, MinimapPosition, MinimapProjection,
     };
     pub use crate::node::{FunctionCard, FunctionCardView, LifetimeChip, LifetimeState, Param};
+    pub use crate::opaque::{
+        upgrade_fidelity, verify_preserved_source, OpaqueFidelity, OpaqueNode, OpaqueNodeView,
+        SourceRange,
+    };
     pub use crate::struct_card::{Field, StructCard, StructCardView};
     pub use crate::port::{is_simple_type, Port, PortKind, PortSide, PortState};
     pub use crate::routing::{route, Dir};
