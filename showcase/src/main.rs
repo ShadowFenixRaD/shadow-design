@@ -192,6 +192,8 @@ fn NotFound(segments: Vec<String>) -> Element {
 
 pub const CRITICAL_CSS: Asset = asset!("/assets/critical.css");
 pub const STYLES: Asset = shadow_design::STYLES;
+// Chart styles moved out of the facade SCSS with issue #314; load them next.
+pub const CHART_STYLES: Asset = shadow_design::CHART_STYLES;
 pub const CANVAS_STYLES: Asset = shadow_canvas::STYLES;
 pub const HEADER_SVG: Asset = asset!("/assets/header.svg");
 pub const FAVICON_SVG: Asset = asset!("/assets/favicon.svg");
@@ -209,6 +211,7 @@ fn App() -> Element {
         document::Link { rel: "preconnect", href: "https://fonts.gstatic.com" }
         document::Link { rel: "stylesheet", href: CRITICAL_CSS }
         document::Link { rel: "stylesheet", href: STYLES }
+        document::Link { rel: "stylesheet", href: CHART_STYLES }
         document::Link { rel: "stylesheet", href: CANVAS_STYLES }
         ThemeProvider {
             NotificationProvider {
