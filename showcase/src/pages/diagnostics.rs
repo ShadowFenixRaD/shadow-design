@@ -46,14 +46,14 @@ fn mock_diagnostics() -> Vec<Diagnostic> {
         },
         Diagnostic {
             id: "d-unused".into(),
-            node_id: "node-parse",
+            node_id: "node-parse".into(),
             severity: DiagnosticSeverity::Warning,
             message: "unused variable: `pos`".into(),
             code: Some("unused_variables".into()),
         },
         Diagnostic {
             id: "d-warn-only".into(),
-            node_id: "node-peek",
+            node_id: "node-peek".into(),
             severity: DiagnosticSeverity::Warning,
             message: "unused variable: `n`".into(),
             code: Some("unused_variables".into()),
