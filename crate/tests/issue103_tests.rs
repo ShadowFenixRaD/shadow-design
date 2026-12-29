@@ -25,19 +25,36 @@ fn ThemeProbe(
     rsx! { div {} }
 }
 
+/// Root app for the VirtualDom test. `VirtualDom::new` only accepts
+/// non-capturing function pointers, so the signals are passed as props via
+/// `VirtualDom::new_with_props` (tuple props).
+#[allow(clippy::type_complexity)]
+fn provider_probe_app(
+    (
+        prop,
+        seen,
+        holder,
+    ): (
+        Signal<ThemeState>,
+        Signal<ThemeState>,
+        Signal<Option<Signal<ThemeState>>>,
+    ),
+) -> Element {
+    rsx! {
+        ThemeProvider {
+            theme: Some(prop()),
+            ThemeProbe { seen, holder }
+        }
+    }
+}
+
 #[test]
 fn theme_provider_reflects_prop_changes_after_mount() {
     let prop = Signal::new(ThemeState::shadow());
     let seen = Signal::new(ThemeState::shadow());
     let holder = Signal::new(None);
-    let mut dom = VirtualDom::new(move || {
-        rsx! {
-            ThemeProvider {
-                theme: Some(prop()),
-                ThemeProbe { seen, holder }
-            }
-        }
-    });
+    let mut dom =
+        VirtualDom::new_with_props(provider_probe_app, (prop, seen, holder));
     dom.rebuild_in_place();
     dom.process_events();
     assert_eq!(seen.read().kind, ThemeKind::Shadow);
@@ -82,6 +99,12 @@ fn use_theme_without_provider_falls_back_without_panic() {
     dom.process_events();
 }
 
+/// Root app for the VirtualDom test (plain `fn` + props, see above).
+fn focus_restore_app(open: Signal<bool>) -> Element {
+    use_focus_restore(open, "issue103-test-overlay".to_string());
+    rsx! { div {} }
+}
+
 #[test]
 fn focus_restore_lifecycle_survives_mount_open_close_unmount() {
     // Mount with is_open == false must not consume the snapshot or restore
@@ -89,10 +112,7 @@ fn focus_restore_lifecycle_survives_mount_open_close_unmount() {
     // safe no-op, so this test locks in that the effect bookkeeping runs
     // cleanly across all transitions.
     let open = Signal::new(false);
-    let mut dom = VirtualDom::new(move || {
-        use_focus_restore(open, "issue103-test-overlay".to_string());
-        rsx! { div {} }
-    });
+    let mut dom = VirtualDom::new_with_props(focus_restore_app, open);
     dom.rebuild_in_place();
     dom.process_events();
 

@@ -140,7 +140,7 @@ pub fn use_focus_restore(is_open: Signal<bool>, restore_key: String) {
     // effect depends only on `is_open` and cannot re-trigger itself.
     use_effect(move || {
         let open = *is_open.read();
-        let prev = was_open.peek();
+        let prev = *was_open.peek();
         was_open.set(open);
         if !prev || open {
             return;
@@ -169,7 +169,7 @@ pub fn use_focus_restore(is_open: Signal<bool>, restore_key: String) {
     // clobbered by whatever had focus mid-transition, regardless of the order
     // in which the two effects run.
     use_effect(move || {
-        if *is_open.read() || was_open.peek() {
+        if *is_open.read() || *was_open.peek() {
             return;
         }
         saved.set(restore_key.clone());
@@ -215,7 +215,7 @@ pub fn use_body_scroll_lock(is_open: Signal<bool>) {
 
     use_effect(move || {
         let open = *is_open.read();
-        let locked = was_locked.peek();
+        let locked = *was_locked.peek();
 
         if open && !locked {
             was_locked.set(true);
@@ -230,7 +230,7 @@ pub fn use_body_scroll_lock(is_open: Signal<bool>) {
     });
 
     use_drop(move || {
-        if was_locked.peek() {
+        if *was_locked.peek() {
             was_locked.set(false);
             release_scroll_lock();
         }
@@ -303,6 +303,14 @@ mod tests {
 mod scroll_lock_tests {
     use super::*;
 
+    /// Root app for the VirtualDom test. Must be a plain `fn`: `VirtualDom::new`
+    /// only accepts non-capturing function pointers, so the `Signal<bool>` is
+    /// passed as a prop via `VirtualDom::new_with_props`.
+    fn scroll_lock_app(open: Signal<bool>) -> Element {
+        use_body_scroll_lock(open);
+        rsx! { div {} }
+    }
+
     /// Single test fn on purpose: `SCROLL_LOCK_DEPTH` is process-global and
     /// cargo runs test fns in parallel threads. Drives the scroll-lock effect
     /// through a real Dioxus VirtualDom and asserts the Rust-side counter
@@ -318,10 +326,7 @@ mod scroll_lock_tests {
         let baseline = SCROLL_LOCK_DEPTH.load(Ordering::SeqCst);
 
         let open = Signal::new(true);
-        let mut dom = VirtualDom::new(move || {
-            use_body_scroll_lock(open);
-            rsx! { div {} }
-        });
+        let mut dom = VirtualDom::new_with_props(scroll_lock_app, open);
         dom.rebuild_in_place();
         dom.process_events();
         assert_eq!(SCROLL_LOCK_DEPTH.load(Ordering::SeqCst), baseline + 1);
