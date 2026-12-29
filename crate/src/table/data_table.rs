@@ -4,7 +4,7 @@ use super::logic::{
     compute_next_sort, paginate_slice, pagination_page_btn_class, resolve_header_sort_direction,
     sort_data_rows, total_pages_count,
 };
-use super::primitives::{Table, TableBody, TableCell, TableHeader, TableRow};
+use super::components::{Table, TableBody, TableCell, TableHeader, TableRow};
 use super::types::{DataTableColumn, SortDirection, TableAlign};
 
 const PAGINATION_STEP_BTN_CLASS: &str = "px-2.5 py-1 rounded border border-white/[0.08] bg-zinc-900 text-zinc-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-zinc-800 transition-colors";
