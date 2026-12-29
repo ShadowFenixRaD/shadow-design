@@ -175,12 +175,19 @@ fn toggle_mark(doc: &Doc, range: &Range, mark: Marks, args: &CommandArgs) -> Opt
     Some(tx)
 }
 
-/// [`RichTextCommand::ClearFormat`]: remove every mark over the range.
+/// [`RichTextCommand::ClearFormat`]: remove every mark over the range and
+/// reset covered heading blocks to plain paragraphs (issue #174).
 ///
 /// Implemented as a capture-style [`Step::Replace`] (the covered slice is
 /// re-inserted with all marks stripped) because the cleared mark *set*
 /// spans several bits while [`Step::SetMark`] carries a single bit; the
 /// captured runs keep their original marks, so the inversion is exact.
+///
+/// Block-kind scope: only headings are reverted here — that is the exact
+/// scope of issue #174 (the Markdown round-trip of a cleared heading must
+/// not keep its `#` prefix). Quote/list/code-block reversion in this
+/// command layer is a separate, wider gap (the pre-#177 text path already
+/// reverts those) and is deliberately left out to keep the diff scoped.
 fn clear_format(doc: &Doc, range: &Range) -> Option<Transaction> {
     if range.is_collapsed() {
         return None;
@@ -200,6 +207,17 @@ fn clear_format(doc: &Doc, range: &Range) -> Option<Transaction> {
             inlines: cleared,
         })
         .ok()?;
+        // Issue #174: a covered heading block resets to a plain paragraph.
+        // Checked after the Replace step (marks stripped first, then the
+        // kind conversion — the projection length is unchanged by both, so
+        // the block-local range stays valid).
+        if doc.blocks()[*index].as_heading_level().is_some() {
+            tx.step(&Step::SetBlockKind {
+                index: *index,
+                kind: BlockKind::Paragraph,
+            })
+            .ok()?;
+        }
     }
     Some(tx)
 }
@@ -1037,6 +1055,52 @@ mod tests {
         assert_eq!(
             tx.doc().blocks()[0].inline_content().unwrap(),
             vec![Inline::text("fancy")]
+        );
+    }
+
+    #[test]
+    fn clear_format_resets_heading_blocks_to_paragraph() {
+        // Issue #174: heading block formatting is stripped like marks — a
+        // cleared heading must not survive as a heading block (no `#`
+        // prefix on Markdown export).
+        let doc = Doc::from_blocks(vec![Block::heading(
+            2,
+            vec![Inline::marked("Title", Marks::BOLD)],
+        )]);
+        let tx = RichTextCommand::ClearFormat
+            .transaction(&doc, &Range::new(0, 5), &CommandArgs::default())
+            .expect("clear");
+        let block = &tx.doc().blocks()[0];
+        assert_eq!(block.as_heading_level(), None);
+        assert_eq!(block.inline_content().unwrap(), vec![Inline::text("Title")]);
+        // The new SetBlockKind step keeps the transaction invert-exact.
+        let inverted = tx.invert().expect("invert");
+        let mut restored = tx.doc().clone();
+        for step in &inverted {
+            let (next, _) = step.apply(&restored).expect("invert apply");
+            restored = next;
+        }
+        assert_eq!(restored, doc);
+    }
+
+    #[test]
+    fn clear_format_scope_is_headings_only_for_now() {
+        // Deliberate scope boundary of issue #174: among covered blocks
+        // only heading kinds revert here; quote reversion in the command
+        // layer is the separate, documented gap (see `clear_format` docs).
+        let doc = Doc::from_blocks(vec![
+            Block::heading(1, vec![Inline::text("Head")]),
+            Block::quote(vec![Block::text("quoted")]),
+        ]);
+        // Range covers only the heading block (flat offsets 0..4; the
+        // quote block starts after the block separator).
+        let tx = RichTextCommand::ClearFormat
+            .transaction(&doc, &Range::new(0, 4), &CommandArgs::default())
+            .expect("clear");
+        assert_eq!(tx.doc().blocks()[0].as_heading_level(), None);
+        assert!(
+            tx.doc().blocks()[1].block_children().is_some(),
+            "quote block must stay a quote (out of #174 scope)"
         );
     }
 
