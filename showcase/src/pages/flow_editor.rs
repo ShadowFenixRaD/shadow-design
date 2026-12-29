@@ -6,6 +6,12 @@
 //! dimmed while a connection is armed, and rejection reasons mapped from
 //! typed `ConnectionError` variants into the readout line.
 //!
+//! Issue #237 removes the close-spacing visual artifacts: cables route via
+//! `route_aware()`, which treats the two endpoint cards as obstacles and
+//! clamps facing stubs to the empty gap instead of cutting through the cards,
+//! and port rows are distributed below a reserved title band so port labels
+//! never collide with the node titles at any node spacing.
+//!
 //! Issue #204 adds a node-targeted context menu: right-clicking a node
 //! opens a shadow-design context menu whose action entries are supplied by
 //! this consumer page (Inspect / Duplicate / Rename / Delete). The pure
@@ -27,7 +33,7 @@ use shadow_canvas::arc::{arc_path, ArcStyle};
 use shadow_canvas::canvas::{Canvas, CanvasNode};
 use shadow_canvas::hit::Rect;
 use shadow_canvas::port::{PortKind, PortSide};
-use shadow_canvas::routing::{route, Dir};
+use shadow_canvas::routing::{route_aware, Dir};
 use shadow_canvas::viewport::ViewTransform;
 use shadow_design::prelude::*;
 use shadow_graph::context_menu::{place_menu, resolve_menu, MenuEntry};
@@ -47,6 +53,10 @@ const OVERLAY_W: f64 = 2000.0;
 const OVERLAY_H: f64 = 1600.0;
 /// Port dot diameter in world pixels.
 const PORT_SIZE: f64 = 12.0;
+/// Vertical band at the top of a node card reserved for the node title
+/// (issue #237): port rows and their labels are spread below it, so they
+/// never collide with the title text at any node spacing.
+const TITLE_BAND: f64 = 26.0;
 
 /// One demo port definition: display label, type name, and whether the
 /// input is a single-cable "value" input (governed by the strict policy)
@@ -341,9 +351,11 @@ fn parse_canvas_id(id: &str) -> Option<NodeId> {
 }
 
 /// Position of one port dot on its node rect: ports of one side are spread
-/// evenly along the node edge, outputs on the right, inputs on the left.
+/// evenly along the node edge below the title band (issue #237), outputs on
+/// the right, inputs on the left.
 fn port_pos(node: &GraphNode, side: PortSide, index: usize, count: usize) -> (f64, f64) {
-    let y = node.position.1 + node.size.1 * ((index + 1) as f64 / (count + 1) as f64);
+    let usable = (node.size.1 - TITLE_BAND).max(0.0);
+    let y = node.position.1 + TITLE_BAND + usable * ((index + 1) as f64 / (count + 1) as f64);
     match side {
         PortSide::Right => (node.position.0 + node.size.0, y),
         PortSide::Left => (node.position.0, y),
@@ -628,14 +640,29 @@ fn FlowEditorSurface() -> Element {
         let (Some(from_pt), Some(to_pt)) = (point_of(edge.from), point_of(edge.to)) else {
             continue;
         };
-        let obstacles: Vec<Rect> = d
-            .graph
-            .nodes()
+        let nodes = d.graph.nodes();
+        let obstacles: Vec<Rect> = nodes
             .iter()
             .filter(|n| n.id != from_node && n.id != to_node)
             .map(|n| Rect::new(n.position.0, n.position.1, n.size.0, n.size.1))
             .collect();
-        let points = route(from_pt, Dir::Right, to_pt, Dir::Left, &obstacles);
+        // Issue #237: the endpoint cards themselves join the routing as
+        // obstacle context, so cables between close nodes never cut through
+        // their own cards.
+        let (Some(from_rect), Some(to_rect)) = (
+            nodes
+                .iter()
+                .find(|n| n.id == from_node)
+                .map(|n| Rect::new(n.position.0, n.position.1, n.size.0, n.size.1)),
+            nodes
+                .iter()
+                .find(|n| n.id == to_node)
+                .map(|n| Rect::new(n.position.0, n.position.1, n.size.0, n.size.1)),
+        ) else {
+            continue;
+        };
+        let points =
+            route_aware(from_pt, Dir::Right, to_pt, Dir::Left, &obstacles, [from_rect, to_rect]);
         paths.push((edge.id.0, arc_path(&points), edge_stroke(edge.style)));
     }
 
@@ -654,14 +681,15 @@ fn FlowEditorSurface() -> Element {
     // Pre-render descriptors: the rsx body only allows elements and flow
     // control, so labels/ports are built here as plain data.
 
-    // (key, style, node title, node name)
+    // (key, style, node title, node name). The title renders centered inside
+    // the reserved top band (issue #237), above every port row and label.
     let label_items: Vec<(String, String, String)> = d
         .graph
         .nodes()
         .iter()
         .map(|n| {
             let x = n.position.0 + n.size.0 / 2.0;
-            let y = n.position.1 + n.size.1 / 2.0;
+            let y = n.position.1 + TITLE_BAND / 2.0;
             (
                 format!("label-{}", n.id.0),
                 format!(
@@ -741,10 +769,10 @@ fn FlowEditorSurface() -> Element {
             description: "Rejections map typed variants (IncompatibleTypes, MaxIncomingExceeded, DuplicateEdge, ...) to readable messages in the readout line",
         },
         PropRow {
-            name: "route()",
-            r#type: "fn((f64, f64), Dir, (f64, f64), Dir, &[Rect]) -> Vec<(f64, f64)>",
+            name: "route_aware()",
+            r#type: "fn((f64, f64), Dir, (f64, f64), Dir, &[Rect], [Rect; 2]) -> Vec<(f64, f64)>",
             default: "-",
-            description: "Connections re-route around every other node on each render, so drags update the cables live",
+            description: "Connections re-route around every other node AND their own endpoint cards on each render (issue #237), so drags update the cables live without cutting through cards",
         },
         PropRow {
             name: "on_node_context_menu",
@@ -754,7 +782,7 @@ fn FlowEditorSurface() -> Element {
         },
     ];
 
-    const USAGE_SNIPPET: &str = "// Every connection attempt runs through the crate policy API:\nlet policy = ConnectionPolicy::default().with_max_in(Some(1)); // value input\nmatch graph.connect(from, to, EdgeStyle::Value, Some(&policy)) {\n    Ok(edge) => readout.set(format!(\"Connected. edge {edge:?}\")),\n    Err(e) => readout.set(rejection_reason(&e)), // typed ConnectionError -> message\n}\n// While armed, dim incompatible targets: graph.can_connect(from, to, .., Some(&policy)).is_err()\n// Node context menu (issue #204): the canvas reports right-clicks, the\n// consumer supplies the entries and opens the shadow-design menu.\n// let entries = node_actions(&node_title);           // Vec<MenuEntry>, consumer-owned\n// if resolve_menu(&entries).is_some() {              // empty menus never open\n//     menu.open_at(place_menu(coords, size, viewport)); // viewport-clamped anchor\n// }\n// Keyboard path (issue #204 round 2): the surface div is focusable\n// (tabindex=0); Shift+F10 opens the menu at the last right-clicked\n// node's client position (node_center_client + place_menu).";
+    const USAGE_SNIPPET: &str = "// Every connection attempt runs through the crate policy API:\nlet policy = ConnectionPolicy::default().with_max_in(Some(1)); // value input\nmatch graph.connect(from, to, EdgeStyle::Value, Some(&policy)) {\n    Ok(edge) => readout.set(format!(\"Connected. edge {edge:?}\")),\n    Err(e) => readout.set(rejection_reason(&e)), // typed ConnectionError -> message\n}\n// While armed, dim incompatible targets: graph.can_connect(from, to, .., Some(&policy)).is_err()\n// Obstacle-aware routing (issue #237): route_aware() also treats the two\n// endpoint cards as obstacles and clamps facing stubs to the empty gap,\n// so close nodes never get cables cutting through cards.\n// let points = route_aware(from_pt, Dir::Right, to_pt, Dir::Left,\n//                          &obstacles, [from_rect, to_rect]);\n// Node context menu (issue #204): the canvas reports right-clicks, the\n// consumer supplies the entries and opens the shadow-design menu.\n// let entries = node_actions(&node_title);           // Vec<MenuEntry>, consumer-owned\n// if resolve_menu(&entries).is_some() {              // empty menus never open\n//     menu.open_at(place_menu(coords, size, viewport)); // viewport-clamped anchor\n// }\n// Keyboard path (issue #204 round 2): the surface div is focusable\n// (tabindex=0); Shift+F10 opens the menu at the last right-clicked\n// node's client position (node_center_client + place_menu).";
 
     rsx! {
         div { class: "max-w-4xl space-y-8",
@@ -1327,16 +1355,57 @@ mod tests {
             gnode.size = (100.0, 80.0);
         }
         let node = g.node(n).unwrap().clone();
-        // Three ports on one 80px-tall side: centers at 20, 40, 60 px.
-        for (i, expected) in [20.0, 40.0, 60.0].into_iter().enumerate() {
+        // Three ports below the 26px title band of an 80px-tall card:
+        // centers at 26 + 54 * {0.25, 0.5, 0.75} = 39.5, 53, 66.5 px.
+        for (i, expected) in [39.5, 53.0, 66.5].into_iter().enumerate() {
             let (x, y) = port_pos(&node, PortSide::Right, i, 3);
             assert_eq!(x, 100.0);
             assert!((y - expected).abs() < 1e-9, "index {i}: y={y}");
         }
-        // Left-side ports sit on the left edge; a single port centers.
+        // Left-side ports sit on the left edge; a single port centers in the
+        // usable area below the title band.
         let (lx, ly) = port_pos(&node, PortSide::Left, 0, 1);
         assert_eq!(lx, 0.0);
-        assert!((ly - 40.0).abs() < 1e-9);
+        assert!((ly - 53.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn port_rows_stay_below_the_title_band() {
+        // Issue #237: every port row (and its in-card label) sits below the
+        // reserved title band at any port count, so labels can never collide
+        // with the title text; the title itself renders inside the band.
+        let mut g = Graph::new();
+        let n = g.add_node(NodeKind::Function, "n");
+        {
+            let gnode = g.node_mut(n).unwrap();
+            gnode.position = (0.0, 0.0);
+            gnode.size = (170.0, 80.0);
+        }
+        let node = g.node(n).unwrap().clone();
+        for count in 1..=5 {
+            for i in 0..count {
+                let (_, y) = port_pos(&node, PortSide::Right, i, count);
+                assert!(
+                    y >= TITLE_BAND,
+                    "row {i}/{count}: y={y} enters the title band"
+                );
+            }
+        }
+        // A card shorter than the band degenerates safely: rows clamp to the
+        // band bottom instead of going negative or inverted.
+        let mut g2 = Graph::new();
+        let n2 = g2.add_node(NodeKind::Function, "tiny");
+        {
+            let gnode = g2.node_mut(n2).unwrap();
+            gnode.position = (0.0, 0.0);
+            gnode.size = (170.0, 10.0);
+        }
+        let tiny = g2.node(n2).unwrap().clone();
+        let (_, ty) = port_pos(&tiny, PortSide::Right, 0, 1);
+        assert!((ty - TITLE_BAND).abs() < 1e-9, "degenerate card: y={ty}");
+        // The title center sits inside the band, above every port row.
+        let title_y = TITLE_BAND / 2.0;
+        assert!(title_y < port_pos(&node, PortSide::Right, 0, 3).1);
     }
 
     #[test]
