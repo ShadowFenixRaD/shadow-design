@@ -1,6 +1,7 @@
 //! Showcase page for the shadow-canvas Unfold node cards: function,
 //! struct, enum, impl, and call cards with lifetime chips, plus the
-//! closure block with capture arcs, move indicator, and kind chip.
+//! closure block with capture arcs, move indicator, and kind chip, and the
+//! opaque source-preserving fallback node (issue #139, decision D5).
 
 use dioxus::prelude::*;
 use shadow_canvas::call::{call_arc_topology, CallCard, CallCardView, CallTopology, ErrorStyle};
@@ -10,6 +11,10 @@ use shadow_canvas::closure::{
 use shadow_canvas::enum_card::{EnumCard, EnumCardView, EnumVariant};
 use shadow_canvas::impl_card::{ImplCard, ImplCardView};
 use shadow_canvas::node::{FunctionCard, FunctionCardView, LifetimeState, Param};
+use shadow_canvas::opaque::{
+    upgrade_fidelity, verify_preserved_source, OpaqueFidelity, OpaqueNode, OpaqueNodeView,
+    SourceRange,
+};
 use shadow_canvas::struct_card::{Field, StructCard, StructCardView};
 use shadow_design::prelude::*;
 
@@ -35,6 +40,8 @@ fn parse_function_card() -> FunctionCard {
 }
 
 const USAGE_SNIPPET: &str = "let style = use_signal(|| ErrorStyle::QuestionMark);\nCallCardView {\n    card: CallCard { name: \"run\".into(), style: style() },\n    question_mark_label: \"?\".to_string(),\n    explicit_match_label: \"match\".to_string(),\n    unwrap_family_label: \"unwrap\".to_string(),\n    fallback_family_label: \"unwrap_or\".to_string(),\n    on_style_change: move |s: ErrorStyle| style.set(s),\n}";
+
+const OPAQUE_SNIPPET: &str = "let node = OpaqueNode {\n    source: \"macro_rules! m { () => {}; }\".into(),\n    range: SourceRange::new(1024, 1056),\n    label: \"macro_rules\".into(),\n};\nOpaqueNodeView {\n    node: node.clone(),\n    document: Some(document.clone()), // verify chip: byte-identical contract\n    fidelity: upgrade_fidelity(can_map), // D5 upgrade decision\n    on_inspect: move |n: OpaqueNode| inspect(n.range),\n}";
 
 #[component]
 pub fn NodeCardsPage() -> Element {
@@ -142,6 +149,44 @@ pub fn NodeCardsPage() -> Element {
     };
     let closure_arcs_dashed = closure_card.capture_arc_dashed();
 
+    // Opaque node demo (issue #139): a preserved macro_rules body whose
+    // written range stays byte-identical in the demo document.
+    let opaque_document = "macro_rules! greet {\n    ($n:expr) => { println!(\"hi {}\", $n); };\n}\n".to_string();
+    let opaque_source = "($n:expr) => { println!(\"hi {}\", $n); };".to_string();
+    let opaque_range = match opaque_document.find(&opaque_source) {
+        Some(start) => SourceRange::new(start, start + opaque_source.len()),
+        None => SourceRange::new(0, opaque_source.len()),
+    };
+    let opaque_node = OpaqueNode {
+        source: opaque_source.clone(),
+        range: opaque_range,
+        label: "macro_rules".into(),
+    };
+    let mut inspected_range = use_signal(|| None::<SourceRange>);
+    // Upgrade demo: toggling mappability flips the D5 fidelity decision.
+    let mut mappable = use_signal(|| false);
+    let opaque_fidelity = upgrade_fidelity(mappable());
+    let inspected_text = match inspected_range() {
+        Some(r) => format!(
+            "inspected written range: {}..{} ({} bytes)",
+            r.start,
+            r.end,
+            r.len()
+        ),
+        None => "click the toggle to inspect the written range".to_string(),
+    };
+    let opaque_verified = verify_preserved_source(&opaque_node.source, opaque_node.range, &opaque_document);
+    let contract_text = if opaque_verified {
+        "still byte-identical"
+    } else {
+        "drifted"
+    };
+    let fidelity_note = if matches!(opaque_fidelity, OpaqueFidelity::Decomposed) {
+        "upgraded to structural representation"
+    } else {
+        "preserved only"
+    };
+
     // Precomputed topology table rows (values, not views) for the rsx loop.
     let selected_style = call_style();
     let topology_rows: Vec<(ErrorStyle, CallTopology, bool)> = ErrorStyle::ALL
@@ -197,6 +242,24 @@ pub fn NodeCardsPage() -> Element {
             r#type: "fn(ErrorStyle) -> CallTopology",
             default: "-",
             description: "Pure topology per style: ?/match route an error arc; unwrap family panics; unwrap_or family merges",
+        },
+        PropRow {
+            name: "OpaqueNodeView { node, fidelity, document, on_inspect }",
+            r#type: "OpaqueNode",
+            default: "-",
+            description: "Always-visible preserved source, click-to-expand toggle, optional byte-identical verify chip, distinct dashed/hatch treatment",
+        },
+        PropRow {
+            name: "verify_preserved_source()",
+            r#type: "fn(&str, SourceRange, &str) -> bool",
+            default: "-",
+            description: "Patch contract: true only when the written range round-trips byte-identical against the document",
+        },
+        PropRow {
+            name: "upgrade_fidelity()",
+            r#type: "fn(bool) -> OpaqueFidelity",
+            default: "-",
+            description: "D5 upgrade decision: Preserved until the construct is mappable, then Decomposed",
         },
     ];
 
@@ -303,12 +366,48 @@ pub fn NodeCardsPage() -> Element {
                 }
             }
 
+            DemoSection { title: "OpaqueNodeView", subtitle: "Source the graph cannot decompose is never hidden: the written macro_rules body stays visible and click-inspectable, with a distinct dashed border + hatch pattern",
+                div { class: "flex flex-col gap-4",
+                    OpaqueNodeView {
+                        node: opaque_node.clone(),
+                        document: Some(opaque_document.clone()),
+                        on_inspect: move |n: OpaqueNode| inspected_range.set(Some(n.range)),
+                    }
+                    div { class: "font-mono text-xs sd-text-accent", "{inspected_text}" }
+                    div { class: "text-xs text-zinc-500",
+                        "Patch contract: the written range is {contract_text} in the demo document; regeneration replaces exactly those bytes from the preserved source."
+                    }
+                }
+            }
+
+            DemoSection { title: "Opaque node upgrade (D5)", subtitle: "When the construct becomes mappable later, the opaque representation upgrades: WrittenAs already stores what was written, so regeneration replaces the stored range only",
+                div { class: "flex flex-col gap-4",
+                    OpaqueNodeView {
+                        node: opaque_node.clone(),
+                        fidelity: opaque_fidelity,
+                        document: Some(opaque_document.clone()),
+                    }
+                    button {
+                        class: "sd-opaque__toggle",
+                        onclick: move |_| mappable.toggle(),
+                        "toggle mappability"
+                    }
+                    div { class: "font-mono text-xs sd-text-accent",
+                        "fidelity: {opaque_fidelity:?} ({opaque_fidelity.scss_class()}) - {fidelity_note}"
+                    }
+                }
+            }
+
             DemoSection { title: "Card component props",
                 PropsTable { rows: props }
             }
 
             DemoSection { title: "Minimal usage",
                 CodePreview { code: USAGE_SNIPPET.to_string() }
+            }
+
+            DemoSection { title: "Minimal usage: opaque node",
+                CodePreview { code: OPAQUE_SNIPPET.to_string() }
             }
         }
     }
