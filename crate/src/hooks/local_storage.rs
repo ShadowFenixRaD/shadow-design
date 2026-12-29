@@ -35,6 +35,7 @@ pub enum SaveDecision {
 ///
 /// `last_saved` is the last value the hook knew about (the default at mount,
 /// then every value it persisted or applied from storage).
+#[must_use]
 pub fn decide_save(is_loaded: bool, current: &str, last_saved: &str) -> SaveDecision {
     if current == last_saved {
         SaveDecision::Skip
@@ -51,6 +52,7 @@ pub fn decide_save(is_loaded: bool, current: &str, last_saved: &str) -> SaveDeci
 /// Returns the value to apply to the signal, or `None` when the user already
 /// wrote during the load window — in that case the user's value wins and the
 /// stale stored value must not overwrite it.
+#[must_use]
 pub fn reconcile_initial_load(
     user_edited_during_load: bool,
     stored: Option<String>,

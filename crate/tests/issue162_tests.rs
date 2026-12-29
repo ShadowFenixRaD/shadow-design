@@ -6,12 +6,13 @@
 //! (and the save effect could not persist that early edit either, so it was
 //! lost in memory and the stale stored value was written back).
 
+use std::cell::RefCell;
+
 use dioxus::prelude::*;
 use shadow_design::hooks::local_storage::{
     decide_save, reconcile_initial_load, SaveDecision,
 };
 use shadow_design::prelude::*;
-use std::sync::{Arc, Mutex};
 
 /// Describes the race window at the logic level: with no user edit the stored
 /// value still applies (prior behavior), but an edit made while the read was
@@ -98,6 +99,21 @@ fn test_load_window_sequence_end_to_end_logic() {
     assert_eq!(decide_save(true, &value, &last_saved), SaveDecision::Save("stored".to_string()));
 }
 
+thread_local! {
+    /// Handle to the hook's value signal, captured on first render so the
+    /// test can simulate a user edit inside the load window. (`VirtualDom::new`
+    /// requires a plain `fn`, so it cannot capture; same pattern as
+    /// accordion_tests.rs.)
+    static CAPTURED_ISSUE162_VALUE: RefCell<Option<Signal<String>>> =
+        const { RefCell::new(None) };
+}
+
+fn issue162_window_app() -> Element {
+    let value = use_local_storage("issue162_window", "default");
+    CAPTURED_ISSUE162_VALUE.with(|cell| *cell.borrow_mut() = Some(value));
+    rsx! { div { "ok" } }
+}
+
 /// Hook-level regression: mounting `use_local_storage` and writing the signal
 /// inside the load window keeps the user's value — the window never reverts
 /// the signal (in the test environment there is no browser `localStorage`,
@@ -105,20 +121,15 @@ fn test_load_window_sequence_end_to_end_logic() {
 /// that could clobber the edit is guarded by the flag logic unit-tested above).
 #[test]
 fn test_user_write_during_unloaded_window_keeps_value() {
-    let captured: Arc<Mutex<Option<Signal<String>>>> = Arc::new(Mutex::new(None));
-    let cap = Arc::clone(&captured);
-    let mut dom = VirtualDom::new(move || {
-        let value = use_local_storage("issue162_window", "default");
-        *cap.lock().unwrap() = Some(value);
-        rsx! { div { "ok" } }
-    });
+    let mut dom = VirtualDom::new(issue162_window_app);
     dom.rebuild_in_place();
     // Drive pending effects (the auto-save pass runs while `is_loaded` is
     // still false and must not persist or panic).
     dom.process_events();
 
     // Simulate the user editing during the load window.
-    let sig = *captured.lock().unwrap();
+    let mut sig = CAPTURED_ISSUE162_VALUE
+        .with(|cell| cell.borrow().expect("root scope rendered"));
     sig.set("user-typed".to_string());
     dom.mark_dirty(ScopeId::ROOT);
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
