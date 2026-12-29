@@ -30,12 +30,20 @@ serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 shadow-icons = { path = "../icons", version = "1.0.0-alpha.2", optional = true }
 shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true }
-# Foundation crates extracted from this package (issue #81). Unconditional
-# path deps: the facade re-exports them at the original module paths, and
-# component code references them under every feature set.
-shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2" }
-shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.2" }
-shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.2" }
+# Foundation crates extracted from this package (issue #81). Optional since
+# issue #313: each is pulled in by its default-on facade feature (`a11y`,
+# `hooks`, `tokens`), and every component feature forwards the foundations it
+# needs, so `--no-default-features` + selective components yields exactly the
+# required closure. Dependency direction is main -> external only.
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2", optional = true }
+shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.2", optional = true }
+shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.2", optional = true }
+# Integration crates (issue #313): manual opt-in features `canvas`/`graph`,
+# never part of `default`/`all` (library neutrality). `graph` forwards the
+# `canvas` FEATURE, so shadow-canvas enters exactly once through its single
+# optional-dep edge -- no duplicated declarations.
+shadow-canvas = { path = "../shadow-canvas", version = "1.0.0-alpha.2", optional = true }
+shadow-graph = { path = "../shadow-graph", version = "1.0.0-alpha.2", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # 0.3 not 0.4: gloo-timers 0.4 requires js-sys ^0.3.91, which conflicts with
@@ -126,7 +134,9 @@ all = [
     "marquee_selection",
     "keytip",
     "form",
+    "a11y",
     "hooks",
+    "tokens",
     "command_palette",
     "date_picker",
     "dropzone",
@@ -147,112 +157,136 @@ all = [
 ]
 # `shadow-a11y/serde` and `shadow-tokens/serde` forward the flag into the
 # extracted crates so moved serde derives keep working (issue #81).
-serde = ["dep:serde", "dep:serde_json", "shadow-a11y/serde", "shadow-tokens/serde"]
-button = ["icon"]
-card = ["progress"]
-input = ["icon", "close_button"]
-select = ["icon"]
-textarea = ["icon", "close_button"]
-checkbox = ["icon"]
-badge = []
-navbar = ["icon", "burger"]
-modal = ["icon", "close_button"]
-alert = ["icon", "close_button"]
-theme = []
+serde = ["dep:serde", "dep:serde_json", "shadow-a11y?/serde", "shadow-tokens?/serde"]
+
+# ---------------------------------------------------------------------------
+# Foundation features (issue #313): default-on, bundled by `all`. Component
+# features forward the foundations they use (`a11y`, `hooks`), so selecting
+# components without defaults pulls exactly the required closure.
+# ---------------------------------------------------------------------------
+a11y = ["dep:shadow-a11y"]
+hooks = ["dep:serde_json", "dep:shadow-hooks"]
+tokens = ["dep:shadow-tokens"]
+
+# ---------------------------------------------------------------------------
+# Integration features (issue #313): manual opt-in ONLY -- deliberately NOT in
+# `default`/`all` so zero-config builds compile no canvas/graph code and show
+# neither crate in `cargo tree` (library neutrality ruling, 2026-12-29).
+# `graph` forwards the `canvas` feature: enabling `graph` alone delivers the
+# working graph+canvas stack with exactly one shadow-canvas dep edge.
+# ---------------------------------------------------------------------------
+canvas = ["dep:shadow-canvas"]
+graph = ["canvas", "dep:shadow-graph"]
+
+button = ["icon", "a11y", "hooks"]
+card = ["progress", "a11y", "hooks"]
+input = ["icon", "close_button", "a11y", "hooks"]
+select = ["icon", "a11y", "hooks"]
+textarea = ["icon", "close_button", "a11y", "hooks"]
+checkbox = ["icon", "a11y", "hooks"]
+badge = ["a11y", "hooks"]
+navbar = ["icon", "burger", "a11y", "hooks"]
+modal = ["icon", "close_button", "a11y", "hooks"]
+alert = ["icon", "close_button", "a11y", "hooks"]
+theme = ["tokens"]
 # The `icon` feature pulls in the optional `shadow-icons` dependency.
 # INVARIANT: every component feature whose module references `shadow_icons`
 # must list "icon" (directly or transitively) so the dependency is present
 # whenever such a module compiles. Component modules import `shadow_icons`
 # ungated; feature-graph correctness relies on this invariant (issue #100).
+# Same INVARIANT pattern for foundations (issue #313): every component feature
+# whose module references `crate::a11y`/`crate::locale` lists "a11y", and every
+# feature whose module references `crate::util`/`crate::hooks` lists "hooks".
 icon = ["dep:shadow-icons"]
+# Canonical name is `icons`; `icon` is kept as a deprecated alias (issue #313).
+icons = ["icon"]
 typography = []
-notification = ["icon"]
-tabs = ["icon"]
-switch = []
-tooltip = []
-drawer = ["icon", "close_button"]
-dropdown = ["icon"]
+notification = ["icon", "a11y"]
+tabs = ["icon", "a11y", "hooks"]
+switch = ["a11y", "hooks"]
+tooltip = ["a11y", "hooks"]
+drawer = ["icon", "close_button", "a11y", "hooks"]
+dropdown = ["icon", "a11y", "hooks"]
 animation = []
-avatar = ["icon"]
-chat = ["icon"]
-progress = []
-attachment_card = ["card", "icon", "progress", "button", "avatar"]
+avatar = ["icon", "a11y", "hooks"]
+chat = ["icon", "a11y", "hooks"]
+progress = ["hooks"]
+attachment_card = ["card", "icon", "progress", "button", "avatar", "a11y"]
 attachment-card = ["attachment_card"]
 contact_card = ["card", "avatar"]
 contact-card = ["contact_card"]
-segmented_control = ["icon"]
+segmented_control = ["icon", "hooks"]
 segmented-control = ["segmented_control"]
-divider = []
-tree = ["icon"]
-skeleton = []
-number_input = ["icon", "close_button"]
+divider = ["hooks"]
+tree = ["icon", "hooks"]
+skeleton = ["hooks"]
+number_input = ["icon", "close_button", "a11y", "hooks"]
 number-input = ["number_input"]
-radio = ["icon"]
-slider = ["tooltip"]
-rating = ["icon"]
-pin_input = []
+radio = ["icon", "a11y", "hooks"]
+slider = ["tooltip", "a11y", "hooks"]
+rating = ["icon", "a11y", "hooks"]
+pin_input = ["a11y", "hooks"]
 pin-input = ["pin_input"]
-color_picker = ["icon", "close_button"]
+color_picker = ["icon", "close_button", "a11y", "hooks"]
 color-picker = ["color_picker"]
-chip = ["icon"]
-accordion = ["icon"]
-spoiler = ["button", "icon"]
-list = []
-timeline = []
-table = ["icon", "pagination", "loading_overlay"]
-scroll_area = []
+chip = ["icon", "a11y", "hooks"]
+accordion = ["icon", "a11y", "hooks"]
+spoiler = ["button", "icon", "a11y", "hooks"]
+list = ["hooks"]
+timeline = ["hooks"]
+table = ["icon", "pagination", "loading_overlay", "hooks"]
+scroll_area = ["hooks"]
 scroll-area = ["scroll_area"]
-breadcrumbs = ["icon"]
-pagination = ["icon"]
-nav_link = ["icon", "badge"]
+breadcrumbs = ["icon", "a11y", "hooks"]
+pagination = ["icon", "a11y", "hooks"]
+nav_link = ["icon", "badge", "a11y", "hooks"]
 nav-link = ["nav_link"]
-bottom_navigation = ["icon", "badge"]
+bottom_navigation = ["icon", "badge", "hooks"]
 bottom-navigation = ["bottom_navigation"]
-stepper = ["icon"]
-menubar = ["icon"]
-app_shell = []
+stepper = ["icon", "hooks"]
+menubar = ["icon", "a11y", "hooks"]
+app_shell = ["hooks"]
 app-shell = ["app_shell"]
-grid = []
-group = []
+grid = ["hooks"]
+group = ["hooks"]
 stack = ["group"]
 layout_primitives = ["group", "stack"]
 layout-primitives = ["layout_primitives"]
-aspect_ratio = []
+aspect_ratio = ["hooks"]
 aspect-ratio = ["aspect_ratio"]
-center = []
-popover = []
-hover_card = ["progress"]
+center = ["hooks"]
+popover = ["a11y", "hooks"]
+hover_card = ["progress", "a11y", "hooks"]
 hover-card = ["hover_card"]
-context_menu = ["icon"]
+context_menu = ["icon", "a11y", "hooks"]
 context-menu = ["context_menu"]
-alert_dialog = ["icon", "button", "modal"]
+alert_dialog = ["icon", "button", "modal", "a11y", "hooks"]
 alert-dialog = ["alert_dialog"]
-coachmark = ["icon", "button"]
-speed_dial = ["icon"]
+coachmark = ["icon", "button", "a11y", "hooks"]
+speed_dial = ["icon", "hooks"]
 speed-dial = ["speed_dial"]
-affix = ["icon"]
-burger = []
-close_button = ["icon"]
+affix = ["icon", "a11y", "hooks"]
+burger = ["hooks"]
+close_button = ["icon", "a11y"]
 close-button = ["close_button"]
-copy_button = ["icon"]
+copy_button = ["icon", "a11y", "hooks"]
 copy-button = ["copy_button"]
 indicator = []
 highlight = []
 loading_overlay = ["icon"]
 loading-overlay = ["loading_overlay"]
 fieldset = []
-marquee_selection = ["dep:serde_json"]
+marquee_selection = ["dep:serde_json", "a11y"]
 marquee-selection = ["marquee_selection"]
 keytip = []
 form = []
-hooks = ["dep:serde_json"]
-command_palette = ["icon", "typography"]
+command_palette = ["icon", "typography", "a11y", "hooks"]
 command-palette = ["command_palette"]
-date_picker = ["icon", "button"]
+date_picker = ["icon", "button", "a11y", "hooks"]
 date-picker = ["date_picker"]
-dropzone = ["icon", "dep:serde_json"]
-resizable = ["icon"]
-carousel = ["icon"]
+dropzone = ["icon", "dep:serde_json", "a11y", "hooks"]
+resizable = ["icon", "a11y"]
+carousel = ["icon", "a11y", "hooks"]
 virtual_list = []
 virtual-list = ["virtual_list"]
 code_highlight = ["icon", "copy_button"]
@@ -274,49 +308,54 @@ charts = [
 ]
 chart_core = []
 chart-core = ["chart_core"]
-chart_primitives = ["chart_core"]
+chart_primitives = ["chart_core", "hooks"]
 chart-primitives = ["chart_primitives"]
-chart_area = ["chart_primitives"]
+chart_area = ["chart_primitives", "a11y"]
 chart-area = ["chart_area"]
 chart_bar = ["chart_primitives"]
 chart-bar = ["chart_bar"]
 chart_line = ["chart_primitives"]
 chart-line = ["chart_line"]
-chart_pie = ["chart_primitives"]
+chart_pie = ["chart_primitives", "a11y"]
 chart-pie = ["chart_pie"]
 chart_radar = ["chart_primitives"]
 chart-radar = ["chart_radar"]
-chart_scatter = ["chart_primitives"]
+chart_scatter = ["chart_primitives", "a11y"]
 chart-scatter = ["chart_scatter"]
-chart_sparkline = ["chart_primitives"]
+chart_sparkline = ["chart_primitives", "a11y"]
 chart-sparkline = ["chart_sparkline"]
 chart_gauge = ["chart_primitives"]
 chart-gauge = ["chart_gauge"]
-chart_heatmap = ["chart_primitives"]
+chart_heatmap = ["chart_primitives", "a11y"]
 chart-heatmap = ["chart_heatmap"]
 
 # Epic #11: Rich Content, Media & Document Cards
 # `rich_text` is a pass-through to the extracted `shadow-editor` crate (#163).
 # `shadow-a11y/rich_text` keeps the Locale -> RteLocale context bridge
-# (moved with shadow-a11y, issue #81) working through the facade.
-rich_text = ["dep:shadow-editor", "shadow-a11y/rich_text"]
+# (moved with shadow-a11y, issue #81) working through the facade; it also
+# implies the `a11y` foundation feature so the optional shadow-a11y dep is
+# present whenever the bridge compiles (issue #313).
+rich_text = ["dep:shadow-editor", "a11y", "shadow-a11y/rich_text"]
 rich-text = ["rich_text"]
-document_card = ["avatar", "icon"]
+# Canonical name is `editor`; `rich_text` is kept as a deprecated alias
+# (issue #313).
+editor = ["rich_text"]
+document_card = ["avatar", "icon", "a11y"]
 document-card = ["document_card"]
-masonry = ["icon"]
-media_card = ["card", "aspect_ratio", "icon"]
+masonry = ["icon", "a11y"]
+media_card = ["card", "aspect_ratio", "icon", "a11y"]
 media-card = ["media_card"]
 
 # Epic #12: Advanced Navigation & Collaborative Toolbars
-navigation_menu = ["icon"]
+navigation_menu = ["icon", "a11y"]
 navigation-menu = ["navigation_menu"]
 overflow_set = ["icon", "dropdown"]
 overflow-set = ["overflow_set"]
-transfer_list = ["icon", "checkbox"]
+transfer_list = ["icon", "checkbox", "a11y", "hooks"]
 transfer-list = ["transfer_list"]
 facepile = ["avatar", "icon", "popover", "dropdown"]
 face-pile = ["facepile"]
-activity_feed = ["avatar", "icon", "textarea", "button"]
+activity_feed = ["avatar", "icon", "textarea", "button", "a11y"]
 activity-feed = ["activity_feed"]
 
 [lints.clippy]
