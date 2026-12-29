@@ -9,6 +9,10 @@ repository = "https://source.shadowfenix.net/development/shadow-design"
 keywords = ["dioxus", "ui", "hooks"]
 categories = ["gui", "wasm", "web-programming"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
 shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2" }

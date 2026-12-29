@@ -17,6 +17,10 @@ include = [
     "LICENSE*",
 ]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
 html5ever = "0.40"
