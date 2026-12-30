@@ -1182,4 +1182,145 @@ mod tests {
             "M 0.00 100.00 L 100.00 50.00 L 100.00 200.00 L 0.00 200.00 Z"
         );
     }
+
+    // ---------------------------------------------------------------------
+    // Regression tests for the chart scale/interpolation fixes of #104 (PR
+    // #270), requested in issue #300.
+    // ---------------------------------------------------------------------
+
+    /// Parses the cubic-segment control numbers out of a monotone path:
+    /// skips the leading `M x y` pair, then groups the remaining tokens in
+    /// sixes matching `C cp1x cp1y, cp2x cp2y, x y`.
+    fn parse_c_segments(path: &str) -> Vec<[f64; 6]> {
+        let cleaned = path.replace('C', " ").replace(',', " ");
+        let nums: Vec<f64> = cleaned
+            .split_whitespace()
+            .filter_map(|t| t.parse::<f64>().ok())
+            .collect();
+        assert!(nums.len() >= 2, "path must start with M x y: {path}");
+        nums[2..]
+            .chunks_exact(6)
+            .map(|c| c.try_into().unwrap())
+            .collect::<Vec<[f64; 6]>>()
+    }
+
+    /// Asserts every cubic control point of a monotone path stays within the
+    /// y-bounds of its own segment (no overshoot past the data points).
+    fn assert_monotone_no_overshoot(coords: &[(f64, f64)], path: &str) {
+        let segs = parse_c_segments(path);
+        assert_eq!(segs.len(), coords.len() - 1);
+        // Output is formatted with two decimals; allow half a rounding step.
+        let tol = 0.01;
+        for (seg, win) in segs.iter().zip(coords.windows(2)) {
+            let lo = win[0].1.min(win[1].1);
+            let hi = win[0].1.max(win[1].1);
+            // Control-point y values sit at indices 1 and 3 of the sextuple.
+            for cy in [seg[1], seg[3]] {
+                assert!(
+                    cy >= lo - tol && cy <= hi + tol,
+                    "overshoot: control y {cy} outside [{lo}, {hi}] in {path}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_clamp_fraction_normal_range() {
+        assert_eq!(clamp_fraction(5.0, 0.0, 10.0), (5.0, 0.5));
+        // Below min and above max clamp to the bounds with fractions in [0, 1].
+        assert_eq!(clamp_fraction(-3.0, 0.0, 10.0), (0.0, 0.0));
+        assert_eq!(clamp_fraction(12.0, 0.0, 10.0), (10.0, 1.0));
+    }
+
+    // Regression for #104: inverted bounds (min > max) must still return a
+    // forward fraction in [0, 1]; reversed ranges agree with the normal ones.
+    #[test]
+    fn test_clamp_fraction_inverted_bounds_match_forward() {
+        for v in [-5.0, -0.5, 0.0, 2.5, 7.0, 15.0] {
+            let (c_fwd, f_fwd) = clamp_fraction(v, 0.0, 10.0);
+            let (c_rev, f_rev) = clamp_fraction(v, 10.0, 0.0);
+            assert_eq!(c_fwd, c_rev);
+            assert_eq!(f_fwd, f_rev);
+            assert!(
+                (0.0..=1.0).contains(&f_fwd),
+                "fraction {f_fwd} out of [0, 1] for value {v}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_clamp_fraction_degenerate_range() {
+        // min == max: safe_range keeps the denominator non-zero.
+        let (c, f) = clamp_fraction(3.0, 2.0, 2.0);
+        assert_eq!(c, 2.0);
+        assert_eq!(f, 0.0);
+    }
+
+    #[test]
+    fn test_compute_min_max_guards() {
+        let series = vec![ChartSeries::new("s")];
+        // Empty input keeps the safe defaults.
+        assert_eq!(compute_min_max(&[], &series), (0.0, 1.0));
+        // All-positive data anchors min at zero.
+        let pos = vec![
+            ChartDataPoint::new("a").with_value("s", 5.0),
+            ChartDataPoint::new("b").with_value("s", 8.0),
+        ];
+        assert_eq!(compute_min_max(&pos, &series), (0.0, 8.0));
+        // Degenerate span is widened so callers never divide by zero.
+        let flat = vec![ChartDataPoint::new("a").with_value("s", 0.0)];
+        assert_eq!(compute_min_max(&flat, &series), (0.0, 10.0));
+    }
+
+    // Regression for #104: with two points Monotone must degrade to a plain
+    // straight line — identical output to Linear, no cubic segments.
+    #[test]
+    fn test_monotone_two_points_is_straight_line() {
+        let coords = vec![(0.0, 0.0), (100.0, 50.0)];
+        let mono = generate_svg_path(&coords, CurveType::Monotone);
+        let lin = generate_svg_path(&coords, CurveType::Linear);
+        assert_eq!(mono, "M 0.00 0.00 L 100.00 50.00");
+        assert_eq!(mono, lin);
+        assert!(!mono.contains('C'));
+    }
+
+    // Regression for #104: Fritsch-Carlson limiting keeps the monotone cubic
+    // inside each segment's y-bounds even with extreme slope changes.
+    #[test]
+    fn test_monotone_no_overshoot_with_slope_jumps() {
+        let coords = vec![(0.0, 0.0), (10.0, 90.0), (20.0, 90.4)];
+        let path = generate_svg_path(&coords, CurveType::Monotone);
+        assert_monotone_no_overshoot(&coords, &path);
+    }
+
+    #[test]
+    fn test_monotone_no_overshoot_zigzag() {
+        let coords = vec![(0.0, 0.0), (30.0, 60.0), (60.0, 30.0), (90.0, 80.0)];
+        let path = generate_svg_path(&coords, CurveType::Monotone);
+        assert_monotone_no_overshoot(&coords, &path);
+    }
+
+    // Regression for #104: at a local extremum (sign change of the secant
+    // slope) the tangent is flat — the adjacent control points sit level with
+    // the extremum itself.
+    #[test]
+    fn test_monotone_flat_tangent_at_local_extremum() {
+        let coords = vec![(0.0, 0.0), (30.0, 60.0), (60.0, 30.0), (90.0, 80.0)];
+        let path = generate_svg_path(&coords, CurveType::Monotone);
+        let segs = parse_c_segments(&path);
+        assert_eq!(segs.len(), 3);
+        // Local max at point index 1 (y = 60): segment 0's second control
+        // point and segment 1's first control point must be level with it.
+        let tol = 0.01;
+        assert!(
+            (segs[0][3] - 60.0).abs() < tol,
+            "seg0 cp2y = {}",
+            segs[0][3]
+        );
+        assert!(
+            (segs[1][1] - 60.0).abs() < tol,
+            "seg1 cp1y = {}",
+            segs[1][1]
+        );
+    }
 }

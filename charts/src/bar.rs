@@ -15,6 +15,86 @@ pub enum BarChartType {
     Percent,
 }
 
+/// Bounds `(lo, hi)` for Default-mode bars: zero baseline always included and
+/// a degenerate range (`hi == lo`) widened by 1.0 so scaling never divides by zero.
+///
+/// Extracted verbatim from the `BarChart` render loop (issue #300) so the scale
+/// math is unit-testable without rendering.
+#[must_use]
+fn default_bar_bounds(
+    data: &[ChartDataPoint],
+    active_series: &[(usize, &ChartSeries)],
+) -> (f64, f64) {
+    let mut min_v: Option<f64> = None;
+    let mut max_v: Option<f64> = None;
+    for p in data {
+        for (_, s) in active_series {
+            if let Some(v) = p.get(&s.name) {
+                min_v = Some(min_v.map_or(v, |m| m.min(v)));
+                max_v = Some(max_v.map_or(v, |m| m.max(v)));
+            }
+        }
+    }
+    let lo = min_v.unwrap_or(0.0).min(0.0);
+    let hi = max_v.unwrap_or(0.0).max(0.0);
+    if (hi - lo).abs() < f64::EPSILON {
+        (lo, lo + 1.0)
+    } else {
+        (lo, hi)
+    }
+}
+
+/// Bounds `(lo, hi)` for Stacked-mode bars from per-point positive/negative sums:
+/// zero baseline always included and a degenerate range (`hi == lo`) widened by 1.0.
+///
+/// Extracted verbatim from the `BarChart` render loop (issue #300) so the scale
+/// math is unit-testable without rendering.
+#[must_use]
+fn stacked_bar_bounds(
+    data: &[ChartDataPoint],
+    active_series: &[(usize, &ChartSeries)],
+) -> (f64, f64) {
+    let mut min_sum: Option<f64> = None;
+    let mut max_sum: Option<f64> = None;
+    for p in data {
+        let mut pos = 0.0f64;
+        let mut neg = 0.0f64;
+        for (_, s) in active_series {
+            if let Some(v) = p.get(&s.name) {
+                if v >= 0.0 {
+                    pos += v;
+                } else {
+                    neg += v;
+                }
+            }
+        }
+        min_sum = Some(min_sum.map_or(neg, |m| m.min(neg)));
+        max_sum = Some(max_sum.map_or(pos, |m| m.max(pos)));
+    }
+    let lo = min_sum.unwrap_or(0.0).min(0.0);
+    let hi = max_sum.unwrap_or(0.0).max(0.0);
+    if (hi - lo).abs() < f64::EPSILON {
+        (lo, lo + 1.0)
+    } else {
+        (lo, hi)
+    }
+}
+
+/// Length of a single bar rectangle along one axis for a raw value:
+/// absolute-magnitude scaled by `range`, never negative.
+#[must_use]
+fn bar_value_length(val: f64, range: f64, axis_len: f64) -> f64 {
+    ((val.abs() / range) * axis_len).max(0.0)
+}
+
+/// Distance from the plot top to the shared zero baseline for bounds
+/// `(min_val, max_val)` over `axis_len` — positive bars stack above it and
+/// negative values render below it.
+#[must_use]
+fn zero_baseline_offset(min_val: f64, max_val: f64, axis_len: f64) -> f64 {
+    (max_val / (max_val - min_val)) * axis_len
+}
+
 /// SVG vector bar chart supporting vertical/horizontal and grouped/stacked layouts.
 #[component]
 pub fn BarChart(
@@ -37,51 +117,8 @@ pub fn BarChart(
 
     let (min_val, max_val) = match chart_type {
         BarChartType::Percent => (0.0, 100.0),
-        BarChartType::Stacked => {
-            let mut min_sum: Option<f64> = None;
-            let mut max_sum: Option<f64> = None;
-            for p in &data {
-                let mut pos = 0.0f64;
-                let mut neg = 0.0f64;
-                for (_, s) in &active_series {
-                    if let Some(v) = p.get(&s.name) {
-                        if v >= 0.0 {
-                            pos += v;
-                        } else {
-                            neg += v;
-                        }
-                    }
-                }
-                min_sum = Some(min_sum.map_or(neg, |m| m.min(neg)));
-                max_sum = Some(max_sum.map_or(pos, |m| m.max(pos)));
-            }
-            let lo = min_sum.unwrap_or(0.0).min(0.0);
-            let hi = max_sum.unwrap_or(0.0).max(0.0);
-            if (hi - lo).abs() < f64::EPSILON {
-                (lo, lo + 1.0)
-            } else {
-                (lo, hi)
-            }
-        }
-        BarChartType::Default => {
-            let mut min_v: Option<f64> = None;
-            let mut max_v: Option<f64> = None;
-            for p in &data {
-                for (_, s) in &active_series {
-                    if let Some(v) = p.get(&s.name) {
-                        min_v = Some(min_v.map_or(v, |m| m.min(v)));
-                        max_v = Some(max_v.map_or(v, |m| m.max(v)));
-                    }
-                }
-            }
-            let lo = min_v.unwrap_or(0.0).min(0.0);
-            let hi = max_v.unwrap_or(0.0).max(0.0);
-            if (hi - lo).abs() < f64::EPSILON {
-                (lo, lo + 1.0)
-            } else {
-                (lo, hi)
-            }
-        }
+        BarChartType::Stacked => stacked_bar_bounds(&data, &active_series),
+        BarChartType::Default => default_bar_bounds(&data, &active_series),
     };
     let range = max_val - min_val;
     let is_horizontal = orientation == ChartOrientation::Horizontal;
@@ -99,7 +136,7 @@ pub fn BarChart(
     let bar_w = group_inner_w / num_active as f64;
     let bar_h = group_inner_h / num_active as f64;
 
-    let zero_y = m.pad_top + (max_val / range) * m.plot_h;
+    let zero_y = m.pad_top + zero_baseline_offset(min_val, max_val, m.plot_h);
     let zero_x = m.pad_left + (-min_val / range) * m.plot_w;
 
     let tooltip_data = if with_tooltip {
@@ -212,12 +249,12 @@ pub fn BarChart(
                                         let val = pt.get(&s.name).unwrap_or(0.0);
                                         let color = get_series_color(orig_idx, s.color.as_deref());
                                         let (rx_x, rx_y, rx_w, rx_h) = if is_horizontal {
-                                            let bw = ((val.abs() / range) * m.plot_w).max(0.0);
+                                            let bw = bar_value_length(val, range, m.plot_w);
                                             let bx = if val >= 0.0 { zero_x } else { zero_x - bw };
                                             let by = group_y + sub_idx as f64 * bar_h + 1.0;
                                             (bx, by, bw, (bar_h - 2.0).max(1.0))
                                         } else {
-                                            let bh = ((val.abs() / range) * m.plot_h).max(0.0);
+                                            let bh = bar_value_length(val, range, m.plot_h);
                                             let bx = group_x + sub_idx as f64 * bar_w + 1.0;
                                             let by = if val >= 0.0 { zero_y - bh } else { zero_y };
                                             (bx, by, (bar_w - 2.0).max(1.0), bh)
@@ -276,7 +313,7 @@ pub fn BarChart(
                                                 };
                                                 let color = get_series_color(orig_idx, s.color.as_deref());
                                                 let (rx_x, rx_y, rx_w, rx_h) = if is_horizontal {
-                                                    let bw = ((norm_val.abs() / range) * m.plot_w).max(0.0);
+                                                    let bw = bar_value_length(norm_val, range, m.plot_w);
                                                     let bx = if norm_val >= 0.0 {
                                                         let x = pos_cursor;
                                                         pos_cursor += bw;
@@ -287,7 +324,7 @@ pub fn BarChart(
                                                     };
                                                     (bx, group_y, bw, group_inner_h)
                                                 } else {
-                                                    let bh = ((norm_val.abs() / range) * m.plot_h).max(0.0);
+                                                    let bh = bar_value_length(norm_val, range, m.plot_h);
                                                     let by = if norm_val >= 0.0 {
                                                         pos_cursor -= bh;
                                                         pos_cursor
@@ -362,5 +399,100 @@ pub fn BarChart(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn active_one() -> Vec<(usize, ChartSeries)> {
+        vec![(0, ChartSeries::new("s"))]
+    }
+
+    fn refs(active: &[(usize, ChartSeries)]) -> Vec<(usize, &ChartSeries)> {
+        active.iter().map(|(i, s)| (*i, s)).collect()
+    }
+
+    // Regression for #104 (issue #300): sub-1.0 positive data scales to full
+    // height — the high bound is NOT floored at 1.0.
+    #[test]
+    fn test_default_bar_bounds_subunit_data_has_no_unit_floor() {
+        let data = vec![
+            ChartDataPoint::new("a").with_value("s", 0.25),
+            ChartDataPoint::new("b").with_value("s", 0.75),
+        ];
+        let active = active_one();
+        let (lo, hi) = default_bar_bounds(&data, &refs(&active));
+        assert_eq!((lo, hi), (0.0, 0.75));
+        // Largest value fills the whole axis instead of being capped at 75%.
+        assert_eq!(bar_value_length(0.75, hi - lo, 100.0), 100.0);
+    }
+
+    // Regression for #104 (issue #300): negative values keep headroom below
+    // the zero baseline and get a non-zero bar length drawn downward from it.
+    #[test]
+    fn test_default_bar_bounds_negatives_map_below_zero_baseline() {
+        let data = vec![
+            ChartDataPoint::new("a").with_value("s", -2.0),
+            ChartDataPoint::new("b").with_value("s", 3.0),
+        ];
+        let active = active_one();
+        let (lo, hi) = default_bar_bounds(&data, &refs(&active));
+        assert_eq!((lo, hi), (-2.0, 3.0));
+        // Zero baseline sits strictly above the plot bottom: 3/(3-(-2)) of the axis.
+        assert_eq!(zero_baseline_offset(lo, hi, 100.0), 60.0);
+        // All-positive data puts the baseline exactly at the plot bottom.
+        let pos = vec![ChartDataPoint::new("a").with_value("s", 5.0)];
+        let (plo, phi) = default_bar_bounds(&pos, &refs(&active));
+        assert_eq!((plo, phi), (0.0, 5.0));
+        assert_eq!(zero_baseline_offset(plo, phi, 100.0), 100.0);
+        // A negative value has the same magnitude as its positive twin.
+        assert_eq!(bar_value_length(-2.0, hi - lo, 100.0), 40.0);
+    }
+
+    // Regression for #104 (issue #300): degenerate ranges (hi == lo) stay
+    // guarded so scaling never divides by zero.
+    #[test]
+    fn test_default_bar_bounds_degenerate_range_guard() {
+        let active = active_one();
+        let empty: Vec<ChartDataPoint> = vec![];
+        assert_eq!(default_bar_bounds(&empty, &refs(&active)), (0.0, 1.0));
+
+        let zeros = vec![
+            ChartDataPoint::new("a").with_value("s", 0.0),
+            ChartDataPoint::new("b").with_value("s", 0.0),
+        ];
+        assert_eq!(default_bar_bounds(&zeros, &refs(&active)), (0.0, 1.0));
+
+        // Constant positive data anchors the baseline at zero, no guard needed.
+        let flat = vec![ChartDataPoint::new("a").with_value("s", 5.0)];
+        assert_eq!(default_bar_bounds(&flat, &refs(&active)), (0.0, 5.0));
+    }
+
+    #[test]
+    fn test_stacked_bar_bounds_sums_and_guard() {
+        let active = vec![(0, ChartSeries::new("p")), (1, ChartSeries::new("n"))];
+        let arefs = refs(&active);
+        let data = vec![
+            ChartDataPoint::point("a", [("p", 4.0), ("n", -1.0)]),
+            ChartDataPoint::point("b", [("p", 2.0), ("n", -3.0)]),
+        ];
+        // Point a: pos=4, neg=-1; point b: pos=2, neg=-3 -> lo=-3, hi=4.
+        assert_eq!(stacked_bar_bounds(&data, &arefs), (-3.0, 4.0));
+
+        let empty: Vec<ChartDataPoint> = vec![];
+        assert_eq!(stacked_bar_bounds(&empty, &arefs), (0.0, 1.0));
+
+        let zeros = vec![ChartDataPoint::point("a", [("p", 0.0), ("n", 0.0)])];
+        assert_eq!(stacked_bar_bounds(&zeros, &arefs), (0.0, 1.0));
+    }
+
+    #[test]
+    fn test_bar_value_length_abs_and_guarded() {
+        // Negatives get the same magnitude as positives (drawn below baseline).
+        assert_eq!(bar_value_length(-4.0, 8.0, 100.0), 50.0);
+        assert_eq!(bar_value_length(4.0, 8.0, 100.0), 50.0);
+        assert_eq!(bar_value_length(0.0, 8.0, 100.0), 0.0);
     }
 }

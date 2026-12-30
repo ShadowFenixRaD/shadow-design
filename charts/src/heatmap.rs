@@ -38,6 +38,21 @@ impl HeatmapCell {
     }
 }
 
+/// Largest cell value used as the heatmap color-scale divisor, with a safe
+/// fallback of 1.0 for empty / all-zero / all-negative data so cell fractions
+/// never divide by zero.
+///
+/// Extracted verbatim from the `Heatmap` render loop (issue #300) so the scale
+/// math is unit-testable without rendering.
+#[must_use]
+fn heatmap_scale_max(data: &[HeatmapCell]) -> f64 {
+    data.iter()
+        .map(|c| c.value)
+        .reduce(f64::max)
+        .filter(|&v| v > 0.0)
+        .unwrap_or(1.0)
+}
+
 /// Matrix vector heatmap for frequency intensity or workloads.
 #[component]
 pub fn Heatmap(
@@ -57,12 +72,7 @@ pub fn Heatmap(
 
     let max_x = data.iter().map(|c| c.x).max().unwrap_or(0);
     let max_y = data.iter().map(|c| c.y).max().unwrap_or(0);
-    let max_val = data
-        .iter()
-        .map(|c| c.value)
-        .reduce(f64::max)
-        .filter(|&v| v > 0.0)
-        .unwrap_or(1.0);
+    let max_val = heatmap_scale_max(&data);
 
     let default_palette = [
         "#18181b", // Zinc 900 (nearly off)
@@ -216,5 +226,31 @@ pub fn CalendarHeatmap(
             height: height,
             class: class,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression for #104 (issue #300): empty and all-zero data fall back to a
+    // safe divisor instead of producing NaN / division by zero.
+    #[test]
+    fn test_heatmap_scale_max_fallbacks() {
+        // Empty data -> safe fallback.
+        assert_eq!(heatmap_scale_max(&[]), 1.0);
+        // All-zero cells also fall back (the > 0 filter rejects the max).
+        let zeros = vec![HeatmapCell::new(0, 0, 0.0), HeatmapCell::new(1, 0, 0.0)];
+        assert_eq!(heatmap_scale_max(&zeros), 1.0);
+        // All-negative values fall back too (never a negative divisor).
+        let negs = vec![HeatmapCell::new(0, 0, -5.0), HeatmapCell::new(1, 0, -2.0)];
+        assert_eq!(heatmap_scale_max(&negs), 1.0);
+        // Normal data keeps the true maximum.
+        let data = vec![
+            HeatmapCell::new(0, 0, 1.5),
+            HeatmapCell::new(1, 1, 9.25),
+            HeatmapCell::new(2, 0, 3.0),
+        ];
+        assert_eq!(heatmap_scale_max(&data), 9.25);
     }
 }
