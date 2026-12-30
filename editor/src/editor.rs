@@ -264,6 +264,16 @@ pub fn RichTextEditor(
                         args.src = Some(url);
                     }
                 }
+                if matches!(cmd, RichTextCommand::InsertTable) {
+                    // Issue #303: seed the legacy locale table labels through
+                    // the component-side args population — the pure command
+                    // layer stays locale-free. Markdown mode already seeds the
+                    // same labels via `compute_markdown_command_edit`.
+                    args.table_header_1 = Some(loc.rte_table_header_1.clone());
+                    args.table_header_2 = Some(loc.rte_table_header_2.clone());
+                    args.table_cell_1 = Some(loc.rte_table_cell_1.clone());
+                    args.table_cell_2 = Some(loc.rte_table_cell_2.clone());
+                }
                 args.stored_marks = doc_store.read().stored_marks();
                 // 4. The single mutation entry point: the command's
                 // transaction commits through `DocStore::apply`, adopting the
