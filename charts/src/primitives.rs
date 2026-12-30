@@ -1192,15 +1192,24 @@ mod tests {
     /// skips the leading `M x y` pair, then groups the remaining tokens in
     /// sixes matching `C cp1x cp1y, cp2x cp2y, x y`.
     fn parse_c_segments(path: &str) -> Vec<[f64; 6]> {
-        let cleaned = path.replace('C', " ").replace(',', " ");
+        // Single pass instead of consecutive `str::replace` calls: both
+        // separators map to the same replacement (" "), which contains no
+        // further targets, so one char mapping is exactly equivalent.
+        let cleaned: String = path
+            .chars()
+            .map(|c| if c == 'C' || c == ',' { ' ' } else { c })
+            .collect();
         let nums: Vec<f64> = cleaned
             .split_whitespace()
             .filter_map(|t| t.parse::<f64>().ok())
             .collect();
         assert!(nums.len() >= 2, "path must start with M x y: {path}");
+        // `array_chunks` yields the same full sixes and drops any trailing
+        // partial group exactly like `chunks_exact(6)` did, but without the
+        // constant-size-chunks + fallible `try_into` round trip.
         nums[2..]
-            .chunks_exact(6)
-            .map(|c| c.try_into().unwrap())
+            .array_chunks::<6>()
+            .map(|c| *c)
             .collect::<Vec<[f64; 6]>>()
     }
 
