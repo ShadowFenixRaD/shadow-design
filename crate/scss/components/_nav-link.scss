@@ -126,7 +126,27 @@
       transition: all var(--sd-duration-overlay) var(--sd-ease-out);
     }
 
-    &--active > &__item {
+    // Flex row introduced for the sibling disclosure layout (issue #299):
+    // `<a>` and the chevron `<button>` are siblings so no interactive
+    // element is nested inside another one.
+    &__row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+
+      > .sd-nav-link__item {
+        flex: 1 1 auto;
+        min-width: 0;
+        // Trim the trailing padding by exactly the old actions gap so the
+        // badge keeps its previous distance to the disclosure icon and the
+        // chevron lands in its former spot (issue #299).
+        padding-right: var(--sd-space-2);
+      }
+    }
+
+    &--active > &__item,
+    &--active > &__row > &__item {
       background: var(--sd-accent-soft);
       color: var(--sd-text-primary);
       font-weight: 600;
@@ -192,6 +212,21 @@
       flex-shrink: 0;
     }
 
+    // Disclosure chevron rendered as a sibling of the link (issue #299).
+    // The `&__chevron` class supplies rotation, color and transitions; this
+    // block only restores the trailing offset and hit area the button lost
+    // when it moved out of the link's padding.
+    &__chevron-button {
+      align-self: stretch;
+      padding: var(--sd-space-2) var(--sd-space-3);
+      border-radius: 0 var(--sd-radius-md) var(--sd-radius-md) 0;
+
+      &:focus-visible {
+        outline: var(--sd-focus-ring-width) solid var(--sd-focus-ring);
+        outline-offset: 1px;
+      }
+    }
+
     &__chevron {
       display: inline-flex;
       align-items: center;
@@ -227,7 +262,8 @@
       }
     }
 
-    &--open > &__item {
+    &--open > &__item,
+    &--open > &__row > &__item {
       color: var(--sd-text-primary);
 
       & > .sd-nav-link__icon {

@@ -143,57 +143,68 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         rsx! {}
     };
 
-    let chevron_el = if has_children {
-        let chevron_class = if is_open {
-            "sd-nav-link__chevron sd-nav-link__chevron--open"
-        } else {
-            "sd-nav-link__chevron"
-        };
-        if props.href.is_some() {
-            // Split disclosure (issue #107): when the item is also a link,
-            // the chevron becomes a real button so navigation and submenu
-            // toggling stay separate actions.
-            let disclosure_label = if props.label.is_empty() {
-                "Submenu".to_string()
-            } else {
-                format!("{} submenu", props.label)
-            };
-            rsx! {
-                button {
-                    r#type: "button",
-                    class: "{chevron_class} sd-nav-link__chevron-button",
-                    "aria-expanded": "{is_open}",
-                    "aria-controls": "{children_id}",
-                    "aria-label": "{disclosure_label}",
-                    onclick: move |evt: MouseEvent| {
-                        evt.stop_propagation();
-                        evt.prevent_default();
-                        if let Some(mut sig) = opened_sig {
-                            sig.set(!is_open);
-                        } else {
-                            local_opened.set(!is_open);
-                        }
-                    },
-                    Icon { kind: IconKind::ChevronRight, size: 14 }
-                }
-            }
-        } else {
-            rsx! {
-                span {
-                    class: "{chevron_class}",
-                    Icon { kind: IconKind::ChevronRight, size: 14 }
-                }
+    // Split disclosure (issue #107): when the item is also a link, the
+    // chevron becomes a real button so navigation and submenu toggling stay
+    // separate actions. Issue #299: that button must be a SIBLING of the
+    // `<a>` (interactive-in-interactive nesting is invalid HTML), not a
+    // descendant of it.
+    let external_chevron = has_children && props.href.is_some();
+
+    let chevron_class = if is_open {
+        "sd-nav-link__chevron sd-nav-link__chevron--open"
+    } else {
+        "sd-nav-link__chevron"
+    };
+
+    // Inline chevron: decorative span for non-link items (the whole item
+    // button is itself the disclosure toggle).
+    let inline_chevron_el = if has_children && !external_chevron {
+        rsx! {
+            span {
+                class: "{chevron_class}",
+                Icon { kind: IconKind::ChevronRight, size: 14 }
             }
         }
     } else {
         rsx! {}
     };
 
-    let actions_el = if props.badge.is_some() || has_children {
+    // Disclosure button rendered as a sibling of the `<a>` inside
+    // `.sd-nav-link__row` (issue #299).
+    let disclosure_button_el = if external_chevron {
+        let disclosure_label = if props.label.is_empty() {
+            "Submenu".to_string()
+        } else {
+            format!("{} submenu", props.label)
+        };
+        rsx! {
+            button {
+                r#type: "button",
+                class: "{chevron_class} sd-nav-link__chevron-button",
+                "aria-expanded": "{is_open}",
+                "aria-controls": "{children_id}",
+                "aria-label": "{disclosure_label}",
+                onclick: move |evt: MouseEvent| {
+                    evt.stop_propagation();
+                    evt.prevent_default();
+                    if let Some(mut sig) = opened_sig {
+                        sig.set(!is_open);
+                    } else {
+                        local_opened.set(!is_open);
+                    }
+                },
+                Icon { kind: IconKind::ChevronRight, size: 14 }
+            }
+        }
+    } else {
+        rsx! {}
+    };
+
+    let actions_el = if props.badge.is_some() || (has_children && !external_chevron) {
         rsx! {
             span { class: "sd-nav-link__actions",
                 {badge_el}
-                {chevron_el}
+                {inline_chevron_el}
             }
         }
     } else {
@@ -220,10 +231,10 @@ pub fn NavLink(props: NavLinkProps) -> Element {
         };
         let aria_disabled = if props.disabled { Some("true") } else { None };
         let tabindex_attr = if props.disabled { Some("-1") } else { None };
-        // The link navigates only; submenu toggling lives on the chevron
-        // button above (issue #107).
+        // The link navigates only; submenu toggling lives on the sibling
+        // disclosure button below (issues #107, #299).
         let nav_id = uid.clone();
-        rsx! {
+        let link_el = rsx! {
             a {
                 id: "{uid}",
                 class: "sd-nav-link__item",
@@ -256,6 +267,18 @@ pub fn NavLink(props: NavLinkProps) -> Element {
                 },
                 {main_content}
             }
+        };
+        if external_chevron {
+            // Flex row with `<a>` and the disclosure `<button>` as siblings
+            // (issue #299): no interactive element nested in another one.
+            rsx! {
+                div { class: "sd-nav-link__row",
+                    {link_el}
+                    {disclosure_button_el}
+                }
+            }
+        } else {
+            link_el
         }
     } else {
         let nav_id = uid.clone();
