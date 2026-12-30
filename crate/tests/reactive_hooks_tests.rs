@@ -2,15 +2,20 @@
 
 use dioxus::prelude::*;
 use shadow_design::prelude::*;
+#[cfg(feature = "forms")]
 use std::collections::HashMap;
 
 #[derive(Clone, PartialEq, Debug, Default)]
+#[cfg(feature = "forms")]
 struct TestFormModel {
     username: String,
     email: String,
     age: u32,
 }
 
+// `use_form` lives behind the `forms` feature; gate this test on it so the
+// hooks-only coverage below still compiles when `forms` is off.
+#[cfg(feature = "forms")]
 #[test]
 fn test_form_validation_and_errors() {
     let mut dom = VirtualDom::new(|| {

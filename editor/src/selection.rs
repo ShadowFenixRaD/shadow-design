@@ -285,7 +285,7 @@ fn resolve_block_offset(doc: &Doc, block_index: usize, local_offset: usize) -> u
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::doc::{Block, Inline, Marks};
+    use crate::doc::{Block, Inline};
     use crate::stepmap::StepMap;
 
     fn doc_with(text: &str) -> Doc {

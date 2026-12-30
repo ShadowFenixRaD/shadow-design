@@ -535,8 +535,14 @@ pub mod hooks {
 }
 
 /// Re-export shim for `listener_task`, which moved into the extracted
-/// `shadow-hooks` crate (issue #81). Same feature gate as before.
-#[cfg(any(feature = "hooks", feature = "affix"))]
+/// `shadow-hooks` crate (issue #81). Its only in-crate consumer is `affix`
+/// (gated on the `interaction` umbrella; the `affix` feature is an alias
+/// that forwards to it), so — like the `roving` module of issue #347 — the
+/// shim is gated on exactly that consumer union. Under partial builds that
+/// enable `hooks` without `interaction` (e.g. `--features button`) the shim
+/// used to compile unused and trip `unused_imports`; it is simply absent
+/// now, where nothing can reference it.
+#[cfg(feature = "interaction")]
 mod listener_task {
     pub(crate) use shadow_hooks::listener_task::*;
 }

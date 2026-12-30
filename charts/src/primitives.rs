@@ -1192,16 +1192,21 @@ mod tests {
     /// skips the leading `M x y` pair, then groups the remaining tokens in
     /// sixes matching `C cp1x cp1y, cp2x cp2y, x y`.
     fn parse_c_segments(path: &str) -> Vec<[f64; 6]> {
-        let cleaned = path.replace('C', " ").replace(',', " ");
+        // Single pass instead of consecutive `str::replace` calls: both
+        // separators map to the same replacement (" "), which contains no
+        // further targets, so one char mapping is exactly equivalent.
+        let cleaned: String = path
+            .chars()
+            .map(|c| if c == 'C' || c == ',' { ' ' } else { c })
+            .collect();
         let nums: Vec<f64> = cleaned
             .split_whitespace()
             .filter_map(|t| t.parse::<f64>().ok())
             .collect();
         assert!(nums.len() >= 2, "path must start with M x y: {path}");
-        nums[2..]
-            .chunks_exact(6)
-            .map(|c| c.try_into().unwrap())
-            .collect::<Vec<[f64; 6]>>()
+        // `as_chunks::<6>` yields only the full chunks of six in `.0`, so
+        // the incomplete remainder is dropped exactly as with `chunks_exact`.
+        nums[2..].as_chunks::<6>().0.to_vec()
     }
 
     /// Asserts every cubic control point of a monotone path stays within the
