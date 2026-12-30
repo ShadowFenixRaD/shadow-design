@@ -92,12 +92,12 @@ fn tree_app((nodes, selected): (Vec<TreeNode>, Option<Signal<Option<String>>>)) 
     }
 }
 
-/// Captures the selection signal created inside the dom's own runtime so a
-/// test can drive selection changes imperatively between render passes (the
-/// accordion-suite pattern). A detached-allocated signal cannot drive this:
-/// issue103_tests documents that external writes never propagate through the
-/// headless harness, so the signal used for re-render tests must be owned by
-/// the dom under test.
+// Captures the selection signal created inside the dom's own runtime so a
+// test can drive selection changes imperatively between render passes (the
+// accordion-suite pattern). A detached-allocated signal cannot drive this:
+// issue103_tests documents that external writes never propagate through the
+// headless harness, so the signal used for re-render tests must be owned by
+// the dom under test.
 thread_local! {
     static CAPTURED_TREE_SELECTION: std::cell::RefCell<Option<Signal<Option<String>>>> =
         const { std::cell::RefCell::new(None) };
@@ -217,7 +217,7 @@ fn moving_selection_onto_rendered_node_moves_the_single_stop() {
     );
 
     // Consumer selects a rendered non-root node (what Enter/click writes).
-    let selected = CAPTURED_TREE_SELECTION
+    let mut selected = CAPTURED_TREE_SELECTION
         .with(|cell| *cell.borrow())
         .expect("root scope rendered and captured the selection signal");
     *selected.write() = Some("c1".to_string());
