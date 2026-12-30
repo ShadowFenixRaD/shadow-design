@@ -6,7 +6,8 @@ Detailed reference table referenced by `AGENTS.md` §4 (moved out of AGENTS.md, 
 
 | File | Role |
 | :--- | :--- |
-| `main.scss` | Master entrypoint importing all partials and `components/_*.scss`, `:root` mappings, and micro-scrollbars |
+| `main.scss` | Master entrypoint (zero-config `STYLES`): foundations via `_core.scss` + every `components/_*.scss` partial |
+| `_core.scss` | Foundations-only entrypoint (`CORE_STYLES`, issue #316 W2): layers/tokens/variables/fonts/zindex/mixins/reset/animations/utilities/theme_presets + `:root` mappings and micro-scrollbars — no component rules |
 | `_layers.scss` | Cascade layer order: `@layer sd-reset, sd-base, sd-components, sd-utilities, sd-theme;` |
 | `_tokens.scss` | Single-source `--sd-*` CSS custom properties (spacing, typography, `--sd-surface-*`, `--sd-text-*`, `--sd-border-*`, `--sd-shadow-*`, `--sd-status-*`, light mode overrides) |
 | `_variables.scss` | SCSS palette maps, semantic ramps, radii, and motion curves |
@@ -38,6 +39,26 @@ Never use raw numeric `z-index` values: use `z('<layer>')` in SCSS or `.z-layer-
 | `popover` | 990 |
 | `dropdown` / `context-menu` | 1000 |
 | `command-palette` | 1050 |
+
+## Style Bundles & Shipped-CSS Reality (issue #316 W2)
+
+Cargo feature selection does **not** trim the shipped CSS. Ruling (Christian, 2026-12-29):
+per-domain automatic SCSS selection was rejected after investigation because the Dioxus 0.7
+asset pipeline (manganis) resolves `asset!()` paths at macro-expansion time with no
+feature-conditional support, and a `build.rs`-generated filtered entrypoint cannot work for
+crates.io consumers (registry sources are read-only). The fallback — a few honest bundles plus
+documented sizes — is what ships:
+
+| Bundle | Asset constant | Contents | Compiled size (dart-sass, 2026-12-30) |
+| :--- | :--- | :--- | :--- |
+| Monolith (default, zero-config) | `shadow_design::STYLES` | foundations + all component partials | ≈ 573 KB raw / **≈ 58 KB gzip** |
+| Foundations only | `shadow_design::CORE_STYLES` | `_core.scss` (tokens, reset, utilities, presets…) | ≈ 305 KB raw / **≈ 30 KB gzip** |
+| Charts | `shadow_design::CHART_STYLES` (re-export of `shadow_charts::STYLES`) | chart suite styles (own crate since #324) | see `charts/` |
+| Canvas | `shadow_canvas::STYLES` (own crate) | canvas styles | see `shadow-canvas/` |
+
+Link `CORE_STYLES` **instead of** `STYLES` (never both). The monolith gzip size is a known,
+documented trait of the zero-tooling pipeline: component partials are mutually independent
+(no cross-partial imports), so unused component CSS is inert — it only costs bytes.
 
 ## Styling Rules
 

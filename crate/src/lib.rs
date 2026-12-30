@@ -79,7 +79,36 @@
 //!
 //! ## 🧩 Feature Flags
 //!
-//! Shadow Design is built with a zero-bloat architecture. Each component is isolated behind its own Cargo feature:
+//! Shadow Design is built with a zero-bloat architecture, organised in three tiers (issue #316):
+//! domain umbrellas gate whole component domains, foundations are the small default-on substrate,
+//! and every historical per-module feature name survives as a **deprecated alias** forwarding to
+//! its umbrella (old manifests keep compiling; new code should target umbrellas).
+//!
+//! ### Domain Umbrellas (Tier 1)
+//!
+//! | Umbrella | Modules gated | Forwards (shared components + foundations) |
+//! | :--- | :--- | :--- |
+//! | `forms` | form, fieldset, input, textarea*, checkbox, radio, switch, number_input, pin_input, slider, rating, select, date_picker, color_picker, chip, segmented_control, transfer_list | button, close_button, tooltip, animation, textarea*, icon, a11y, hooks |
+//! | `overlays` | modal, drawer, popover*, tooltip*, dropdown*, context_menu, hover_card, coachmark, speed_dial, command_palette, alert_dialog | button, close_button, tooltip, animation, typography, progress, icon, a11y, hooks |
+//! | `navigation` | navbar, tabs, breadcrumbs, pagination*, nav_link, bottom_navigation, stepper, menubar, app_shell, navigation_menu, overflow_set | burger, badge, dropdown*, pagination*, icon, a11y, hooks |
+//! | `feedback_status` | alert, notification, progress*, skeleton, loading_overlay*, indicator | close_button, animation, progress*, loading_overlay*, icon, a11y, hooks |
+//! | `data_display` | card, list, tree, table, virtual_list, timeline, masonry, media_card, document_card, attachment_card, contact_card, facepile, activity_feed | avatar, button, progress, pagination*, loading_overlay*, aspect_ratio*, popover*, dropdown*, textarea*, icon, a11y, hooks |
+//! | `content_media` | spoiler, accordion, carousel, chat, highlight, typography*, code_highlight | button, copy_button, typography*, icon, a11y, hooks |
+//! | `layout_primitives` | grid, group, stack, center, divider (+ aspect_ratio* member) | aspect_ratio*, hooks |
+//! | `feedback-status` | — | Kebab-case alias of `feedback_status` (issue #316) |
+//! | `data-display` | — | Kebab-case alias of `data_display` (issue #316) |
+//! | `content-media` | — | Kebab-case alias of `content_media` (issue #316) |
+//! | `layout-primitives` | — | Kebab-case alias of `layout_primitives` |
+//! | `interaction` | marquee_selection*, resizable, scroll_area, affix, keytip | icon, a11y, hooks |
+//! | `charts` | chart suite (re-export shim over the `shadow-charts` crate) | optional `shadow-charts` dep; opt-in, never in `all` |
+//! | `rich_text` (alias `editor`) | rich text editor (re-export shim over `shadow-editor`) | forwards `shadow-editor/html` + `shadow-editor/markdown` |
+//!
+//! \* Modules marked with an asterisk keep their own real feature gate because another domain
+//! references them directly (or they carry a special dependency passthrough: `dropzone` and
+//! `marquee_selection` keep the optional `serde_json` passthrough and stay individually
+//! selectable — both remain part of `all`).
+//!
+//! ### Per-module features (Tier 2 aliases + shared components)
 //!
 //! | Feature Flag | Module | Description |
 //! | :--- | :--- | :--- |
@@ -146,7 +175,7 @@
 //! | `list` | `list` | Styled ordered and unordered lists with custom icon markers |
 //! | `timeline` | `timeline` | Chronological event timelines with active progress and custom bullets |
 //! | `table` | `table` | Sortable, paginated data tables with selection and loading overlay support |
-//! | `layout_primitives` | `group`, `stack` | Convenience feature re-exporting layout primitives (`group` and `stack`) |
+//! | `layout_primitives` | `grid`, `group`, `stack`, `center`, `divider` | Domain umbrella gating the full layout primitive set (issue #316) |
 //! | `burger` | `burger` | Animated hamburger menu toggle button |
 //! | `close_button` | `close_button` | Accessible icon close button for modals, alerts, and inputs |
 //! | `copy_button` | `copy_button` | One-click clipboard copy button with confirmation feedback |
@@ -242,6 +271,30 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Downstream projects do not need Node.js, npm, or Tailwind CLI; Dioxus bundles
 /// the SCSS stylesheet automatically.
 pub const STYLES: Asset = asset!("/scss/main.scss");
+
+/// Foundations-only SCSS bundle (issue #316 W2): cascade layers, `--sd-*` design
+/// tokens, palette variables, fonts, z-index scale, mixins, preflight reset,
+/// keyframe animations, utilities and theme presets — **no component rules**.
+///
+/// The zero-config [`STYLES`] bundle stays the right choice for component users;
+/// it composes this same `_core.scss` substrate plus every component partial.
+/// [`CORE_STYLES`] exists for token/theme-only consumers (or apps that ship
+/// their own component CSS on top of the design tokens) that would otherwise
+/// download the full monolith.
+///
+/// ### Shipped-CSS reality (documented per the issue #316 W2 ruling)
+///
+/// Cargo feature selection does **not** trim [`STYLES`]: Dioxus/manganis resolves
+/// `asset!()` paths at macro-expansion time with no feature-conditional support,
+/// and generating a filtered entry from `build.rs` is impossible for crates.io
+/// consumers (registry sources are read-only). The honest sizes of the compiled
+/// bundles are therefore documented instead: monolith ≈ 573 KB raw / **≈ 58 KB
+/// gzip**, foundations-only ≈ 305 KB raw / **≈ 30 KB gzip** (chart and canvas
+/// styles already ship with their own crates via [`CHART_STYLES`] and
+/// `shadow_canvas::STYLES`).
+///
+/// Link this **instead of** [`STYLES`], never both.
+pub const CORE_STYLES: Asset = asset!("/scss/_core.scss");
 
 /// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
 ///
@@ -754,6 +807,7 @@ pub mod prelude {
     pub use crate::typography::*;
     #[cfg(feature = "data_display")]
     pub use crate::virtual_list::*;
+    pub use crate::CORE_STYLES;
     pub use crate::STYLES;
     pub use crate::VERSION;
 }
