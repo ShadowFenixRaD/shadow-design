@@ -1198,7 +1198,10 @@ mod tests {
             .filter_map(|t| t.parse::<f64>().ok())
             .collect();
         assert!(nums.len() >= 2, "path must start with M x y: {path}");
-        nums[2..].chunks_exact(6).collect()
+        nums[2..]
+            .chunks_exact(6)
+            .map(|c| c.try_into().unwrap())
+            .collect::<Vec<[f64; 6]>>()
     }
 
     /// Asserts every cubic control point of a monotone path stays within the
@@ -1212,7 +1215,7 @@ mod tests {
             let lo = win[0].1.min(win[1].1);
             let hi = win[0].1.max(win[1].1);
             // Control-point y values sit at indices 1 and 3 of the sextuple.
-            for &cy in [seg[1], seg[3]] {
+            for cy in [seg[1], seg[3]] {
                 assert!(
                     cy >= lo - tol && cy <= hi + tol,
                     "overshoot: control y {cy} outside [{lo}, {hi}] in {path}"
@@ -1304,7 +1307,7 @@ mod tests {
     fn test_monotone_flat_tangent_at_local_extremum() {
         let coords = vec![(0.0, 0.0), (30.0, 60.0), (60.0, 30.0), (90.0, 80.0)];
         let path = generate_svg_path(&coords, CurveType::Monotone);
-        let segs = parse_c_segments(path);
+        let segs = parse_c_segments(&path);
         assert_eq!(segs.len(), 3);
         // Local max at point index 1 (y = 60): segment 0's second control
         // point and segment 1's first control point must be level with it.
