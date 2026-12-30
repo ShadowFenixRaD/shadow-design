@@ -1,16 +1,13 @@
 // ==============================================================================
 // Shadow Design — Library Master SCSS Entrypoint
 // ==============================================================================
-@use 'layers' as *;
-@use 'tokens' as *;
-@use 'variables' as *;
-@use 'fonts' as *;
-@use 'zindex' as *;
-@use 'mixins' as *;
-@use 'reset' as *;
-@use 'animations' as *;
-@use 'utilities' as *;
-@use 'theme_presets' as *;
+// Compatibility "everything" bundle (zero-config `shadow_design::STYLES`):
+// foundations via `_core.scss` + every component partial. Foundations live in
+// `_core.scss` so the same substrate is also shippable alone as
+// `shadow_design::CORE_STYLES` for token/theme-only consumers (issue #316 W2).
+// Chart and canvas styles ship with their own crates (`CHART_STYLES`,
+// `shadow_canvas::STYLES`).
+@use 'core';
 
 // Moduli Componenti
 @use 'components/buttons' as *;
@@ -99,83 +96,3 @@
 @use 'components/transfer_list' as *;
 @use 'components/facepile' as *;
 @use 'components/activity_feed' as *;
-
-@layer sd-base {
-  :root {
-    --font-sans: var(--sd-font-sans);
-    --font-mono: var(--sd-font-mono);
-    --color-void: var(--sd-surface-void, #{$color-void});
-    --color-surface-1: var(--sd-surface-1, #{$color-surface-1});
-    --color-surface-2: var(--sd-surface-2, #{$color-surface-2});
-    --color-surface-3: var(--sd-surface-3, #{$color-surface-3});
-
-    // Standard CSS scrollbars (DS-30)
-    scrollbar-width: thin;
-    scrollbar-color: var(--sd-scrollbar-thumb) transparent;
-  }
-
-  // Micro-scrollbar ultra-dark con track trasparente (DS-30)
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--sd-scrollbar-thumb);
-    border-radius: 3px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--sd-scrollbar-thumb-hover);
-  }
-
-  // Text Selection (Theme-aware)
-  ::selection {
-    background-color: rgba(var(--sd-accent-rgb, 168, 85, 247), 0.35);
-    color: var(--sd-text-primary, #ffffff);
-  }
-
-  // Utilities Ottiche
-  .specular-top {
-    @include specular-top(0.08);
-  }
-
-  .specular-top-accent {
-    box-shadow: inset 0 1px 0 0 var(--sd-specular-top), 0 0 20px var(--sd-accent-glow, #{$violet-glow});
-  }
-
-  .hairline-border {
-    border: $border-hairline;
-  }
-
-  .glow-violet { box-shadow: 0 0 25px var(--sd-accent-glow, #{$violet-glow}); }
-  .glow-crimson { box-shadow: 0 0 25px var(--sd-glow-crimson); }
-  .glow-cyan { box-shadow: 0 0 25px var(--sd-glow-cyan); }
-  .glow-emerald { box-shadow: 0 0 25px var(--sd-glow-emerald); }
-
-  // Global Accessible Focus Ring for Interactive Controls
-  :is(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [tabindex]):focus-visible {
-    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring, #{$violet-highlight});
-    outline-offset: var(--sd-focus-ring-offset, 2px);
-  }
-
-  // Prose & Tabular Nums Utilities
-  .sd-prose {
-    max-width: var(--sd-measure-prose, 65ch);
-    line-height: 1.5;
-  }
-
-  .sd-tabular-nums,
-  table td[data-numeric="true"],
-  table th[data-numeric="true"] {
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-}
-

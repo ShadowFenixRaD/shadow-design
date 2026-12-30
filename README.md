@@ -13,7 +13,7 @@ shadow-design/
 ├── CHANGELOG.md          # Release history (synchronized with crate/CHANGELOG.md)
 ├── scripts/AI/           # Reusable Nushell verification and audit scripts
 ├── crate/                # UI library crate (`shadow-design`)
-│   ├── Cargo.toml        # 102 canonical Cargo feature flags (+ kebab-case aliases)
+│   ├── Cargo.toml        # canonical Cargo feature flags: domain umbrellas + deprecated per-module aliases (+ kebab-case)
 │   ├── scss/             # 100% Pure SCSS architecture exported via STYLES
 │   ├── tests/            # Unit and integration tests
 │   └── src/              # Dioxus 0.7 components, Theme engine, Locale, charts, hooks
@@ -61,6 +61,8 @@ fn App() -> Element {
 }
 ```
 
+**Style bundles (issue #316 W2):** Cargo feature selection does not trim the shipped CSS — the monolith `STYLES` bundle compiles to ≈ 573 KB raw / **≈ 58 KB gzip** and stays the zero-config default. Token/theme-only consumers can link the foundations-only `shadow_design::CORE_STYLES` (≈ 305 KB raw / **≈ 30 KB gzip**, no component rules) *instead of* `STYLES`; chart and canvas styles already ship with their own crates (`CHART_STYLES`, `shadow_canvas::STYLES`). Full rationale and measurements: `docs/scss-partials.md`.
+
 ### Reactive Theme Engine, `Locale`, and Optional State
 
 - **Built-in Dark Default**: `ThemeState::shadow()` — Ultraviolet Shadow with `#000000` void (`--sd-surface-void`) and `#a855f7` accents, bound to `data-theme="shadow"`.
@@ -99,11 +101,30 @@ fn App() -> Element {
 
 ### Canonical Cargo Features
 
-All 102 canonical features in `crate/Cargo.toml` (multi-word features also expose `kebab-case` aliases):
+All canonical features in `crate/Cargo.toml` (multi-word features also expose `kebab-case` aliases). Since issue #316 the component tier is organised as **domain umbrellas**; every historical per-module feature name survives as a deprecated alias forwarding to its umbrella (old manifests keep compiling as supersets).
+
+**Domain umbrellas (issue #316):**
+
+| Feature | Modules gated | Forwards |
+| :--- | :--- | :--- |
+| `forms` | form, fieldset, input, checkbox, radio, switch, number_input, pin_input, slider, rating, select, date_picker, color_picker, chip, segmented_control, transfer_list (+ shared `textarea`) | button, close_button, tooltip, animation, textarea, icon, a11y, hooks |
+| `overlays` | modal, drawer, context_menu, hover_card, coachmark, speed_dial, command_palette, alert_dialog (+ shared popover/tooltip/dropdown) | button, close_button, tooltip, animation, typography, progress, icon, a11y, hooks |
+| `navigation` | navbar, tabs, breadcrumbs, nav_link, bottom_navigation, stepper, menubar, app_shell, navigation_menu, overflow_set | burger, badge, dropdown, pagination, icon, a11y, hooks |
+| `feedback_status` | alert, notification, skeleton, indicator (+ shared progress/loading_overlay) | close_button, animation, progress, loading_overlay, icon, a11y, hooks |
+| `data_display` | card, list, tree, table, virtual_list, timeline, masonry, media_card, document_card, attachment_card, contact_card, facepile, activity_feed | avatar, button, progress, pagination, loading_overlay, aspect_ratio, popover, dropdown, textarea, icon, a11y, hooks |
+| `content_media` | spoiler, accordion, carousel, chat, highlight, code_highlight (+ shared typography) | button, copy_button, typography, icon, a11y, hooks |
+| `layout_primitives` | grid, group, stack, center, divider | aspect_ratio, hooks |
+| `feedback-status` | — | Kebab-case alias of `feedback_status` |
+| `data-display` | — | Kebab-case alias of `data_display` |
+| `content-media` | — | Kebab-case alias of `content_media` |
+| `layout-primitives` | — | Kebab-case alias of `layout_primitives` |
+| `interaction` | resizable, scroll_area, affix, keytip (+ opt-in marquee_selection) | icon, a11y, hooks |
+| `charts` | chart suite shim over the `shadow-charts` crate (opt-in, never in `all`) | optional `shadow-charts` dependency |
+| `rich_text` (alias `editor`) | rich text editor shim over `shadow-editor` | forwards `shadow-editor/html` + `shadow-editor/markdown` |
 
 | Feature | Exports / Role | Description |
 | :--- | :--- | :--- |
-| `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
+| `all` | *Complete suite* | Complete component suite via the domain umbrellas + foundations + the serde-passthrough opt-ins (`dropzone`, `marquee_selection`); excludes `serde`, `charts`, `canvas`, `graph` |
 | `serde` | `Serialize`, `Deserialize` | JSON serialization for `ThemeState`, `DynamicTheme`, theme presets, and `SelectItem` |
 | `a11y` | `use_unique_id`, `AriaHeading`, locales (`shadow-a11y`) | Default-on foundation feature; every component feature that uses accessibility/locale helpers forwards it |
 | `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | Default-on foundation feature re-exporting `shadow-hooks`; component features that use them forward it |

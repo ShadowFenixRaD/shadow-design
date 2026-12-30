@@ -119,32 +119,9 @@ pub fn allowed_attrs(tag: &str) -> &'static [&'static str] {
 /// HTML pipeline reads or writes.
 #[must_use]
 pub fn normalize_url(url: &str) -> String {
-    let trimmed = url.trim();
-    if trimmed.is_empty() {
-        return String::new();
-    }
-    // Normalize for the safety check: drop whitespace/control characters
-    // (which browsers ignore inside schemes; `is_control` also covers the
-    // C1 range, which `is_ascii_control` misses), map backslashes to forward
-    // slashes (browsers treat `\` like `/` in URLs, so `/\evil.com` and
-    // `\/\evil.com` are protocol-relative), then lowercase.
-    let normalized: String = trimmed
-        .chars()
-        .filter(|c| !c.is_ascii_control() && !c.is_whitespace() && !c.is_control())
-        .map(|c| if c == '\\' { '/' } else { c })
-        .flat_map(char::to_lowercase)
-        .collect();
-
-    if normalized.starts_with("http://")
-        || normalized.starts_with("https://")
-        || normalized.starts_with("mailto:")
-        || (normalized.starts_with('/') && !normalized.starts_with("//"))
-        || normalized.starts_with('#')
-    {
-        trimmed.to_string()
-    } else {
-        String::new()
-    }
+    // Single implementation lives in `util` (issue #316 W3 edge inversion:
+    // the logic layer must not depend on `convert`); this public path stays.
+    crate::util::normalize_url(url)
 }
 
 #[cfg(test)]

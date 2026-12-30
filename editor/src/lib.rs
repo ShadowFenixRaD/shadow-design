@@ -16,6 +16,11 @@ pub(crate) mod locale;
 pub mod locale_bridge;
 pub(crate) mod logic;
 pub mod selection;
+// Issue #316 W3 edge inversion: the Selection ↔ markdown bridge (mode-switch
+// preservation and UTF-16 projection) lives behind the optional `markdown`
+// feature so `selection` itself no longer depends on the converters.
+#[cfg(feature = "markdown")]
+mod selection_markdown;
 pub mod stepmap;
 pub mod tables;
 pub(crate) mod toolbar;
@@ -24,10 +29,19 @@ pub(crate) mod types;
 pub(crate) mod util;
 
 pub use commands::CommandArgs;
+pub use convert::{doc_to_html, doc_to_markdown};
+#[cfg(feature = "html")]
 pub use convert::{
-    doc_to_html, doc_to_markdown, html_to_doc, html_to_doc_with_limits, markdown_to_doc,
-    HtmlImportLimits, ImportCapped, DEFAULT_MAX_INPUT_BYTES, DEFAULT_MAX_PARSE_DEPTH,
+    html_to_doc, html_to_doc_with_limits, HtmlImportLimits, ImportCapped, DEFAULT_MAX_INPUT_BYTES,
+    DEFAULT_MAX_PARSE_DEPTH,
 };
+// Issue #316 W3: with the `html` feature disabled the crate-root name still
+// resolves (to the degraded importer) so internal callers keep compiling;
+// the degraded variant is deliberately not part of the public surface.
+#[cfg(not(feature = "html"))]
+pub(crate) use convert::html_in_degraded::html_to_doc;
+#[cfg(feature = "markdown")]
+pub use convert::markdown_to_doc;
 pub use doc::{
     collect_spans, inline_spans, Block, Cell, Doc, Inline, List, ListItem, Marks, Row, Span, Table,
 };
@@ -63,9 +77,23 @@ pub use locale::RteLocale;
 /// Markdown → HTML via the document pipeline (issue #167): parse with
 /// pulldown-cmark into the doc model, re-emit with the doc HTML emitter.
 /// Replaces the deleted hand-rolled `markdown.rs` converter.
+#[cfg(feature = "markdown")]
 #[must_use]
 pub fn markdown_to_html(markdown: &str) -> String {
     doc_to_html(&markdown_to_doc(markdown))
+}
+
+/// Degraded plain-text Markdown → HTML fallback for builds with the optional
+/// `markdown` feature disabled (issue #316 W3): lines become paragraphs and
+/// all markdown syntax stays literal. The real converter is restored by
+/// enabling `markdown` (the default, and what the facade `rich_text`
+/// feature forwards).
+#[cfg(not(feature = "markdown"))]
+#[must_use]
+pub fn markdown_to_html(markdown: &str) -> String {
+    doc_to_html(&Doc::from_blocks(
+        markdown.split('\n').map(Block::text).collect::<Vec<_>>(),
+    ))
 }
 
 /// HTML → Markdown via the document pipeline (issue #167): import with
@@ -81,6 +109,7 @@ pub fn html_to_markdown(html: &str) -> String {
 mod tests {
     use super::*;
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn test_markdown_to_html_headings_and_inline() {
         let md = "# Title\nText with **bold** and *italic*.";
@@ -90,6 +119,7 @@ mod tests {
         assert!(html.contains("<em>italic</em>"));
     }
 
+    #[cfg(feature = "html")]
     #[test]
     fn test_html_to_markdown_conversion() {
         let html = "<h1>Title</h1><p>Text <b>strong</b> and <i>slanted</i>.</p>";
@@ -99,6 +129,7 @@ mod tests {
         assert!(md.contains("*slanted*"), "{md}");
     }
 
+    #[cfg(all(feature = "html", feature = "markdown"))]
     #[test]
     fn test_doc_pipeline_roundtrip_is_stable_after_first_pass() {
         // New-pipeline (issue #167) replacement for the old exact-string
@@ -150,6 +181,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "html")]
     #[test]
     fn test_html_to_markdown_div_br_and_nbsp() {
         // Unknown tags (`<div>`) degrade to their text content; `<br>`

@@ -21,10 +21,22 @@ include = [
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
+[features]
+# Defaults keep both converter engines, so existing manifests keep compiling
+# unchanged (issue #316 W3; the shadow-design facade `rich_text` feature
+# forwards both).
+default = ["html", "markdown"]
+html = ["dep:html5ever"]
+markdown = ["dep:pulldown-cmark"]
+
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
-html5ever = "0.40"
-pulldown-cmark = "0.13.6"
+# Importer engines are optional since issue #316 W3: the `html` feature pulls
+# html5ever (HTML → Doc import), `markdown` pulls pulldown-cmark (Markdown →
+# Doc import). Exporters (`doc_to_html`, `doc_to_markdown`) and the sanitizer
+# are hand-rolled pure Rust and always available.
+html5ever = { version = "0.40", optional = true }
+pulldown-cmark = { version = "0.13.6", optional = true }
 shadow-icons = { path = "../icons", version = "1.0.0-alpha.2" }
 # Downward foundation dep (policy #313): hosts the Locale -> RteLocale context
 # bridge since issue #318 moved it out of shadow-a11y (which must keep zero

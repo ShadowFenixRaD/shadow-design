@@ -19,8 +19,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
   edge from this crate to `shadow-canvas` (single-edge ruling).
 - Canonical feature aliases: `editor` (alias of `rich_text`) and `icons`
   (alias of `icon`). Both old names keep working unchanged.
+- **Domain umbrella features (issue #316 W1)**: `forms`, `overlays`,
+  `navigation`, `feedback_status` (+ kebab), `data_display` (+ kebab),
+  `content_media` (+ kebab), extended `layout_primitives`, and `interaction`
+  now gate whole component domains. `all` composes the umbrellas.
+- **Foundations-only SCSS bundle (issue #316 W2)**: new `CORE_STYLES` asset
+  (`scss/_core.scss`) ships tokens/reset/utilities/theme presets without any
+  component rules (≈ 305 KB raw / ≈ 30 KB gzip measured, vs the ≈ 573 KB /
+  ≈ 58 KB gzip monolith). Link it *instead of* `STYLES` for token-only apps;
+  rationale and measurements in `docs/scss-partials.md`.
+- **Optional converter engines in `shadow-editor` (issue #316 W3)**: new
+  `html` and `markdown` features gate the `html5ever` / `pulldown-cmark`
+  import pipelines. Both are default-on, so the facade `rich_text` feature
+  (which forwards both) and all existing manifests keep their exact behavior.
 
 ### Changed
+
+- **Deprecated per-module component features become umbrella aliases
+  (issue #316 W1)**: every historical per-module feature name (e.g. `input`,
+  `modal`, `tabs`) survives as a deprecated alias forwarding to its domain
+  umbrella, so old manifests keep compiling — as supersets of the previous
+  closure when the audit table had stale edges. Zero-config default behavior
+  is unchanged.
+- **`rich_text` converter gating (issue #316 W3)**: `rich_text` now forwards
+  `shadow-editor/html` + `shadow-editor/markdown` explicitly; the editor's
+  dependency edges were inverted (`Selection` ↔ markdown bridge behind
+  `markdown`; URL policy shared via `util` instead of `convert::sanitize`) so
+  `--no-default-features` builds of `shadow-editor` no longer compile either
+  engine.
 
 - **Foundation features are now real, default-on features**: `a11y`, `hooks`,
   and `tokens` each gate their extracted-crate dependency (`shadow-a11y`,

@@ -45,6 +45,8 @@ fn App() -> Element {
 }
 ```
 
+**Style bundles (issue #316 W2):** Cargo feature selection does not trim the shipped CSS — the monolith `STYLES` bundle compiles to ≈ 573 KB raw / **≈ 58 KB gzip** and stays the zero-config default. Token/theme-only consumers can link the foundations-only `shadow_design::CORE_STYLES` (≈ 305 KB raw / **≈ 30 KB gzip**, no component rules) *instead of* `STYLES`; chart and canvas styles already ship with their own crates (`CHART_STYLES`, `shadow_canvas::STYLES`). Full rationale and measurements: `docs/scss-partials.md`.
+
 ---
 
 ## Usage Examples
@@ -145,11 +147,30 @@ With the `theme` feature enabled, components reactively read `ThemeProvider` / `
 
 ## Canonical Cargo Feature Flags
 
-All 102 canonical features defined in `Cargo.toml` (`default = ["all"]`, multi-word features also support `kebab-case` aliases):
+All canonical features defined in `Cargo.toml` (`default = ["all"]`, multi-word features also support `kebab-case` aliases). Since issue #316 the component tier is organised as **domain umbrellas**; every historical per-module feature name survives as a deprecated alias forwarding to its umbrella (old manifests keep compiling as supersets).
+
+**Domain umbrellas (issue #316):**
+
+| Feature | Modules gated | Forwards |
+| :--- | :--- | :--- |
+| `forms` | form, fieldset, input, checkbox, radio, switch, number_input, pin_input, slider, rating, select, date_picker, color_picker, chip, segmented_control, transfer_list (+ shared `textarea`) | button, close_button, tooltip, animation, textarea, icon, a11y, hooks |
+| `overlays` | modal, drawer, context_menu, hover_card, coachmark, speed_dial, command_palette, alert_dialog (+ shared popover/tooltip/dropdown) | button, close_button, tooltip, animation, typography, progress, icon, a11y, hooks |
+| `navigation` | navbar, tabs, breadcrumbs, nav_link, bottom_navigation, stepper, menubar, app_shell, navigation_menu, overflow_set | burger, badge, dropdown, pagination, icon, a11y, hooks |
+| `feedback_status` | alert, notification, skeleton, indicator (+ shared progress/loading_overlay) | close_button, animation, progress, loading_overlay, icon, a11y, hooks |
+| `data_display` | card, list, tree, table, virtual_list, timeline, masonry, media_card, document_card, attachment_card, contact_card, facepile, activity_feed | avatar, button, progress, pagination, loading_overlay, aspect_ratio, popover, dropdown, textarea, icon, a11y, hooks |
+| `content_media` | spoiler, accordion, carousel, chat, highlight, code_highlight (+ shared typography) | button, copy_button, typography, icon, a11y, hooks |
+| `layout_primitives` | grid, group, stack, center, divider | aspect_ratio, hooks |
+| `feedback-status` | — | Kebab-case alias of `feedback_status` |
+| `data-display` | — | Kebab-case alias of `data_display` |
+| `content-media` | — | Kebab-case alias of `content_media` |
+| `layout-primitives` | — | Kebab-case alias of `layout_primitives` |
+| `interaction` | resizable, scroll_area, affix, keytip (+ opt-in marquee_selection) | icon, a11y, hooks |
+| `charts` | chart suite shim over the `shadow-charts` crate (opt-in, never in `all`) | optional `shadow-charts` dependency |
+| `rich_text` (alias `editor`) | rich text editor shim over `shadow-editor` | forwards `shadow-editor/html` + `shadow-editor/markdown` |
 
 | Feature | Exports / Role | Description |
 | :--- | :--- | :--- |
-| `all` | *Complete suite* | Enables all 101 component, chart, hook, and theme features (excludes `serde`) |
+| `all` | *Complete suite* | Complete component suite via the domain umbrellas + foundations + the serde-passthrough opt-ins (`dropzone`, `marquee_selection`); excludes `serde`, `charts`, `canvas`, `graph` |
 | `serde` | `Serialize`, `Deserialize` | JSON serialization for `ThemeState`, `DynamicTheme`, theme presets, and `SelectItem` |
 | `theme` | `ThemeState`, `DynamicTheme`, `ThemeProvider`, `use_theme` | Reactive theme engine: built-in Shadow dark default plus programmatic `DynamicTheme` token overrides |
 | `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons |
@@ -178,7 +199,7 @@ All 102 canonical features defined in `Cargo.toml` (`default = ["all"]`, multi-w
 | `grid` | `Grid`, `GridCol`, `SimpleGrid` | Responsive 12-column grid and equal-width auto grid |
 | `group` | `Group`, `SpacingToken`, `AlignItems`, `JustifyContent` | Horizontal Flexbox layout primitive |
 | `stack` | `Stack` | Vertical Flexbox layout primitive |
-| `layout_primitives` | `group` + `stack` | Convenience feature enabling both `Group` and `Stack` |
+| `layout_primitives` | `grid`, `group`, `stack`, `center`, `divider` | Domain umbrella gating the full layout primitive set (issue #316) |
 | `aspect_ratio` | `AspectRatio` | Aspect-ratio media container preventing CLS |
 | `center` | `Center` | Horizontal and vertical centering container |
 | `divider` | `Divider`, `Orientation` | Horizontal/vertical hairline separator with optional label |

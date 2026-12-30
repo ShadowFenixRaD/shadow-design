@@ -29,3 +29,4 @@ Concise Nushell (`0.99.0`) automation scripts for `shadow-design`.
 | 12 | `12-audit-theme-refs.nu` | Counts legacy theme-type references via `rg` (fallback `grep -rIl`) | `1-lib.nu` |
 | 14 | `14-check-classes.nu` | Cross-references `sd-*` RSX tokens against SCSS selectors, pure-text scan (`--strict`) | `1-lib.nu` |
 | 14 | `14-extract-snippets-and-static-tabs.nu` | Extracts RSX snippets and static tab definitions into external assets | — |
+| 15 | `15-feature-umbrella-remap.nu` | Mechanically re-gates folded per-module `#[cfg]` sites in `crate/src/lib.rs` onto the issue #316 domain umbrellas (`--dry-run`) | `1-lib.nu` |

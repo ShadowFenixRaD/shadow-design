@@ -762,6 +762,7 @@ mod tests {
     use super::{doc_to_markdown, escape_line_start, format_dest};
     use crate::doc::{Block, Doc, Inline, List, ListItem, Marks};
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn heading_paragraph_and_marks() {
         let doc = Doc::from_blocks(vec![
@@ -783,6 +784,7 @@ mod tests {
         assert_eq!(crate::markdown_to_doc(&md), doc);
     }
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn adjacent_marked_runs_stay_stable() {
         // No separator between runs: adjacent delimiter runs must still
@@ -798,6 +800,7 @@ mod tests {
         assert_eq!(back, doc, "marks must survive the round trip");
     }
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn escaping_is_structural() {
         // Audit M2 shape: text that looks like markdown stays text.
@@ -832,6 +835,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn code_block_fence_adapts_to_content() {
         let doc = Doc::from_blocks(vec![Block::code_block(Some("rust"), "has ``` inside")]);
@@ -852,6 +856,7 @@ mod tests {
         assert_eq!(format_dest(""), "<>");
     }
 
+    #[cfg(all(feature = "markdown", feature = "html"))] // exercises both importers
     #[test]
     fn thematic_break_emits_canonical_form_and_round_trips() {
         // Issue #209: the node exports as the canonical `---` line and the
@@ -893,6 +898,7 @@ mod tests {
         assert_eq!(escape_line_start("#hash"), "#hash");
     }
 
+    #[cfg(feature = "markdown")]
     #[test]
     fn escape_text_round_trips_through_the_parser() {
         for raw in [
