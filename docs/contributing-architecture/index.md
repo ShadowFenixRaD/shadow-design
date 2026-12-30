@@ -25,7 +25,7 @@ Every component is gated behind an independent Cargo feature flag:
 
 ## Releasing
 
-Crates version in lockstep with the workspace (`1.0.0-alpha.2` at time of
+Crates version in lockstep with the workspace (`1.0.0-alpha.3` at time of
 writing). A unified-version release updates wiki/catalog artifacts as part of
 the release checklist — catalog updates are not optional follow-up work.
 

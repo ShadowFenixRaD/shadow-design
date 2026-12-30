@@ -1,6 +1,6 @@
 [package]
 name = "shadow-hooks"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Utility Dioxus hooks and shared helpers for Shadow Design (click-outside, hotkey, debounce, clipboard and friends)"
@@ -16,7 +16,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
-shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2" }
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.3" }
 # Plain (non-optional) dependency: the hook sources use serde_json in their
 # eval-recv loops unconditionally; gating would require non-mechanical edits.
 serde_json = { workspace = true }

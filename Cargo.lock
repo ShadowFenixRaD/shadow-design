@@ -5101,7 +5101,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-a11y"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "serde",
@@ -5109,7 +5109,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-canvas"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "serde",
@@ -5117,7 +5117,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-charts"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "shadow-a11y",
@@ -5126,7 +5126,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-design"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "generational-box",
@@ -5146,7 +5146,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-editor"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "gloo-timers",
@@ -5160,7 +5160,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-graph"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "serde",
@@ -5170,7 +5170,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-hooks"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "gloo-timers",
@@ -5181,7 +5181,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-icons"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "dioxus-icon-component",
@@ -5192,7 +5192,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-tokens"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 dependencies = [
  "dioxus",
  "serde",

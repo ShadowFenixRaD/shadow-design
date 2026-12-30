@@ -1,6 +1,6 @@
 [package]
 name = "shadow-editor"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Rich text editor (WYSIWYG, Markdown and Split modes) extracted from shadow-design"
@@ -37,12 +37,12 @@ dioxus = { workspace = true, features = ["lib"] }
 # are hand-rolled pure Rust and always available.
 html5ever = { version = "0.40", optional = true }
 pulldown-cmark = { version = "0.13.6", optional = true }
-shadow-icons = { path = "../icons", version = "1.0.0-alpha.2" }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.3" }
 # Downward foundation dep (policy #313): hosts the Locale -> RteLocale context
 # bridge since issue #318 moved it out of shadow-a11y (which must keep zero
 # upward deps) — and the facade cannot host it either, because the From impl
 # would violate the orphan rule with both types foreign there.
-shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2" }
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.3" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Stay on 0.3: see crate/Cargo.toml + renovate.json (js-sys exact-pin conflict
