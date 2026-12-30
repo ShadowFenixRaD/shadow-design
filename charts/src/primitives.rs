@@ -1204,10 +1204,9 @@ mod tests {
             .filter_map(|t| t.parse::<f64>().ok())
             .collect();
         assert!(nums.len() >= 2, "path must start with M x y: {path}");
-        nums[2..]
-            .chunks_exact(6)
-            .map(|c| c.try_into().unwrap())
-            .collect::<Vec<[f64; 6]>>()
+        // `as_chunks::<6>` yields only the full chunks of six in `.0`, so
+        // the incomplete remainder is dropped exactly as with `chunks_exact`.
+        nums[2..].as_chunks::<6>().0.to_vec()
     }
 
     /// Asserts every cubic control point of a monotone path stays within the
