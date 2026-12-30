@@ -7,6 +7,11 @@
 //! so a regression (re-introducing a literal instead of a Locale key) fails
 //! the test suite instead of shipping silently.
 
+// The facade `shadow_design::locale` module is cfg-gated behind the default-on
+// `a11y` foundation feature (issues #81/#313), so this test only compiles when
+// that feature is enabled; keeps zero-feature clippy/test gates clean.
+#![cfg(feature = "a11y")]
+
 use shadow_design::locale::Locale;
 
 /// Reads a crate source file relative to the crate manifest directory.
