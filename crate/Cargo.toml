@@ -1,6 +1,6 @@
 [package]
 name = "shadow-design"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Modular, high-performance UI component library for Dioxus 0.7 applications"
@@ -28,14 +28,14 @@ rustdoc-args = ["--cfg", "docsrs"]
 dioxus = { workspace = true, features = ["lib"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-shadow-icons = { path = "../icons", version = "1.0.0-alpha.1", optional = true }
-shadow-editor = { path = "../editor", version = "1.0.0-alpha.1", optional = true }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.2", optional = true }
+shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true }
 # Foundation crates extracted from this package (issue #81). Unconditional
 # path deps: the facade re-exports them at the original module paths, and
 # component code references them under every feature set.
-shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.1" }
-shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.1" }
-shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.1" }
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2" }
+shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.2" }
+shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.2" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # 0.3 not 0.4: gloo-timers 0.4 requires js-sys ^0.3.91, which conflicts with
@@ -49,7 +49,7 @@ tokio = { version = "1", features = ["time", "rt"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }
-shadow-icons = { path = "../icons", version = "1.0.0-alpha.1" }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.2" }
 
 [features]
 default = ["all"]

@@ -1,6 +1,6 @@
 [package]
 name = "shadow-icons"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Agnostic icon proxy crate for Dioxus supporting multiple icon packs"
