@@ -1,0 +1,20 @@
+// ==============================================================================
+// shadow-charts — Local Z-Index Matrix Subset
+// ==============================================================================
+// Issue #314: the chart styles moved out of the shadow-design crate and can no
+// longer @use the facade's full `$z-layers` map. This minimal partial keeps
+// only the layer the charts consume; keep values in sync with the facade's
+// `crate/scss/_zindex.scss` ('tooltip': 100).
+@use 'sass:map';
+
+$z-layers: (
+  'tooltip':           100,
+);
+
+@function z($layer) {
+  @if not map.has-key($z-layers, $layer) {
+    @warn "Unknown `#{$layer}` in $z-layers.";
+    @return 1;
+  }
+  @return map.get($z-layers, $layer);
+}

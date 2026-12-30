@@ -1,0 +1,6 @@
+// shadow-charts component styles entrypoint (issue #314 extraction).
+// Contents moved verbatim from the shadow-design crate; they consume only the
+// shared --sd-* design tokens and stay inside the sd-components cascade layer,
+// so theming behavior is unchanged.
+
+@use "charts";

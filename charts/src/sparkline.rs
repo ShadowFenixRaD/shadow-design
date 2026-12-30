@@ -28,7 +28,7 @@ pub fn Sparkline(
     #[props(default)] color: Option<String>,
     #[props(default)] class: String,
 ) -> Element {
-    let grad_id = crate::a11y::use_unique_id("spark-grad", None);
+    let grad_id = shadow_a11y::a11y::use_unique_id("spark-grad", None);
     let mut hover_index = use_signal(|| None::<usize>);
 
     if data.is_empty() {

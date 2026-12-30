@@ -1020,7 +1020,7 @@ pub fn ChartLegend(
     #[props(default = true)] interactive_toggle: bool,
     #[props(default)] class: String,
 ) -> Element {
-    let mut hidden_series = crate::util::use_controllable_signal(hidden_series, BTreeSet::new);
+    let mut hidden_series = shadow_hooks::util::use_controllable_signal(hidden_series, BTreeSet::new); // issue #314: util moved to shadow-hooks (issue #81)
     rsx! {
         div { class: "sd-chart__legend flex flex-wrap items-center justify-center gap-4 mt-3 text-xs font-mono {class}",
             for (idx, s) in series.into_iter().enumerate() {

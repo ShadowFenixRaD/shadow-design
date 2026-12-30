@@ -5117,6 +5117,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "shadow-charts"
+version = "1.0.0-alpha.2"
+dependencies = [
+ "dioxus",
+ "shadow-a11y",
+ "shadow-hooks",
+]
+
+[[package]]
 name = "shadow-design"
 version = "1.0.0-alpha.2"
 dependencies = [
@@ -5127,6 +5136,7 @@ dependencies = [
  "serde_json",
  "shadow-a11y",
  "shadow-canvas",
+ "shadow-charts",
  "shadow-editor",
  "shadow-graph",
  "shadow-hooks",

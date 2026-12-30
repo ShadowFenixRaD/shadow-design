@@ -71,7 +71,7 @@ fn test_default_props_overlays_and_compounds_render() {
 }
 
 #[test]
-fn test_default_props_data_cards_nav_and_charts_render() {
+fn test_default_props_data_cards_nav_render() {
     let mut dom = VirtualDom::new(|| {
         rsx! {
             ThemeProvider {
@@ -107,6 +107,22 @@ fn test_default_props_data_cards_nav_and_charts_render() {
                     NavigationMenu {}
                     OverflowSet {}
                     ResponsiveToolbar {}
+                }
+            }
+        }
+    });
+    dom.rebuild_in_place();
+}
+
+// The chart suite moved into the optional `shadow-charts` crate with issue
+// #314 and is no longer part of `all`; gate its render check on the umbrella.
+#[cfg(feature = "charts")]
+#[test]
+fn test_default_props_charts_render() {
+    let mut dom = VirtualDom::new(|| {
+        rsx! {
+            ThemeProvider {
+                LocaleProvider {
                     AreaChart {}
                     BarChart {}
                     LineChart {}

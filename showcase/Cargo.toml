@@ -10,7 +10,9 @@ publish = false
 [dependencies]
 dioxus = { workspace = true, features = ["router", "launch"] }
 shadow-canvas = { path = "../shadow-canvas" }
-shadow-design = { path = "../crate", features = ["all", "serde"] }
+# `charts` is listed explicitly because the chart suite moved out of
+# `all` into the optional `shadow-charts` dependency with issue #314.
+shadow-design = { path = "../crate", features = ["all", "serde", "charts"] }
 shadow-graph = { path = "../shadow-graph", features = ["serde"] }
 shadow-icons = { path = "../icons" }
 serde = { workspace = true }

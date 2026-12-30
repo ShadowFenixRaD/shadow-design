@@ -1,4 +1,4 @@
-use crate::locale::use_locale;
+use shadow_a11y::locale::use_locale; // issue #314: locale lives in the foundation crate, facade keeps a re-export shim at shadow_design::locale
 use dioxus::prelude::*;
 use std::f64::consts::PI;
 

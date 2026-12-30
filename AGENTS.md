@@ -66,7 +66,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.text
@@ -84,12 +84,13 @@ shadow-design/
 │   ├── build.rs          # rerun-if-changed=scss
 │   ├── tests/            # Integration tests (*_tests.rs)
 │   ├── scss/             # 100% Pure SCSS design system (STYLES asset lives here)
-│   └── src/              # Library modules, prelude, chart/, re-export shims (issue #81)
+│   └── src/              # Library modules, prelude, re-export shims (issues #81/#314: chart/ moved to charts/)
 ├── a11y/                 # Crate `shadow-a11y`: accessibility primitives + locale
 ├── tokens/               # Crate `shadow-tokens`: reactive theme engine
 ├── hooks/                # Crate `shadow-hooks`: utility hooks + util/listener_task
+├── charts/               # Crate `shadow-charts`: native SVG chart suite (issue #314)
 └── showcase/             # Interactive Dioxus documentation app (publish = false)
-    ├── Cargo.toml        # Depends on shadow-design { features = ["all", "serde"] }
+    ├── Cargo.toml        # Depends on shadow-design { features = ["all", "serde", "charts"] } (charts left `all` in issue #314)
     ├── Dioxus.toml
     ├── assets/           # critical.css, header.svg, favicon.ico
     └── src/              # Router, nav.rs registry (CATEGORIES / COMPONENTS), pages/
@@ -115,7 +116,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
@@ -147,7 +148,7 @@ Sources of truth for the full component inventory: `crate/Cargo.toml` (`[feature
 
 ## 4. Styling Architecture (100% SCSS)
 
-All styles live in `crate/scss/` and are exported as a Dioxus `Asset` in `crate/src/lib.rs`:
+All styles live in `crate/scss/` and are exported as a Dioxus `Asset` in `crate/src/lib.rs` (exception, issue #314: the chart stylesheet lives with the extracted `shadow-charts` crate at `charts/scss/main.scss`, exposed as `shadow_charts::STYLES` and re-exported by the facade as `shadow_design::CHART_STYLES`):
 
 ```
 
@@ -171,7 +172,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.rust
@@ -198,7 +199,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
@@ -227,7 +228,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.rust
@@ -254,7 +255,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
@@ -356,7 +357,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.bash
@@ -397,7 +398,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (shadow-charts crate, issue #314).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings.
