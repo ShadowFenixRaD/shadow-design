@@ -507,7 +507,9 @@ mod serde_tests {
                 size: Some((160.0, 80.0)),
             },
         );
-        add_let_node(&mut g, &LetNodeOptions::default());
+        // Return value intentionally discarded here; bind explicitly to
+        // satisfy `#[must_use]` (clippy::unused_must_use).
+        let _ = add_let_node(&mut g, &LetNodeOptions::default());
         let downstream = g.add_node(NodeKind::Opaque, "use");
         let in_port = g
             .add_port(downstream, PortSide::Left, "count", PortKind::Connection)

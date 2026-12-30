@@ -37,10 +37,10 @@ fn attr_value_to_string(value: &dioxus::core::AttributeValue) -> Option<String> 
                 Some(int.to_string())
             } else if let Some(float) = any.as_any().downcast_ref::<f64>() {
                 Some(float.to_string())
-            } else if let Some(flag) = any.as_any().downcast_ref::<bool>() {
-                Some(flag.to_string())
             } else {
-                None
+                any.as_any()
+                    .downcast_ref::<bool>()
+                    .map(|flag| flag.to_string())
             }
         }
         // Listeners and attribute removals carry no representable text.

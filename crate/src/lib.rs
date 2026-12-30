@@ -287,6 +287,10 @@ pub mod locale {
     pub use shadow_editor::locale_bridge::LocaleProvider;
 }
 
+// Shared roving-tabindex bookkeeping; its only consumers (`tabs`, `radio`)
+// are feature-gated, so gate the module identically to avoid dead_code
+// warnings in minimal-feature builds.
+#[cfg(any(feature = "tabs", feature = "radio"))]
 pub(crate) mod roving;
 
 /// Re-export shim for `util`, which moved into the extracted `shadow-hooks`
