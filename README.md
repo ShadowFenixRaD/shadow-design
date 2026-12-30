@@ -36,10 +36,10 @@ Add `shadow-design` to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Selective zero-bloat import:
-shadow-design = { version = "1.0.0-alpha.1", default-features = false, features = ["button", "card", "theme", "icon"] }
+shadow-design = { version = "1.0.0-alpha.2", default-features = false, features = ["button", "card", "theme", "icon"] }
 
 # Or enable the entire suite (all 101 UI/chart/hook features):
-# shadow-design = { version = "1.0.0-alpha.1", features = ["all"] }
+# shadow-design = { version = "1.0.0-alpha.2", features = ["all"] }
 ```
 
 ### Zero-Tooling SCSS Integration (`STYLES`)

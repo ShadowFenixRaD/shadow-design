@@ -128,27 +128,29 @@ pub(crate) fn use_option_registration(
     // `use_hook` and shared with the effect and drop closures below.
     let registered = use_hook(|| std::rc::Rc::new(std::cell::RefCell::new(None::<String>)));
 
-    let reg_registry = registry.clone();
+    // `registry` is `Copy` (`Option<Signal<Vec<RegisteredOption>>>`), so the
+    // closure copies below need no `.clone()` (clippy::clone_on_copy).
+    let reg_registry = registry;
     let reg_registered = registered.clone();
     use_effect(use_reactive(
         (&value, &disabled),
         move |(value, disabled)| {
-            let Some(mut registry) = reg_registry.clone() else {
+            let Some(mut registry) = reg_registry else {
                 return;
             };
             let mut entries = registry.write();
-            register_option(&mut entries, &mut *reg_registered.borrow_mut(), &value, disabled);
+            register_option(&mut entries, &mut reg_registered.borrow_mut(), &value, disabled);
         },
     ));
 
     // Deregister on unmount (issue #301: against the last registered value,
     // not a mount-time snapshot).
     use_drop(move || {
-        let Some(mut registry) = registry.clone() else {
+        let Some(mut registry) = registry else {
             return;
         };
         let mut entries = registry.write();
-        deregister_option(&mut entries, &mut *registered.borrow_mut());
+        deregister_option(&mut entries, &mut registered.borrow_mut());
     });
 }
 
