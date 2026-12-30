@@ -223,20 +223,10 @@ fn format_dest(dest: &str) -> String {
             .chars()
             .any(|c| c.is_whitespace() || matches!(c, '(' | ')' | '<' | '>'));
     if needs_angle {
-        // Single pass instead of consecutive `str::replace` calls. Each
-        // replacement introduces only backslashes and the escaped character
-        // itself, neither of which is a target of a later pass in the old
-        // chain (`\\`, `<`, `>` order), so per-char mapping is exactly
-        // equivalent to the previous chained replaces.
-        let escaped: String = dest
-            .chars()
-            .flat_map(|c| match c {
-                '\\' => ['\\', '\\'],
-                '<' => ['\\', '<'],
-                '>' => ['\\', '>'],
-                other => [other],
-            })
-            .collect();
+        let escaped = dest
+            .replace('\\', "\\\\")
+            .replace('<', "\\<")
+            .replace('>', "\\>");
         format!("<{escaped}>")
     } else {
         dest.to_owned()
@@ -501,21 +491,10 @@ fn cell_markdown(cell: &Cell) -> String {
                 // literal text and the form is a fixed point. The `<br>`
                 // row separators are inserted *after* the `<` escaping so
                 // they stay real breaks for the inline-cell path.
-                // Single pass instead of consecutive `str::replace` calls.
-                // The `<br>` substitution is last in both forms, so its
-                // angle brackets stay real breaks (see comment above); the
-                // backslashes introduced by the first two mappings are not
-                // targets of any later mapping, so per-char mapping equals
-                // the previous chained replaces exactly.
-                let flat: String = s
-                    .chars()
-                    .flat_map(|c| match c {
-                        '|' => ['\\', '|'],
-                        '<' => ['\\', '<'],
-                        '\n' => ['<', 'b', 'r'],
-                        other => [other],
-                    })
-                    .collect();
+                let flat = s
+                    .replace('|', "\\|")
+                    .replace('<', "\\<")
+                    .replace('\n', "<br>");
                 parts.push(flat);
             }
         }
