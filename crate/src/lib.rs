@@ -340,10 +340,16 @@ pub mod locale {
     pub use shadow_editor::locale_bridge::LocaleProvider;
 }
 
-// Shared roving-tabindex bookkeeping; its only consumers (`tabs`, `radio`)
-// are feature-gated, so gate the module identically to avoid dead_code
-// warnings in minimal-feature builds.
-#[cfg(any(feature = "tabs", feature = "radio"))]
+// Shared roving-tabindex bookkeeping. Its only consumers are `tabs`
+// (gated on the `navigation` umbrella) and `radio` (gated on the `forms`
+// umbrella), so gate the module on exactly that union: every configuration
+// where a consumer compiles has `roving` present (no E0432/E0433 under
+// default `all`, issue #347), and `roving` never compiles without at least
+// one consumer (no dead_code warnings in minimal-feature builds). The
+// fine-grained `tabs`/`radio` feature names are deprecated aliases that
+// forward *to* their umbrellas, so they cannot be forwarded back from the
+// umbrellas without a cycle -- hence gating on the umbrellas here.
+#[cfg(any(feature = "navigation", feature = "forms"))]
 pub(crate) mod roving;
 
 /// Re-export shim for `util`, which moved into the extracted `shadow-hooks`
