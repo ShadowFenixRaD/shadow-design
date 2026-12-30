@@ -13,6 +13,7 @@ pub(crate) mod editor;
 pub mod history;
 pub mod input_rules;
 pub(crate) mod locale;
+pub mod locale_bridge;
 pub(crate) mod logic;
 pub mod selection;
 pub mod stepmap;
@@ -51,10 +52,12 @@ pub use toolbar::*;
 pub use transform::{BlockKind, Range, Step, StepError, Transaction};
 pub use types::{RichTextCommand, RichTextMode};
 
-// Editor locale bridge consumed by shadow-design's `LocaleProvider` (see
-// `locale` module docs). Deliberately NOT part of the historical
-// `shadow_design::rich_text` public surface, which the shim re-exports
-// explicitly item by item.
+// Editor locale strings plus the Locale -> RteLocale context bridge (see the
+// `locale` and `locale_bridge` module docs). Deliberately NOT part of the
+// historical `shadow_design::rich_text` public surface, which the shim
+// re-exports explicitly item by item. The shadow-design facade re-exports
+// `locale_bridge::LocaleProvider` as `shadow_design::locale::LocaleProvider`
+// behind its `rich_text` feature.
 pub use locale::RteLocale;
 
 /// Markdown → HTML via the document pipeline (issue #167): parse with

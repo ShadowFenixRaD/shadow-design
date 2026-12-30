@@ -5,6 +5,10 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Pure graph model and deterministic layered layout for the Shadow Design graph stack, projecting onto shadow-canvas render inputs"
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [features]
 default = []
 serde = ["dep:serde", "shadow-canvas/serde"]

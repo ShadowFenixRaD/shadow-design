@@ -12,7 +12,7 @@ shadow-design/
 ├── AGENTS.md             # Developer & AI agent guide (GEMINI.md / CLAUDE.md symlink here)
 ├── CHANGELOG.md          # Release history (synchronized with crate/CHANGELOG.md)
 ├── scripts/AI/           # Reusable Nushell verification and audit scripts
-├── crate/                # UI library crate (`shadow-design` v0.5.0)
+├── crate/                # UI library crate (`shadow-design`)
 │   ├── Cargo.toml        # 102 canonical Cargo feature flags (+ kebab-case aliases)
 │   ├── scss/             # 100% Pure SCSS architecture exported via STYLES
 │   ├── tests/            # Unit and integration tests
@@ -36,10 +36,10 @@ Add `shadow-design` to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Selective zero-bloat import:
-shadow-design = { version = "0.5.0", default-features = false, features = ["button", "card", "theme", "icon"] }
+shadow-design = { version = "1.0.0-alpha.1", default-features = false, features = ["button", "card", "theme", "icon"] }
 
 # Or enable the entire suite (all 101 UI/chart/hook features):
-# shadow-design = { version = "0.5.0", features = ["all"] }
+# shadow-design = { version = "1.0.0-alpha.1", features = ["all"] }
 ```
 
 ### Zero-Tooling SCSS Integration (`STYLES`)

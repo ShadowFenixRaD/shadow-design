@@ -260,10 +260,31 @@ pub mod a11y {
 /// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
 ///
 /// Keeps `shadow_design::locale::*` source-compatible. Gated behind the same
-/// default-on `a11y` feature as [`a11y`] (issue #313).
-#[cfg(feature = "a11y")]
+/// default-on `a11y` feature as [`a11y`] (issue #313); with the `rich_text`
+/// feature enabled, this module swaps in the bridging `LocaleProvider` from
+/// `shadow-editor` described below (issue #318); otherwise it is a plain
+/// re-export of `shadow_a11y::locale`.
+#[cfg(all(feature = "a11y", not(feature = "rich_text")))]
 pub mod locale {
     pub use shadow_a11y::locale::*;
+}
+
+/// Locale access plus the `Locale -> RteLocale` context bridge (issues #163,
+/// #318).
+///
+/// The bridge lives in `shadow-editor` (`shadow_editor::locale_bridge`):
+/// `RteLocale` is local to that crate, so the `From<&Locale> for RteLocale`
+/// impl satisfies the orphan rule — it cannot live here in the facade, where
+/// both types are foreign — and the `shadow-editor -> shadow-a11y` edge stays
+/// downward per policy #313 (issue #318 explicitly allows the editor as the
+/// bridge target). This module keeps the exact previous public API: with
+/// `rich_text` enabled, `shadow_design::locale::LocaleProvider` (and the
+/// prelude re-export) is the bridging provider, identical in behavior to the
+/// surface facade users had before issue #318.
+#[cfg(feature = "rich_text")]
+pub mod locale {
+    pub use shadow_a11y::locale::{use_locale, Locale};
+    pub use shadow_editor::locale_bridge::LocaleProvider;
 }
 
 pub(crate) mod roving;

@@ -9,17 +9,18 @@ repository = "https://source.shadowfenix.net/development/shadow-design"
 keywords = ["dioxus", "ui", "a11y"]
 categories = ["gui", "wasm", "web-programming"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dependencies]
 dioxus = { workspace = true, features = ["lib"] }
 serde = { workspace = true, optional = true }
-# Optional: the LocaleProvider rich-text bridge (issue #163) moved with this
-# crate and is forwarded from the facade's `rich_text` feature.
-shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true }
+# No dependency on `shadow-editor`: the upward edge required by the former
+# `Locale -> RteLocale` bridge was removed in issue #318 (downward-only
+# dependency policy). The bridge now lives in the `shadow-design` facade.
 
 [features]
-# Forwarded from the `shadow-design` facade's `rich_text` feature so the
-# `Locale -> shadow_editor::RteLocale` context bridge keeps working.
-rich_text = ["dep:shadow-editor"]
 # Forwarded from the `shadow-design` facade's `serde` feature so moved
 # `#[cfg_attr(feature = "serde", derive(...))]` items keep serializing.
 serde = ["dep:serde"]

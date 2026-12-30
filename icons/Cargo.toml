@@ -6,6 +6,12 @@ license = "MIT OR Apache-2.0"
 description = "Agnostic icon proxy crate for Dioxus supporting multiple icon packs"
 readme = "README.md"
 
+[package.metadata.docs.rs]
+# Single pack only: enabling every external icon pack at once is not a
+# supported combination, so docs.rs builds the Phosphor pack path.
+features = ["pack-dioxus-icons-phosphor"]
+rustdoc-args = ["--cfg", "docsrs"]
+
 [features]
 default = []
 pack-dioxus-icons-phosphor = ["pack-dioxus-icon-component", "dep:dioxus-icons-phosphor"]

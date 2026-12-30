@@ -6,8 +6,12 @@
 //! cyclic package dependency, because shadow-design's `rich_text` feature
 //! depends on this crate — so the editor reads its own [`RteLocale`] from
 //! context instead. When shadow-design's `rich_text` feature is enabled, its
-//! `LocaleProvider` bridges the central `Locale` into this context, keeping
-//! localized RTE strings working exactly as before.
+//! `shadow_design::locale::LocaleProvider` — re-exported from this crate's
+//! [`locale_bridge`] module (issue #318 moved the bridge out of
+//! `shadow-a11y`, whose upward dep violated policy #313, and into the editor,
+//! the only layer where the orphan-rule-legal `From` impl can live) — bridges
+//! the central `Locale` into this context, keeping localized RTE strings
+//! working exactly as before.
 
 use dioxus::prelude::*;
 

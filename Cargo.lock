@@ -5105,7 +5105,6 @@ version = "1.0.0-alpha.2"
 dependencies = [
  "dioxus",
  "serde",
- "shadow-editor",
 ]
 
 [[package]]
@@ -5154,6 +5153,7 @@ dependencies = [
  "html5ever 0.40.1",
  "proptest",
  "pulldown-cmark",
+ "shadow-a11y",
  "shadow-icons",
  "tokio",
 ]

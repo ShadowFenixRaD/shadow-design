@@ -5,6 +5,10 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Canvas core for the Shadow Design graph stack: viewport transforms, hit testing, orthogonal routing, and a pan/zoom Canvas component"
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [features]
 default = []
 serde = ["dep:serde"]

@@ -1,6 +1,6 @@
 # Shadow Design — Showcase App
 
-Interactive documentation and live playground for the **Shadow Design** (`0.5.0`) UI component library built with **Dioxus 0.7**.
+Interactive documentation and live playground for the **Shadow Design** UI component library built with **Dioxus 0.7**.
 
 ## Local Development
 
