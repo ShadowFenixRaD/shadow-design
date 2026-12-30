@@ -23,6 +23,10 @@ mod markdown_in;
 mod markdown_out;
 pub mod sanitize;
 
+// Gated to match its only consumers (`html_in` behind `html`,
+// `markdown_in` behind `markdown`); otherwise it is dead code under
+// `--no-default-features` (issue #344).
+#[cfg(any(feature = "html", feature = "markdown"))]
 /// Maximum element nesting depth the importers recurse into when converting
 /// untrusted input (issue #167 review E1). html5ever and pulldown-cmark both
 /// parse iteratively, but the crate-side tree conversion and the doc emitters
