@@ -2,11 +2,15 @@
 
 pub(crate) mod data_table;
 pub(crate) mod logic;
-pub(crate) mod primitives;
+// Issue #325: the internal module is named `components` (not `primitives`) so
+// that the crate-root glob re-exports of `chart::*` and `table::*` in lib.rs no
+// longer collide on a `primitives` name (`ambiguous_glob_reexports`). The item
+// set is unchanged; only this internal module path moved.
+pub(crate) mod components;
 pub(crate) mod types;
 
 pub use data_table::*;
-pub use primitives::*;
+pub use components::*;
 pub use types::*;
 
 #[cfg(test)]
