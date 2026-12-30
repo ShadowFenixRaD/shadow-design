@@ -81,6 +81,44 @@ pub(crate) fn resolve_component_theme(
     }
 }
 
+/// URL safety policy (Issue-1 #106 rule), moved here in issue #316 W3 so the
+/// logic layer no longer depends on `convert`: one shared implementation used
+/// by [`crate::convert::sanitize::normalize_url`] (kept as a stable public
+/// re-export path) and by [`crate::logic::sanitize_url`].
+///
+/// Returns the URL trimmed, or the empty string when it uses an unsafe or
+/// unrecognized scheme (`javascript:`, `data:`, `vbscript:`…), is
+/// protocol-relative (`//host`, `/\host`) or is obfuscated with control
+/// characters. See `convert/sanitize.rs` for the full policy rationale.
+pub(crate) fn normalize_url(url: &str) -> String {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    // Normalize for the safety check: drop whitespace/control characters
+    // (which browsers ignore inside schemes; `is_control` also covers the
+    // C1 range, which `is_ascii_control` misses), map backslashes to forward
+    // slashes (browsers treat `\` like `/` in URLs, so `/\evil.com` and
+    // `\/\evil.com` are protocol-relative), then lowercase.
+    let normalized: String = trimmed
+        .chars()
+        .filter(|c| !c.is_ascii_control() && !c.is_whitespace() && !c.is_control())
+        .map(|c| if c == '\\' { '/' } else { c })
+        .flat_map(char::to_lowercase)
+        .collect();
+
+    if normalized.starts_with("http://")
+        || normalized.starts_with("https://")
+        || normalized.starts_with("mailto:")
+        || (normalized.starts_with('/') && !normalized.starts_with("//"))
+        || normalized.starts_with('#')
+    {
+        trimmed.to_string()
+    } else {
+        String::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

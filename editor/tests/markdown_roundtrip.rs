@@ -11,6 +11,7 @@
 //! The random-document property test (proptest) lives inside the crate
 //! (`src/convert/roundtrip_prop.rs`) because generating list items with
 //! nested blocks needs the crate-internal constructors.
+#![cfg(feature = "markdown")] // needs the pulldown-cmark importer engine (issue #316 W3)
 
 use shadow_editor::{doc_to_markdown, markdown_to_doc};
 

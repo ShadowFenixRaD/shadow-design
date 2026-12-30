@@ -10,6 +10,7 @@
 //! The random-document property test (proptest) lives inside the crate
 //! (`src/convert/html_prop.rs`) because its generators build list items
 //! and rich table cells with crate-internal fields.
+#![cfg(all(feature = "html", feature = "markdown"))] // needs both importer engines (issue #316 W3)
 
 use shadow_editor::{doc_to_html, doc_to_markdown, html_to_doc, markdown_to_doc};
 

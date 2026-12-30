@@ -5,13 +5,14 @@ use super::types::{RichTextCommand, RichTextMode};
 /// Validates and sanitizes a URL against safe schemes (`http://`, `https://`, `mailto:`, `/`, `#`).
 /// Returns an empty string when the URL uses an unsafe or unrecognized scheme (e.g. `javascript:`).
 ///
-/// Delegates to [`convert::sanitize::normalize_url`] (issue #167): the URL
-/// policy of the crate is a single implementation, shared by the HTML
+/// Delegates to [`util::normalize_url`] (issue #316 W3 edge inversion): the
+/// URL policy of the crate is a single implementation, shared by the HTML
 /// import/export pipeline and this historical entry point (#106 regression
-/// rule lives there permanently).
+/// rule lives there permanently). [`convert::sanitize::normalize_url`]
+/// re-exports the same function on its stable public path.
 #[must_use]
 pub fn sanitize_url(url: &str) -> String {
-    crate::convert::sanitize::normalize_url(url)
+    crate::util::normalize_url(url)
 }
 
 /// Joins non-empty CSS class tokens with single spaces.
