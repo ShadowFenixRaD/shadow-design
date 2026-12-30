@@ -356,7 +356,7 @@ fn TreeNodeRow(
                                     .get(&toggle_id)
                                     .copied()
                                     .unwrap_or(node_default_expanded);
-                                map.insert(toggle_id, !current);
+                                map.insert(toggle_id.clone(), !current);
                             }
                         },
                         {
@@ -479,7 +479,7 @@ mod tests {
     use std::collections::HashMap;
 
     use super::{collect_default_expanded, selection_is_rendered, tree_item_tabindex};
-    use crate::TreeNode;
+    use super::TreeNode;
 
     /// No selection active: the initial tab stop (first root) holds the only
     /// stop; every other row is out of the tab sequence.
