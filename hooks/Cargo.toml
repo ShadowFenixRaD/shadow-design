@@ -17,8 +17,10 @@ shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.1" }
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-# Same pinning rationale as in crate/Cargo.toml (js-sys 0.3.x chain).
-gloo-timers = { version = "0.4", features = ["futures"] }
+# Same pinning rationale as in crate/Cargo.toml (js-sys 0.3.x chain):
+# gloo-timers must stay on 0.3 — 0.4 requires js-sys ^0.3.91, which conflicts
+# with the exact js-sys =0.3.85 pin chain in downstream consumers (the-mind).
+gloo-timers = { version = "0.3", features = ["futures"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { version = "1", features = ["time", "rt"] }

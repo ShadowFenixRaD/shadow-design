@@ -42,7 +42,7 @@ shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.1" }
 # exact js-sys =0.3.85 pins in the wasm-bindgen-futures/libp2p-swarm chain
 # (the-mind T7a measurement). 0.3 requires js-sys ^0.3.31 and exposes the same
 # TimeoutFuture API used here.
-gloo-timers = { version = "0.4", features = ["futures"] }
+gloo-timers = { version = "0.3", features = ["futures"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { version = "1", features = ["time", "rt"] }
