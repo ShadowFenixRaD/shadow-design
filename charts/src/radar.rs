@@ -30,6 +30,35 @@ impl RadarDataPoint {
     }
 }
 
+/// Largest positive value across all data points for the active series, with a
+/// safe fallback of 1.0 for empty / all-zero / all-negative inputs so radial
+/// scaling never divides by zero.
+///
+/// Extracted verbatim from the `RadarChart` render loop (issue #300) so the
+/// scale math is unit-testable without rendering.
+#[must_use]
+fn radar_scale_max(data: &[RadarDataPoint], active_series: &[(usize, &ChartSeries)]) -> f64 {
+    let mut max_val: Option<f64> = None;
+    for pt in data {
+        for (_, s) in active_series {
+            if let Some(&v) = pt.values.get(&s.name) {
+                max_val = Some(match max_val {
+                    Some(cur) => cur.max(v),
+                    None => v,
+                });
+            }
+        }
+    }
+    max_val.filter(|&v| v > 0.0).unwrap_or(1.0)
+}
+
+/// Radial distance of a single radar vertex: negative values clamp to the
+/// center (radius 0) instead of rendering inside-out.
+#[must_use]
+fn radar_point_radius(value: f64, max_val: f64, max_radius: f64) -> f64 {
+    (value.max(0.0) / max_val) * max_radius
+}
+
 /// Grafico radar polare per benchmarking multi-dimensionale ad alta precisione.
 #[allow(clippy::type_complexity)]
 #[component]
@@ -63,18 +92,7 @@ pub fn RadarChart(
 
     let active_series = filter_active_series(&series, &hidden_series());
 
-    let mut max_val: Option<f64> = None;
-    for pt in &data {
-        for (_, s) in &active_series {
-            if let Some(&v) = pt.values.get(&s.name) {
-                max_val = Some(match max_val {
-                    Some(cur) => cur.max(v),
-                    None => v,
-                });
-            }
-        }
-    }
-    let max_val = max_val.filter(|&v| v > 0.0).unwrap_or(1.0);
+    let max_val = radar_scale_max(&data, &active_series);
 
     let angle_step = (2.0 * PI) / num_axes as f64;
 
@@ -132,7 +150,7 @@ pub fn RadarChart(
 
             for (i, pt) in data.iter().enumerate() {
                 let val = pt.values.get(&s.name).copied().unwrap_or(0.0);
-                let r = (val.max(0.0) / max_val) * max_radius;
+                let r = radar_point_radius(val, max_val, max_radius);
                 let angle = -PI / 2.0 + i as f64 * angle_step;
                 let px = center_x + r * angle.cos();
                 let py = center_y + r * angle.sin();
@@ -237,5 +255,46 @@ pub fn RadarChart(
                 on_hover: hover_axis,
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pt(axis: &str, vals: &[(&str, f64)]) -> RadarDataPoint {
+        let mut p = RadarDataPoint::new(axis);
+        for (k, v) in vals {
+            p = p.with_value(*k, *v);
+        }
+        p
+    }
+
+    // Regression for #104 (issue #300): empty and all-zero data fall back to a
+    // safe divisor instead of producing NaN / division by zero.
+    #[test]
+    fn test_radar_scale_max_fallbacks() {
+        let series = ChartSeries::new("a");
+        let active = vec![(0, &series)];
+        // No data at all -> safe fallback.
+        assert_eq!(radar_scale_max(&[], &active), 1.0);
+        // All-zero values fail the > 0 filter -> fallback.
+        let zeros = vec![pt("x", &[("a", 0.0)]), pt("y", &[("a", 0.0)])];
+        assert_eq!(radar_scale_max(&zeros, &active), 1.0);
+        // All-negative values also fall back.
+        let negs = vec![pt("x", &[("a", -5.0)])];
+        assert_eq!(radar_scale_max(&negs, &active), 1.0);
+        // Normal case: the true maximum is kept.
+        let data = vec![pt("x", &[("a", 12.0)]), pt("y", &[("a", 40.0)])];
+        assert_eq!(radar_scale_max(&data, &active), 40.0);
+    }
+
+    // Regression for #104 (issue #300): negative radii clamp to the center.
+    #[test]
+    fn test_radar_point_radius_clamps_negatives() {
+        assert_eq!(radar_point_radius(-7.5, 40.0, 110.0), 0.0);
+        assert_eq!(radar_point_radius(0.0, 40.0, 110.0), 0.0);
+        assert_eq!(radar_point_radius(20.0, 40.0, 110.0), 55.0);
+        assert_eq!(radar_point_radius(40.0, 40.0, 110.0), 110.0);
     }
 }
