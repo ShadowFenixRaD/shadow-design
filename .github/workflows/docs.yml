@@ -1,0 +1,39 @@
+name: docs
+
+# Doc pipeline gate for issue #317: catalog drift checks + generated-artifact
+# freshness + mdBook build. No Node.js anywhere (zero-Node positioning).
+# Migrated from Forgejo Actions (.gitea/workflows) on 2026-12-30 so CI runs
+# on the GitHub mirror; every step verified locally before migration.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  doc-drift-and-wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Catalog doc-drift gate
+        run: python3 scripts/AI/check_doc_drift.py
+
+      - name: Generated artifacts up to date
+        run: |
+          python3 scripts/AI/generate_component_reference.py --check
+          python3 scripts/AI/generate_llms_txt.py --check
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build mdBook wiki
+        run: |
+          cargo install mdbook --locked
+          mdbook build docs
