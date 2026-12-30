@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "workspace_version": "1.0.0-alpha.2",
+  "workspace_version": "1.0.0-alpha.3",
   "pilot_domains": [
     "Feedback & Status"
   ],

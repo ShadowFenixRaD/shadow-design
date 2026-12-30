@@ -1,6 +1,6 @@
 [package]
 name = "shadow-design"
-version = "1.0.0-alpha.2"
+version = "1.0.0-alpha.3"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Modular, high-performance UI component library for Dioxus 0.7 applications"
@@ -28,27 +28,27 @@ rustdoc-args = ["--cfg", "docsrs"]
 dioxus = { workspace = true, features = ["lib"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-shadow-icons = { path = "../icons", version = "1.0.0-alpha.2", optional = true }
-shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.3", optional = true }
+shadow-editor = { path = "../editor", version = "1.0.0-alpha.3", optional = true }
 # Chart suite extracted into its own crate (issue #314). Optional and gated
 # behind the `chart*` features below; deliberately NOT part of `default`/`all`
 # (multi-crate integration policy, issue #313): consumers opt in with the
 # `charts` umbrella or individual `chart_*` features.
-shadow-charts = { path = "../charts", version = "1.0.0-alpha.2", optional = true }
+shadow-charts = { path = "../charts", version = "1.0.0-alpha.3", optional = true }
 # Foundation crates extracted from this package (issue #81). Optional since
 # issue #313: each is pulled in by its default-on facade feature (`a11y`,
 # `hooks`, `tokens`), and every component feature forwards the foundations it
 # needs, so `--no-default-features` + selective components yields exactly the
 # required closure. Dependency direction is main -> external only.
-shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.2", optional = true }
-shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.2", optional = true }
-shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.2", optional = true }
+shadow-a11y = { path = "../a11y", version = "1.0.0-alpha.3", optional = true }
+shadow-tokens = { path = "../tokens", version = "1.0.0-alpha.3", optional = true }
+shadow-hooks = { path = "../hooks", version = "1.0.0-alpha.3", optional = true }
 # Integration crates (issue #313): manual opt-in features `canvas`/`graph`,
 # never part of `default`/`all` (library neutrality). `graph` forwards the
 # `canvas` FEATURE, so shadow-canvas enters exactly once through its single
 # optional-dep edge -- no duplicated declarations.
-shadow-canvas = { path = "../shadow-canvas", version = "1.0.0-alpha.2", optional = true }
-shadow-graph = { path = "../shadow-graph", version = "1.0.0-alpha.2", optional = true }
+shadow-canvas = { path = "../shadow-canvas", version = "1.0.0-alpha.3", optional = true }
+shadow-graph = { path = "../shadow-graph", version = "1.0.0-alpha.3", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # 0.3 not 0.4: gloo-timers 0.4 requires js-sys ^0.3.91, which conflicts with
@@ -62,7 +62,7 @@ tokio = { version = "1", features = ["time", "rt"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }
-shadow-icons = { path = "../icons", version = "1.0.0-alpha.2" }
+shadow-icons = { path = "../icons", version = "1.0.0-alpha.3" }
 # Test-only: `spoiler_tests` injects a probe `dioxus::document::Document` whose
 # evaluator is boxed into a dioxus `Eval`, which requires a `generational_box`
 # Owner (the same crate/version dioxus-core and dioxus-document already use).

@@ -3,7 +3,7 @@
 # Regenerate: python3 scripts/AI/generate_llms_txt.py
 
 
-# Shadow Design 1.0.0-alpha.2
+# Shadow Design 1.0.0-alpha.3
 
 > Dioxus component library. Machine-readable catalog: catalog/catalog.json.
 

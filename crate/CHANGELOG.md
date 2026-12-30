@@ -5,6 +5,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## v1.0.0-alpha.3 — 2026-12-30
+
+> **⚠️ PRERELEASE**: `1.0.0-alpha.3` previews the upcoming stable **v1.0 API stabilization**. This is an alpha: crates.io will **not** treat it as the latest stable release, consumers must opt in explicitly (e.g. `shadow-design = "1.0.0-alpha.3"`), and breaking API changes should be expected before `1.0.0` final. Pin exact versions until then.
+>
+> **Note:** the `1.0.0-alpha.2` crates were published on 2026-12-30 with a version bump only (#335) and **no changelog entry of their own**. This `1.0.0-alpha.3` release supersedes alpha.2; the list below covers **everything merged since the v1.0.0-alpha.1 tag** (2026-12-29), including the alpha.2 bump.
+
+This pre-release consolidates 25 merged pull requests plus 2 direct CI commits landed on `main` since v1.0.0-alpha.1, and bumps every workspace crate — including the new `shadow-charts` (#324) — to **1.0.0-alpha.3**. Headlines:
+
+- **New `shadow-charts` crate** extracted from the facade behind a feature gate (#324), alongside the repo-wide feature-separation pass into domain umbrellas with SCSS bundles and editor-converter gating (#342) and the multi-crate integration policy for the facade (#321).
+- **Documentation wave**: full READMEs for every crate (#340), a 5-track mdBook wiki skeleton with `catalog.json` SSOT + drift gate and a generated component-reference pilot (#341).
+- **Accessibility & reactivity**: strict APG roving tabindex for TreeView (#331) with tab-stop fallbacks (#337, #329), regression coverage for prop-change reactivity in Stepper/Accordion/Breadcrumbs (#327), and the feature-gating regression chain (#345, #348, #350).
+- **Hygiene**: repo hygiene P0s (#323), clippy `-D warnings` cleanups (#339, #350), and docs CI migrated off the untested Forgejo workflow onto GitHub Actions (direct commits [`427fc54`](https://source.shadowfenix.net/development/shadow-design/commit/427fc54de46a8c0ea34df08141c67ea61bd160eb), [`adc0e21`](https://source.shadowfenix.net/development/shadow-design/commit/adc0e2133f5c1287b8493cd96d2440aff13926ae)).
+
+This entry lands via release PR #351; per house convention the release PR itself is not listed below.
+
+### Added
+- feat(features): multi-crate integration policy for the facade crate ([#321](https://source.shadowfenix.net/development/shadow-design/pulls/321))
+- Extract chart module into shadow-charts crate (feature-gated in facade) ([#324](https://source.shadowfenix.net/development/shadow-design/pulls/324))
+- feat(editor): restore locale table-label seeding for InsertTable (#303) ([#328](https://source.shadowfenix.net/development/shadow-design/pulls/328))
+- [a11y] TreeView: strict roving tabindex + full APG arrow pattern ([#331](https://source.shadowfenix.net/development/shadow-design/pulls/331))
+- feat(features): repo-wide feature separation — domain umbrellas, SCSS bundles, editor converter gating (W1/W2/W3) ([#342](https://source.shadowfenix.net/development/shadow-design/pulls/342))
+
+### Fixed
+- fix(showcase): replace redundant closure in canvas.rs with MinimapConfig::default fn path ([#319](https://source.shadowfenix.net/development/shadow-design/pulls/319))
+- refactor(nav_link): disclosure chevron button as sibling of `<a>` (no interactive-in-interactive nesting) ([#322](https://source.shadowfenix.net/development/shadow-design/pulls/322))
+- fix(roving): remove stale registry entries on dynamic value prop change (#301) ([#329](https://source.shadowfenix.net/development/shadow-design/pulls/329))
+- fix(table): rename internal primitives module to resolve ambiguous_glob_reexports on main ([#330](https://source.shadowfenix.net/development/shadow-design/pulls/330))
+- fix(deps): re-pin gloo-timers to 0.3 across crate+hooks+editor and block Renovate auto-bump ([#334](https://source.shadowfenix.net/development/shadow-design/pulls/334))
+- fix(tree): TreeView tab-stop fallback for non-rendered selection ([#337](https://source.shadowfenix.net/development/shadow-design/pulls/337))
+- fix(editor): cfg-gate MAX_NESTING_DEPTH to its gated consumers (issue #344) ([#345](https://source.shadowfenix.net/development/shadow-design/pulls/345))
+- fix(lib): gate mod roving on its consumers' umbrellas (issue #347) ([#348](https://source.shadowfenix.net/development/shadow-design/pulls/348))
+- fix: workspace clippy residuals — charts/editor test lints + listener_task shim gate (issue #349) ([#350](https://source.shadowfenix.net/development/shadow-design/pulls/350))
+
+### Documentation
+- docs(showcase): fix stale "404 fallback icon" sentence in icons page (#293) ([#320](https://source.shadowfenix.net/development/shadow-design/pulls/320))
+- docs: full READMEs for every crate — set map, feature matrix, theming contract (issue #315) ([#340](https://source.shadowfenix.net/development/shadow-design/pulls/340))
+- feat(docs): 5-track mdBook wiki skeleton, catalog.json SSOT + drift gate, generated component-reference pilot ([#341](https://source.shadowfenix.net/development/shadow-design/pulls/341))
+
+### Testing
+- fix(tests): make spoiler toggle test hermetic and order-independent ([#326](https://source.shadowfenix.net/development/shadow-design/pulls/326))
+- test: regression tests for runtime prop-change reactivity in Stepper/Accordion/Breadcrumbs (#307) ([#327](https://source.shadowfenix.net/development/shadow-design/pulls/327))
+- test(charts): regression tests for #104 chart scale/interpolation fixes ([#338](https://source.shadowfenix.net/development/shadow-design/pulls/338))
+- test(shadow-design): gate issue92/issue114 tests behind a11y feature ([#346](https://source.shadowfenix.net/development/shadow-design/pulls/346))
+
+### Hygiene & Release
+- release: bump shadow-canvas and shadow-graph to 1.0.0-alpha.1 ([#312](https://source.shadowfenix.net/development/shadow-design/pulls/312))
+- hygiene: repo hygiene P0s — shrink AGENTS.md (dedupe x8), licenses, CHANGELOG backfill, version drift, a11y upward-dep removal, docs.rs metadata ([#323](https://source.shadowfenix.net/development/shadow-design/pulls/323))
+- chore(release): bump workspace versions to 1.0.0-alpha.2 ([#335](https://source.shadowfenix.net/development/shadow-design/pulls/335))
+- [hygiene] clippy -D warnings cleanup + stale doc paths + version mentions (Closes #336) ([#339](https://source.shadowfenix.net/development/shadow-design/pulls/339))
+- chore(ci): remove untested docs workflow — direct commit to `main` ([`427fc54`](https://source.shadowfenix.net/development/shadow-design/commit/427fc54de46a8c0ea34df08141c67ea61bd160eb))
+- ci: migrate docs pipeline to GitHub Actions — direct commit to `main` ([`adc0e21`](https://source.shadowfenix.net/development/shadow-design/commit/adc0e2133f5c1287b8493cd96d2440aff13926ae))
+
+---
+
 ## Unreleased
 
 ### Added
