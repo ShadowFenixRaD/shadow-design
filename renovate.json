@@ -1,3 +1,10 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "gloo-timers must stay on 0.3: 0.4 requires js-sys ^0.3.91, which conflicts with the exact js-sys =0.3.85 pin chain (libp2p-swarm =0.48.0 -> wasm-bindgen-futures =0.4.58) in downstream consumers such as the-mind. Renovate auto-bumping this to 0.4 re-introduced that conflict after commit 1875ef7 fixed it (revert: c0be83d).",
+      "matchPackageNames": ["gloo-timers"],
+      "enabled": false
+    }
+  ]
 }

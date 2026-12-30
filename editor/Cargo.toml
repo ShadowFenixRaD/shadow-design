@@ -24,7 +24,9 @@ pulldown-cmark = "0.13.6"
 shadow-icons = { path = "../icons", version = "1.0.0-alpha.1" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-gloo-timers = { version = "0.4", features = ["futures"] }
+# Stay on 0.3: see crate/Cargo.toml + renovate.json (js-sys exact-pin conflict
+# with downstream consumers such as the-mind if bumped to 0.4).
+gloo-timers = { version = "0.3", features = ["futures"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { version = "1", features = ["time", "rt"] }
