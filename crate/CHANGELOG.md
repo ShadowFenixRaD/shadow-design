@@ -33,7 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
   foundation crates on its own. Fully non-breaking: default builds behave
   exactly as before.
 
-- **Crate extraction: `shadow-charts`** (#314): the chart suite (`chart/`, ~3.4k LOC) moved into a new workspace member and published crate `shadow-charts` v1.0.0-alpha.1 (unified versioning). It depends only on `dioxus`, `shadow-a11y` (localized strings via `use_locale`) and `shadow-hooks` (shared controllable-signal util) — never on the facade.
+- **Crate extraction: `shadow-charts`** (#314): the chart suite (`chart/`, ~3.4k LOC) moved into a new workspace member and published crate `shadow-charts` v1.0.0-alpha.2 (unified versioning). It depends only on `dioxus`, `shadow-a11y` (localized strings via `use_locale`) and `shadow-hooks` (shared controllable-signal util) — never on the facade.
   - The facade keeps `shadow_design::chart::*` as a re-export shim; all historical feature names (`charts`, `chart_core`, `chart_primitives`, `chart_area`, …) forward to the new crate one-to-one.
   - **Breaking for default builds**: per the multi-crate integration policy (#313), the chart features are no longer part of `default = ["all"]`. Consumers rendering charts must add the `"charts"` umbrella (or individual `chart_*`) feature.
   - The chart stylesheet moved with the crate: load `shadow_design::CHART_STYLES` (re-export of `shadow_charts::STYLES`) next to `shadow_design::STYLES` when rendering charts. `--sd-*` token consumption is unchanged.

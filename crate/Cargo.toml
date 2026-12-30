@@ -34,7 +34,7 @@ shadow-editor = { path = "../editor", version = "1.0.0-alpha.2", optional = true
 # behind the `chart*` features below; deliberately NOT part of `default`/`all`
 # (multi-crate integration policy, issue #313): consumers opt in with the
 # `charts` umbrella or individual `chart_*` features.
-shadow-charts = { path = "../charts", version = "1.0.0-alpha.1", optional = true }
+shadow-charts = { path = "../charts", version = "1.0.0-alpha.2", optional = true }
 # Foundation crates extracted from this package (issue #81). Optional since
 # issue #313: each is pulled in by its default-on facade feature (`a11y`,
 # `hooks`, `tokens`), and every component feature forwards the foundations it

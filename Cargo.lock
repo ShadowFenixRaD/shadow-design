@@ -5118,7 +5118,7 @@ dependencies = [
 
 [[package]]
 name = "shadow-charts"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "dioxus",
  "shadow-a11y",
