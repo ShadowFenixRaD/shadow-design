@@ -42,7 +42,10 @@ pub struct RadioContext {
 pub(crate) struct RadioNavCtx {
     /// Registry of mounted radio options in render order (see
     /// [`crate::roving`]); entries are inserted/refreshed by post-render
-    /// effects and removed on unmount, never from a render body.
+    /// effects and removed on unmount, never from a render body. Bookkeeping
+    /// goes through [`crate::roving::use_option_registration`], which also
+    /// removes stale entries when an option's `value` prop changes
+    /// dynamically (issue #301).
     options: Signal<Vec<RegisteredOption>>,
     /// Value of the option that should receive DOM focus next. The keyboard
     /// handler sets this; the matching `Radio`/`RadioCard` consumes it
@@ -230,35 +233,17 @@ pub fn Radio(
     let radio_id = crate::a11y::use_unique_id("sd-radio", id);
     let is_selected = active_signal.is_some_and(|s| *s.read() == value);
 
-    // Register this radio in the group's navigation registry from a
-    // post-render effect (same rules as the tablist, issues #93/#212): the
-    // render body stays pure and effects run in mount order, so the
-    // registry order matches the render order.
-    let reg_nav = nav_ctx.clone();
-    use_effect(use_reactive(
-        (&value, &is_disabled),
-        move |(value, disabled)| {
-            let Some(mut nav) = reg_nav.clone() else {
-                return;
-            };
-            let mut registry = nav.options.write();
-            match registry.iter_mut().find(|o| o.value == value) {
-                Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
-                Some(_) => {}
-                None => registry.push(RegisteredOption { value, disabled }),
-            }
-        },
-    ));
-
-    // Deregister on unmount so removed radios stop participating in
-    // keyboard navigation and the roving tabindex.
-    let drop_nav = nav_ctx.clone();
-    let drop_value = value.clone();
-    use_drop(move || {
-        if let Some(mut nav) = drop_nav {
-            nav.options.write().retain(|o| o.value != drop_value);
-        }
-    });
+    // Register/deregister this radio in the group's navigation registry
+    // through the shared roving helper (same rules as the tablist, issues
+    // #93/#212; dynamic `value` prop change handling per issue #301): the
+    // render body stays pure, effects run in mount order so the registry
+    // order matches the render order, and a changed `value` replaces this
+    // scope's stale entry instead of orphaning it.
+    crate::roving::use_option_registration(
+        nav_ctx.as_ref().map(|c| c.options),
+        value.clone(),
+        is_disabled,
+    );
 
     // Consume focus requests addressed to this radio and move DOM focus onto
     // its label (best-effort; no-op without a document evaluator).
@@ -428,34 +413,15 @@ pub fn RadioCard(
     let card_id = crate::a11y::use_unique_id("sd-radio-card", id);
     let is_selected = active_signal.is_some_and(|s| *s.read() == value);
 
-    // Register this card in the group's navigation registry from a
-    // post-render effect (same rules as the tablist, issues #93/#212), so
+    // Register/deregister this card in the group's navigation registry
+    // through the shared roving helper (same rules as the tablist, issues
+    // #93/#212; dynamic `value` prop change handling per issue #301), so
     // plain radios and cards share one arrow-key navigation order.
-    let reg_nav = nav_ctx.clone();
-    use_effect(use_reactive(
-        (&value, &is_disabled),
-        move |(value, disabled)| {
-            let Some(mut nav) = reg_nav.clone() else {
-                return;
-            };
-            let mut registry = nav.options.write();
-            match registry.iter_mut().find(|o| o.value == value) {
-                Some(entry) if entry.disabled != disabled => entry.disabled = disabled,
-                Some(_) => {}
-                None => registry.push(RegisteredOption { value, disabled }),
-            }
-        },
-    ));
-
-    // Deregister on unmount so removed cards stop participating in
-    // keyboard navigation and the roving tabindex.
-    let drop_nav = nav_ctx.clone();
-    let drop_value = value.clone();
-    use_drop(move || {
-        if let Some(mut nav) = drop_nav {
-            nav.options.write().retain(|o| o.value != drop_value);
-        }
-    });
+    crate::roving::use_option_registration(
+        nav_ctx.as_ref().map(|c| c.options),
+        value.clone(),
+        is_disabled,
+    );
 
     // Consume focus requests addressed to this card and move DOM focus onto
     // the card element (best-effort; no-op without a document evaluator).
