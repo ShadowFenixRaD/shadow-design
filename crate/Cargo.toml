@@ -70,98 +70,29 @@ generational-box = "0.7"
 
 [features]
 default = ["all"]
+# `all` is expressed through the domain umbrella features (issue #316) plus
+# the foundations and the two serde-passthrough opt-in members (`dropzone`,
+# `marquee_selection`) that stay individually selectable. The compiled module
+# set under `default` is unchanged from the pre-#316 explicit list: every old
+# per-module feature either gates a module through its umbrella or is forwarded
+# by one. `charts`/`canvas`/`graph` remain deliberately outside `all`
+# (multi-crate integration policy, issue #313/#314).
 all = [
-    "button",
-    "card",
-    "input",
-    "select",
-    "textarea",
-    "checkbox",
-    "badge",
-    "navbar",
-    "modal",
-    "alert",
-    "theme",
-    "icon",
-    "typography",
-    "notification",
-    "tabs",
-    "switch",
-    "tooltip",
-    "drawer",
-    "dropdown",
-    "animation",
-    "avatar",
-    "chat",
-    "progress",
-    "attachment_card",
-    "contact_card",
-    "segmented_control",
-    "divider",
-    "tree",
-    "skeleton",
-    "number_input",
-    "radio",
-    "slider",
-    "rating",
-    "pin_input",
-    "color_picker",
-    "chip",
-    "accordion",
-    "spoiler",
-    "list",
-    "timeline",
-    "table",
-    "scroll_area",
-    "breadcrumbs",
-    "pagination",
-    "nav_link",
-    "bottom_navigation",
-    "stepper",
-    "menubar",
-    "app_shell",
-    "grid",
-    "group",
-    "stack",
+    "forms",
+    "overlays",
+    "navigation",
+    "feedback_status",
+    "data_display",
+    "content_media",
     "layout_primitives",
-    "aspect_ratio",
-    "center",
-    "popover",
-    "hover_card",
-    "context_menu",
-    "alert_dialog",
-    "coachmark",
-    "speed_dial",
-    "affix",
-    "burger",
-    "close_button",
-    "copy_button",
-    "indicator",
-    "highlight",
-    "loading_overlay",
-    "fieldset",
-    "marquee_selection",
-    "keytip",
-    "form",
+    "interaction",
+    "rich_text",
+    "theme",
     "a11y",
     "hooks",
     "tokens",
-    "command_palette",
-    "date_picker",
     "dropzone",
-    "resizable",
-    "carousel",
-    "virtual_list",
-    "code_highlight",
-    "rich_text",
-    "document_card",
-    "masonry",
-    "media_card",
-    "navigation_menu",
-    "overflow_set",
-    "transfer_list",
-    "facepile",
-    "activity_feed",
+    "marquee_selection",
 ]
 # `shadow-a11y/serde` and `shadow-tokens/serde` forward the flag into the
 # extracted crates so moved serde derives keep working (issue #81).
@@ -186,16 +117,53 @@ tokens = ["dep:shadow-tokens"]
 canvas = ["dep:shadow-canvas"]
 graph = ["canvas", "dep:shadow-graph"]
 
+# ---------------------------------------------------------------------------
+# Domain umbrella features (issue #316, separation audit §2/§5).
+#
+# Each umbrella gates its exclusive member modules in `lib.rs` and forwards
+# exactly the shared components + foundations its members need. Every previous
+# per-module feature name survives below as a DEPRECATED ALIAS forwarding to
+# its umbrella, so old manifests keep compiling (as supersets); new code
+# should target umbrellas.
+#
+# Forwarding edges were derived mechanically from the audit dependency tables
+# cross-checked against the actual `crate::<module>` references in this tree,
+# and always keep alias builds a superset of the pre-#316 per-module closure
+# (including stale-but-harmless edges like hover_card -> progress).
+#
+# Modules with special per-feature dependency passthroughs stay individually
+# selectable and are NOT force-forwarded by their umbrella:
+#   - `dropzone` / `marquee_selection` carry the optional `serde_json`
+#     passthrough (audit: "stays per-feature opt-in"); both remain in `all`.
+# ---------------------------------------------------------------------------
+forms = ["button", "close_button", "tooltip", "animation", "textarea", "icon", "a11y", "hooks"]
+overlays = ["button", "close_button", "tooltip", "animation", "typography", "progress", "icon", "a11y", "hooks"]
+navigation = ["burger", "badge", "dropdown", "pagination", "icon", "a11y", "hooks"]
+feedback_status = ["close_button", "animation", "progress", "loading_overlay", "icon", "a11y", "hooks"]
+# Canonical name is `feedback_status`; the kebab spelling is an alias.
+feedback-status = ["feedback_status"]
+data_display = ["avatar", "button", "progress", "pagination", "loading_overlay", "aspect_ratio", "popover", "dropdown", "textarea", "icon", "a11y", "hooks"]
+data-display = ["data_display"]
+content_media = ["button", "copy_button", "typography", "icon", "a11y", "hooks"]
+content-media = ["content_media"]
+# Extended by issue #316: now gates the full layout domain (grid, group, stack,
+# center, divider) instead of only group+stack; `aspect_ratio` stays a real
+# feature because `media_card` (data_display) references it directly.
+layout_primitives = ["aspect_ratio", "hooks"]
+interaction = ["icon", "a11y", "hooks"]
+
 button = ["icon", "a11y", "hooks"]
-card = ["progress", "a11y", "hooks"]
-input = ["icon", "close_button", "a11y", "hooks"]
-select = ["icon", "a11y", "hooks"]
-textarea = ["icon", "close_button", "a11y", "hooks"]
-checkbox = ["icon", "a11y", "hooks"]
-badge = ["a11y", "hooks"]
-navbar = ["icon", "burger", "a11y", "hooks"]
-modal = ["icon", "close_button", "a11y", "hooks"]
-alert = ["icon", "close_button", "a11y", "hooks"]
+# Deprecated per-module aliases -> domain umbrellas (issue #316). Each old
+# feature name keeps working and compiles a SUPERSET of its pre-#316 closure.
+card = ["data_display"] # alias -> data_display umbrella
+input = ["forms"] # alias -> forms umbrella
+select = ["forms"] # alias -> forms umbrella
+checkbox = ["forms"] # alias -> forms umbrella
+textarea = ["icon", "close_button", "a11y", "hooks"] # shared component feature (activity_feed cross-dep)
+badge = ["a11y", "hooks"] # shared component feature (nav_link, bottom_navigation)
+navbar = ["navigation"] # alias -> navigation umbrella
+modal = ["overlays"] # alias -> overlays umbrella
+alert = ["feedback_status"] # alias -> feedback_status umbrella
 theme = ["tokens"]
 # The `icon` feature pulls in the optional `shadow-icons` dependency.
 # INVARIANT: every component feature whose module references `shadow_icons`
@@ -209,95 +177,95 @@ icon = ["dep:shadow-icons"]
 # Canonical name is `icons`; `icon` is kept as a deprecated alias (issue #313).
 icons = ["icon"]
 typography = []
-notification = ["icon", "a11y"]
-tabs = ["icon", "a11y", "hooks"]
-switch = ["a11y", "hooks"]
-tooltip = ["a11y", "hooks"]
-drawer = ["icon", "close_button", "a11y", "hooks"]
-dropdown = ["icon", "a11y", "hooks"]
-animation = []
-avatar = ["icon", "a11y", "hooks"]
-chat = ["icon", "a11y", "hooks"]
-progress = ["hooks"]
-attachment_card = ["card", "icon", "progress", "button", "avatar", "a11y"]
+notification = ["feedback_status"] # alias -> feedback_status umbrella
+tabs = ["navigation"] # alias -> navigation umbrella
+switch = ["forms"] # alias -> forms umbrella
+tooltip = ["a11y", "hooks"] # shared component feature (slider cross-dep; overlays member)
+drawer = ["overlays"] # alias -> overlays umbrella
+dropdown = ["icon", "a11y", "hooks"] # shared component feature (overflow_set, facepile cross-deps)
+animation = [] # micro-foundation (cfg-optional usage in select/drawer/dropdown/modal/notification)
+avatar = ["icon", "a11y", "hooks"] # shared component feature (facepile, contact_card, activity_feed, document_card)
+chat = ["content_media"] # alias -> content_media umbrella
+progress = ["hooks"] # shared component feature (card, hover_card cross-deps; feedback_status member)
+attachment_card = ["data_display"] # alias -> data_display umbrella
 attachment-card = ["attachment_card"]
-contact_card = ["card", "avatar"]
+contact_card = ["data_display"] # alias -> data_display umbrella
 contact-card = ["contact_card"]
-segmented_control = ["icon", "hooks"]
+segmented_control = ["forms"] # alias -> forms umbrella (audit omission: form-like control)
 segmented-control = ["segmented_control"]
-divider = ["hooks"]
-tree = ["icon", "hooks"]
-skeleton = ["hooks"]
-number_input = ["icon", "close_button", "a11y", "hooks"]
+divider = ["layout_primitives"] # alias -> layout_primitives umbrella
+tree = ["data_display"] # alias -> data_display umbrella
+skeleton = ["feedback_status"] # alias -> feedback_status umbrella
+number_input = ["forms"] # alias -> forms umbrella
 number-input = ["number_input"]
-radio = ["icon", "a11y", "hooks"]
-slider = ["tooltip", "a11y", "hooks"]
-rating = ["icon", "a11y", "hooks"]
-pin_input = ["a11y", "hooks"]
+radio = ["forms"] # alias -> forms umbrella
+slider = ["forms"] # alias -> forms umbrella
+rating = ["forms"] # alias -> forms umbrella
+pin_input = ["forms"] # alias -> forms umbrella
 pin-input = ["pin_input"]
-color_picker = ["icon", "close_button", "a11y", "hooks"]
+color_picker = ["forms"] # alias -> forms umbrella
 color-picker = ["color_picker"]
-chip = ["icon", "a11y", "hooks"]
-accordion = ["icon", "a11y", "hooks"]
-spoiler = ["button", "icon", "a11y", "hooks"]
-list = ["hooks"]
-timeline = ["hooks"]
-table = ["icon", "pagination", "loading_overlay", "hooks"]
-scroll_area = ["hooks"]
+chip = ["forms"] # alias -> forms umbrella (audit omission: selection control)
+accordion = ["content_media"] # alias -> content_media umbrella
+spoiler = ["content_media"] # alias -> content_media umbrella
+list = ["data_display"] # alias -> data_display umbrella
+timeline = ["data_display"] # alias -> data_display umbrella
+table = ["data_display"] # alias -> data_display umbrella
+scroll_area = ["interaction"] # alias -> interaction umbrella
 scroll-area = ["scroll_area"]
-breadcrumbs = ["icon", "a11y", "hooks"]
-pagination = ["icon", "a11y", "hooks"]
-nav_link = ["icon", "badge", "a11y", "hooks"]
+breadcrumbs = ["navigation"] # alias -> navigation umbrella
+pagination = ["icon", "a11y", "hooks"] # kept real: fine-grained selection + former table edge
+nav_link = ["navigation"] # alias -> navigation umbrella
 nav-link = ["nav_link"]
-bottom_navigation = ["icon", "badge", "hooks"]
+bottom_navigation = ["navigation"] # alias -> navigation umbrella
 bottom-navigation = ["bottom_navigation"]
-stepper = ["icon", "hooks"]
-menubar = ["icon", "a11y", "hooks"]
-app_shell = ["hooks"]
+stepper = ["navigation"] # alias -> navigation umbrella
+menubar = ["navigation"] # alias -> navigation umbrella
+app_shell = ["navigation"] # alias -> navigation umbrella
 app-shell = ["app_shell"]
-grid = ["hooks"]
-group = ["hooks"]
-stack = ["group"]
-layout_primitives = ["group", "stack"]
+grid = ["layout_primitives"] # alias -> layout_primitives umbrella
+group = ["layout_primitives"] # alias -> layout_primitives umbrella
+stack = ["layout_primitives"] # alias -> layout_primitives umbrella
+# `layout_primitives` itself is defined in the umbrella section above.
 layout-primitives = ["layout_primitives"]
-aspect_ratio = ["hooks"]
+aspect_ratio = ["hooks"] # kept real: media_card (data_display) cross-dep; layout member
 aspect-ratio = ["aspect_ratio"]
-center = ["hooks"]
-popover = ["a11y", "hooks"]
-hover_card = ["progress", "a11y", "hooks"]
+center = ["layout_primitives"] # alias -> layout_primitives umbrella
+popover = ["a11y", "hooks"] # kept real: facepile (data_display) former edge; overlays member
+hover_card = ["overlays"] # alias -> overlays umbrella
 hover-card = ["hover_card"]
-context_menu = ["icon", "a11y", "hooks"]
+context_menu = ["overlays"] # alias -> overlays umbrella
 context-menu = ["context_menu"]
-alert_dialog = ["icon", "button", "modal", "a11y", "hooks"]
+alert_dialog = ["overlays"] # alias -> overlays umbrella
 alert-dialog = ["alert_dialog"]
-coachmark = ["icon", "button", "a11y", "hooks"]
-speed_dial = ["icon", "hooks"]
+coachmark = ["overlays"] # alias -> overlays umbrella
+speed_dial = ["overlays"] # alias -> overlays umbrella
 speed-dial = ["speed_dial"]
-affix = ["icon", "a11y", "hooks"]
+affix = ["interaction"] # alias -> interaction umbrella
 burger = ["hooks"]
-close_button = ["icon", "a11y"]
+close_button = ["icon", "a11y"] # shared component feature (forms/overlays/feedback_status members)
 close-button = ["close_button"]
-copy_button = ["icon", "a11y", "hooks"]
+copy_button = ["icon", "a11y", "hooks"] # shared component feature (code_highlight cross-dep)
 copy-button = ["copy_button"]
-indicator = []
-highlight = []
-loading_overlay = ["icon"]
+indicator = ["feedback_status"] # alias -> feedback_status umbrella
+highlight = ["content_media"] # alias -> content_media umbrella
+loading_overlay = ["icon"] # kept real: former table edge; feedback_status member
 loading-overlay = ["loading_overlay"]
-fieldset = []
-marquee_selection = ["dep:serde_json", "a11y"]
+fieldset = ["forms"] # alias -> forms umbrella
+marquee_selection = ["dep:serde_json", "a11y"] # kept opt-in: serde_json passthrough (interaction member)
 marquee-selection = ["marquee_selection"]
-keytip = []
-form = []
-command_palette = ["icon", "typography", "a11y", "hooks"]
+keytip = ["interaction"] # alias -> interaction umbrella
+form = ["forms"] # alias -> forms umbrella
+command_palette = ["overlays"] # alias -> overlays umbrella
 command-palette = ["command_palette"]
-date_picker = ["icon", "button", "a11y", "hooks"]
+date_picker = ["forms"] # alias -> forms umbrella
 date-picker = ["date_picker"]
 dropzone = ["icon", "dep:serde_json", "a11y", "hooks"]
-resizable = ["icon", "a11y"]
-carousel = ["icon", "a11y", "hooks"]
-virtual_list = []
+resizable = ["interaction"] # alias -> interaction umbrella
+carousel = ["content_media"] # alias -> content_media umbrella
+virtual_list = ["data_display"] # alias -> data_display umbrella
 virtual-list = ["virtual_list"]
-code_highlight = ["icon", "copy_button"]
+code_highlight = ["content_media"] # alias -> content_media umbrella
 code-highlight = ["code_highlight"]
 
 
@@ -350,27 +318,31 @@ chart-heatmap = ["chart_heatmap"]
 # no feature forwarding is needed here. It still implies the `a11y`
 # foundation feature so the optional shadow-a11y dep is present whenever the
 # facade's bridged locale module compiles (issue #313).
-rich_text = ["dep:shadow-editor", "a11y"]
+# The facade needs the editor's full conversion surface (the shim re-exports
+# `html_to_markdown`/`markdown_to_html`/`sanitize_url`), so it forwards both
+# converter features explicitly instead of relying on shadow-editor defaults
+# (issue #316 W3: `html` gates html5ever, `markdown` gates pulldown-cmark).
+rich_text = ["dep:shadow-editor", "shadow-editor/html", "shadow-editor/markdown", "a11y"]
 rich-text = ["rich_text"]
 # Canonical name is `editor`; `rich_text` is kept as a deprecated alias
 # (issue #313).
 editor = ["rich_text"]
-document_card = ["avatar", "icon", "a11y"]
+document_card = ["data_display"] # alias -> data_display umbrella
 document-card = ["document_card"]
-masonry = ["icon", "a11y"]
-media_card = ["card", "aspect_ratio", "icon", "a11y"]
+masonry = ["data_display"] # alias -> data_display umbrella
+media_card = ["data_display"] # alias -> data_display umbrella
 media-card = ["media_card"]
 
 # Epic #12: Advanced Navigation & Collaborative Toolbars
-navigation_menu = ["icon", "a11y"]
+navigation_menu = ["navigation"] # alias -> navigation umbrella
 navigation-menu = ["navigation_menu"]
-overflow_set = ["icon", "dropdown"]
+overflow_set = ["navigation"] # alias -> navigation umbrella
 overflow-set = ["overflow_set"]
-transfer_list = ["icon", "checkbox", "a11y", "hooks"]
+transfer_list = ["forms"] # alias -> forms umbrella
 transfer-list = ["transfer_list"]
-facepile = ["avatar", "icon", "popover", "dropdown"]
+facepile = ["data_display"] # alias -> data_display umbrella
 face-pile = ["facepile"]
-activity_feed = ["avatar", "icon", "textarea", "button", "a11y"]
+activity_feed = ["data_display"] # alias -> data_display umbrella
 activity-feed = ["activity_feed"]
 
 [lints.clippy]

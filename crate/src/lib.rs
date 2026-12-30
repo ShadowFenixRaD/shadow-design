@@ -301,17 +301,17 @@ pub(crate) mod util {
     pub(crate) use shadow_hooks::util::*;
 }
 
-#[cfg(feature = "accordion")]
+#[cfg(feature = "content_media")]
 pub mod accordion;
-#[cfg(feature = "alert")]
+#[cfg(feature = "feedback_status")]
 pub mod alert;
 #[cfg(feature = "animation")]
 pub mod animation;
-#[cfg(feature = "app_shell")]
+#[cfg(feature = "navigation")]
 pub mod app_shell;
 #[cfg(feature = "aspect_ratio")]
 pub mod aspect_ratio;
-#[cfg(feature = "attachment_card")]
+#[cfg(feature = "data_display")]
 pub mod attachment_card;
 #[cfg(feature = "avatar")]
 pub mod avatar;
@@ -319,25 +319,25 @@ pub mod avatar;
 pub mod badge;
 #[cfg(feature = "button")]
 pub mod button;
-#[cfg(feature = "card")]
+#[cfg(feature = "data_display")]
 pub mod card;
-#[cfg(feature = "center")]
+#[cfg(feature = "layout_primitives")]
 pub mod center;
-#[cfg(feature = "chat")]
+#[cfg(feature = "content_media")]
 pub mod chat;
-#[cfg(feature = "checkbox")]
+#[cfg(feature = "forms")]
 pub mod checkbox;
-#[cfg(feature = "contact_card")]
+#[cfg(feature = "data_display")]
 pub mod contact_card;
-#[cfg(feature = "divider")]
+#[cfg(feature = "layout_primitives")]
 pub mod divider;
-#[cfg(feature = "drawer")]
+#[cfg(feature = "overlays")]
 pub mod drawer;
 #[cfg(feature = "dropdown")]
 pub mod dropdown;
-#[cfg(feature = "grid")]
+#[cfg(feature = "layout_primitives")]
 pub mod grid;
-#[cfg(feature = "group")]
+#[cfg(feature = "layout_primitives")]
 pub mod group;
 
 /// Public surface of the optional `shadow-icons` dependency.
@@ -352,29 +352,29 @@ pub mod icon {
     pub use shadow_icons::*;
 }
 
-#[cfg(feature = "input")]
+#[cfg(feature = "forms")]
 pub mod input;
-#[cfg(feature = "list")]
+#[cfg(feature = "data_display")]
 pub mod list;
-#[cfg(feature = "modal")]
+#[cfg(feature = "overlays")]
 pub mod modal;
-#[cfg(feature = "navbar")]
+#[cfg(feature = "navigation")]
 pub mod navbar;
-#[cfg(feature = "notification")]
+#[cfg(feature = "feedback_status")]
 pub mod notification;
 #[cfg(feature = "progress")]
 pub mod progress;
-#[cfg(feature = "segmented_control")]
+#[cfg(feature = "forms")]
 pub mod segmented_control;
-#[cfg(feature = "select")]
+#[cfg(feature = "forms")]
 pub mod select;
-#[cfg(feature = "skeleton")]
+#[cfg(feature = "feedback_status")]
 pub mod skeleton;
-#[cfg(feature = "stack")]
+#[cfg(feature = "layout_primitives")]
 pub mod stack;
-#[cfg(feature = "switch")]
+#[cfg(feature = "forms")]
 pub mod switch;
-#[cfg(feature = "tabs")]
+#[cfg(feature = "navigation")]
 pub mod tabs;
 #[cfg(feature = "textarea")]
 pub mod textarea;
@@ -387,77 +387,77 @@ pub mod textarea;
 pub mod theme {
     pub use shadow_tokens::theme::*;
 }
-#[cfg(feature = "affix")]
+#[cfg(feature = "interaction")]
 pub mod affix;
-#[cfg(feature = "alert_dialog")]
+#[cfg(feature = "overlays")]
 pub mod alert_dialog;
-#[cfg(feature = "bottom_navigation")]
+#[cfg(feature = "navigation")]
 pub mod bottom_navigation;
-#[cfg(feature = "breadcrumbs")]
+#[cfg(feature = "navigation")]
 pub mod breadcrumbs;
 #[cfg(feature = "burger")]
 pub mod burger;
-#[cfg(feature = "chip")]
+#[cfg(feature = "forms")]
 pub mod chip;
 #[cfg(feature = "close_button")]
 pub mod close_button;
-#[cfg(feature = "coachmark")]
+#[cfg(feature = "overlays")]
 pub mod coachmark;
-#[cfg(feature = "color_picker")]
+#[cfg(feature = "forms")]
 pub mod color_picker;
-#[cfg(feature = "context_menu")]
+#[cfg(feature = "overlays")]
 pub mod context_menu;
 #[cfg(feature = "copy_button")]
 pub mod copy_button;
-#[cfg(feature = "fieldset")]
+#[cfg(feature = "forms")]
 pub mod fieldset;
-#[cfg(feature = "form")]
+#[cfg(feature = "forms")]
 pub mod form;
-#[cfg(feature = "highlight")]
+#[cfg(feature = "content_media")]
 pub mod highlight;
-#[cfg(feature = "hover_card")]
+#[cfg(feature = "overlays")]
 pub mod hover_card;
-#[cfg(feature = "indicator")]
+#[cfg(feature = "feedback_status")]
 pub mod indicator;
-#[cfg(feature = "keytip")]
+#[cfg(feature = "interaction")]
 pub mod keytip;
 #[cfg(feature = "loading_overlay")]
 pub mod loading_overlay;
 #[cfg(feature = "marquee_selection")]
 pub mod marquee_selection;
-#[cfg(feature = "menubar")]
+#[cfg(feature = "navigation")]
 pub mod menubar;
-#[cfg(feature = "nav_link")]
+#[cfg(feature = "navigation")]
 pub mod nav_link;
-#[cfg(feature = "number_input")]
+#[cfg(feature = "forms")]
 pub mod number_input;
 #[cfg(feature = "pagination")]
 pub mod pagination;
-#[cfg(feature = "pin_input")]
+#[cfg(feature = "forms")]
 pub mod pin_input;
 #[cfg(feature = "popover")]
 pub mod popover;
-#[cfg(feature = "radio")]
+#[cfg(feature = "forms")]
 pub mod radio;
-#[cfg(feature = "rating")]
+#[cfg(feature = "forms")]
 pub mod rating;
-#[cfg(feature = "scroll_area")]
+#[cfg(feature = "interaction")]
 pub mod scroll_area;
-#[cfg(feature = "slider")]
+#[cfg(feature = "forms")]
 pub mod slider;
-#[cfg(feature = "speed_dial")]
+#[cfg(feature = "overlays")]
 pub mod speed_dial;
-#[cfg(feature = "spoiler")]
+#[cfg(feature = "content_media")]
 pub mod spoiler;
-#[cfg(feature = "stepper")]
+#[cfg(feature = "navigation")]
 pub mod stepper;
-#[cfg(feature = "table")]
+#[cfg(feature = "data_display")]
 pub mod table;
-#[cfg(feature = "timeline")]
+#[cfg(feature = "data_display")]
 pub mod timeline;
 #[cfg(feature = "tooltip")]
 pub mod tooltip;
-#[cfg(feature = "tree")]
+#[cfg(feature = "data_display")]
 pub mod tree;
 #[cfg(feature = "typography")]
 pub mod typography;
@@ -477,7 +477,7 @@ pub mod hooks {
 mod listener_task {
     pub(crate) use shadow_hooks::listener_task::*;
 }
-#[cfg(feature = "carousel")]
+#[cfg(feature = "content_media")]
 pub mod carousel;
 /// Re-export shim for the extracted `shadow-charts` crate (issue #314).
 ///
@@ -498,17 +498,17 @@ pub mod chart {
 /// out of the facade's bundled SCSS with the crate extraction).
 #[cfg(feature = "chart_core")]
 pub const CHART_STYLES: Asset = shadow_charts::STYLES;
-#[cfg(feature = "code_highlight")]
+#[cfg(feature = "content_media")]
 pub mod code_highlight;
-#[cfg(feature = "command_palette")]
+#[cfg(feature = "overlays")]
 pub mod command_palette;
-#[cfg(feature = "date_picker")]
+#[cfg(feature = "forms")]
 pub mod date_picker;
 #[cfg(feature = "dropzone")]
 pub mod dropzone;
-#[cfg(feature = "resizable")]
+#[cfg(feature = "interaction")]
 pub mod resizable;
-#[cfg(feature = "virtual_list")]
+#[cfg(feature = "data_display")]
 pub mod virtual_list;
 #[cfg(feature = "rich_text")]
 pub mod rich_text {
@@ -523,21 +523,21 @@ pub mod rich_text {
         RichTextControlsGroup, RichTextEditor, RichTextMode, RichTextToolbar,
     };
 }
-#[cfg(feature = "activity_feed")]
+#[cfg(feature = "data_display")]
 pub mod activity_feed;
-#[cfg(feature = "document_card")]
+#[cfg(feature = "data_display")]
 pub mod document_card;
-#[cfg(feature = "facepile")]
+#[cfg(feature = "data_display")]
 pub mod facepile;
-#[cfg(feature = "masonry")]
+#[cfg(feature = "data_display")]
 pub mod masonry;
-#[cfg(feature = "media_card")]
+#[cfg(feature = "data_display")]
 pub mod media_card;
-#[cfg(feature = "navigation_menu")]
+#[cfg(feature = "navigation")]
 pub mod navigation_menu;
-#[cfg(feature = "overflow_set")]
+#[cfg(feature = "navigation")]
 pub mod overflow_set;
-#[cfg(feature = "transfer_list")]
+#[cfg(feature = "forms")]
 pub mod transfer_list;
 
 /// Re-export module for the `shadow-canvas` integration crate (issue #313).
@@ -563,17 +563,17 @@ pub mod graph {
 pub mod prelude {
     #[cfg(feature = "a11y")]
     pub use crate::a11y::{use_unique_id, AriaHeading, ControlSize};
-    #[cfg(feature = "accordion")]
+    #[cfg(feature = "content_media")]
     pub use crate::accordion::*;
-    #[cfg(feature = "alert")]
+    #[cfg(feature = "feedback_status")]
     pub use crate::alert::*;
     #[cfg(feature = "animation")]
     pub use crate::animation::*;
-    #[cfg(feature = "app_shell")]
+    #[cfg(feature = "navigation")]
     pub use crate::app_shell::*;
     #[cfg(feature = "aspect_ratio")]
     pub use crate::aspect_ratio::*;
-    #[cfg(feature = "attachment_card")]
+    #[cfg(feature = "data_display")]
     pub use crate::attachment_card::*;
     #[cfg(feature = "avatar")]
     pub use crate::avatar::*;
@@ -581,25 +581,25 @@ pub mod prelude {
     pub use crate::badge::*;
     #[cfg(feature = "button")]
     pub use crate::button::*;
-    #[cfg(feature = "card")]
+    #[cfg(feature = "data_display")]
     pub use crate::card::*;
-    #[cfg(feature = "center")]
+    #[cfg(feature = "layout_primitives")]
     pub use crate::center::*;
-    #[cfg(feature = "chat")]
+    #[cfg(feature = "content_media")]
     pub use crate::chat::*;
-    #[cfg(feature = "checkbox")]
+    #[cfg(feature = "forms")]
     pub use crate::checkbox::*;
-    #[cfg(feature = "contact_card")]
+    #[cfg(feature = "data_display")]
     pub use crate::contact_card::*;
-    #[cfg(feature = "divider")]
+    #[cfg(feature = "layout_primitives")]
     pub use crate::divider::*;
-    #[cfg(feature = "drawer")]
+    #[cfg(feature = "overlays")]
     pub use crate::drawer::*;
     #[cfg(feature = "dropdown")]
     pub use crate::dropdown::*;
-    #[cfg(feature = "grid")]
+    #[cfg(feature = "layout_primitives")]
     pub use crate::grid::*;
-    #[cfg(feature = "group")]
+    #[cfg(feature = "layout_primitives")]
     pub use crate::group::*;
     #[cfg(feature = "theme")]
     pub use crate::theme::{
@@ -610,63 +610,63 @@ pub mod prelude {
         ThemeState,
     };
 
-    #[cfg(feature = "activity_feed")]
+    #[cfg(feature = "data_display")]
     pub use crate::activity_feed::*;
-    #[cfg(feature = "affix")]
+    #[cfg(feature = "interaction")]
     pub use crate::affix::*;
-    #[cfg(feature = "alert_dialog")]
+    #[cfg(feature = "overlays")]
     pub use crate::alert_dialog::*;
-    #[cfg(feature = "bottom_navigation")]
+    #[cfg(feature = "navigation")]
     pub use crate::bottom_navigation::*;
-    #[cfg(feature = "breadcrumbs")]
+    #[cfg(feature = "navigation")]
     pub use crate::breadcrumbs::*;
     #[cfg(feature = "burger")]
     pub use crate::burger::*;
-    #[cfg(feature = "carousel")]
+    #[cfg(feature = "content_media")]
     pub use crate::carousel::*;
     #[cfg(feature = "chart_core")]
     pub use crate::chart::*;
-    #[cfg(feature = "chip")]
+    #[cfg(feature = "forms")]
     pub use crate::chip::*;
     #[cfg(feature = "close_button")]
     pub use crate::close_button::*;
-    #[cfg(feature = "coachmark")]
+    #[cfg(feature = "overlays")]
     pub use crate::coachmark::*;
-    #[cfg(feature = "code_highlight")]
+    #[cfg(feature = "content_media")]
     pub use crate::code_highlight::*;
-    #[cfg(feature = "color_picker")]
+    #[cfg(feature = "forms")]
     pub use crate::color_picker::*;
-    #[cfg(feature = "command_palette")]
+    #[cfg(feature = "overlays")]
     pub use crate::command_palette::*;
-    #[cfg(feature = "context_menu")]
+    #[cfg(feature = "overlays")]
     pub use crate::context_menu::*;
     #[cfg(feature = "copy_button")]
     pub use crate::copy_button::*;
-    #[cfg(feature = "date_picker")]
+    #[cfg(feature = "forms")]
     pub use crate::date_picker::*;
-    #[cfg(feature = "document_card")]
+    #[cfg(feature = "data_display")]
     pub use crate::document_card::*;
     #[cfg(feature = "dropzone")]
     pub use crate::dropzone::*;
-    #[cfg(feature = "facepile")]
+    #[cfg(feature = "data_display")]
     pub use crate::facepile::*;
-    #[cfg(feature = "fieldset")]
+    #[cfg(feature = "forms")]
     pub use crate::fieldset::*;
-    #[cfg(feature = "form")]
+    #[cfg(feature = "forms")]
     pub use crate::form::*;
-    #[cfg(feature = "highlight")]
+    #[cfg(feature = "content_media")]
     pub use crate::highlight::*;
     #[cfg(feature = "hooks")]
     pub use crate::hooks::*;
-    #[cfg(feature = "hover_card")]
+    #[cfg(feature = "overlays")]
     pub use crate::hover_card::*;
-    #[cfg(feature = "indicator")]
+    #[cfg(feature = "feedback_status")]
     pub use crate::indicator::*;
-    #[cfg(feature = "input")]
+    #[cfg(feature = "forms")]
     pub use crate::input::*;
-    #[cfg(feature = "keytip")]
+    #[cfg(feature = "interaction")]
     pub use crate::keytip::*;
-    #[cfg(feature = "list")]
+    #[cfg(feature = "data_display")]
     pub use crate::list::*;
     #[cfg(feature = "loading_overlay")]
     pub use crate::loading_overlay::*;
@@ -678,81 +678,81 @@ pub mod prelude {
     pub use crate::graph::*;
     #[cfg(feature = "marquee_selection")]
     pub use crate::marquee_selection::*;
-    #[cfg(feature = "masonry")]
+    #[cfg(feature = "data_display")]
     pub use crate::masonry::*;
-    #[cfg(feature = "media_card")]
+    #[cfg(feature = "data_display")]
     pub use crate::media_card::*;
-    #[cfg(feature = "menubar")]
+    #[cfg(feature = "navigation")]
     pub use crate::menubar::*;
-    #[cfg(feature = "modal")]
+    #[cfg(feature = "overlays")]
     pub use crate::modal::*;
-    #[cfg(feature = "nav_link")]
+    #[cfg(feature = "navigation")]
     pub use crate::nav_link::*;
-    #[cfg(feature = "navbar")]
+    #[cfg(feature = "navigation")]
     pub use crate::navbar::*;
-    #[cfg(feature = "navigation_menu")]
+    #[cfg(feature = "navigation")]
     pub use crate::navigation_menu::*;
-    #[cfg(feature = "notification")]
+    #[cfg(feature = "feedback_status")]
     pub use crate::notification::*;
-    #[cfg(feature = "number_input")]
+    #[cfg(feature = "forms")]
     pub use crate::number_input::*;
-    #[cfg(feature = "overflow_set")]
+    #[cfg(feature = "navigation")]
     pub use crate::overflow_set::*;
     #[cfg(feature = "pagination")]
     pub use crate::pagination::*;
-    #[cfg(feature = "pin_input")]
+    #[cfg(feature = "forms")]
     pub use crate::pin_input::*;
     #[cfg(feature = "popover")]
     pub use crate::popover::*;
     #[cfg(feature = "progress")]
     pub use crate::progress::*;
-    #[cfg(feature = "radio")]
+    #[cfg(feature = "forms")]
     pub use crate::radio::*;
-    #[cfg(feature = "rating")]
+    #[cfg(feature = "forms")]
     pub use crate::rating::*;
-    #[cfg(feature = "resizable")]
+    #[cfg(feature = "interaction")]
     pub use crate::resizable::*;
     #[cfg(feature = "rich_text")]
     pub use crate::rich_text::*;
-    #[cfg(feature = "scroll_area")]
+    #[cfg(feature = "interaction")]
     pub use crate::scroll_area::*;
-    #[cfg(feature = "segmented_control")]
+    #[cfg(feature = "forms")]
     pub use crate::segmented_control::*;
-    #[cfg(feature = "select")]
+    #[cfg(feature = "forms")]
     pub use crate::select::*;
-    #[cfg(feature = "skeleton")]
+    #[cfg(feature = "feedback_status")]
     pub use crate::skeleton::*;
-    #[cfg(feature = "slider")]
+    #[cfg(feature = "forms")]
     pub use crate::slider::*;
-    #[cfg(feature = "speed_dial")]
+    #[cfg(feature = "overlays")]
     pub use crate::speed_dial::*;
-    #[cfg(feature = "spoiler")]
+    #[cfg(feature = "content_media")]
     pub use crate::spoiler::*;
-    #[cfg(feature = "stack")]
+    #[cfg(feature = "layout_primitives")]
     pub use crate::stack::*;
-    #[cfg(feature = "stepper")]
+    #[cfg(feature = "navigation")]
     pub use crate::stepper::*;
-    #[cfg(feature = "switch")]
+    #[cfg(feature = "forms")]
     pub use crate::switch::*;
-    #[cfg(feature = "table")]
+    #[cfg(feature = "data_display")]
     pub use crate::table::*;
-    #[cfg(feature = "tabs")]
+    #[cfg(feature = "navigation")]
     pub use crate::tabs::*;
     #[cfg(feature = "textarea")]
     pub use crate::textarea::*;
     #[cfg(feature = "theme")]
     pub use crate::theme::*;
-    #[cfg(feature = "timeline")]
+    #[cfg(feature = "data_display")]
     pub use crate::timeline::*;
     #[cfg(feature = "tooltip")]
     pub use crate::tooltip::*;
-    #[cfg(feature = "transfer_list")]
+    #[cfg(feature = "forms")]
     pub use crate::transfer_list::*;
-    #[cfg(feature = "tree")]
+    #[cfg(feature = "data_display")]
     pub use crate::tree::*;
     #[cfg(feature = "typography")]
     pub use crate::typography::*;
-    #[cfg(feature = "virtual_list")]
+    #[cfg(feature = "data_display")]
     pub use crate::virtual_list::*;
     pub use crate::STYLES;
     pub use crate::VERSION;
