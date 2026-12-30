@@ -1204,12 +1204,9 @@ mod tests {
             .filter_map(|t| t.parse::<f64>().ok())
             .collect();
         assert!(nums.len() >= 2, "path must start with M x y: {path}");
-        // `array_chunks` yields the same full sixes and drops any trailing
-        // partial group exactly like `chunks_exact(6)` did, but without the
-        // constant-size-chunks + fallible `try_into` round trip.
         nums[2..]
-            .array_chunks::<6>()
-            .map(|c| *c)
+            .chunks_exact(6)
+            .map(|c| c.try_into().unwrap())
             .collect::<Vec<[f64; 6]>>()
     }
 
