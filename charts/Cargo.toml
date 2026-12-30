@@ -4,6 +4,7 @@ version = "1.0.0-alpha.2"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Native SVG data-visualization chart suite for Dioxus 0.7: area, bar, line, pie, radar, scatter, sparkline, gauge and heatmap charts"
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 repository = "https://source.shadowfenix.net/development/shadow-design"
 keywords = ["dioxus", "charts", "svg", "data-visualization", "wasm"]
@@ -11,6 +12,7 @@ categories = ["gui", "wasm", "web-programming"]
 include = [
     "src/**/*",
     "scss/**/*",
+    "README.md",
     "Cargo.toml",
     "LICENSE*",
 ]

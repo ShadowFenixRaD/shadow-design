@@ -13,9 +13,15 @@ Add `shadow-design` to your `Cargo.toml`:
 # Import only the features you need (zero bloat):
 shadow-design = { version = "1.0.0-alpha.2", default-features = false, features = ["button", "card", "theme", "icon"] }
 
-# Or enable the full suite:
+# Or enable the full suite (charts and canvas/graph integrations are opt-in):
 # shadow-design = { version = "1.0.0-alpha.2", features = ["all"] }
 ```
+
+Part of a multi-crate set (`shadow-icons`, `shadow-editor`, `shadow-a11y`,
+`shadow-tokens`, `shadow-hooks`, `shadow-charts`, `shadow-canvas`,
+`shadow-graph`): see the
+[workspace overview](https://source.shadowfenix.net/development/shadow-design)
+for the set map and a link to every crate README.
 
 ---
 

@@ -4,6 +4,7 @@ version = "1.0.0-alpha.2"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Reactive theming engine for Shadow Design: theme state, dynamic tokens, presets and provider"
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 repository = "https://source.shadowfenix.net/development/shadow-design"
 keywords = ["dioxus", "ui", "theme"]

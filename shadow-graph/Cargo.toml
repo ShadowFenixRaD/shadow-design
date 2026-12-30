@@ -4,6 +4,8 @@ version = "1.0.0-alpha.2"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Pure graph model and deterministic layered layout for the Shadow Design graph stack, projecting onto shadow-canvas render inputs"
+readme = "README.md"
+repository = "https://source.shadowfenix.net/development/shadow-design"
 
 [package.metadata.docs.rs]
 all-features = true

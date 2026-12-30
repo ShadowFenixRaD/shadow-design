@@ -5,6 +5,7 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Agnostic icon proxy crate for Dioxus supporting multiple icon packs"
 readme = "README.md"
+repository = "https://source.shadowfenix.net/development/shadow-design"
 
 [package.metadata.docs.rs]
 # Single pack only: enabling every external icon pack at once is not a

@@ -4,6 +4,24 @@ Modular, high-performance UI component suite for **Dioxus 0.7** applications (We
 
 ---
 
+## The Set
+
+One design system, several crates. Dependency direction follows policy #313:
+the facade depends on external crates only — never the reverse.
+
+| Crate | Role | README |
+| :--- | :--- | :--- |
+| `shadow-design` ([`crate/`](crate/)) | UI component facade: components, SCSS `STYLES`, forwarding shims | [README](crate/README.md) |
+| `shadow-icons` ([`icons/`](icons/)) | Agnostic icon proxy (native geometric SVGs + optional external packs) | [README](icons/README.md) |
+| `shadow-editor` ([`editor/`](editor/)) | Rich text editor (`RichTextEditor`; facade feature `rich_text`, canonical alias `editor`) | [README](editor/README.md) |
+| `shadow-a11y` ([`a11y/`](a11y/)) | Foundation: accessibility primitives, unique IDs, locale system | [README](a11y/README.md) |
+| `shadow-tokens` ([`tokens/`](tokens/)) | Foundation: reactive theming engine, dynamic `--sd-*` tokens | [README](tokens/README.md) |
+| `shadow-hooks` ([`hooks/`](hooks/)) | Foundation: utility hooks and shared helpers | [README](hooks/README.md) |
+| `shadow-charts` ([`charts/`](charts/)) | Native SVG chart suite (facade forwards `chart*` features; opt-in, not in `default`/`all`) | [README](charts/README.md) |
+| `shadow-canvas` ([`shadow-canvas/`](shadow-canvas/)) | Integration: canvas core for the graph stack (opt-in facade feature `canvas`) | [README](shadow-canvas/README.md) |
+| `shadow-graph` ([`shadow-graph/`](shadow-graph/)) | Integration: pure graph model + deterministic layered layout (opt-in facade feature `graph`, forwards `canvas`) | [README](shadow-graph/README.md) |
+| `showcase` ([`showcase/`](showcase/)) | Interactive showcase app (`publish = false`) | [README](showcase/README.md) |
+
 ## Workspace Structure
 
 ```text
@@ -11,16 +29,15 @@ shadow-design/
 ├── Cargo.toml            # Workspace root (Dioxus 0.7.1)
 ├── AGENTS.md             # Developer & AI agent guide (GEMINI.md / CLAUDE.md symlink here)
 ├── CHANGELOG.md          # Release history (synchronized with crate/CHANGELOG.md)
+├── docs/                 # THEMING.md, SCSS partials, wasm anti-bloat rules
 ├── scripts/AI/           # Reusable Nushell verification and audit scripts
-├── crate/                # UI library crate (`shadow-design`)
+├── crate/                # UI library facade (`shadow-design`)
 │   ├── Cargo.toml        # canonical Cargo feature flags: domain umbrellas + deprecated per-module aliases (+ kebab-case)
 │   ├── scss/             # 100% Pure SCSS architecture exported via STYLES
-│   ├── tests/            # Unit and integration tests
-│   └── src/              # Dioxus 0.7 components, Theme engine, Locale, charts, hooks
+│   └── src/              # Dioxus 0.7 components + forwarding shims
+├── icons/ a11y/ tokens/ hooks/ editor/ charts/ shadow-canvas/ shadow-graph/
+│                         # Workspace member crates (see The Set above)
 └── showcase/             # Interactive Dioxus showcase app (`publish = false`)
-    ├── Cargo.toml
-    ├── Dioxus.toml
-    └── src/              # 9 balanced English categories, SearchPalette (Ctrl+K), Theme Builder
 ```
 
 ---
@@ -38,7 +55,8 @@ Add `shadow-design` to your `Cargo.toml`:
 # Selective zero-bloat import:
 shadow-design = { version = "1.0.0-alpha.2", default-features = false, features = ["button", "card", "theme", "icon"] }
 
-# Or enable the entire suite (all 101 UI/chart/hook features):
+# Or enable the entire suite (all component/foundation features; charts and
+# canvas/graph integrations are opt-in and deliberately excluded):
 # shadow-design = { version = "1.0.0-alpha.2", features = ["all"] }
 ```
 
@@ -101,7 +119,7 @@ fn App() -> Element {
 
 ### Canonical Cargo Features
 
-All canonical features in `crate/Cargo.toml` (multi-word features also expose `kebab-case` aliases). Since issue #316 the component tier is organised as **domain umbrellas**; every historical per-module feature name survives as a deprecated alias forwarding to its umbrella (old manifests keep compiling as supersets).
+All canonical features in `crate/Cargo.toml` are listed below (multi-word features also expose `kebab-case` aliases, e.g. `rich-text` for `rich_text`). Since issue #316 the component tier is organised as **domain umbrellas**; every historical per-module feature name survives as a deprecated alias forwarding to its umbrella (old manifests keep compiling as supersets). Foundations (`a11y`, `hooks`, `tokens`) are default-on and bundled by `all`; integration crates (`canvas`, `graph`) and the chart suite are manual opt-in and never part of `default`/`all`:
 
 **Domain umbrellas (issue #316):**
 
@@ -130,10 +148,10 @@ All canonical features in `crate/Cargo.toml` (multi-word features also expose `k
 | `hooks` | `use_clipboard`, `use_hotkey`, `use_debounced_signal`, ... | Default-on foundation feature re-exporting `shadow-hooks`; component features that use them forward it |
 | `tokens` | Design tokens (`shadow-tokens`) | Default-on foundation feature backing the reactive theme engine; forwarded by `theme` |
 | `theme` | `ThemeState`, `DynamicTheme`, `ThemeProvider`, `use_theme` | Reactive theme engine: built-in Shadow dark default plus programmatic `DynamicTheme` token overrides |
-| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons; canonical alias: `icons` |
-| `canvas` | `shadow_design::canvas` re-export of the `shadow-canvas` crate | Manual opt-in node-widget canvas integration; never part of `default`/`all` |
-| `graph` | `shadow_design::graph` re-export of the `shadow-graph` crate | Manual opt-in graph integration; forwards the `canvas` feature (single dep edge) |
-| `rich_text` | Rich text editor (`shadow-editor`) | Canonical alias: `editor` (both spellings work) |
+| `icon` | `Icon`, `SvgIcon`, `RenderSvgIcon` (69 `IconKind`) | Zero-dependency 1.5px stroke native SVG geometric icons; canonical name is `icons` (`icon` kept as a deprecated alias, both spellings work) |
+| `canvas` | `shadow_design::canvas` re-export of the [shadow-canvas](shadow-canvas/README.md) crate | Manual opt-in node-widget canvas integration; never part of `default`/`all` |
+| `graph` | `shadow_design::graph` re-export of the [shadow-graph](shadow-graph/README.md) crate | Manual opt-in graph integration; forwards the `canvas` feature (single dep edge) |
+| `rich_text` | Rich text editor ([shadow-editor](editor/README.md)) | Canonical name is `editor`; `rich_text` kept as a deprecated alias (both spellings work) |
 | `typography` | `Heading`, `Text`, `Kbd`, `Code` | Geist typography hierarchy and inline/keyboard primitives |
 | `animation` | `Transition`, `Animations`, `AnimationVariant` | Hardware-accelerated Dioxus transitions and micro-animations |
 | `button` | `Button`, `ButtonVariant`, `ButtonSize` | Tactile buttons with BEM variants, loading spinner, and icon slots |
@@ -206,9 +224,9 @@ All canonical features in `crate/Cargo.toml` (multi-word features also expose `k
 | `accordion` | `Accordion`, `Collapsible`, `AccordionVariant` | Expandable WAI-ARIA panels (single or multiple open) |
 | `spoiler` | `Spoiler` | Height-truncated expandable content container |
 | `carousel` | `Carousel`, `CarouselSlide` | Animated media/content slide carousel |
-| `charts` | *All chart modules* | Enables `chart_primitives` and all 9 SVG chart modules |
-| `chart_core` | `chart` module core | Base SVG charting infrastructure |
-| `chart_primitives` | `ChartContainer`, `ChartGrid`, `ChartLegend`, `ChartTooltip` | Shared SVG axes, tooltips, legends, and path generators |
+| `charts` | *All chart modules* | Umbrella: enables `chart_primitives` and all 9 SVG chart modules of the [shadow-charts](charts/README.md) crate via one-to-one feature forwarding; opt-in, not in `default`/`all` |
+| `chart_core` | `chart` module core (re-export shim onto `shadow-charts`) | Base SVG charting infrastructure; also gates the `CHART_STYLES` re-export |
+| `chart_primitives` | `ChartContainer`, `ChartFrame`, `ChartSeries`, tooltips, legends | Shared SVG axes, tooltips, legends, and path generators |
 | `chart_area` | `AreaChart` | Multi-series SVG area chart |
 | `chart_bar` | `BarChart`, `BarChartType` | Grouped and stacked vertical/horizontal bar charts |
 | `chart_line` | `LineChart` | Multi-series linear and smooth spline charts |

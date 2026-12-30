@@ -114,6 +114,8 @@ nu deploy.nu                                        # Release web build + deploy
 
 **Release rule**: every release updates `CHANGELOG.md` AND `crate/CHANGELOG.md` (kept identical apart from the mirror header) plus the Forgejo release body, in the same change that bumps versions. Never hardcode crate versions in docs/prose; audit scripts verify lockstep.
 
+**README rule** (issue #315): README updates are part of the release checklist for every release — the root `README.md` set map/feature matrix and each member crate's `README.md` must match the shipped feature graph and public API in the same change that bumps versions.
+
 ## 9. WASM Size & Anti-Bloat Rules (Mandatory — pointer)
 
 Full mandatory rules: **`docs/wasm-anti-bloat-rules.md`** (read before touching `icons/`, `showcase/`, workspace profiles, or generic hooks). Summary: zero-monomorphization icons (`default = []`, static lookup table); collapsed showcase router; external `.rs` snippets + `&'static [PropRow]`; devtools/logger behind opt-in `dev-tools`; preserve `[profile.wasm-release]`; generic hooks delegate immediately to concrete functions; chart shared frames in `charts/src/primitives.rs` (shadow-charts crate, issue #314); compact inline JS, no `#[allow(dead_code)]`; zero-warning policy.

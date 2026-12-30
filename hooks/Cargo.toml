@@ -4,6 +4,7 @@ version = "1.0.0-alpha.2"
 edition = "2021"
 authors = ["ShadowfenixRaD", "Christian Torbidone <killerbossoriginal@gmail.com>"]
 description = "Utility Dioxus hooks and shared helpers for Shadow Design (click-outside, hotkey, debounce, clipboard and friends)"
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 repository = "https://source.shadowfenix.net/development/shadow-design"
 keywords = ["dioxus", "ui", "hooks"]
