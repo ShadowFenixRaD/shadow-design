@@ -35,15 +35,19 @@ use shadow_design::prelude::*;
 // Stepper: StepperCtx.active / orientation / allow_click_completed propagation
 // ---------------------------------------------------------------------------
 
+/// Named alias for the driving-prop-signal tuple of [`STEPPER_PROP_DRIVERS`]:
+/// keeps the `thread_local!` annotation free of `clippy::type_complexity`
+/// (issue #336 hygiene; pure type-level naming, no behavior change).
+type StepperPropDrivers = (Signal<usize>, Signal<StepperOrientation>, Signal<bool>);
+
 thread_local! {
     /// The `Signal<StepperCtx>` handle captured by the probe child at mount.
     static STEPPER_CTX_SIG: RefCell<Option<Signal<StepperCtx>>> =
         const { RefCell::new(None) };
     /// Driving prop signals, so the test can flip them between render passes
     /// (`VirtualDom::new` only accepts a plain `fn`, hence the thread-local).
-    static STEPPER_PROP_DRIVERS:
-        RefCell<Option<(Signal<usize>, Signal<StepperOrientation>, Signal<bool>)>> =
-            const { RefCell::new(None) };
+    static STEPPER_PROP_DRIVERS: RefCell<Option<StepperPropDrivers>> =
+        const { RefCell::new(None) };
 }
 
 /// Probe rendered inside `Stepper`'s children slot: captures the provided
