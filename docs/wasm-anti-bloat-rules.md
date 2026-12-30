@@ -18,7 +18,7 @@ To keep release WASM binaries small and prevent monomorphization / `.rodata` reg
    - Preserve `[profile.wasm-release]` (`opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`) in `Cargo.toml` and `[web.wasm_opt]` in `showcase/Dioxus.toml`.
 5. **De-Monomorphization & Compactness (`crate/src/`)**:
    - Generic hooks (`use_hotkey`, `use_click_outside`, `use_media_query`, `use_intersection_observer`, `use_local_storage`, `UseClipboard::copy`) MUST delegate immediately to concrete non-generic inner functions.
-   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `crate/src/chart/primitives.rs`.
+   - Shared chart SVG frames, grids, axes, legends, and tooltips MUST live in `charts/src/primitives.rs` (the extracted `shadow-charts` crate, issue #314 — the old `crate/src/chart/` path no longer exists).
    - Keep inline JS `eval(...)` strings compact/minified, and never add `#[allow(dead_code)]` (remove unused code or `#[cfg(...)]`-gate it instead).
 6. **Zero-Warning Policy**:
    - Every change must pass `cargo check --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` with 0 errors and 0 warnings (run by reviewers; agents never run cargo locally — see the coder brief / PR gate policy).
