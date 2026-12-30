@@ -1,0 +1,125 @@
+# GENERATED FILE — do not edit by hand.
+# Source of truth: catalog/catalog.json (issue #317).
+# Regenerate: python3 scripts/AI/generate_llms_txt.py
+
+
+# Shadow Design 1.0.0-alpha.2
+
+> Dioxus component library. Machine-readable catalog: catalog/catalog.json.
+
+## Canvas & Graph
+- [Canvas](/canvas): Infinite pan/zoom canvas with draggable z-ordered nodes and viewport transform. (features: canvas)
+- [Ports](/ports): Two-state port endpoints with the literal/connection duality and simple-type toggle gate. (features: canvas)
+- [Arcs](/arcs): Styled orthogonal SVG connectors with deterministic obstacle-avoiding routing. (features: canvas)
+- [Flow Editor](/flow-editor): Full canvas with draggable nodes and two-click port-to-port connections that re-route live. (features: canvas)
+- [Cables](/cables): Time-region borrow cables with live conflict detection over editable regions. (features: canvas)
+- [Node Cards](/node-cards): Unfold node cards: function, struct, enum, impl, and call with lifetime chips. (features: canvas)
+- [Match Widget](/match-widget): Row-based match block widget: scrutinee input, per-row result ports with literal/connection swap, guard slots, compiler-required arm suggestions. (features: canvas)
+- [Diagnostics](/diagnostics): Non-blocking diagnostics overlay on nodes: severity badge, tooltip, and border styling from compiler analysis. (features: canvas)
+- [Graph Layout](/graph-layout): Pure graph model, deterministic layered layout, and canvas bridge projection. (features: graph)
+
+## Overview & Foundations
+- [Theme Builder](/theme-builder): Visual studio for theme design, JSON export, and token generation. (features: serde, theme)
+- [Typography](/typography): Geist typography hierarchy and code blocks. (features: typography)
+- [Icons](/icons): 98 icons in a high-clarity native vector geometric suite. (features: icon)
+- [Animation](/animations): Hardware-accelerated Dioxus micro-animation engine. (features: animation)
+
+## Layout & Surfaces
+- [AppShell](/app-shell): 5-zone responsive master layout with fluid collapse and standard z-index. (features: app_shell)
+- [Grid](/grid): Automatic equal-width column grid with custom gutters. (features: grid)
+- [Group](/group): Flexible horizontal layout with wrapping, alignment, and gap control. (features: group, layout_primitives)
+- [Stack](/stack): Vertical stacked layout with consistent spacing and alignment. (features: layout_primitives, stack)
+- [Center](/center): Centering container for contents along horizontal and vertical axes. (features: center)
+- [AspectRatio](/aspect-ratio): Container maintaining a fixed width-to-height ratio for media. (features: aspect_ratio)
+- [Resizable](/resizable): Resizable split panels with horizontal or vertical tactile handles. (features: resizable)
+- [ScrollArea](/scroll-area): Custom styled scrollable container with thin micro-scrollbars. (features: scroll_area)
+- [Divider](/divider): Hairline separator line for content structuring. (features: divider)
+- [Card](/card): Elevated surface container with specular highlights and padding. (features: card)
+- [Fieldset](/fieldset): Logical grouping with border and legend title for complex forms. (features: fieldset)
+- [MasonryGrid](/masonry): Pinterest-style waterfall column layout for cards and media. (features: masonry)
+
+## Navigation
+- [Navbar](/navbar): Responsive top navigation bar with specular highlight. (features: navbar)
+- [NavigationMenu](/navigation-menu): Advanced multi-level navigation menu with dropdown panels. (features: navigation_menu)
+- [NavLink](/nav-link): Interactive navigation link with icon, badge, and active state. (features: nav_link)
+- [Menubar](/menubar): Desktop-style application menu bar with dropdown actions. (features: menubar)
+- [OverflowSet](/overflow-set): Container that automatically collapses overflowing items into a menu. (features: overflow_set)
+- [Tabs](/tabs): Content tab navigation with smooth active indicator. (features: tabs)
+- [Breadcrumbs](/breadcrumbs): Hierarchical path trail for deep page navigation. (features: breadcrumbs)
+- [Pagination](/pagination): Page navigation controls with quick jump and page sizing. (features: pagination)
+- [Stepper](/stepper): Multi-step workflow wizard indicator and controller. (features: stepper)
+- [BottomNavigation](/bottom-navigation): Mobile-optimized bottom navigation bar for app shells. (features: bottom_navigation)
+- [Burger](/burger): Animated hamburger menu button for mobile drawers. (features: burger)
+- [CommandPalette](/command-palette): Universal search modal with keyboard navigation and categorization. (features: command_palette)
+
+## Inputs & Forms
+- [Button](/button): Interactive button component with variants, icons, and tactile press. (features: button)
+- [CloseButton](/close-button): Compact dismiss button for modals, alerts, and banners. (features: close_button)
+- [CopyButton](/copy-button): Action button that copies text to clipboard with success feedback. (features: copy_button)
+- [TextInput](/input): Text input field with icons, clear button, and error state. (features: input)
+- [NumberInput](/number-input): Numeric input with increment/decrement steppers and min/max bounds. (features: number_input)
+- [PinInput](/pin-input): Multi-box PIN code input for OTP and verification flows. (features: pin_input)
+- [Textarea](/textarea): Multi-line text input with automatic height adjustment. (features: textarea)
+- [Select & Combobox](/select): Select, MultiSelect, and Combobox components for option picking. (features: select)
+- [Checkbox](/checkbox): Custom styled checkbox component with indeterminate state. (features: checkbox)
+- [Radio](/radio): Radio button group for mutually exclusive options. (features: radio)
+- [Switch](/switch): Toggle switch component for boolean settings. (features: switch)
+- [Slider](/slider): Range slider input with thumb tooltip and custom step values. (features: slider)
+- [Rating](/rating): Star rating input for reviews and score collection. (features: rating)
+- [Chip](/chip): Selectable tag or filter chip component. (features: chip)
+- [SegmentedControl](/segmented-control): Segmented control switch for mutually exclusive modes. (features: segmented_control)
+- [ColorPicker](/color-picker): Color picker component with swatches and custom hex input. (features: color_picker)
+- [DatePicker](/date-picker): Calendar grid and date picker for single dates or ranges. (features: date_picker)
+- [Dropzone](/dropzone): Drag-and-drop file area with preview and validation. (features: dropzone)
+- [TransferList](/transfer-list): Dual listbox component for transferring items between lists. (features: transfer_list)
+- [Form & Validation](/form): Reactive form management engine with strongly typed schema validation. (features: form)
+
+## Data Display
+- [Table](/table): Structured data table with sorting, selection, and styling. (features: table)
+- [List](/list): Structured item list with icons and actions. (features: list)
+- [VirtualList](/virtual-list): High-performance virtualized scroller for tens of thousands of rows. (features: virtual_list)
+- [TreeView](/tree): Hierarchical tree view with collapsible nodes and selection. (features: tree)
+- [Timeline](/timeline): Chronological timeline event display with markers and bullets. (features: timeline)
+- [Accordion](/accordion): Collapsible accordion section list for FAQs and compact content. (features: accordion)
+- [Spoiler](/spoiler): Collapsible text container with gradient blur and show more toggle. (features: spoiler)
+- [Carousel](/carousel): Interactive carousel slider with controls, dots, and continuous loop. (features: carousel)
+- [Charts Suite](/charts): Comprehensive SVG charting suite (Area, Bar, Line, Pie, Radar, Scatter, Sparkline, Gauge, Heatmap). (features: chart_area, chart_bar, chart_core, chart_gauge, chart_heatmap, chart_line, chart_pie, chart_primitives, chart_radar, chart_scatter, chart_sparkline, charts)
+- [Highlight](/highlight): Text highlighter emphasizing substrings with high-contrast styles. (features: highlight)
+
+## Feedback & Status
+- [Alert](/alert): Alert banner for warnings, errors, and informational messages. (features: alert) [reference](docs/component-reference)
+- [Notifications](/notification): Toast notification system with auto-dismiss and action buttons. (features: notification) [reference](docs/component-reference)
+- [Badge](/badge): Compact badge, tag, or counter pill component. (features: badge) [reference](docs/component-reference)
+- [Indicator](/indicator): Status or presence dot indicator positionable on corners. (features: indicator) [reference](docs/component-reference)
+- [Progress](/progress): Linear and circular progress bars for task completion. (features: progress) [reference](docs/component-reference)
+- [Skeleton](/skeleton): Animated placeholder skeleton loader for content loading states. (features: skeleton) [reference](docs/component-reference)
+- [LoadingOverlay](/loading-overlay): Darkening overlay with spinner to shield areas during loading. (features: loading_overlay) [reference](docs/component-reference)
+
+## Overlays & Floating
+- [Modal](/modal): Centered dialog modal with backdrop blur and keyboard close. (features: modal)
+- [AlertDialog](/alert-dialog): Confirmation dialog modal for critical user decisions. (features: alert_dialog)
+- [Drawer](/drawer): Sliding side drawer overlay from screen edges. (features: drawer)
+- [Popover](/popover): Floating popover container anchored to target elements. (features: popover)
+- [HoverCard](/hover-card): Rich preview card displayed on element hover. (features: hover_card)
+- [Dropdown](/dropdown): Dropdown menu container with positioning and item actions. (features: dropdown)
+- [ContextMenu](/context-menu): Right-click context menu popup for custom actions. (features: context_menu)
+- [Tooltip](/tooltip): Micro-tooltip for element helper text on hover. (features: tooltip)
+- [Coachmark](/coachmark): Onboarding tour guide and feature spotlight overlay. (features: coachmark)
+- [SpeedDial](/speed-dial): Floating action button expanding into secondary actions. (features: speed_dial)
+- [Affix](/affix): Pins elements to viewport when scrolling past a threshold. (features: affix)
+- [Keytip](/keytip): Helper micro-labels for keyboard shortcuts and quick keys. (features: keytip)
+
+## Rich Content & Collaboration
+- [RichTextEditor](/rich-text): WYSIWYG rich text and markdown formatting editor. (features: rich_text)
+- [Code Highlight](/code-highlight): Code block with multi-language syntax highlighting and copy button. (features: code_highlight)
+- [Chat Bubble](/chat): Chat message bubbles with delivery status and author avatar. (features: chat)
+- [ActivityFeed](/activity-feed): Chronological activity feed stream with user personas and actions. (features: activity_feed)
+- [Avatar](/avatar): User profile avatar with image, initials fallback, and status badge. (features: avatar)
+- [Facepile](/facepile): Stacked group of user avatars for collaborative participants. (features: facepile)
+- [DocumentCard](/document-card): Card preview for office documents and files with metadata. (features: document_card)
+- [MediaCard](/media-card): Card component optimized for images and video previews. (features: media_card)
+- [AttachmentCard](/attachment-card): File attachment and contact profile cards with download action and size badge. (features: attachment_card, contact_card)
+
+## Hooks & Utilities
+- [Reactive Hooks](/reactive-hooks): Collection of reactive primitives for hotkeys, debounce, storage, and scroll. (features: hooks)
+- [MarqueeSelection](/marquee-selection): Area selection rectangle for selecting multiple items simultaneously. (features: marquee_selection)

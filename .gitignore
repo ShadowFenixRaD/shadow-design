@@ -16,3 +16,6 @@ graphify-out/cache/
 
 # Nix dev shell: tool locali al progetto (graphify venv)
 .tools/
+
+# mdBook build output (docs/book.toml, issue #317)
+/docs/book/

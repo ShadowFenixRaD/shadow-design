@@ -1,0 +1,20 @@
+# mdBook configuration for the Shadow Design wiki (issue #317).
+#
+# `src = "."` keeps the existing top-level docs (THEMING.md, scss-partials.md,
+# wasm-anti-bloat-rules.md) as first-class chapters instead of moving or
+# deleting them — they are linked from SUMMARY.md in place.
+#
+# Build locally or in CI:
+#   cargo install mdbook        # one-time (Rust-native toolchain; no Node.js)
+#   mdbook build docs           # output in docs/book/ (git-ignored)
+#   mdbook serve docs           # live preview at http://localhost:3000
+
+[book]
+title = "Shadow Design"
+description = "Modular Dioxus 0.7 component suite — wiki, guides, and metadata-driven component reference."
+authors = ["The Shadow Design Team"]
+language = "en"
+src = "."
+
+[output.html]
+git-repository-url = "https://source.shadowfenix.net/development/shadow-design"
