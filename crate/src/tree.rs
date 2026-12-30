@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use dioxus::prelude::*;
 
 use shadow_icons::{Icon, IconKind, RenderSvgIcon, SvgIcon};
@@ -110,20 +112,89 @@ fn tree_node_aria_expanded(has_children: bool, is_expanded: bool) -> Option<&'st
     }
 }
 
-/// Compute the roving tabindex for one `[role=treeitem]` (issue #302).
+/// Compute the roving tabindex for one `[role=treeitem]` (issue #302,
+/// non-rendered-selection fallback in issue #333).
 ///
-/// The APG TreeView pattern keeps exactly ONE tab stop per tree. When a
-/// selection is active the tab stop lives on the selected item and nowhere
-/// else; with no selection it stays on the initial tab stop (the first root).
-/// Selection changes therefore move the stop to the selected item and clear
-/// it from the previous one.
+/// The APG TreeView pattern keeps exactly ONE tab stop per tree. While the
+/// selection is active AND rendered the tab stop lives on the selected item
+/// and nowhere else; with no selection — or with a selection that points at
+/// a node which is not currently rendered (a collapsed ancestor, or an id
+/// filtered out of the data) — it stays on the initial tab stop (the first
+/// root). The fallback keeps the tree keyboard-reachable in states where the
+/// selected row does not exist in the DOM, preserving the exactly-one-stop
+/// invariant either way.
 #[must_use]
-fn tree_item_tabindex(is_tab_stop: bool, is_selected: bool, selection_active: bool) -> i32 {
-    if is_selected || (!selection_active && is_tab_stop) {
+fn tree_item_tabindex(
+    is_tab_stop: bool,
+    is_selected: bool,
+    selection_active: bool,
+    selection_rendered: bool,
+) -> i32 {
+    // Strict roving only applies while the selected row actually renders;
+    // an active-but-unrendered selection falls back to the initial stop.
+    let strict_selection = selection_active && selection_rendered;
+    if is_selected || (!strict_selection && is_tab_stop) {
         0
     } else {
         -1
     }
+}
+
+/// Seed the expansion-state map from each node's `default_expanded` flag,
+/// recursively (issue #333). Node ids are unique across the tree — the same
+/// invariant the row keys already rely on.
+#[must_use]
+fn collect_default_expanded(nodes: &[TreeNode]) -> HashMap<String, bool> {
+    fn walk(nodes: &[TreeNode], out: &mut HashMap<String, bool>) {
+        for node in nodes {
+            out.insert(node.id.clone(), node.default_expanded);
+            walk(&node.children, out);
+        }
+    }
+    let mut map = HashMap::new();
+    walk(nodes, &mut map);
+    map
+}
+
+/// True when `target` exists in the tree AND is currently rendered, i.e. its
+/// ancestors are all expanded (issue #333). A target id missing from the
+/// data entirely (filtered out) reports false, as does a target hidden under
+/// a collapsed ancestor.
+#[must_use]
+fn selection_is_rendered(
+    nodes: &[TreeNode],
+    target: Option<&str>,
+    expanded: &HashMap<String, bool>,
+) -> bool {
+    let Some(target) = target else {
+        return false;
+    };
+    nodes
+        .iter()
+        .any(|node| node_subtree_has_rendered(node, target, expanded))
+}
+
+#[must_use]
+fn node_subtree_has_rendered(
+    node: &TreeNode,
+    target: &str,
+    expanded: &HashMap<String, bool>,
+) -> bool {
+    if node.id == target {
+        return true;
+    }
+    // Entries missing from the map (nodes added after mount) fall back to
+    // the node's own default, mirroring the rows' expansion read.
+    let is_expanded = expanded
+        .get(&node.id)
+        .copied()
+        .unwrap_or(node.default_expanded);
+    !node.children.is_empty()
+        && is_expanded
+        && node
+            .children
+            .iter()
+            .any(|child| node_subtree_has_rendered(child, target, expanded))
 }
 
 /// Delegated DOM eval (same style as the ArrowUp/ArrowDown handlers): move
@@ -147,10 +218,22 @@ fn TreeNodeRow(
     node: TreeNode,
     level: usize,
     is_tab_stop: bool,
+    expanded_map: Signal<HashMap<String, bool>>,
     selected_id: Option<Signal<Option<String>>>,
     on_select: Option<EventHandler<String>>,
+    selection_rendered: bool,
 ) -> Element {
-    let mut is_expanded = use_signal(|| node.default_expanded);
+    // Expansion state lives in TreeView's shared map (issue #333) so the tree
+    // itself can tell whether the selected node is currently rendered and
+    // seat the fallback tab stop on the first root when it is not. Entries
+    // missing from the map (nodes added after mount) fall back to this node's
+    // own default.
+    let node_default_expanded = node.default_expanded;
+    let is_expanded = expanded_map
+        .read()
+        .get(&node.id)
+        .copied()
+        .unwrap_or(node_default_expanded);
     let has_children = !node.children.is_empty();
 
     let node_id = node.id.clone();
@@ -161,13 +244,18 @@ fn TreeNodeRow(
 
     let node_class = tree_node_class(is_selected);
     let indent_style = tree_node_indent_style(level);
-    let aria_expanded = tree_node_aria_expanded(has_children, is_expanded());
+    let aria_expanded = tree_node_aria_expanded(has_children, is_expanded);
 
     rsx! {
         div {
             class: "sd-tree-node-wrapper",
             role: "treeitem",
-            tabindex: tree_item_tabindex(is_tab_stop, is_selected, selection_active),
+            tabindex: tree_item_tabindex(
+                is_tab_stop,
+                is_selected,
+                selection_active,
+                selection_rendered,
+            ),
             aria_expanded: aria_expanded,
             aria_selected: if is_selected { "true" } else { "false" },
             onkeydown: {
@@ -175,17 +263,19 @@ fn TreeNodeRow(
                 move |evt: KeyboardEvent| match evt.key() {
                     Key::ArrowRight if has_children => {
                         evt.stop_propagation();
-                        if !is_expanded() {
-                            is_expanded.set(true);
+                        if !is_expanded {
+                            let mut map = expanded_map.write();
+                            map.insert(id_key.clone(), true);
                         } else {
                             // APG: ArrowRight on an expanded parent descends
                             // focus to its first child (issue #302).
                             let _ = document::eval(TREE_DESCEND_FIRST_CHILD_JS);
                         }
                     }
-                    Key::ArrowLeft if has_children && is_expanded() => {
+                    Key::ArrowLeft if has_children && is_expanded => {
                         evt.stop_propagation();
-                        is_expanded.set(false);
+                        let mut map = expanded_map.write();
+                        map.insert(id_key.clone(), false);
                     }
                     Key::ArrowLeft => {
                         // APG: ArrowLeft on a leaf (or collapsed parent) jumps
@@ -257,13 +347,20 @@ fn TreeNodeRow(
                     button {
                         r#type: "button",
                         class: "sd-tree-node__toggle",
-                        onclick: move |evt| {
-                            evt.stop_propagation();
-                            let current = is_expanded();
-                            *is_expanded.write() = !current;
+                        onclick: {
+                            let toggle_id = node.id.clone();
+                            move |evt| {
+                                evt.stop_propagation();
+                                let mut map = expanded_map.write();
+                                let current = map
+                                    .get(&toggle_id)
+                                    .copied()
+                                    .unwrap_or(node_default_expanded);
+                                map.insert(toggle_id, !current);
+                            }
                         },
                         {
-                            let chevron_class = tree_node_chevron_class(is_expanded());
+                            let chevron_class = tree_node_chevron_class(is_expanded);
                             rsx! {
                                 Icon {
                                     kind: IconKind::ChevronRight,
@@ -304,7 +401,7 @@ fn TreeNodeRow(
             // Recursive children if expanded. The wrapper carries
             // role="group" so assistive tech keeps the APG TreeView
             // hierarchy treeitem > group (issue #91).
-            if has_children && is_expanded() {
+            if has_children && is_expanded {
                 div {
                     role: "group",
                     class: "sd-tree-node__children",
@@ -314,8 +411,10 @@ fn TreeNodeRow(
                             node: child,
                             level: level + 1,
                             is_tab_stop: false,
+                            expanded_map: expanded_map,
                             selected_id: selected_id,
                             on_select: on_select,
+                            selection_rendered: selection_rendered,
                         }
                     }
                 }
@@ -336,6 +435,24 @@ pub fn TreeView(
         crate::util::resolve_component_base_and_modifiers("tree_view", &class);
     let root_class = tree_view_class(&base_override, &class_modifiers, &class);
 
+    // Expansion state is owned here (issue #333): rows read/write their entry
+    // in this shared map so the TreeView can compute below whether the
+    // selected node is currently rendered.
+    let expanded_map = use_signal(|| collect_default_expanded(&nodes));
+
+    // Issue #333 fallback: strict roving keeps the only tab stop on the
+    // selected row, but when the selection points at a node that is not
+    // rendered (collapsed ancestor, or an id filtered out of `nodes`) no
+    // rendered treeitem would carry tabindex=0 and the tree lost its single
+    // keyboard entry point. Report "not rendered" in that state so the rows
+    // seat the initial stop (first root) instead — exactly one stop either way.
+    let selection_rendered = selected_id.is_some_and(|sig| {
+        let map = expanded_map.read();
+        sig()
+            .as_deref()
+            .is_some_and(|sel| selection_is_rendered(&nodes, Some(sel), &map))
+    });
+
     rsx! {
         div {
             class: "{root_class}",
@@ -347,8 +464,10 @@ pub fn TreeView(
                     node: node,
                     level: 0,
                     is_tab_stop: idx == 0,
+                    expanded_map: expanded_map,
                     selected_id: selected_id,
                     on_select: on_select,
+                    selection_rendered: selection_rendered,
                 }
             }
         }
@@ -357,27 +476,73 @@ pub fn TreeView(
 
 #[cfg(test)]
 mod tests {
-    use super::tree_item_tabindex;
+    use std::collections::HashMap;
+
+    use super::{collect_default_expanded, selection_is_rendered, tree_item_tabindex};
+    use crate::TreeNode;
 
     /// No selection active: the initial tab stop (first root) holds the only
     /// stop; every other row is out of the tab sequence.
     #[test]
     fn tab_stop_without_selection_stays_on_initial_stop() {
-        assert_eq!(tree_item_tabindex(true, false, false), 0);
-        assert_eq!(tree_item_tabindex(false, false, false), -1);
+        assert_eq!(tree_item_tabindex(true, false, false, false), 0);
+        assert_eq!(tree_item_tabindex(false, false, false, false), -1);
     }
 
-    /// Selection active elsewhere: the old stop is cleared and only the
-    /// selected row keeps tabindex=0 (issue #302 strict roving).
+    /// Selection active and rendered elsewhere: the old stop is cleared and
+    /// only the selected row keeps tabindex=0 (issue #302 strict roving).
     #[test]
     fn selection_moves_tab_stop_off_previous_stop() {
-        assert_eq!(tree_item_tabindex(true, false, true), -1);
-        assert_eq!(tree_item_tabindex(false, true, true), 0);
+        assert_eq!(tree_item_tabindex(true, false, true, true), -1);
+        assert_eq!(tree_item_tabindex(false, true, true, true), 0);
     }
 
     /// Selecting the initial stop itself keeps exactly one stop.
     #[test]
     fn selected_initial_stop_is_still_single() {
-        assert_eq!(tree_item_tabindex(true, true, true), 0);
+        assert_eq!(tree_item_tabindex(true, true, true, true), 0);
+    }
+
+    /// Issue #333: an active selection that is NOT rendered must fall back to
+    /// the initial stop (first root) instead of leaving zero tab stops — and
+    /// still exactly one.
+    #[test]
+    fn non_rendered_selection_falls_back_to_initial_stop() {
+        // First root keeps the fallback stop; every other row stays out.
+        assert_eq!(tree_item_tabindex(true, false, true, false), 0);
+        assert_eq!(tree_item_tabindex(false, false, true, false), -1);
+    }
+
+    /// The renderability probe behind the fallback: collapsed ancestors hide
+    /// their subtrees, unknown (filtered-out) ids are never rendered, and an
+    /// expanded tree renders everything it contains.
+    #[test]
+    fn selection_renderability_tracks_collapse_and_filtering() {
+        let nodes = vec![
+            TreeNode::new("r1", "Root one").with_children(vec![TreeNode::new("c1", "Child one")]),
+            TreeNode::new("r2", "Root two"),
+        ];
+
+        // Fully expanded (defaults): every contained id renders.
+        let all_open = collect_default_expanded(&nodes);
+        assert!(selection_is_rendered(&nodes, Some("c1"), &all_open));
+        assert!(selection_is_rendered(&nodes, Some("r2"), &all_open));
+
+        // Collapsing r1 hides its child subtree but not the other root.
+        let mut collapsed = all_open.clone();
+        collapsed.insert("r1".to_string(), false);
+        assert!(!selection_is_rendered(&nodes, Some("c1"), &collapsed));
+        assert!(selection_is_rendered(&nodes, Some("r2"), &collapsed));
+
+        // Filtered out: an id absent from the data never renders.
+        assert!(!selection_is_rendered(&nodes, Some("ghost"), &all_open));
+
+        // No selection at all is never "rendered".
+        assert!(!selection_is_rendered(&nodes, None, &all_open));
+
+        // A missing map entry (node added after mount) falls back to the
+        // node's own default_expanded flag.
+        let empty: HashMap<String, bool> = HashMap::new();
+        assert!(selection_is_rendered(&nodes, Some("c1"), &empty));
     }
 }
