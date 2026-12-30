@@ -110,6 +110,37 @@ fn tree_node_aria_expanded(has_children: bool, is_expanded: bool) -> Option<&'st
     }
 }
 
+/// Compute the roving tabindex for one `[role=treeitem]` (issue #302).
+///
+/// The APG TreeView pattern keeps exactly ONE tab stop per tree. When a
+/// selection is active the tab stop lives on the selected item and nowhere
+/// else; with no selection it stays on the initial tab stop (the first root).
+/// Selection changes therefore move the stop to the selected item and clear
+/// it from the previous one.
+#[must_use]
+fn tree_item_tabindex(is_tab_stop: bool, is_selected: bool, selection_active: bool) -> i32 {
+    if is_selected || (!selection_active && is_tab_stop) {
+        0
+    } else {
+        -1
+    }
+}
+
+/// Delegated DOM eval (same style as the ArrowUp/ArrowDown handlers): move
+/// focus from the current treeitem into its first child row. Used for APG
+/// "ArrowRight on an expanded parent descends to the first child" (issue
+/// #302). The first `[role=group]` descendant of a treeitem wrapper is its
+/// own children group, and the first `[role=treeitem]` inside that group is
+/// its first direct child (elements match before their descendants).
+const TREE_DESCEND_FIRST_CHILD_JS: &str = "var a=document.activeElement,t=a&&a.closest('[role=treeitem]');if(t){var g=t.querySelector('[role=group]');if(g){var c=g.querySelector('[role=treeitem]');if(c)c.focus();}}";
+
+/// Delegated DOM eval: move focus from the current treeitem to its nearest
+/// ancestor treeitem. Used for APG "ArrowLeft on a leaf jumps to its parent"
+/// (issue #302). Child rows nest inside their parent's `role=group`, so one
+/// `closest` hop from the parent element lands on the ancestor row; root
+/// rows have no ancestor treeitem and stay put.
+const TREE_FOCUS_PARENT_JS: &str = "var a=document.activeElement,t=a&&a.closest('[role=treeitem]');if(t){var p=t.parentElement&&t.parentElement.closest('[role=treeitem]');if(p)p.focus();}";
+
 /// Recursive component for rendering a tree node.
 #[component]
 fn TreeNodeRow(
@@ -124,6 +155,9 @@ fn TreeNodeRow(
 
     let node_id = node.id.clone();
     let is_selected = selected_id.is_some_and(|sig| sig().as_deref() == Some(&node_id));
+    // Tracked reactively so a selection change re-renders every row and the
+    // roving tabindex moves with it (issue #302).
+    let selection_active = selected_id.is_some_and(|sig| sig().is_some());
 
     let node_class = tree_node_class(is_selected);
     let indent_style = tree_node_indent_style(level);
@@ -133,19 +167,31 @@ fn TreeNodeRow(
         div {
             class: "sd-tree-node-wrapper",
             role: "treeitem",
-            tabindex: if is_tab_stop || is_selected { 0 } else { -1 },
+            tabindex: tree_item_tabindex(is_tab_stop, is_selected, selection_active),
             aria_expanded: aria_expanded,
             aria_selected: if is_selected { "true" } else { "false" },
             onkeydown: {
                 let id_key = node.id.clone();
                 move |evt: KeyboardEvent| match evt.key() {
-                    Key::ArrowRight if has_children && !is_expanded() => {
+                    Key::ArrowRight if has_children => {
                         evt.stop_propagation();
-                        is_expanded.set(true);
+                        if !is_expanded() {
+                            is_expanded.set(true);
+                        } else {
+                            // APG: ArrowRight on an expanded parent descends
+                            // focus to its first child (issue #302).
+                            let _ = document::eval(TREE_DESCEND_FIRST_CHILD_JS);
+                        }
                     }
                     Key::ArrowLeft if has_children && is_expanded() => {
                         evt.stop_propagation();
                         is_expanded.set(false);
+                    }
+                    Key::ArrowLeft => {
+                        // APG: ArrowLeft on a leaf (or collapsed parent) jumps
+                        // focus to the ancestor node (issue #302).
+                        evt.stop_propagation();
+                        let _ = document::eval(TREE_FOCUS_PARENT_JS);
                     }
                     Key::Enter => {
                         evt.prevent_default();
@@ -306,5 +352,32 @@ pub fn TreeView(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tree_item_tabindex;
+
+    /// No selection active: the initial tab stop (first root) holds the only
+    /// stop; every other row is out of the tab sequence.
+    #[test]
+    fn tab_stop_without_selection_stays_on_initial_stop() {
+        assert_eq!(tree_item_tabindex(true, false, false), 0);
+        assert_eq!(tree_item_tabindex(false, false, false), -1);
+    }
+
+    /// Selection active elsewhere: the old stop is cleared and only the
+    /// selected row keeps tabindex=0 (issue #302 strict roving).
+    #[test]
+    fn selection_moves_tab_stop_off_previous_stop() {
+        assert_eq!(tree_item_tabindex(true, false, true), -1);
+        assert_eq!(tree_item_tabindex(false, true, true), 0);
+    }
+
+    /// Selecting the initial stop itself keeps exactly one stop.
+    #[test]
+    fn selected_initial_stop_is_still_single() {
+        assert_eq!(tree_item_tabindex(true, true, true), 0);
     }
 }
