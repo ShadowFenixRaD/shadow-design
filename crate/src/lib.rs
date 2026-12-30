@@ -186,6 +186,13 @@
 //! | `transfer_list` | `transfer_list` | Dual-list item transfer picker with search and bulk actions |
 //! | `facepile` | `facepile` | Overlapping collaborator avatar stack with overflow popover |
 //! | `activity_feed` | `activity_feed` | Chronological activity stream with reactions and reply composer |
+//! | `a11y` | `a11y` | Default-on foundation feature re-exporting `shadow-a11y` (`use_unique_id`, `AriaHeading`, locales) |
+//! | `hooks` | `hooks` | Default-on foundation feature re-exporting `shadow-hooks` utility hooks |
+//! | `tokens` | `tokens` | Default-on foundation feature providing design tokens behind the `theme` shim |
+//! | `canvas` | `canvas` | Manual opt-in integration: re-exports the `shadow-canvas` crate (`pub mod canvas`) |
+//! | `graph` | `graph` | Manual opt-in integration: re-exports `shadow-graph` and forwards the `canvas` feature (single dep edge) |
+//! | `editor` | `rich_text` | Canonical alias for the `rich_text` feature (both spellings work) |
+//! | `icons` | `icon` | Canonical alias for the `icon` feature (both spellings work) |
 //!
 //! ## 🎨 Reactive Theming vs. Zero-Cost Static Fallback
 //!
@@ -241,13 +248,20 @@ pub const STYLES: Asset = asset!("/scss/main.scss");
 /// The module contents moved to the `shadow-a11y` workspace crate; this shim
 /// keeps `shadow_design::a11y::*` (and internal `crate::a11y::*`) source-
 /// compatible. Public API is unchanged.
+///
+/// Gated behind the default-on `a11y` feature (issue #313); every component
+/// feature whose module references `crate::a11y` forwards `"a11y"`, so the
+/// shim is present whenever such a module compiles.
+#[cfg(feature = "a11y")]
 pub mod a11y {
     pub use shadow_a11y::a11y::*;
 }
 
 /// Re-export shim for the extracted `shadow-a11y` crate (issue #81).
 ///
-/// Keeps `shadow_design::locale::*` source-compatible.
+/// Keeps `shadow_design::locale::*` source-compatible. Gated behind the same
+/// default-on `a11y` feature as [`a11y`] (issue #313).
+#[cfg(feature = "a11y")]
 pub mod locale {
     pub use shadow_a11y::locale::*;
 }
@@ -257,6 +271,11 @@ pub(crate) mod roving;
 /// Re-export shim for `util`, which moved into the extracted `shadow-hooks`
 /// crate alongside the hooks that primarily use it (issue #81). Component
 /// code keeps referencing `crate::util::*` unchanged.
+///
+/// Gated behind the default-on `hooks` feature (issue #313); every component
+/// feature whose module references `crate::util` or `crate::hooks` forwards
+/// `"hooks"`, so the shim is present whenever such a module compiles.
+#[cfg(feature = "hooks")]
 pub(crate) mod util {
     pub(crate) use shadow_hooks::util::*;
 }
@@ -483,7 +502,28 @@ pub mod overflow_set;
 #[cfg(feature = "transfer_list")]
 pub mod transfer_list;
 
+/// Re-export module for the `shadow-canvas` integration crate (issue #313).
+///
+/// Available only behind the manual opt-in `canvas` feature — deliberately
+/// NOT part of `default`/`all`, so zero-config builds compile no canvas code
+/// and `shadow-canvas` does not appear in the dependency tree.
+#[cfg(feature = "canvas")]
+pub mod canvas {
+    pub use shadow_canvas::prelude::*;
+}
+
+/// Re-export module for the `shadow-graph` integration crate (issue #313).
+///
+/// Available behind the manual opt-in `graph` feature, which forwards the
+/// `canvas` feature: enabling `graph` alone delivers both crates with exactly
+/// one optional-dep edge to `shadow-canvas` (single-edge ruling).
+#[cfg(feature = "graph")]
+pub mod graph {
+    pub use shadow_graph::prelude::*;
+}
+
 pub mod prelude {
+    #[cfg(feature = "a11y")]
     pub use crate::a11y::{use_unique_id, AriaHeading, ControlSize};
     #[cfg(feature = "accordion")]
     pub use crate::accordion::*;
@@ -592,7 +632,12 @@ pub mod prelude {
     pub use crate::list::*;
     #[cfg(feature = "loading_overlay")]
     pub use crate::loading_overlay::*;
+    #[cfg(feature = "a11y")]
     pub use crate::locale::*;
+    #[cfg(feature = "canvas")]
+    pub use crate::canvas::*;
+    #[cfg(feature = "graph")]
+    pub use crate::graph::*;
     #[cfg(feature = "marquee_selection")]
     pub use crate::marquee_selection::*;
     #[cfg(feature = "masonry")]

@@ -5,6 +5,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## Unreleased
+
+### Added
+
+- **Multi-crate integration policy (issue #313)**: new manual opt-in features
+  `canvas` and `graph` gate optional dependencies on the extracted
+  `shadow-canvas` / `shadow-graph` crates. Both are re-exported from the facade
+  (`shadow_design::canvas`, `shadow_design::graph`) and folded into the prelude.
+  They are deliberately **not** part of `default`/`all`, so zero-config builds
+  compile neither crate and it does not appear in the dependency tree. The
+  `graph` feature forwards the `canvas` feature, keeping exactly one optional-dep
+  edge from this crate to `shadow-canvas` (single-edge ruling).
+- Canonical feature aliases: `editor` (alias of `rich_text`) and `icons`
+  (alias of `icon`). Both old names keep working unchanged.
+
+### Changed
+
+- **Foundation features are now real, default-on features**: `a11y`, `hooks`,
+  and `tokens` each gate their extracted-crate dependency (`shadow-a11y`,
+  `shadow-hooks`, `shadow-tokens`). Component features forward the foundations
+  they actually use (verified by an internal source audit), so building with
+  `--no-default-features` plus selected components yields exactly the required
+  dependency closure. `theme` now forwards `tokens`; `rich_text` forwards
+  `a11y` (its locale bridge needs it); `serde` uses weak-dep forwarding
+  (`shadow-a11y?/serde`, `shadow-tokens?/serde`) so it no longer forces the
+  foundation crates on its own. Fully non-breaking: default builds behave
+  exactly as before.
+
+---
+
 ## v1.0.0-alpha.1 — 2026-12-29
 
 > **⚠️ PRERELEASE**: `1.0.0-alpha.1` previews the upcoming stable **v1.0 API stabilization**. This is an alpha: crates.io will **not** treat it as the latest stable release, consumers must opt in explicitly (e.g. `shadow-design = "1.0.0-alpha.1"`), and breaking API changes should be expected before `1.0.0` final. Pin exact versions until then.
